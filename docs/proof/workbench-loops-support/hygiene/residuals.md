@@ -9,7 +9,8 @@ tags: [proof-pack, gate-hygiene, residuals, ruling-151, workbench-loops]
 links:
   - { to: architecture, rel: implements }
 review-by: 2027-01-19
-review-suggested: []
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 summary: >-
   Residual red gates after T13, each with its cause and next step. The Leader declined the CI change
   (req-01M58W131E19CB9H3810ZAN1PG) for this track, so the workflow steps are recorded here, not added.

@@ -21,6 +21,8 @@ summary: >-
   that guards every write and re-checks eligibility inside the writer transaction, five IPC operations, a
   P1-PERF-style 100x bench, and a minimal checklist kind. No WL-1b disposition is an adoption, so WL-1b owes
   no v3 migration. It cuts four tracks; three are Core-only and start at once.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Design: WL-1b — obligations, evidence and acceptance

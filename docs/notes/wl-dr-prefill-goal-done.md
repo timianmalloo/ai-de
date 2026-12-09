@@ -19,6 +19,8 @@ summary: >-
   default is mechanical-only (Ruling 68), and no control on main lets the user select agentic-advisory. The structure
   lines therefore open blank (StructureDeriver.Fake). The recommendation: expose the compile-mode control and default
   new sessions to agentic-advisory when Gate 1 admits, with four conditions. Nothing is built before the Owner rules.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Decision request — who fills Goal, Done when and Not in scope (AC-W01a)

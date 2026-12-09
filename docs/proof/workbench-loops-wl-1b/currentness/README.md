@@ -13,6 +13,8 @@ review-by: "2026-11-18"
 summary: >-
   Ruling 178: NotebookModel.CurrentnessOf delegates to CurrentnessFold, so the notebook's stale notice and the
   checklist's evidence state share one fold, and the stale sentence is one literal in src/.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Proof: one currentness definition

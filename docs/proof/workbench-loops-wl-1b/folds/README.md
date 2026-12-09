@@ -13,6 +13,8 @@ review-by: "2026-11-18"
 summary: >-
   Red-then-green evidence for checks A1, A2 and A3 of WL-1b: acceptance eligibility and work closure as pure
   Core folds over the v2 rows. Core suite green. No store write, service, IPC or UI.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # WL-1b folds: proof

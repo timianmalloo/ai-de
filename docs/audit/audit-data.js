@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-10-21T00:53:17Z",
+  "generated": "2026-12-09T19:29:20Z",
   "audit": [
     {
       "actor": null,
@@ -28385,6 +28385,79 @@ window.AUDIT_DATA = {
       "fan_out": 1,
       "started_at": "2026-10-21T00:26:06Z",
       "duration_seconds": 1630.0
+    },
+    {
+      "id": "al-01M9E49D89EZ9HFKZ8YWV8VWNN",
+      "shortname": "optimize-graph-forensic-rev110",
+      "datetime": "2026-12-09T19:25:36Z",
+      "session": "forensic-rev110-67c33b03",
+      "prompt": "get latest for this repo\nthen\ndo full /forensicreview of the repo\ncompare the forensic review against the original spec and intent as well as the remaining waves that need to be done",
+      "summary": "Pin, inventory and trace, reconcile, independently challenge, regenerate and hand off. Inferred seven unit-cost nodes, span five; actual review width peaked at two. One evidence correction restored the historical attended receipt; no product remediation.",
+      "kind": "skill",
+      "skill": "optimize-graph",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/proof/forensic-review-rev110.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Update to latest origin/main and compare the whole repo with the original spec, intent, and remaining waves.",
+      "done_when": "Pin and update the checkout; publish a source-grounded review, readiness verdict, proof, and triage backlog with wave dispositions.",
+      "tier": "T2",
+      "fan_out": 3
+    },
+    {
+      "id": "al-01M9E49DMVH9B8PAE6Z3J244WP",
+      "shortname": "forensicreview-ai-de-rev110",
+      "datetime": "2026-12-09T19:25:36Z",
+      "session": "forensic-rev110-67c33b03",
+      "prompt": "get latest for this repo\nthen\ndo full /forensicreview of the repo\ncompare the forensic review against the original spec and intent as well as the remaining waves that need to be done",
+      "summary": "Reconstructed current docs and compared original spec and delivery waves at beae78d1; 14 proposed findings and two closed. Suitable for continued development; full acceptance blocked by release and attended workflow proof. Core completed; App baseline partial after two STA timeouts.",
+      "kind": "skill",
+      "skill": "forensicreview",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/reviews/forensic-review-rev110.md",
+        "docs/backlog/forensic-review-rev110.md",
+        "docs/proof/forensic-review-rev110.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Update to latest origin/main and compare the whole repo with the original spec, intent, and remaining waves.",
+      "done_when": "Pin and update the checkout; publish a source-grounded review, readiness verdict, proof, and triage backlog with wave dispositions.",
+      "tier": "T2",
+      "fan_out": 3,
+      "started_at": "2026-12-09T19:14:01Z",
+      "duration_seconds": 695.0,
+      "git": {
+        "sha": "beae78d18daa6632374106b8905bb4ec1575963e",
+        "short": "beae78d18",
+        "branch": "review/forensic-rev110",
+        "pushed": null
+      }
+    },
+    {
+      "id": "al-01M9E4G2RNGJPSQA8AN52D39RE",
+      "shortname": "forensicreview-ai-de-rev110",
+      "datetime": "2026-12-09T19:29:15Z",
+      "session": "forensic-rev110-67c33b03",
+      "prompt": "get latest for this repo\nthen\ndo full /forensicreview of the repo\ncompare the forensic review against the original spec and intent as well as the remaining waves that need to be done",
+      "summary": "Prompt logged for reuse",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "goal": "Update to latest origin/main and compare the whole repo with the original spec, intent, and remaining waves.",
+      "done_when": "Pin and update the checkout; publish a source-grounded review, readiness verdict, proof, and triage backlog with wave dispositions.",
+      "tier": "T2",
+      "fan_out": 3
     }
   ],
   "changes": [

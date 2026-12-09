@@ -17,6 +17,8 @@ summary: >-
   keystroke; the resend guard is proved by a planted-leak mutation; Ruling 96's tests are re-driven through the gesture.
   Node 3: a queued send shows its turn headed 'Compiled prompt — queued as b{n}' under the same guard (mutation red M3), and
   the class gate ComposerContentOraclesDriveTheGestureTests refuses a content oracle that skips the gesture.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T28 — the compiled field is empty after a submit

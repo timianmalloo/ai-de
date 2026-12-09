@@ -7,7 +7,7 @@ owner: "@timianmalloo"
 phase: "0"
 tags: [architecture, ai-native-ide, wpf, workspace-daemon, code-knowledge-graph, mcp]
 links:
-  - { to: forensic-review-rev102, rel: relates-to }
+  - { to: forensic-review-rev110, rel: relates-to }
   - { to: spec-ai-native-ide, rel: implements }
   - { to: knowledge-hub, rel: depends-on }
   - { to: audit-log, rel: relates-to }
@@ -82,28 +82,29 @@ summary: >-
 # Architecture: AI-DE
 
 
-## Current implementation recovery — 2026-10-17
+## Current implementation recovery — 2026-12-09
 
-This section is the current-state reading aid at commit `9f13ca7a`; the dated target-design
-and historical baseline sections below retain their original intent. **Verified from composition:**
-normal shell opening connects to or launches the workspace daemon (`MainWindowViewModel.cs:252`).
-The desktop is WPF/AvalonDock; local named-pipe queries reach Core's extraction, SQLite fact store
-and projections. App also hosts ACP/session composition, ConPTY and watcher surfaces. Separate
-stdio MCP supplies identity, board and episode tools; internal Core graph gateway methods are not
-the shipped stdio tool list. Current provider execution/inference is a separate trust boundary.
+This reading aid describes `beae78d1`; the dated target-design and historical sections below
+retain their original intent. **Verified from source:** the WPF/AvalonDock desktop opens a
+workspace over a local named pipe (`MainWindowViewModel.cs:253`). The daemon owns workspace
+extraction, SQLite facts and bounded projections. The desktop separately composes the
+authoring workbench, ACP/ConPTY session paths and watcher. The stdio MCP process exposes
+coordination tools; Core's graph gateway is not that executable's tool list. A local
+desktop and local stores do not imply local model inference or identical harness permissions.
 
-Read the [recovered component map](diagrams/component.md), [sequence paths](diagrams/sequence.md),
-[class/data model](diagrams/class.md), [capability layers](diagrams/layers.md),
-[49-row build inventory](reviews/built-inventory-rev102.md) and
-[forensic assessment](reviews/forensic-review-rev102.md) before interpreting a historical phase label.
+The Workbench Loops ADRs (0039–0045) were accepted and implementation followed. The
+desktop creates a Workbench attempt host and still hosts the evidence, watcher and
+session paths. That wiring is not evidence that each operator journey or provider has
+been qualified. Use the [current forensic review](reviews/forensic-review-rev110.md) for
+the source/acceptance boundary and remaining waves, and the
+[reconstructed component](diagrams/component.md), [sequence](diagrams/sequence.md),
+[class/data](diagrams/class.md) and [layer](diagrams/layers.md) views for their individual scopes.
 
-**Verified limitations:** same-revision dirty edits can keep old graph facts even on force refresh;
-entry-point results can exceed the transport byte limit despite row clamping. Independent periodic
-freshness probing is a tested primitive without production composition. Static sequences are
-type-level call scenarios, not observed runtime traces. Crow's-foot ER/C4 product surfaces, PR/test
-assurance and a spec-first factory are remaining work, not claims promoted by their mockups.
-The 2026-10-18 evolution is defined in **§Workbench loops** below (ADR-0039–0045, accepted 2026-10-18);
-until those ADRs are accepted and their slices land, the shipped composition is the one recovered here.
+**Verified corrections:** WL-0 landed content-aware revision stamping and an entry-point
+serialized byte budget (`01527266`); the revision-102 reproductions are historical, not
+current findings. Independent periodic freshness probing is still a tested primitive
+without a production caller found. Static paths document composition, not a live provider
+run or the result of a rendered end-to-end desktop session.
 
 
 - **Status:** In review

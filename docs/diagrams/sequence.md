@@ -7,7 +7,7 @@ owner: "@timianmalloo"
 phase: "0"
 tags: [diagram, sequence, extraction, watcher, coordination]
 links:
-  - { to: forensic-review-rev102, rel: relates-to }
+  - { to: forensic-review-rev110, rel: relates-to }
   - { to: architecture, rel: documents }
   - { to: diagram-component, rel: relates-to }
   - { to: spec-agentic-watcher-substrate, rel: relates-to }
@@ -21,7 +21,7 @@ review-suggested:
 
 # Recovered sequence paths and failure boundaries
 
-Source-recovered scenarios at `9f13ca7a`. These diagrams describe production control flow,
+Source-recovered scenarios at `beae78d1`. These diagrams describe production control flow,
 not a captured runtime trace. **Verified** arrows cite the composition below; defects are drawn
 as actual missing protections, not idealized checks.
 
@@ -39,7 +39,7 @@ sequenceDiagram
  UI->>D: Bounded graph or source query
  D->>Q: Query current stored evidence
  Q-->>D: Rows, provenance and disclosures
- Note over Q,D: FR-002: entry-point row cap does not enforce serialized bytes
+ Note over Q,D: Entry points enforce a serialized budget as well as a row cap
  D-->>UI: Framed response, or explicit transport failure
 ```
 
@@ -51,12 +51,12 @@ sequenceDiagram
  participant Store as Snapshot store
  Repo->>Index: Content changed, same supplied revision
  Index->>Index: Fingerprint changed or force=true
- Index->>Refresh: Refresh scope with supplied revision
+ Index->>Refresh: Refresh scope with fingerprint-stamped revision
  Refresh->>Store: Read latest committed revision
- Store-->>Refresh: Same revision, nonempty snapshot
- Refresh-->>Index: Complete, zero assertions (reused)
- Index-->>Repo: Reports scope indexed; old symbol remains
- Note over Repo,Store: FR-001 reproduced; changed-revision control refreshes correctly
+ Store-->>Refresh: Prior snapshot has a different stamped revision
+ Refresh-->>Index: Append replacement scope facts
+ Index-->>Repo: New snapshot becomes current
+ Note over Repo,Store: WL-0 covers changed source at a fixed supplied revision
 ```
 
 ```mermaid
@@ -75,8 +75,28 @@ sequenceDiagram
  Note over Agent: External provider/tool capabilities need separate qualification
 ```
 
-Sources: `MainWindowViewModel.cs:252`, `WorkspaceCore.cs:154–160,402–498`,
-`ProjectionService.cs:704–730`, `EnvelopeStore`, App composer/conductor and `BoundaryDispatcher`.
+```mermaid
+sequenceDiagram
+ participant Operator
+ participant Workbench as Workbench notebook
+ participant Host as AttemptHost
+ participant Ledger as Workspace attempt ledger
+ participant Lane as Configured harness lane
+ Operator->>Workbench: Deliberate run of a saved revision
+ Workbench->>Host: Dispatch with captured revision and route
+ Host->>Ledger: BeginAttemptAsync before launch
+ alt Existing dispatch key
+  Ledger-->>Host: Existing receipt
+ else New attempt committed
+  Ledger-->>Host: Created receipt
+  Host->>Lane: Open/run configured route
+  Host->>Ledger: Append observed outcome
+ end
+ Host-->>Workbench: Receipt/outcome, not operator acceptance
+```
+
+Sources: `MainWindowViewModel.cs:253`, `WorkspaceCore.cs:408–498`,
+`ProjectionService.cs:704–750`, `EnvelopeStore`, `AttemptHost.cs:432` onward, and `BoundaryDispatcher`.
 Two-phase terminal dispatch and ACP streaming have different receipt semantics; no diagram claims
 one common exactly-once guarantee. Periodic independent freshness requeue is not composed today.
 The product's static sequence viewer draws type-level call-site scenarios; runtime/method-level

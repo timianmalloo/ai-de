@@ -16,6 +16,8 @@ summary: >-
   rung disabled with the gate's reason, and a line stating the mode in force and why. (C) Keep writes the suggested line
   into the draft, so a re-prepare never re-derives it. Each check red then green through the gesture, with a stubbed
   compile host. The product wiring of (A) and (B) waits on one seam request (two lines outside the owned paths).
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T30 n1 — the compile step suggests the structure by default (Ruling 180 (1)-(3))

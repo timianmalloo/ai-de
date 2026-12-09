@@ -12,6 +12,8 @@ review-by: "2026-11-18"
 summary: >-
   A forced reindex under an unchanged git revision now indexes edited files, and entry-point
   listings are bounded by serialized bytes so they fit one IPC frame. Both proven red then green.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Proof Pack: workbench-loops WL-0

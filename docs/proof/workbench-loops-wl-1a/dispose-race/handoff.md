@@ -13,6 +13,8 @@ summary: >-
   T17e: the read-back-at-disposal race was reproduced with a gate on the unit path and through WorkbenchShell.Dispose, then
   fixed in NotebookRuns (red 31b61650, green d7e0ac1b). The WL-1a residual line is effbadc1, and step 18 is unchanged.
   T17d's teardown NRE is a different race (a run's write) and stays open.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T17e hand-off

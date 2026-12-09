@@ -11,6 +11,8 @@ links:
 review-by: "2026-11-18"
 summary: >-
   Red and green evidence that a restarted notebook shows one row per recorded attempt in dispatch order, and that a host killed mid-run reopens as delivery unknown with the attempt's last seq and ts and its binding line (Ruling 163).
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T17 restored turns (node 1: checks 1 and 2)

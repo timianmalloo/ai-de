@@ -11,6 +11,8 @@ links:
 review-by: "2026-11-19"
 summary: >-
   Each focus (none) failure with the sampler rows inside its test span plus 2 s each side.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T40 F3 - events

@@ -14,6 +14,8 @@ summary: >-
   T26 node 3 is done: the Owner's copy confirmation (CHK3 and CHK9 changed, pinned by literal tests that were red
   first) and M6 settled by option (b), the checklist Invalidate removed with the refreshing path named. The next step
   is the WL-1b checklist join.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T26 hand-off after node 3

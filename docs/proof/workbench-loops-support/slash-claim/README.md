@@ -8,6 +8,8 @@ links:
   - { to: architecture, rel: implements }
 review-by: "2026-12-01"
 summary: "leader_prejoin.py gains two refusals: a session claim whose path ends in / (PD-6 false grant), and a changed path whose newest refused decision row is newer than every covering claim. Red-green on a planted branch; one residual: CLI claim refusals other than contention leave no record."
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T39 `wl-slash-claim`

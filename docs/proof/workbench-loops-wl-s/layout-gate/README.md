@@ -8,6 +8,8 @@ links:
   - { to: architecture, rel: implements }
 review-by: 2027-01-20
 summary: "T21 n9: LayoutOraclesDriveTheCommandRouteTests fails when an App test issues a layout command off the user's route, renders the adapter by hand, then reads the drawn layout. Red on 8 tests (6db0cad4), 11 after V2b tightened the oracle set (343dbe07); all 11 converted to the route, 0 exceptions, 0 product findings."
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T21 node 9 - the layout-command class gate

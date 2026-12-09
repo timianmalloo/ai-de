@@ -14,6 +14,8 @@ summary: >-
   notebook, host and store. Held on a gate, it was red: an ObjectDisposedException escaped, and 2 turn rows were written
   after disposal, on the unit path and through WorkbenchShell.Dispose over a real WorkspaceClient. The read-back now runs
   under the notebook's lifetime and ends quietly. T17d's teardown NRE is a different race (a write), and stays open.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T17e — a read-back pending at disposal ends quietly

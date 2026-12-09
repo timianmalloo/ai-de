@@ -11,6 +11,8 @@ links:
 review-by: "2026-11-19"
 summary: >-
   Tests that failed or ended NOT CHECKED in any run, with T36's in-suite column beside them.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T40 F5 - rates (N = 10 runs)

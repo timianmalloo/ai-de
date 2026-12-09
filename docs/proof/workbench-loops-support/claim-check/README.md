@@ -8,6 +8,8 @@ links:
   - { to: architecture, rel: implements }
 review-by: "2026-12-01"
 summary: "leader_prejoin.py gains --branch/--session: every path a branch changes needs a coord claim from the node's session, or coord must refuse to claim it. Red-green on a planted branch; two real joined branches refused."
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T38 `wl-claim-check`

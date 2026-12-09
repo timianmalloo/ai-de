@@ -8,6 +8,8 @@ links:
   - { to: architecture, rel: implements }
 review-by: 2027-01-19
 summary: "Ruling 171 (2) nodes 1, 1b and 2, Ruling 174 node 3, and node 4: the WebView2 float probe; floating stacks drawn, redocked, closed and activated; read back and restored floating; T20's guard removed; floating bounds stored, written at move end, recovered off-screen; the schema-1 freeze as an allow-list; two malformed zone-file shapes load with a report line; one definition of the off-screen sentence; node 5: the partial-read sentence names the left-out surfaces by title, null list elements load with a report line, and floating-window ids are unique across a restore; node 6: floatPane floats the focused tab, a saved floating id in use loads with the sentence, and a native float never takes a restored id. Node 7: a live notebook floated by the palette is in the model and on no screen (red 0097164f); the fix waits for a DockHost.cs seam. Node 8: the float guard (d82df79e), every controller layout command renders (36884736, DC-NEW-wl-t21-float-d), floating tabs are named and carry the menu (28c60d1f); (A), (B) and (C) green (c80e5fbd)."
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T21 float, nodes 1, 1b, 2 (Ruling 171 (2)), 3 (Ruling 174) and 4

@@ -13,6 +13,8 @@ links:
 review-by: "2026-11-18"
 summary: >-
   Track T18 red and green evidence (nodes 1-3; checks 1-7): the canvas toolbar's Knowledge-inclusive toggle turns the ExcludeKnowledge seam off for that canvas only, starts OFF, names itself through one const per string recorded in DESIGN.md, and passes design WL-S §8's E2E check over the real daemon projection of this repository (Ruling 149 (2); Ruling 166; Ruling 169).
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T18 `wls-knowledge-mode` — proof, nodes 1 to 3

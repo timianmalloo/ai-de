@@ -16,6 +16,8 @@ summary: >-
   The slice Proof Pack skeleton for WL-1b: one row per §WL.11 WL-1b check, each with an empty evidence cell
   for its track (T23 folds, T24 service, T25 bench, T26 checklist kind). It carries the draft human demo
   script. Nothing here is evidence yet.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Proof Pack: WL-1b — obligations, evidence and acceptance

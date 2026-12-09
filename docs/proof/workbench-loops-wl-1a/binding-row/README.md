@@ -11,6 +11,8 @@ links:
 review-by: "2026-11-18"
 summary: >-
   Red and green evidence that the turn row's provenance disclosure and its UIA HelpText show the attempt's revision, request and route (Rulings 161, 162).
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T16 binding row

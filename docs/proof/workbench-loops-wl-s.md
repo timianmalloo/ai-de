@@ -19,6 +19,8 @@ summary: >-
   knowledge mode and T20's float guard. D2 is green (node 11) and DOCK4's plural const is green (node 12). Open:
   T21's close condition 4, a live notebook floated and redocked, owed after the T11 join (Ruling 171 (2)); and two
   foreground tests on the user's attended list (Ruling 155 (3)).
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Proof Pack: WL-S - kinds, slot migration, knowledge mode, float guard

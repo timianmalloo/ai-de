@@ -11,6 +11,8 @@ links:
 review-by: "2026-11-19"
 summary: >-
   The meaning of each outcome of the T40 foreground sampler, committed before run 1. No cause is claimed.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T40 F4 - the outcomes, stated before the data

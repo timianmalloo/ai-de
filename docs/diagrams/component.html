@@ -22,8 +22,8 @@ th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vert
 th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
 .source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
 @media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
-</style></head><body><main><div class="source">Rendered from component.md</div><h1>Recovered component and container map — 2026-10-17</h1>
-<p>Current composition at <code>9f13ca7a</code>, replacing the prior diagram&#x27;s stale claim that the shell defaults to in-process Core. Diagram scope is deployable/container and major component boundaries, not an exhaustive call graph. All solid edges below are <strong>Verified source composition</strong>; provider network behavior is a boundary whose live policy remains separately qualified.</p>
+</style></head><body><main><div class="source">Rendered from component.md</div><h1>Recovered context, container and component map — 2026-12-09</h1>
+<p>Current composition at <code>beae78d1</code>. The operator, repository, and external model/provider are system-context actors. App, Daemon and stdio MCP are process containers; the remaining boxes are components or stores, not independent deployables. Solid edges are <strong>Verified in source</strong>; provider execution/egress is a boundary, not a live observation.</p>
 <pre><code class="language-mermaid">flowchart TB
  Operator[Local operator] --&gt; App[AiDe.App — WPF / AvalonDock]
  App --&gt; Client[Local pipe client and shell view models]
@@ -36,12 +36,19 @@ th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); 
  Query --&gt; Client
  App --&gt; Session[Conversation / composer / compile / run]
  Session --&gt; Envelope[Append-only compilation envelopes]
+ App --&gt; Workbench[Notebook / checklist / readiness]
+ Workbench --&gt; Client
+ Workbench --&gt; Attempt[Attempt host / launch and receipt]
+ Attempt --&gt; Client
+ Attempt --&gt; Harness
+ Daemon --&gt; Records[(Workspace-side Workbench records)]
  Session --&gt; Harness[ACP / ConPTY harness process]
  Harness --&gt; Provider[Optional inference / remote services]
  App --&gt; Watcher[Watcher / board / episode scoring]
  Watcher --&gt; WatchDb[(watcher.db and contract records)]
  Harness --&gt; Stdio[AiDe.Mcp — stdio coordination tools]
- Stdio --&gt; WatchDb
+ Stdio --&gt; Contracts[(Local contract records)]
+ Contracts --&gt; Watcher
  Client --&gt; Views[Graph / tree / evidence / static UML / source]</code></pre>
-<table><thead><tr><th>Claim</th><th>Confidence and observed source</th></tr></thead><tbody><tr><td>Shell&#x27;s normal daemon path</td><td>Verified — <code>MainWindowViewModel.cs:252</code>, <code>ShellBootstrap.ConnectOrLaunchAsync</code></td></tr><tr><td>One workspace authority/store</td><td>Verified — <code>AiDe.Daemon/Program.cs</code>, <code>WorkspaceCore.Open</code>, <code>WorkspaceStore</code></td></tr><tr><td>Extractor set</td><td>Verified — <code>WorkspaceExtractors.Default</code>: C#, Python, TypeScript, Bicep, EF, SQL, knowledge plus fixture fallback</td></tr><tr><td>Native/hosted surface composition</td><td>Verified — <code>SurfaceContentFactory.Kinds</code> and <code>WorkbenchShell</code> selection/query wiring</td></tr><tr><td>ACP/compile/ConPTY and watcher are distinct paths</td><td>Verified — App conductor/session roots and <code>WatcherHost</code></td></tr><tr><td>Stdio graph gateway availability</td><td>Verified distinction — <code>AiDe.Mcp/Tools.Schema</code> exposes identity/board/episode, not Core graph tools</td></tr><tr><td>Provider runtime safety and fidelity</td><td>Flagged for version-bound live qualification; local desktop does not mean local inference</td></tr></tbody></table>
-<p>Freshness and byte-bound defects are in FR-001/002. A graph whose source revision is stale is not promoted to current truth by this diagram. Full user-visible factory/PR/test/risk workflows remain proposed; see the build inventory rather than extrapolating from a registered control.</p></main></body></html>
+<table><thead><tr><th>Claim</th><th>Confidence and observed source</th></tr></thead><tbody><tr><td>Shell&#x27;s normal daemon path</td><td>Verified — <code>MainWindowViewModel.cs:252</code>, <code>ShellBootstrap.ConnectOrLaunchAsync</code></td></tr><tr><td>One workspace authority/store</td><td>Verified — <code>AiDe.Daemon/Program.cs</code>, <code>WorkspaceCore.Open</code>, <code>WorkspaceStore</code></td></tr><tr><td>Extractor set</td><td>Verified — <code>WorkspaceExtractors.Default</code>: C#, Python, TypeScript, Bicep, EF, SQL, knowledge plus fixture fallback</td></tr><tr><td>Native/hosted surface composition</td><td>Verified — <code>SurfaceContentFactory.Kinds</code> and <code>WorkbenchShell</code> selection/query wiring</td></tr><tr><td>ACP/compile/ConPTY and watcher are distinct paths</td><td>Verified — App conductor/session roots and <code>WatcherHost</code></td></tr><tr><td>Authoring and attempt routing</td><td>Verified — <code>WorkbenchShell.cs:3680,3731–3735</code>, <code>AttemptHost</code> and <code>NotebookService</code>; actual acceptance is a separate gate</td></tr><tr><td>Stdio graph gateway availability</td><td>Verified distinction — <code>AiDe.Mcp/Tools.Schema</code> exposes identity/board/episode, not Core graph tools</td></tr><tr><td>Provider runtime safety and fidelity</td><td>Flagged for version-bound live qualification; local desktop does not mean local inference</td></tr></tbody></table>
+<p>WL-0 addresses the recorded FR-001/002 failure cases. This does not make freshness monitoring unnecessary. See the current review for what is implemented, held, or unqualified.</p></main></body></html>

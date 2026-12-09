@@ -12,6 +12,8 @@ review-by: "2026-11-19"
 summary: >-
   The class gate now reads keyboard-focus and live-region oracles. On today's tree it named one test, ConsoleSplit
   CollapsingTheLeft. That test now closes by the route. Docs-and-test only; no src change. No cause is claimed for focus (none).
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T41 `wl-focus-oracle-route`

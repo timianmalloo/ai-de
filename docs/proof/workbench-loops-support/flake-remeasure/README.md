@@ -12,6 +12,8 @@ review-by: "2026-11-19"
 summary: >-
   Ten full Core+App runs on 44d2689b with the left button reading 0x0000, then nine tests alone x10.
   Core never failed. App failed 2 or 3 tests per run. The restored-row fold now passes. No cause is claimed.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T36 - the known-failure list with the left button released

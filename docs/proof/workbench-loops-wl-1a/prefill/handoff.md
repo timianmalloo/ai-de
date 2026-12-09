@@ -15,6 +15,8 @@ summary: >-
   model-call site (ComposerSendGate.cs:148) with a mutation red; the announcement keeps its true name; a sweep of 68
   lexical src bans finds none now live and one stale wording. Next: T30's second join. Earlier nodes' hand-offs are
   kept below.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Hand-off — T30 node 6 (the Owner's join hold: R21)

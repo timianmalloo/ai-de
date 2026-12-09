@@ -23,6 +23,7 @@ th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); 
 .source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
 @media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
 </style></head><body><main><div class="source">Rendered from forensic-review-rev102.md</div><h1>Whole-solution forensic review</h1>
+<p>Historical review of <code>9f13ca7a</code>. See <a href="forensic-review-rev110.md">revision 110</a> for current dispositions, including the landed repairs to FR-001 and FR-002.</p>
 <h2>Verdict and baseline</h2>
 <p><strong>Readiness verdict: BLOCK on trusting the workbench as sole current-change assurance.</strong> Two focused probes reproduced graph freshness and response-bound defects. A successful build and 57 selected tests are useful baseline evidence, not full product/native/security/release readiness. No P0 exploit, active data loss or safety incident was demonstrated. No production remediation was performed; the backlog is proposed for human triage. The separately requested research/proposal continues without treating triage as permission to implement.</p>
 <p>Reviewed commit: <code>9f13ca7a13c16eb1a7b4e3bd4027c20c640b6545</code>, branch <code>main</code>, dirty worktree. Existing site and generated-document changes were captured before this work; regenerated derived documentation is a new authorized output. Source/dependency/schema/runtime/CI bytes are not changed.</p>

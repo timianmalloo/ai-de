@@ -7,7 +7,7 @@ owner: "@timianmalloo"
 phase: "0"
 tags: [diagram, layers, loa, tiers, architecture]
 links:
-  - { to: forensic-review-rev102, rel: relates-to }
+  - { to: forensic-review-rev110, rel: relates-to }
   - { to: architecture, rel: documents }
   - { to: diagram-component, rel: relates-to }
 review-by: 2027-09-02
@@ -21,7 +21,8 @@ review-suggested:
 # Recovered capability layers and authority
 
 The diagram separates observed deterministic mechanics from optional model work. **Verified source
-composition** at `9f13ca7a`; future factory analysis is a proposal, not a currently shipped tier.
+composition** at `beae78d1`; broad PR/test/risk assessment is not implied by the landed
+Workbench records and attempt path.
 
 ```mermaid
 flowchart TB
@@ -37,10 +38,11 @@ flowchart TB
 
 | Layer | Current authority / limitation |
 |---|---|
-| Local fact authority | Parsed assertions, provenance, scope generations and source identity; FR-001 freshness defect remains |
-| Projections / views | Deterministic derived selection with explicit omissions; FR-002 byte enforcement gap remains |
+| Local fact authority | Parsed assertions, provenance, scope generations and content-aware revision identity; independent freshness detection remains uncomposed |
+| Projections / views | Deterministic derived selection with explicit omissions and an entry-point byte budget; this is not proof of every view's acceptance |
 | Agent execution | Operator-selected provider/tool lane; bounded permissions must be qualified for actual offered capabilities |
 | Compilation | Deterministic precompile plus optional gated agent call; envelopes retain provenance/history |
+| Workbench records | Deterministic journal and folds separate drafts, attempts and outcomes; printed claims are not human decisions |
 | Watcher / proof | Observation, pointers and scoring of bounded signals; not automatic semantic correctness |
 | Proposed factory assurance | Agent claims remain assessments; policy and human decisions are separate retained records |
 

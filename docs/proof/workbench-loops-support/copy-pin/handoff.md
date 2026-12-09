@@ -12,6 +12,8 @@ links:
 review-by: "2026-11-19"
 summary: >-
   T32 is complete in one node: P1 test, mutation red, P2 comment, suites and ratchet. Nothing is half done.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Hand-off: T32
