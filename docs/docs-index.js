@@ -12307,6 +12307,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "c444da9eae7373a3a41ed6dba9e15fb3047499e0ea878d4efc64902938f933ee"
     },
     {
+      "id": "mockup-repository-startup",
+      "path": "docs/mockups/repository-startup.md",
+      "title": "Repository startup review mockup",
+      "type": "doc",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "workbench",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "An offline, synthetic model of the conversation-first opening, background index states, retained free-form draft and the one-action pivot to Understand.",
+      "tags": [
+        "mockup",
+        "startup",
+        "native"
+      ],
+      "links": [
+        {
+          "to": "spec-repository-startup",
+          "rel": "refines"
+        },
+        {
+          "to": "review-ui-repository-startup",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "9bb740e618068f86029106dbf8f43f43d066b7a9a030324e35f9c058239e6d71"
+    },
+    {
       "id": "mockup-session-conversation",
       "path": "docs/mockups/session-conversation.md",
       "title": "Session conversation — n turns, one editor, the conversation as prose · reasoning · tool call+result · outcome; the Console one row per message (Addendum C/D elevate mockup, Rulings 80–83/87)",
@@ -14267,6 +14296,39 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "24d9164538e3176c623194f377abb8f8b3a3d5c5c4a9397ef41c1da2c3de6ddf"
+    },
+    {
+      "id": "review-ui-repository-startup",
+      "path": "docs/reviews/ui-repository-startup.md",
+      "title": "Repository startup: put the conversation first",
+      "type": "doc",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "workbench",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Reviews the first window after opening a repository. The conversation is the primary experience; files provide immediate orientation, and indexing prepares an optional pivot into Understand.",
+      "tags": [
+        "ui",
+        "startup",
+        "harnesses"
+      ],
+      "links": [
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        },
+        {
+          "to": "review-ui-explore-graph-and-tree",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-repository-startup",
+          "rel": "documents"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "070148d70170119846709f853267f407d4deed3ff842ce22e290a77dba590a95"
     },
     {
       "id": "review-ui-status-strip",
@@ -19296,6 +19358,35 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "4ca22685db704bea072312d2a683d8e771a5c5ce2757822e8527e25b9087ab78"
+    },
+    {
+      "id": "coordination-repository-startup",
+      "path": "docs/coordination/repository-startup.md",
+      "title": "Coordination plan - repository startup",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Delivers the conversation-first front door through one serial implementation track and an independent composition and native qualification gate.",
+      "tags": [
+        "coordination",
+        "worktrees",
+        "startup"
+      ],
+      "links": [
+        {
+          "to": "spec-repository-startup",
+          "rel": "implements"
+        },
+        {
+          "to": "review-ui-repository-startup",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "9cb5b7083e39e192d36237c75c4009d26f70a946848c7a77fa9b6671abbf1ae3"
     },
     {
       "id": "coordination-workbench-loops",
@@ -25703,6 +25794,46 @@ window.DOCS_INDEX = {
       "sourceSha256": "564f192317520d2e6c87be60d6fd1e72117189e2f5d7baacb17b8f8dea593a24"
     },
     {
+      "id": "spec-repository-startup",
+      "path": "docs/specs/repository-startup.md",
+      "title": "Repository startup: files now, conversation first",
+      "type": "spec",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "workbench",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Specifies the first-run and return flows for immediately browsing files and writing a free-form prompt while indexing prepares Understand and qualified native routes become available.",
+      "tags": [
+        "startup",
+        "workbench",
+        "native-harness",
+        "indexing"
+      ],
+      "links": [
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-addendum-d-compile-step",
+          "rel": "relates-to"
+        },
+        {
+          "to": "review-ui-repository-startup",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "Part B — UX",
+          "mermaid": "flowchart TD\n    A[Open repository] --> B{Accessible checkout?}\n    B -- No --> C[Explain and choose another repository]\n    B -- Yes --> D[Files and focused free-form conversation]\n    D --> E[Queue safe incremental indexing]\n    D --> F[Resolve existing native route without blocking draft]\n    E --> G{Index result}\n    G -- Ready or reused --> H[Grouped map available in Understand]\n    G -- Partial --> P[Label coverage and offer retry]\n    G -- Failed --> I[Explain failure and show matching stale snapshot]\n    G -- Canceled --> Q[Show canceled; offer retry]\n    G -- Unsupported or browse-only --> U[Explain boundary; keep Files usable]\n    P --> R{Retry?}\n    I --> R\n    Q --> R\n    R -- Yes --> E\n    R -- No --> D\n    U --> D\n    F --> J{Qualified native route?}\n    J -- Yes --> K[Show route; prepare and send only on request]\n    J -- No or ambiguous --> L[Draft remains; offer choose, recheck or native sign-in]\n    L --> S{Route recovery}\n    S -- Cancel or still not ready --> D\n    S -- Qualified --> K\n    D --> M[Understand pivot]\n    M --> H\n    M --> G\n    H --> D"
+        }
+      ],
+      "sourceSha256": "679be043420e0b47102901c8f01b414953c3b14433a5909886dabd7522cea9da"
+    },
+    {
       "id": "spec-terminal-sessions",
       "path": "docs/specs/terminal-sessions.md",
       "title": "Multiple terminal sessions — lifecycle, rename, tab colour & colour schemes (spec)",
@@ -26833,5 +26964,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "090a79e1f19e77ef8b2cfe7f924fb2fff25a505ffdc95c66a4ca733913195677"
+  "graphSha256": "8b43b31e6974162b9b455b50e69c5795fccd3a40e14dc2a178a35ccc87d8ae32"
 };

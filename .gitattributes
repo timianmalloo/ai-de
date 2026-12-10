@@ -61,3 +61,4 @@ docs/lessons/defect-classes.md merge=union
 # route verify-no-machine-paths.py names for exactly this case.
 .agents/requests.jsonl machine-path-ok
 .agents/sessions/copilot-main-watch.md machine-path-ok
+docs/specs/workbench-loops-ux.html merge=coord-regen

@@ -1,0 +1,96 @@
+---
+id: coordination-repository-startup
+title: "Coordination plan - repository startup"
+type: plan
+status: proposed
+owner: "@timianmalloo"
+tags: [coordination, worktrees, startup]
+links:
+  - { to: spec-repository-startup, rel: implements }
+  - { to: review-ui-repository-startup, rel: relates-to }
+review-by: "2027-03-10"
+summary: >-
+  Delivers the conversation-first front door through one serial implementation track and an
+  independent composition and native qualification gate.
+---
+
+# Coordination plan - repository startup
+
+## Layer state
+
+| check | result | meaning |
+|---|---|---|
+| Artifact registry | Existing `.agents/artifacts.yml` retained; `classify init` refused overwrite | Use the curated classes; do not force regeneration of the registry. |
+| Installer | Installed once in primary; read back the hook and both local merge-driver config entries | Linked trees inherit config. The missing `workbench-loops-ux.html` attribute was added in primary; each track must still verify attributes and run `coord doctor` from its own tree before dispatch. |
+| Dispatch preflight | **Blocked:** primary `coord doctor` exited 1 after install; startup tree also exited 1 | `COORD-DRIVER-NOT-EFFECTIVE` names `union` on 543 paths even though the two `coord-*` registrations read back. The doctor also reports two regeneration obligations. Do not assume effective or override the gate. |
+| Worktree inventory | `coord session list` scanned 289 files and reported zero active sessions | Snapshot, not a lease or permission; refresh before writing or joining. |
+| Native hook / doorbell | Not qualified for this harness build | Never substitute a historical hook result for current enforcement. Use explicit receipts and the commit floor; do not launch a workflow that needs stronger enforcement. |
+| Leader | No `refs/coord/leader` observed at planning | S2 candidate. Re-read with `coord leader who` before joining, and stop if leadership is not checked. |
+
+## Artifact classes
+
+| path / pattern | class | mechanism | coordination needed |
+|---|---|---|---|
+| Owned production and test paths in the track below | authored | Existing Core / Design boundary, `session-contracts.md` §2; scope additions go through the Owner | One editor per path; claim shared files only for the edit. |
+| `docs/specs/repository-startup.md`, `docs/reviews/ui-repository-startup.md`, `docs/mockups/repository-startup.md`, this plan and the implementation proof | authored | Canonical artifacts. The offline HTML views were supplied outside the repo; adding them under `docs` failed the Docs Explorer's 100-surface gate. | Coordinator owns this handoff; track owns its new proof, not this plan. |
+| `docs/docs-index.js`, `docs/audit/audit-data.js` and other classified generated views | derived | `tools/regenerate-derived.py`; read back after audit and after join | No edit coordination; regenerate after merge. |
+| `docs/audit/*.jsonl` | register | Append and union under `coord-register` | No file claim; preserve both contributions and check IDs before join. |
+| `.agents/requests.jsonl`, `docs/notes/rulings.md` | authored to the merge layer; append-only by contract | No merge attribute or registry entry covers these paths. Do not assume automatic union. | Owner and Coordinator keep appends serial if either changes; validate ruling citations before joining. |
+
+## Tracks
+
+| track | owns (authored) | depends on | tier | fan-out cap | budget | exit evidence | harness |
+|---|---|---|---|---|---|---|---|
+| T1 Conversation-first repository entry | `src/AiDe.App/MainWindow.xaml.cs`, `src/AiDe.App/ViewModels/**`, `src/AiDe.App/Workbench/Sessions/**`, `src/AiDe.App/Workbench/Composer/**`, and startup-related code within `src/AiDe.Core/Extraction/**`, `src/AiDe.Core/Ipc/**`, `src/AiDe.Daemon/**`; corresponding existing `tests/AiDe.App.Tests/**` and `tests/AiDe.Core.Tests/**`, one new proof under `docs/proof/`. Claim only exact touched files. Respect existing Core/Design assignments; any additional shell, ownership-register or adapter edit requires a seam ruling. | Gate: spec oracles accepted, written trust and route design validated independently, qualified delegation and clean `coord doctor` in track tree | T2 | 0 | 45 calls / 160k tokens / 90 min; 400k context handoff ceiling; no automatic retry or scope increase | Red-first RE-01–06 proof through composed startup, then green with the same oracles; loopback/offline trust and route faults; measured native usability and baseline comparison attached separately | Copilot native task receipt observed-only for read-only reviewers; write containment not qualified. Isolated serial work or a brief until qualification is read back. |
+
+**Owner and deadline.** The Owner seat must be named in `coord session start` before dispatch. Send decision requests to that recorded seat and cite its ruling in `docs/notes/rulings.md`; the track cannot rule on its own request. Deadline is dispatch + 90 min; at deadline return the last verified branch and specific blocker without joining. For a seam, a 15-minute deadline triggers the fallback: preserve the existing manual route and report the unresolved dependency; do not invent a capability or bypass a veto. Termination: all RE-01–06 release predicates have inspected evidence, or a recorded blocker plus recoverable state ends the track. Build and test headlessly in the track or on an authorized hosted runner; attended Windows checks are separate and must not take over the user's desktop.
+
+## Serial spine
+
+| item | why it cannot be parallel | who owns it |
+|---|---|---|
+| 1. Checkout admission and attachment | Files, index and draft all depend on a single resolved identity; trust revocation fences publication | Core, through the T1 contract |
+| 2. Draft mount versus run binding | Editor initialization, restore, perspective focus and stale route all share the composer lifecycle | T1 across existing Core/Design contract; no simultaneous edit |
+| 3. Index presentation and Understand | File list, index coverage and pivot must agree with the same resolved checkout and draft identity | T1 after the attachment and composer seams |
+| 4. Proof, then join | Trust, focus, binding and switching can pass separately and fail together; integrated proof depends on the same composed behavior | Independent reviewer plus Coordinator join |
+
+The changed surface is existing repository/session identity → current admission and draft → index and route commands → existing local and daemon index result plus route policy → application startup state → Files/Work/Understand → map and dispatch. No new durable schema or wire shape is authorized. T1 must compare in-process and daemon behavior if it changes the index command. Existing compose, preview and ledger readers keep their source of truth.
+
+## Seams
+
+| from -> to | the request | resolved by |
+|---|---|---|
+| App composition -> Core and daemon | Identify and demonstrate the host-side, parse-only index invocation in both composition modes. Provide one identity fence for duplicate opens, revocation and late completions. | Track design reviewed by Security and Test Architect before enabling automatic index |
+| Composer -> native route policy | Separate editable draft readiness from dispatch readiness. Use passive evidence on open and fence exact adapter/profile/account/billing/permissions at send. No implicit native launch or fallback. | Track design reviewed by Security; provider qualification recorded per version |
+| Work -> Understand | Expose matching ready/partial/stale coverage, name the index scope, and restore the exact prompt selection; do not claim unrelated Sequence availability. | Track composed A/B test and attended native check |
+
+## Struck tracks
+
+| track | why it was not worth its multiplier |
+|---|---|
+| Three independent Files, Composer and Understand workers | They would share attachment identity, window composition and focus state. Their decisions shape one another. Multiple isolated workers cannot disprove the composed A/B failure. |
+| One worker for each provider | No common verified native qualification and no authority to ship a new credential or billing path. Preserve unsupported states rather than multiplying broad probes. |
+
+The pack's reported 15× workflow fan-out cost is evidence about the pattern, not a measured price for this plan. In units of serial dependency stages, `T1 = T∞ = 4`; product fan-out saves zero stages. Separate reviewers buy independence, not a second implementation.
+
+## Order of operations
+
+| # | action | cost | why now |
+|---|---|---|---|
+| 1 | Land review, spec, and plan; settle trust and route design gates | One coordinator pass and independent reviews | Fixes the dispatchable contract and records the current layer state. |
+| 2 | Recheck ownership, `coord doctor`, and harness containment in an isolated track tree. If a gate refuses, retain the brief and stop. | One bounded preflight | A working per-clone driver alone does not prove an effective tool or safe publication. |
+| 3 | Run composed fault oracles red first. Build in order: admissible attach/Files, draft, index and route statuses, Understand. Keep explicit Index and advanced session setup. | One T2 track | Each stage consumes the preceding stage's identity or lifecycle. |
+| 4 | Read the runtime proof and qualification. Verify ruling citations, run `coord leader who`, then use the conductor join with the integrated gate set. | One independent evidence review and one join | No source-only or simulated evidence is treated as product proof. |
+
+## Pre-dispatch findings
+
+- `MainWindow.OpenWorkspaceAtAsync` awaits `MainWindowViewModel.OpenAsync` before attaching anything. `OpenAsync` obtains the named-pipe client through `ShellBootstrap.ConnectOrLaunchAsync` and then awaits the initial evidence refresh. Moving only `IndexSolutionAsync` off the UI thread cannot prove RE-01's independent Files and draft.
+- On the active daemon path both manual Index commands call the same `IWorkspaceCommands` interface, with no cancellation from the shell. The in-process convenience constructor wires refresh but no whole-index callback; `LocalWorkspaceCommands` then yields an empty summary. Reusing that constructor is not evidence of equivalent indexing. First qualify the daemon path; expose explicit unavailability where a mode has no whole-index writer.
+- `CSharpProjectReader` documents and implements a project-as-data path, not MSBuild evaluation. That fact alone does not establish checkout trust, Windows link containment across all path inputs, or revocation at publication. `MainWindowViewModel.OpenAsync` checks existence, computes the workspace ID and connects or launches; this composition does not carry the RE-02 trust decision. Design and review that specific boundary before enabling automatic index.
+- Spec reviewers accepted the security and interaction requirements and the falsifiability of the composed tests. No product write, dispatch or join has been observed. The mockup is a distinct proof surface.
+
+| Status | Result |
+|---|---|
+| Completed | One-track handoff, bounded release oracles, and dispatch preflight. |
+| Remaining | No product track dispatched: `coord doctor` refused. Checkout trust/routing design and native qualification are still open. |
+| Best next action | Establish why `coord doctor` reports `union` as ineffective, inspect the two outstanding regeneration obligations, then re-run preflight before dispatching. |
