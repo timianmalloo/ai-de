@@ -109,8 +109,51 @@ or join. The startup branch carries the diagnostic repair, not the conversation-
 The concrete trust and native route design, write containment, and composed/attended evidence
 remain open; the earlier mockup and spec reviews do not clear them.
 
+## Clean integration and release gates (2026-12-10)
+
+The local Daydream index begins with the UTF-8 byte-order mark `EF BB BF`. It is written with
+`Encoding.UTF8` by `DaydreamRepositoryRecord.EnsureIndex`. In a temporary copy, Docs Explorer
+reported `no frontmatter` with those three bytes. Without them it parsed the same artifact
+and reported `index-daydream-record` as an orphan: its `links` list is empty. This rules out
+bad frontmatter fields as the reason for the first failure and shows that stripping the mark
+alone is not a repair. The Daydream design calls for a graph artifact, so excluding the entire
+directory from the graph would change the intended behavior. The active checkout's Daydream
+index and local observation records were not modified or copied into the integration history.
+
+An independent integration clone at `568985da`, with remote main at `beae78d1`, contained no
+local Daydream data. Docs Explorer validated 668 artifacts with zero defects. `coord regen`
+regenerated both tracked obligations; the ordered repository regeneration verified their
+outputs and the marker was absent afterward. The clone's `coord doctor` exited zero. The
+primary checkout's marker was not cleared from a linked worktree. This clears the Git/registry
+preflight for the integration clone, not the application release gates. The clone's .NET
+11.0.101 Release build completed with zero warnings and errors, without launching the app.
+The repository's CI ruling-citation check (`tools/verify-ruling-citations.py`) also passed:
+168 of 177 cited rulings resolve to notes, with nine frozen legacy exceptions. The vendored
+pack check instead expects a single canonical ledger that is not tracked here. Its refusal is
+not the result of the repository's CI check. Neither check supplies a new Owner ruling.
+
+| Gate | Independent readback | What must change before release |
+|---|---|---|
+| Automatic indexing (RE-02) | **Blocked.** The picker grants access to the selected folder, not trust to run analysis; the parse-only reader has distinct source, project and assets inputs. | Define a host-owned grant and check it before every privileged phase, including publication. Demonstrate denial, revocation, project-input containment and zero implicit execution through startup. Do not equate opening a folder with granting trust. |
+| Native binding and Send (RE-03/05) | **Blocked.** A generic engine fingerprint can identify the attempt's label; it is not evidence that the actual route is ready or unchanged. | Use positively verified exact native routes, recheck at explicit Send, and observe the sanitized environment at the launch boundary. A stale selection must never silently fall back. |
+| Native Windows evidence (RE-01/04/06) | **Blocked.** Existing attended verification reads an older operator record. Windows CI provides build and automated tests, not isolated attended startup evidence; only the active desktop was available here. | Prove the composed product cases headlessly first, then obtain independent attended focus, Narrator, 200% scaling, high-contrast and cold-start timing evidence. Do not reuse the app mockup or take over the active desktop. |
+| Remote baseline | **Red.** Run `48402509084` on `beae78d1` failed `core-tests` and `gates`; the Windows `build` job passed. | Diagnose the inherited failures separately. A clean local build cannot clear these recorded hosted failures or any startup acceptance gate. |
+
+**Serial handoff, not release authorization.** The Owner review recommends a private editor-only
+slice before integrating automatic indexing and native routing. Limit authored code to
+`src/AiDe.App/Workbench/Sessions/SessionComposerBinder.cs` and
+`src/AiDe.App/Workbench/Composer/ComposerSurface.cs`, with coverage in
+`tests/AiDe.App.Tests/Composer/TheRunBindingComesFromTheProviderFileTests.cs` and one scoped proof.
+The surface list is existing session identity and settings → existing editor draft → WebView
+initialization and field-change routing. Keep the existing route, attachment, and send checks
+independent and unchanged. Prove the actual editor initialization with unavailable route and retained
+text, and show that this does not enable attachment, indexing, native launch or Send. If additional
+paths become necessary or the route guards must change, stop for a seam ruling. Current Copilot
+write containment was not qualified; no implementation was dispatched. This staging does not
+supersede the whole-track design gate or authorize a partial release.
+
 | Status | Result |
 |---|---|
-| Completed | One-track handoff, bounded release oracles, and a red-first repair of the merge-driver check. |
-| Remaining | Primary regeneration is not verified. No product track has been dispatched. |
-| Best next action | Resolve the primary Docs Explorer validation failure without losing the local Daydream file, then regenerate and read dispatch preflight back before assigning the startup track. |
+| Completed | The independent integration clone regenerated both owed artifacts and passed dispatch infrastructure preflight. |
+| Remaining | Product design vetoes, native evidence, write qualification, and inherited hosted failures prevent merge and push. |
+| Best next action | Qualify the isolated editor-only slice, then stage it without enabling new automatic actions or weakening the release gates. |

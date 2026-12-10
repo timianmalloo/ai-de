@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-10T14:07:33Z",
+  "generated": "2026-12-10T16:43:05Z",
   "audit": [
     {
       "actor": null,
@@ -28614,6 +28614,34 @@ window.AUDIT_DATA = {
         "short": "f26859200",
         "branch": "feature/startup-first",
         "pushed": null
+      }
+    },
+    {
+      "id": "al-01M9GD9Q7F2V2YH088ZDS7QTEE",
+      "shortname": "startup-verified-integration-preflight",
+      "datetime": "2026-12-10T16:41:32Z",
+      "session": "67c33b03-f882-472d-9cf9-77acbbdb3ffc",
+      "prompt": "actually keep going till all gates are verified passing and you can merge and push clean to remote",
+      "summary": "Cleared regeneration and coordination preflight in an independent clone; .NET 11 Release build clean. Independent Security and Test Architect retained product vetoes; hosted baseline failed. Retained a private editor-only handoff. No product dispatch, merge or push.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/repository-startup.md"
+      ],
+      "tags": [],
+      "outcome": "blocked",
+      "compiled": false,
+      "goal": "Advance the repository startup plan through verified gates to merge and push without touching local Daydream records or taking the desktop.",
+      "done_when": "Remote readback confirms all verified startup changes are integrated, or a required release gate is demonstrated and recorded without a partial push.",
+      "tier": "T2",
+      "fan_out": 3,
+      "git": {
+        "sha": "568985da169fa7af07803b4d5c9bed3ffabbea21",
+        "short": "568985da1",
+        "branch": "feature/startup-first",
+        "pushed": true
       }
     }
   ],

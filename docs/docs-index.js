@@ -19386,7 +19386,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "0774d35a5ebb8e49292539984cf00f00a94b1d9f8edd486f0f09261acbc2de0c"
+      "sourceSha256": "73cc0c8c8e1169fdc2c3d2d5cb7f759e0e0b35e4ce29bfa3ec74d10c04fe103a"
     },
     {
       "id": "coordination-workbench-loops",
@@ -26964,5 +26964,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "9c80f3e5ed318de6c3d24d7613e0ee1a0c3fc1bfbdf808034e60e1a12f14f613"
+  "graphSha256": "3b09c9718150680bbb4941aeb9ea3b4d02f4a6fb70f74f5f620fe8a839a14ad8"
 };
