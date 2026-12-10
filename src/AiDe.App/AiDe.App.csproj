@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
@@ -48,7 +48,7 @@
 
   <Target Name="CopyDaemonBesideShell" AfterTargets="Build">
     <ItemGroup>
-      <DaemonPayload Include="$(MSBuildThisFileDirectory)..\AiDe.Daemon\bin\$(Configuration)\net10.0-windows\**\*" />
+      <DaemonPayload Include="$(MSBuildThisFileDirectory)..\AiDe.Daemon\bin\$(Configuration)\$(TargetFramework)\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(DaemonPayload)" DestinationFolder="$(OutDir)daemon\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
@@ -74,21 +74,21 @@
 
   <Target Name="CopyMcpBesideShell" AfterTargets="Build">
     <ItemGroup>
-      <McpPayload Include="$(MSBuildThisFileDirectory)..\AiDe.Mcp\bin\$(Configuration)\net10.0\**\*" />
+      <McpPayload Include="$(MSBuildThisFileDirectory)..\AiDe.Mcp\bin\$(Configuration)\net11.0\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(McpPayload)" DestinationFolder="$(OutDir)mcp\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
 
   <Target Name="CopyMcpBesidePublishedShell" AfterTargets="Publish">
     <ItemGroup>
-      <PublishedMcpPayload Include="$(MSBuildThisFileDirectory)..\AiDe.Mcp\bin\$(Configuration)\net10.0\**\*" />
+      <PublishedMcpPayload Include="$(MSBuildThisFileDirectory)..\AiDe.Mcp\bin\$(Configuration)\net11.0\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(PublishedMcpPayload)" DestinationFolder="$(PublishDir)mcp\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
 
   <Target Name="CopyDaemonBesidePublishedShell" AfterTargets="Publish">
     <ItemGroup>
-      <PublishedDaemonPayload Include="$(MSBuildThisFileDirectory)..\AiDe.Daemon\bin\$(Configuration)\net10.0-windows\**\*" />
+      <PublishedDaemonPayload Include="$(MSBuildThisFileDirectory)..\AiDe.Daemon\bin\$(Configuration)\$(TargetFramework)\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(PublishedDaemonPayload)" DestinationFolder="$(PublishDir)daemon\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>

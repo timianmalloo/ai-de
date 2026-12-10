@@ -36,7 +36,7 @@ public sealed class TheAttemptHostBindingTests : IDisposable
 
     private string LockFile => Path.Combine(_fixture.Root, ".aide", "attempt-host.lock");
 
-    private AttemptScope Scope => new("ws-t8", _fixture.Store.CoreEpoch, SessionGeneration: 1);
+    private AttemptScope CreateScope() => new("ws-t8", _fixture.Store.CoreEpoch, SessionGeneration: 1);
 
     [Fact]
     public void ASentTurn_IsAnAttemptOfItsRevision_AndARestartReadsTheAttemptAndItsEventsBack()
@@ -56,7 +56,7 @@ public sealed class TheAttemptHostBindingTests : IDisposable
                 using (host)
                 {
                     using var model = _fixture.NewModel();
-                    model.Runs.BindHost(host, Scope);
+                    model.Runs.BindHost(host, CreateScope());
                     var document = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                     window.Content = document;
                     _fixture.ConfigureStub(document);
@@ -88,7 +88,7 @@ public sealed class TheAttemptHostBindingTests : IDisposable
                 using var restarted = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                 using var reopened = _fixture.NewModel();
                 var opened = new TaskCompletionSource<IAttemptHost>(TaskCreationOptions.RunContinuationsAsynchronously);
-                reopened.Runs.BindHostWhenOpen(() => opened.Task, Scope);
+                reopened.Runs.BindHostWhenOpen(() => opened.Task, CreateScope());
                 using var surface = new SessionDocumentSurface(reopened, null, new RecordingAnnouncer());
                 window.Content = surface;
                 opened.SetResult(restarted);
@@ -134,7 +134,7 @@ public sealed class TheAttemptHostBindingTests : IDisposable
                 using var host = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None,
                     new AttemptHostOptions(_fixture.Root) { StopDeadline = TimeSpan.FromSeconds(1) });
                 using var model = _fixture.NewModel();
-                model.Runs.BindHost(host, Scope);
+                model.Runs.BindHost(host, CreateScope());
                 using var document = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = document;
                 _fixture.ConfigureStub(document);
@@ -179,7 +179,7 @@ public sealed class TheAttemptHostBindingTests : IDisposable
                 Directory.CreateDirectory(SessionPaths.SessionDirectory(_fixture.Root, NotebookFixture.SessionId));
                 using var host = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                 using var model = _fixture.NewModel();
-                model.Runs.BindHost(host, Scope);
+                model.Runs.BindHost(host, CreateScope());
                 using var document = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = document;
                 _fixture.ConfigureStub(document);

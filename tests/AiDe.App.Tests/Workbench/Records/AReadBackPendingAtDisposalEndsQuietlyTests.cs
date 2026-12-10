@@ -37,7 +37,7 @@ public sealed class AReadBackPendingAtDisposalEndsQuietlyTests : IDisposable
 
     private string LockFile => Path.Combine(_fixture.Root, ".aide", "attempt-host.lock");
 
-    private AttemptScope Scope => new("workspace", _fixture.Store.CoreEpoch, SessionGeneration: 1);
+    private AttemptScope CreateScope() => new("workspace", _fixture.Store.CoreEpoch, SessionGeneration: 1);
 
     /// <summary>
     /// The shell's close order (<see cref="WorkbenchShell.Dispose"/>): the document, the notebook, then the host, and the
@@ -200,7 +200,7 @@ public sealed class AReadBackPendingAtDisposalEndsQuietlyTests : IDisposable
         var gate = new Gate();
         var opened = new TaskCompletionSource<IAttemptHost>(TaskCreationOptions.RunContinuationsAsynchronously);
         var model = _fixture.NewModel();
-        model.Runs.BindHostWhenOpen(() => opened.Task, Scope);
+        model.Runs.BindHostWhenOpen(() => opened.Task, CreateScope());
         var surface = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
         window.Content = surface;
         opened.SetResult(HeldReads.Over(host, gate));
@@ -217,7 +217,7 @@ public sealed class AReadBackPendingAtDisposalEndsQuietlyTests : IDisposable
         _fixture.ReleaseRun();
         var host = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
         var model = _fixture.NewModel();
-        model.Runs.BindHost(host, Scope);
+        model.Runs.BindHost(host, CreateScope());
         var surface = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
         window.Content = surface;
         _fixture.ConfigureStub(surface);

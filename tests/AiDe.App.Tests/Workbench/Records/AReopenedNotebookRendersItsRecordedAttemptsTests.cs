@@ -34,7 +34,7 @@ public sealed class AReopenedNotebookRendersItsRecordedAttemptsTests : IDisposab
 
     private string LockFile => Path.Combine(_fixture.Root, ".aide", "attempt-host.lock");
 
-    private AttemptScope Scope => new("ws-t17", _fixture.Store.CoreEpoch, SessionGeneration: 1);
+    private AttemptScope CreateScope() => new("ws-t17", _fixture.Store.CoreEpoch, SessionGeneration: 1);
 
     private static async Task UntilAsync(Window window, Func<bool> condition, Func<string> what)
     {
@@ -60,7 +60,7 @@ public sealed class AReopenedNotebookRendersItsRecordedAttemptsTests : IDisposab
         var host = await AttemptHost.OpenAsync(ledger ?? new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
         var model = _fixture.NewModel();
         var opened = new TaskCompletionSource<IAttemptHost>(TaskCreationOptions.RunContinuationsAsynchronously);
-        model.Runs.BindHostWhenOpen(() => opened.Task, Scope);
+        model.Runs.BindHostWhenOpen(() => opened.Task, CreateScope());
         var surface = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
         window.Content = surface;
         _fixture.ConfigureStub(surface);
@@ -314,7 +314,7 @@ public sealed class AReopenedNotebookRendersItsRecordedAttemptsTests : IDisposab
                 held.Hold();
                 model = _fixture.NewModel();
                 var opened = new TaskCompletionSource<IAttemptHost>(TaskCreationOptions.RunContinuationsAsynchronously);
-                model.Runs.BindHostWhenOpen(() => opened.Task, Scope);
+                model.Runs.BindHostWhenOpen(() => opened.Task, CreateScope());
                 surface = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = surface;
                 _fixture.ConfigureStub(surface);
