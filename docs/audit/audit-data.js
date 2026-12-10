@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-10-21T00:53:17Z",
+  "generated": "2026-12-10T12:48:00Z",
   "audit": [
     {
       "actor": null,
@@ -28385,6 +28385,28 @@ window.AUDIT_DATA = {
       "fan_out": 1,
       "started_at": "2026-10-21T00:26:06Z",
       "duration_seconds": 1630.0
+    },
+    {
+      "id": "al-01M9FZV2QP651SQ037989AT8K9",
+      "shortname": "specify-ai-de-rust-port",
+      "datetime": "2026-12-10T12:46:21Z",
+      "session": "67c33b03-f882-472d-9cf9-77acbbdb3ffc",
+      "prompt": "/also creae a fork of AI-DE : \"AI-DE-Rust-Port\" and /specify in that fork what it would take to do a full rust port with the right core ux framework to build on",
+      "summary": "Same-account fork explicitly refused by GitHub. Proposed spec retained on isolated local public baseline; Tauri 2 is the candidate to qualify, not a proven choice.",
+      "kind": "skill",
+      "skill": "specify",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/specs/rust-port.md"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Specify full Rust parity and the desktop framework to qualify first.",
+      "done_when": "Named true fork contains reviewable specification from public upstream; no port code or unqualified framework claim.",
+      "tier": "T2",
+      "fan_out": 0
     }
   ],
   "changes": [

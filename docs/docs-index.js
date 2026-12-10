@@ -10907,7 +10907,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "958f7ddee8ebcb0637866eb468e628a5906d3c953cd96f629959bc4c8a81e4dd"
+      "sourceSha256": "771f223224f6c6bd330a5a08a849ffc0a501d68c31a997cdd0143728793535b9"
     },
     {
       "id": "design-session-profiler",
@@ -24709,6 +24709,54 @@ window.DOCS_INDEX = {
       "sourceSha256": "5a3f2a4cc29bb663d4adbd8654a158a70f8d3152776a6410da29f86abf6fa290"
     },
     {
+      "id": "spec-ai-de-rust-port",
+      "path": "docs/specs/rust-port.md",
+      "title": "AI-DE Rust port: preserve the workbench, replace the runtime",
+      "type": "spec",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Defines behavior and exit gates for replacing AI-DE's first-party .NET runtime with Rust. Tauri 2 is the first candidate to qualify, not a production dependency decision.",
+      "tags": [
+        "rust",
+        "desktop",
+        "parity",
+        "migration"
+      ],
+      "links": [
+        {
+          "to": "architecture",
+          "rel": "depends-on"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-understanding-views",
+          "rel": "relates-to"
+        },
+        {
+          "to": "adr-0042-native-harness-profile-binding",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0043-notebook-editor-codemirror-canonical-source",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "Part B — UX",
+          "mermaid": "flowchart TD\n    A[Open checkout] --> B{Allowed to browse?}\n    B -- No --> C[Explain; choose another checkout]\n    C --> A\n    B -- Yes --> D[Files and focused Work draft]\n    D --> E{Ready to prepare?}\n    E -- Not qualified --> F[Choose or recheck native route]\n    F -- Cancel or unavailable --> D\n    F -- Qualified --> E\n    E -- Yes --> G[Review exact input and route]\n    G -- Edit or route changed --> D\n    G -- Explicit Send --> H[Attributed stream and outcome]\n    H --> D\n    D --> I[Understand]\n    I --> J{Current index evidence?}\n    J -- Partial or stale --> K[Show coverage and valid recovery]\n    J -- Ready --> L[Grouped map and scoped paths]\n    J -- Unavailable --> M[Files and explanation]\n    K --> D\n    L --> D\n    M --> D"
+        }
+      ],
+      "sourceSha256": "87fcd6b87665f46764b885ad761078d5e0975d5260d9abc48662e62b79552a19"
+    },
+    {
       "id": "spec-ai-native-ide",
       "path": "docs/specs/ai-native-ide.md",
       "title": "AI-native IDE — Product specification",
@@ -26327,5 +26375,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "4e7cac53e1679a1ebde930d77ede65a8b3d888145244331bec9f422090fce44c"
+  "graphSha256": "bd81db570e73e60180da3567bb8485acaf49c5adef6c17582241a86bf9afd33f"
 };
