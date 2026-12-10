@@ -18460,6 +18460,268 @@ window.DOCS_INDEX = {
       "sourceSha256": "1a5d8c571ce92bf0e7075ebebd3132fdb2fb0ceea9df6ce3133f5e0ff6d6ec71"
     },
     {
+      "id": "kb-rust-ai-software-factory",
+      "path": "docs/knowledge/rust-ai-software-factory/index.md",
+      "title": "Beyond the terminal: a Rust workbench for AI-DE",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Researches how AI-DE could become a Rust-hosted workbench where CLI sessions, repository navigation, artifacts and verifiable results stay connected. Separates parity from product evolution, with competing host paths and the evidence needed to choose among them.",
+      "tags": [
+        "rust",
+        "desktop",
+        "software-factory",
+        "notebooks",
+        "evidence"
+      ],
+      "links": [
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        },
+        {
+          "to": "kb-spec-first-software-factory",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-code-knowledge-graphs",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-operational-and-test-dashboards",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "fcdbe7d81b38a30f90d06095b2d6f6c1efb59db65458a86e722e8991aef92289"
+    },
+    {
+      "id": "kb-rust-factory-comparables",
+      "path": "docs/knowledge/rust-ai-software-factory/comparables.md",
+      "title": "Experience precedents for the AI-DE workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Compares interaction patterns from AI tools, notebooks, engineering math and CAD, separating documented behavior from the patterns AI-DE could reuse.",
+      "tags": [
+        "ux",
+        "notebooks",
+        "cad",
+        "ide",
+        "ai-agents"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "01b4fcfe393779d0b63147ddaac5803f0e19c25e0e821e7664f385a953701e14"
+    },
+    {
+      "id": "kb-rust-factory-glossary",
+      "path": "docs/knowledge/rust-ai-software-factory/glossary.md",
+      "title": "Glossary for the AI-DE Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Defines the vocabulary used for work intent, execution, code understanding and assurance, including distinctions that matter for comparing models, tools and results.",
+      "tags": [
+        "glossary",
+        "rust",
+        "workbench",
+        "evidence"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "6d5f08b112bb2741440736afac9b094a24681253702114a5a43b8907ff81a064"
+    },
+    {
+      "id": "kb-rust-factory-measurement",
+      "path": "docs/knowledge/rust-ai-software-factory/data-and-constants.md",
+      "title": "Evidence, metrics and qualification fixtures for AI-DE",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Defines candidate result grains and denominators, illustrates a review report, and lists how to quantify workbench improvement without turning absence of telemetry into success.",
+      "tags": [
+        "evals",
+        "proof",
+        "coverage",
+        "metrics"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "kb-operational-and-test-dashboards",
+          "rel": "relates-to"
+        },
+        {
+          "to": "kb-agentic-session-observability",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "97ff3b62caebea09d48c950bc89b639c0661c6c64a7d450338835c17f32f6923"
+    },
+    {
+      "id": "kb-rust-factory-open-questions",
+      "path": "docs/knowledge/rust-ai-software-factory/open-questions.md",
+      "title": "Disconfirmation and open questions for the AI-DE Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Tests the research against simpler alternatives and lists the observations that would qualify, narrow or overturn the proposed direction.",
+      "tags": [
+        "qualification",
+        "evidence",
+        "rust",
+        "risk"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "223cd146ff89cbfbd42ac8b40f32c5338dec942c99830312f0dedcdf389284d7"
+    },
+    {
+      "id": "kb-rust-factory-references",
+      "path": "docs/knowledge/rust-ai-software-factory/references.md",
+      "title": "Reference contracts for the Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Distinguishes live editing, bulk code indexing, agent sessions, tool access and build provenance, and records the qualification boundaries of each reference.",
+      "tags": [
+        "protocols",
+        "provenance",
+        "accessibility",
+        "rust"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "architecture",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "364fd0b07d74d35c8e032b8b34e350e49236b3ad5a3da74bf524bb93ef5d63e9"
+    },
+    {
+      "id": "kb-rust-factory-sources",
+      "path": "docs/knowledge/rust-ai-software-factory/sources.md",
+      "title": "Source ledger for the AI-DE Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Lists primary sources and repository authorities by stable citation key. Records what was inspected and the limits on using documentation as evidence for deployment or behavior.",
+      "tags": [
+        "sources",
+        "rust",
+        "workbench",
+        "comparables"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "88ae60ec1ee4c65ee2d1448b007eefa75e12f5055aca29cabb1c09aeb7b3b808"
+    },
+    {
+      "id": "kb-rust-factory-technology",
+      "path": "docs/knowledge/rust-ai-software-factory/state-of-the-art.md",
+      "title": "Rust workbench technology and migration options",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Traces the existing .NET boundaries, compares Rust shell and renderer options, and describes migration paths that retain observable behavior and clear rollback points.",
+      "tags": [
+        "rust",
+        "desktop",
+        "migration",
+        "extensions"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        },
+        {
+          "to": "adr-0043-notebook-editor-codemirror-canonical-source",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "54385ef059d7d40ffee50eab513aed292e1b3dc609e9610557a50207d93f1133"
+    },
+    {
       "id": "kb-shell-comparables",
       "path": "docs/knowledge/ai-native-ide-shell/comparables.md",
       "title": "AI-Native IDE Shell — comparable hosts",
@@ -26375,5 +26637,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "bd81db570e73e60180da3567bb8485acaf49c5adef6c17582241a86bf9afd33f"
+  "graphSha256": "a053714d8a81d7a8f2b1a0a7e7bd4ed199633b4e0e788064e1e5ba22e4cc0f8c"
 };

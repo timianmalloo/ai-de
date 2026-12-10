@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-10T12:48:00Z",
+  "generated": "2026-12-10T16:22:08Z",
   "audit": [
     {
       "actor": null,
@@ -28407,6 +28407,102 @@ window.AUDIT_DATA = {
       "done_when": "Named true fork contains reviewable specification from public upstream; no port code or unqualified framework claim.",
       "tier": "T2",
       "fan_out": 0
+    },
+    {
+      "id": "al-01M9GBYB6TE4AYVA30VFCT6FHZ",
+      "shortname": "rust-ai-software-factory",
+      "datetime": "2026-12-10T16:17:51Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "summary": "prompt logged for reuse",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success"
+    },
+    {
+      "id": "al-01M9GBYE4SQY498GRYPAVG1S7B",
+      "shortname": "optimize-graph-rust-ai-software-factory",
+      "datetime": "2026-12-10T16:17:54Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "summary": "Planned and executed: ground the checkout and gather public leads; verify primary sources; synthesize; challenge scope; render and verify. Removed serial ordering between grounding and public leads. Two bounded agent roles: public research and subsequent simplifier review, not concurrent writers. Kept evidence and scope checks before publication. One resolution-only scope pass; no repeated research. No separate plan artifact, measured span or reliable tool-call/token ledger captured.",
+      "kind": "skill",
+      "skill": "optimize-graph",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Research what a Rust-hosted, CLI-first AI-DE workbench could become.",
+      "done_when": "An eight-page sourced knowledge base and linked HTML overview compare the requested domains, ground the options in AI-DE, and separate documented facts from unqualified product hypotheses.",
+      "tier": "T1",
+      "fan_out": 2,
+      "duration_source": "session-start-hook",
+      "started_at": "2026-12-10T16:13:52Z",
+      "duration_seconds": 242.0
+    },
+    {
+      "id": "al-01M9GBYEGY8YYEF1NCK7G8WG0V",
+      "shortname": "collectknowledge-rust-ai-software-factory",
+      "datetime": "2026-12-10T16:17:54Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "summary": "Verified documentation and checkout seams. Inferred a CLI-first workbench linking exact attempts, code snapshots, provenance and assurance; retained the existing shell plus evidence links as the baseline. Independent Simplifier scope pass after clarifying the comparison rule; that agent did not audit all sources. Edge 158 offline readback: eight pages, seven keyboard round trips, 61 local links, light/dark, no page-level horizontal overflow at 390px. Host/Windows behavior, C# semantic parity, extension economics and product improvement remain unqualified.",
+      "kind": "skill",
+      "skill": "collectknowledge",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/knowledge/rust-ai-software-factory/index.md",
+        "docs/knowledge/rust-ai-software-factory/index.html"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Research what a Rust-hosted, CLI-first AI-DE workbench could become.",
+      "done_when": "An eight-page sourced knowledge base and linked HTML overview compare the requested domains, ground the options in AI-DE, and separate documented facts from unqualified product hypotheses.",
+      "tier": "T1",
+      "fan_out": 2,
+      "started_at": "2026-12-10T16:00:50Z",
+      "duration_seconds": 1024.0,
+      "persona_yield": [
+        {
+          "persona": "the-simplifier",
+          "raised": 2,
+          "accepted": 2
+        }
+      ]
+    },
+    {
+      "id": "al-01M9GC62BCE0K8FA4RXNYWRHGB",
+      "shortname": "collectknowledge-rust-ai-software-factory-publication",
+      "datetime": "2026-12-10T16:22:04Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "summary": "Supersedes the staging artifact path only. The existing Docs Explorer catalog already used all 100 HTML slots and rejected additional entries. Markdown stays indexed; all eight companion views are now in the repository offline preview directory. Edge 158 reopened the delivered files offline: seven keyboard round trips, 62 valid local links, 61 source keys, light/dark and no page-level horizontal overflow at 390px. Framework and product behavior remain unqualified.",
+      "kind": "manual",
+      "skill": "collectknowledge",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/knowledge/rust-ai-software-factory/index.md",
+        "previews/knowledge/rust-ai-software-factory/index.html"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "goal": "Research what a Rust-hosted, CLI-first AI-DE workbench could become.",
+      "done_when": "An eight-page sourced knowledge base and linked HTML overview compare the requested domains, ground the options in AI-DE, and separate documented facts from unqualified product hypotheses.",
+      "tier": "T1",
+      "fan_out": 2,
+      "duration_source": "session-start-hook",
+      "started_at": "2026-12-10T16:00:40Z",
+      "duration_seconds": 1284.0,
+      "supersedes": "al-01M9GBYEGY8YYEF1NCK7G8WG0V"
     }
   ],
   "changes": [
@@ -32506,6 +32602,54 @@ window.AUDIT_DATA = {
           "a768644c docs: design WL-1b - obligations, evidence and acceptance; Proof Pack skeleton with draft demo; T22 hand-off"
         ]
       }
+    },
+    {
+      "id": "cl-01M9GBZKYKS95T6GC5QAMC2E0K",
+      "datetime": "2026-12-10T16:18:33Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "kind": "knowledge",
+      "skill": "collectknowledge",
+      "title": "Establish the Rust AI-DE workbench evidence base",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "summary": "Compare a Rust host with bundled web views, a native Rust shell and an incremental WPF bridge. Connect Factory, Understand and Review by shared identities, with first-party contributions and preserved native boundaries. No framework selected and no parity contract changed.",
+      "rationale": "The proposed product value is faster, better-attributed decisions about what work proved, not window count or the implementation language alone.",
+      "artifacts": [
+        "docs/knowledge/rust-ai-software-factory/index.html"
+      ],
+      "tags": [],
+      "git": {
+        "before": "4cad5b72b4ab7d0e70f459c803b0ad90266eab2c",
+        "after": "4cad5b72b4ab7d0e70f459c803b0ad90266eab2c",
+        "branch": "spec/rust-port",
+        "pushed": null,
+        "commits": []
+      },
+      "audit_ref": "al-01M9GBYEGY8YYEF1NCK7G8WG0V"
+    },
+    {
+      "id": "cl-01M9GC62X9RMJF4JNEZPE0X7M2",
+      "datetime": "2026-12-10T16:22:04Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "kind": "knowledge",
+      "skill": "collectknowledge",
+      "title": "Publish the Rust AI-DE workbench evidence base",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "summary": "Compare a Rust host with bundled web views, a native Rust shell and an incremental WPF bridge. Connect Factory, Understand and Review by shared identities; preserve native boundaries. No framework selected and no parity contract changed.",
+      "rationale": "The proposed product value is faster, better-attributed decisions about what work proved. Use the offline preview to publish the research without changing the existing HTML catalog limit.",
+      "artifacts": [
+        "docs/knowledge/rust-ai-software-factory/index.md",
+        "previews/knowledge/rust-ai-software-factory/index.html"
+      ],
+      "tags": [],
+      "git": {
+        "before": "4cad5b72b4ab7d0e70f459c803b0ad90266eab2c",
+        "after": "4cad5b72b4ab7d0e70f459c803b0ad90266eab2c",
+        "branch": "spec/rust-port",
+        "pushed": null,
+        "commits": []
+      },
+      "supersedes": "cl-01M9GBZKYKS95T6GC5QAMC2E0K",
+      "audit_ref": "al-01M9GC62BCE0K8FA4RXNYWRHGB"
     }
   ],
   "messages": [
