@@ -20738,7 +20738,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "bbeefaf102e2031571d459569e4b319a37d98088ac7ee684513c2d5f74ff2a1d"
+      "sourceSha256": "98466eca7c429d724e4958e75dbd94ad055508befa0e12ff382c25fdafdf8f82"
     },
     {
       "id": "proof-lane-pin-ruling-71",
@@ -26353,5 +26353,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "010f85bbbad03440d1c7e8b598f2959896c13853823872578f575f074488189d"
+  "graphSha256": "aa6d9c77b1e5c4e83fdabb70b234b7997836ee8bf7dce9aa594d4a087c08bc5a"
 };

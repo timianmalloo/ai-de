@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-10T20:48:38Z",
+  "generated": "2026-12-10T21:51:36Z",
   "audit": [
     {
       "actor": null,
@@ -28405,6 +28405,31 @@ window.AUDIT_DATA = {
       "compiled": false,
       "goal": "Restore a trustworthy hosted startup baseline without running interactive tests on the active desktop",
       "done_when": "An exact .NET 11 revision passes every applicable gate and local and remote state agree"
+    },
+    {
+      "id": "al-01M9GZ0ZY3E7NG26MKHTBPK2NX",
+      "shortname": "hosted-net11-receipts",
+      "datetime": "2026-12-10T21:51:21Z",
+      "session": "67c33b03-f882-472d-9cf9-77acbbdb3ffc",
+      "prompt": "you dont need to be stopping`nyou should continue autonomously until comlpete",
+      "summary": "Read separate TRXs for a57d8a35: App 13 failed despite green Windows job; both Core gates passed. Recorded exact proof and observed remaining gates. Main unchanged; startup release blocked.",
+      "kind": "manual",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/proof/hosted-mockup-render-integrity.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "goal": "Qualify one exact .NET 11 revision on GitHub Actions without native tests on the active desktop.",
+      "done_when": "All required gates and separate Windows App/Core receipts are green, and local and remote agree.",
+      "tier": "T2",
+      "fan_out": 2,
+      "signals": {
+        "verification_path": true,
+        "acceptance_met": false
+      }
     }
   ],
   "changes": [
