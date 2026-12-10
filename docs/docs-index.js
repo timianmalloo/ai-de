@@ -7249,6 +7249,40 @@ window.DOCS_INDEX = {
       "sourceSha256": "3907abaeeed8fd12f260d45561c3aa95d2f14777d112348d30267e1c0256d282"
     },
     {
+      "id": "note-prompt-shell-entry",
+      "path": "docs/notes/prompt-shell-entry.md",
+      "title": "Default to the native session; disclose workbench tools on demand",
+      "type": "decision-note",
+      "status": "exploratory",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "The proposed prompt entry reverses the October default for a user arriving in an active repository, without altering the notebook or native authority boundary.",
+      "tags": [
+        "terminal",
+        "prompt",
+        "decision",
+        "provenance"
+      ],
+      "links": [
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "documents"
+        },
+        {
+          "to": "proposal-workbench-loops",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "97926852f41b3efd9a66de57be2ec0a506087725492e3754150d128039884520"
+    },
+    {
       "id": "note-read-only-lane-runs-in-the-workspace-root",
       "path": "docs/notes/read-only-lane-runs-in-the-workspace-root.md",
       "title": "A read-only turn runs in the workspace root, opens no episode and is not scored — Ruling 73's Inferred half decided",
@@ -10907,7 +10941,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "771f223224f6c6bd330a5a08a849ffc0a501d68c31a997cdd0143728793535b9"
+      "sourceSha256": "6b20a51b90c0a0415ad04ce7062d621ce56bde0a0596a9770500731bd8234b6f"
     },
     {
       "id": "design-session-profiler",
@@ -12182,6 +12216,45 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "c444da9eae7373a3a41ed6dba9e15fb3047499e0ea878d4efc64902938f933ee"
+    },
+    {
+      "id": "mockup-prompt-shell",
+      "path": "docs/mockups/prompt-shell.md",
+      "title": "AI-DE prompt experience: Shell first",
+      "type": "doc",
+      "status": "exploratory",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "A shell-first alternative to the default notebook and execution pair. A developer can work with a native harness without opening AI-DE tools, then opt into compiled preview or a multi-model comparison without moving, sending or losing the original input.",
+      "tags": [
+        "mockup",
+        "desktop",
+        "terminal",
+        "prompt",
+        "progressive-disclosure"
+      ],
+      "links": [
+        {
+          "to": "mockup-factory-workbench-v2",
+          "rel": "refines"
+        },
+        {
+          "to": "proposal-workbench-loops",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "4507e237ee7759ca9b826978e0def9a739d05c63b52bad19fbc06bd76d9e1d9e"
     },
     {
       "id": "mockup-session-conversation",
@@ -14144,6 +14217,40 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "24d9164538e3176c623194f377abb8f8b3a3d5c5c4a9397ef41c1da2c3de6ddf"
+    },
+    {
+      "id": "review-ui-prompt-shell",
+      "path": "docs/reviews/ui-prompt-shell.md",
+      "title": "Shell-first prompt experience: design review",
+      "type": "doc",
+      "status": "review",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "Compares measured notebook and shell entry paths and records the reviewed disclosure, recovery and accessibility states of the offline prompt mockup.",
+      "tags": [
+        "ui-review",
+        "terminal",
+        "accessibility",
+        "prompt"
+      ],
+      "links": [
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "documents"
+        },
+        {
+          "to": "review-ui-factory-workbench-v2",
+          "rel": "relates-to"
+        },
+        {
+          "to": "proof-prompt-shell-preview",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "a79aca651924d13dc3dc5410f7f68cfbdb8bd27c4110f6ddeac734b6a37c5933"
     },
     {
       "id": "review-ui-status-strip",
@@ -18497,10 +18604,14 @@ window.DOCS_INDEX = {
         {
           "to": "kb-operational-and-test-dashboards",
           "rel": "depends-on"
+        },
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "relates-to"
         }
       ],
       "diagrams": [],
-      "sourceSha256": "fcdbe7d81b38a30f90d06095b2d6f6c1efb59db65458a86e722e8991aef92289"
+      "sourceSha256": "c89d9b354d03d369ff9d79ebf4601b18e3aa54cc94f073df05f9a779d5c26fb1"
     },
     {
       "id": "kb-rust-factory-comparables",
@@ -21400,6 +21511,36 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "3264731c2329c8b67ab28ee9ab8679edfe1f830be131139e431a1fb0e2a09dc1"
+    },
+    {
+      "id": "proof-prompt-shell-preview",
+      "path": "docs/proof/prompt-shell-preview.md",
+      "title": "Proof Pack: shell-first prompt preview",
+      "type": "proof-pack",
+      "status": "review",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "Observed offline-browser proof for default shell entry, exact draft isolation, comparison pinning and responsive keyboard recovery. No provider or native-runtime conformance is claimed.",
+      "tags": [
+        "prototype",
+        "browser",
+        "evidence",
+        "prompt"
+      ],
+      "links": [
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "documents"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "3c8605e3c755bd683c74fbdd136df4c914a07a22197dd478fc2f935c91e77053"
     },
     {
       "id": "proof-read-only-turn",
@@ -26637,5 +26778,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "a053714d8a81d7a8f2b1a0a7e7bd4ed199633b4e0e788064e1e5ba22e4cc0f8c"
+  "graphSha256": "88bdc3567160072a2265a15265364cee85fb120149ed931fc52d2f5c85d44559"
 };

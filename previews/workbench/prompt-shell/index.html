@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-DE | Prompt shell</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --surface: #12151A; --surface-raised: #1A1F26; --surface-sunken: #0D1014;
+    --border: #2A313B; --border-strong: #7C8896;
+    --text: #E4E9EF; --text-muted: #98A3B2;
+    --accent: #5B9DD9; --accent-contrast: #0D1014; --focus: #8FC0EA;
+    --stale: #D8A650; --danger: #E07A6F;
+    --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    --small: 12px; --label: 13px; --body: 15px; --title: 18px;
+    --xs: 4px; --sm: 8px; --md: 12px; --lg: 16px; --xl: 24px; --xxl: 32px;
+    --round: 4px;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --surface: #F4F6F8; --surface-raised: #FFFFFF; --surface-sunken: #E7EBEF;
+    --border: #C7CFD8; --border-strong: #5F6977;
+    --text: #1A1F26; --text-muted: #55606E;
+    --accent: #27649A; --accent-contrast: #FFFFFF; --focus: #1B4F7E;
+    --stale: #7D5900; --danger: #A8372B;
+  }
+  @media (forced-colors: active) {
+    :root, :root[data-theme="light"] {
+      --surface: Canvas; --surface-raised: Canvas; --surface-sunken: Canvas;
+      --border: GrayText; --border-strong: CanvasText; --text: CanvasText; --text-muted: CanvasText;
+      --accent: Highlight; --accent-contrast: HighlightText; --focus: CanvasText;
+      --stale: CanvasText; --danger: CanvasText;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden], details:not([open]) > :not(summary) { display: none !important; }
+  body { margin: 0; background: var(--surface-sunken); color: var(--text); font: var(--label)/1.55 var(--ui); }
+  button, select, textarea { font: inherit; color: inherit; }
+  button, select, summary { min-height: 28px; }
+  button, select {
+    border: 1px solid var(--border-strong); border-radius: var(--round);
+    padding: var(--xs) var(--sm); background: var(--surface);
+  }
+  button, summary { cursor: pointer; }
+  button:hover, select:hover { background: var(--surface-raised); }
+  button:active { border-color: var(--accent); }
+  button[aria-disabled="true"] { color: var(--text-muted); cursor: not-allowed; }
+  .primary:not([aria-disabled="true"]) {
+    font-weight: 600; background: var(--accent); color: var(--accent-contrast); border-color: var(--accent);
+  }
+  .primary:not([aria-disabled="true"]):hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  h1, h2, h3, p, pre { margin: 0; }
+  h1 { font-size: var(--body); font-weight: 600; }
+  h2 { font-size: var(--title); line-height: 1.3; }
+  h3 { font-size: var(--label); }
+  a { color: var(--accent); }
+  .muted { color: var(--text-muted); }
+  .warning { color: var(--stale); }
+  .error { color: var(--danger); }
+  .mono { font-family: var(--mono); }
+  .row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sm); }
+  .between { justify-content: space-between; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  .host {
+    position: relative; padding: var(--sm) var(--xl);
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .repo { gap: var(--md); }
+  .mark { color: var(--accent); font: 600 var(--body)/1 var(--mono); }
+  .branch, .owner { font-size: var(--small); }
+  .owner { overflow-wrap: anywhere; }
+  .tools > summary { padding: var(--xs) var(--sm); }
+  .tools-menu {
+    position: absolute; z-index: 1; inset-inline-end: var(--lg); inset-block-start: 100%; padding: var(--md);
+    width: min(250px, calc(100vw - 32px)); background: var(--surface-raised);
+    border: 1px solid var(--border-strong); border-radius: var(--round);
+    display: grid; gap: var(--sm);
+  }
+  .tools-menu button { text-align: start; }
+  .workspace { min-height: calc(100svh - 92px); display: grid; grid-template-columns: minmax(0, 1fr); }
+  .workspace[data-expanded="true"] { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); }
+  .terminal {
+    min-width: 0; background: var(--surface-sunken); padding: var(--xl) var(--xxl);
+    font: var(--body)/1.65 var(--mono); overflow-wrap: anywhere;
+  }
+  .terminal-meta { font-size: var(--small); }
+  .scrollback { max-height: 52vh; overflow-y: auto; margin-block: var(--xl) var(--lg); }
+  .scrollback p + p { margin-block-start: var(--xs); }
+  .scrollback .command { margin-block-start: var(--md); }
+  .transcript, pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .prompt { display: flex; align-items: baseline; gap: var(--md); }
+  .sigil { font-weight: 600; color: var(--accent); }
+  #terminal-input {
+    min-width: 0; width: 100%; min-height: 28px; max-height: 10rem; font: inherit;
+    field-sizing: content; resize: none; overflow-y: auto;
+    background: transparent; padding: var(--xs) var(--sm);
+    border: 0; border-inline-start: 2px solid transparent;
+  }
+  #terminal-input:focus-visible { outline: none; border-inline-start-color: var(--focus); }
+  .terminal-hint { font-size: var(--small); margin-block-start: var(--sm); }
+  .inspector {
+    min-width: 0; background: var(--surface); border-inline-start: 1px solid var(--border);
+    padding: var(--xl); overflow-wrap: anywhere;
+  }
+  .inspector > * + * { margin-block-start: var(--lg); }
+  .inspector .stack, .routes label { display: grid; gap: var(--sm); }
+  .switcher { border-bottom: 1px solid var(--border); padding-block-end: var(--sm); }
+  .switcher button[aria-pressed="true"] { font-weight: 600; text-decoration: underline; border-color: var(--accent); }
+  textarea#draft {
+    width: 100%; min-height: 92px; padding: var(--sm); resize: vertical;
+    background: var(--surface-sunken); border: 1px solid var(--border-strong); border-radius: var(--round);
+  }
+  #draft::placeholder { color: var(--text-muted); opacity: 1; }
+  .payload, .reply { padding: var(--md); background: var(--surface-sunken); border-inline-start: 1px solid var(--border-strong); }
+  pre { font: var(--label)/1.55 var(--mono); }
+  .payload pre, .reply .transcript { max-height: 12rem; overflow: auto; }
+  .routes, .results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--md); }
+  .routes select { min-width: 0; width: 100%; }
+  .reply { display: grid; align-content: start; gap: var(--sm); min-width: 0; }
+  .history { border-top: 1px solid var(--border); padding-top: var(--sm); }
+  .history dl { margin: var(--sm) 0; }
+  .history dd { margin: 0 0 var(--sm); }
+  .review {
+    background: var(--surface); color: var(--text-muted);
+    border-top: 1px solid var(--border); padding: var(--xs) var(--xl);
+  }
+  .review > summary { width: fit-content; }
+  .review label { display: grid; gap: var(--xs); }
+  .checks { margin-block: var(--sm); }
+  body[data-viewport="compact"] { max-width: 640px; margin-inline: auto; }
+  body[data-viewport="compact"] .workspace[data-expanded="true"] { grid-template-columns: minmax(0, 1fr); }
+  body[data-viewport="compact"] .inspector { border-inline-start: 0; border-block-start: 1px solid var(--border); }
+  body[data-density="tight"] .terminal, body[data-density="tight"] .inspector { padding: var(--lg); }
+  @media (max-width: 820px) {
+    .workspace[data-expanded="true"] { grid-template-columns: minmax(0, 1fr); }
+    .inspector { border-inline-start: 0; border-block-start: 1px solid var(--border); }
+    .terminal { padding: var(--lg); }
+  }
+  @media (max-width: 480px) {
+    .host, .review, .inspector { padding-inline: var(--lg); }
+    .routes, .results { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header class="host row between">
+  <div class="repo row">
+    <span class="mark" aria-hidden="true">&gt;_</span>
+    <h1>AI-DE <span class="muted">/</span> <span class="mono">parcel-worker</span></h1>
+    <span class="branch mono muted">main</span>
+  </div>
+  <div class="row">
+    <span id="owner" class="owner muted">Input to Claude Code</span>
+    <details class="tools" id="tools">
+      <summary id="tools-trigger" title="Open optional AI-DE prompt tools">Tools</summary>
+      <div class="tools-menu">
+        <button type="button" data-open="preview" title="Inspect the exact prepared text without sending">Preview compiled</button>
+        <button type="button" data-open="compare" title="Prepare one prompt for two separate model routes">Compare models</button>
+        <p class="muted">Tools use a separate draft. The terminal stays yours.</p>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main class="workspace" id="workspace">
+  <section class="terminal" aria-labelledby="terminal-label">
+    <h2 class="sr-only" id="terminal-label">Repository terminal</h2>
+    <p class="terminal-meta muted">C:\src\parcel-worker</p>
+    <div class="scrollback" id="scrollback" role="log" aria-label="Terminal scrollback" tabindex="0">
+      <p class="command"><span class="sigil" aria-hidden="true">$</span> claude</p>
+      <p class="muted" id="welcome">Claude Code · repository session</p>
+      <p class="command"><span class="sigil" aria-hidden="true">›</span> Where does cancellation reach the worker?</p>
+      <p>The queue notices the stop signal. The worker checks it again before taking the next job.</p>
+      <p class="muted">src/queue.rs:42 · src/worker.rs:87</p>
+    </div>
+    <div class="prompt">
+      <span class="sigil" id="sigil" aria-hidden="true">›</span>
+      <label class="sr-only" id="terminal-input-label" for="terminal-input">Claude Code terminal input</label>
+      <textarea id="terminal-input" rows="1" autocomplete="off" spellcheck="false" aria-describedby="terminal-hint"></textarea>
+    </div>
+    <p class="terminal-hint muted" id="terminal-hint">Enter to send · Shift+Enter for a new line in this demo.</p>
+    <p id="terminal-status" role="status" hidden></p>
+  </section>
+
+  <aside class="inspector" id="inspector" aria-labelledby="inspector-title" hidden>
+    <div class="row between">
+      <h2 id="inspector-title" tabindex="-1">Prompt tools</h2>
+      <button id="close" type="button" title="Close tools and return to the terminal">Back to terminal</button>
+    </div>
+    <div class="switcher row" role="group" aria-label="Prompt tool">
+      <button id="show-preview" type="button" aria-pressed="true">Preview compiled</button>
+      <button id="show-compare" type="button" aria-pressed="false">Compare models</button>
+    </div>
+    <div class="stack">
+      <label for="draft">Tool draft <span class="muted">· separate from terminal input</span></label>
+      <textarea id="draft" rows="3" placeholder="Paste or type a prompt"></textarea>
+      <div class="row">
+        <button id="copy-input" type="button" aria-describedby="draft-status">Copy current line into draft</button>
+        <button id="prepare" type="button" aria-describedby="draft-status">Preview effective prompt</button>
+      </div>
+      <p class="muted" role="status" id="draft-status">Paste a prompt or copy the current line. Nothing is sent.</p>
+    </div>
+    <details id="payload" class="payload" hidden>
+      <summary>Exact text for this fixture</summary>
+      <pre id="effective" tabindex="0" aria-label="Effective prompt text"></pre>
+    </details>
+    <section id="compare" class="stack" aria-labelledby="compare-title" hidden>
+      <h3 id="compare-title">Compare the same prepared text</h3>
+      <p class="muted">Two separate replies. Your terminal session stays as it is. No billing in this demo.</p>
+      <div class="routes">
+        <label for="route-a">First route <select id="route-a"></select></label>
+        <label for="route-b">Second route <select id="route-b"></select></label>
+      </div>
+      <p id="run-help" class="muted" role="status"></p>
+      <div class="row">
+        <button class="primary" id="run" type="button" aria-describedby="run-help">Run comparison</button>
+        <button id="stop" type="button" hidden>Stop comparison</button>
+        <button id="ack" type="button" hidden>Keep as unknown</button>
+      </div>
+      <p id="run-status" role="status"></p>
+      <section id="attempt" class="stack" aria-label="Latest comparison" hidden>
+        <details id="run-snapshot" class="payload">
+          <summary id="snapshot-label">Input sent to both routes</summary>
+          <pre id="snapshot" tabindex="0" aria-label="Comparison input"></pre>
+        </details>
+        <div id="results" class="results"></div>
+      </section>
+      <div id="history" class="stack"></div>
+    </section>
+  </aside>
+</main>
+
+<details class="review">
+  <summary>Offline mockup · review controls</summary>
+  <p>No subprocess, provider or working files. The input field represents native input; it is not a terminal emulator.</p>
+  <p><a href="../prompt-shell-guide.html">Design notes</a> · <a href="../prompt-shell-review.html">Design review</a></p>
+  <p>Try a follow-up, or <code>/exit</code> to reach the shell. Try <code>pwd</code>, <code>claude</code>, <code>copilot</code> or <code>agy</code> there.</p>
+  <div class="row">
+    <label for="persona">Review focus
+      <select id="persona"><option value="terminal">Terminal developer</option><option value="iteration">Prompt iteration</option></select>
+    </label>
+    <label for="viewport">Viewport
+      <select id="viewport"><option value="wide">Window</option><option value="compact">Compact</option></select>
+    </label>
+    <label for="state">State
+      <select id="state">
+        <option value="ready">Ready</option><option value="empty">Empty draft</option>
+        <option value="stale">Stale preview</option><option value="running">Running</option>
+        <option value="partial">Partial reply</option><option value="contradicted">Contradicted reply</option>
+        <option value="unknown">Outcome unknown</option>
+        <option value="stopped">Stopped</option><option value="overflow">Long input and output</option>
+        <option value="terminal-offline">Terminal unavailable</option>
+      </select>
+    </label>
+    <label for="theme">Theme <select id="theme"><option>dark</option><option>light</option></select></label>
+    <label for="density">Density
+      <select id="density"><option value="normal">Normal</option><option value="tight">Tight</option></select>
+    </label>
+    <label for="capability">Routes
+      <select id="capability"><option value="all">Available</option><option value="limited">Copilot unavailable</option></select>
+    </label>
+    <label for="motion">Motion
+      <select id="motion"><option value="system">System preference</option><option value="reduce">Reduced</option></select>
+    </label>
+    <button id="measure" type="button">Check this frame</button>
+  </div>
+  <p class="checks" id="checks" role="status"></p>
+  <ul id="contrast-pairs" hidden aria-label="Sampled contrast ratios"></ul>
+</details>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const routes = new Map([
+    ['claude', { harness: 'Claude Code', name: 'Claude Code / Sonnet', reply: 'Check the dequeue loop first. The stop signal is read before taking the next job (src/worker.rs:87). Verify what happens after a job is taken.' }],
+    ['copilot', { harness: 'Copilot CLI', name: 'Copilot CLI / GPT', reply: 'The queue sees cancellation first (src/queue.rs:42). Worker behavior after dequeue needs a test; this reply does not establish that in-flight work stops.' }],
+    ['agy', { harness: 'Antigravity', name: 'Antigravity / Gemini', reply: 'Trace cancellation from the queue into the worker. The call site in src/queue.rs:42 is a lead, not proof of propagation.' }]
+  ]);
+  const input = $('terminal-input');
+  const draft = $('draft');
+  const choices = [$('route-a'), $('route-b')];
+  const resultRows = [];
+  let owner = 'claude';
+  let mode = 'preview';
+  let revision = 0;
+  let prepared = null;
+  let attempt = null;
+  let ordinal = 0;
+  let timer = null;
+  let unknownAcknowledged = false;
+  let openMs = null;
+  let composition = false;
+
+  for (const select of choices) {
+    for (const [id, route] of routes) select.add(new Option(route.name, id));
+  }
+  choices[1].value = 'copilot';
+
+  function setOwner(id) {
+    owner = id;
+    const name = id === 'shell' ? 'PowerShell' : routes.get(id).harness;
+    $('owner').textContent = `Input to ${name}`;
+    $('terminal-input-label').textContent = `${name} terminal input`;
+    $('sigil').textContent = id === 'shell' ? '$' : '›';
+  }
+
+  function log(text, kind) {
+    const line = document.createElement('p');
+    line.className = `transcript ${kind}`;
+    line.textContent = text;
+    $('scrollback').append(line);
+    $('scrollback').scrollTop = $('scrollback').scrollHeight;
+  }
+
+  function submitLine() {
+    const line = input.value;
+    if (!line.trim()) return;
+    input.value = '';
+    log(`${$('sigil').textContent} ${line}`, 'command');
+    if (owner !== 'shell') {
+      if (line.trim() === '/exit') {
+        log(`${routes.get(owner).harness} exited.`, 'muted');
+        setOwner('shell');
+      } else {
+        log(`${routes.get(owner).harness} received the line. In this fixture, the next check is the worker handoff at src/worker.rs:87.`, 'muted');
+      }
+    } else if (routes.has(line.trim())) {
+      setOwner(line.trim());
+      log(`${routes.get(owner).harness} · repository session`, 'muted');
+    } else if (line.trim() === 'pwd') {
+      log('C:\\src\\parcel-worker', 'muted');
+    } else {
+      log('Offline shell fixture. No command executed. Try pwd, claude, copilot or agy.', 'warning');
+    }
+    refresh();
+  }
+
+  function chooseTool(next) {
+    mode = next;
+    $('compare').hidden = mode !== 'compare';
+    $('show-preview').setAttribute('aria-pressed', mode === 'preview');
+    $('show-compare').setAttribute('aria-pressed', mode === 'compare');
+    refresh();
+  }
+
+  function openTools(next, moveFocus = true) {
+    const start = performance.now();
+    $('tools').open = false;
+    $('inspector').hidden = false;
+    $('workspace').dataset.expanded = 'true';
+    chooseTool(next);
+    if (moveFocus) $('inspector-title').focus();
+    $('inspector').getBoundingClientRect();
+    openMs = performance.now() - start;
+  }
+
+  function closeTools(moveFocus = true) {
+    $('inspector').hidden = true;
+    $('workspace').dataset.expanded = 'false';
+    if (moveFocus) (input.disabled ? $('tools-trigger') : input).focus();
+  }
+
+  function editDraft(text) {
+    draft.value = text;
+    revision += 1;
+    refresh();
+  }
+
+  function prepare() {
+    if (!draft.value.trim()) return;
+    prepared = {
+      revision,
+      effective: `Repository: C:\\src\\parcel-worker\nBranch: main\n\n${draft.value}`
+    };
+    $('effective').textContent = prepared.effective;
+    $('payload').open = true;
+    refresh();
+  }
+
+  function ready() {
+    return prepared !== null && prepared.revision === revision;
+  }
+
+  function blockReason() {
+    if (attempt?.state === 'running') return 'A comparison is already running.';
+    if (attempt?.state === 'unknown' && !unknownAcknowledged) return 'Keep the earlier outcome as unknown before starting a new comparison.';
+    const [first, second] = choices.map(select => select.value);
+    if (first === second) return 'Choose two different routes.';
+    if ($('capability').value === 'limited' && [first, second].includes('copilot')) {
+      return 'Copilot CLI is unavailable. Choose another route or restore the native profile.';
+    }
+    if (!ready()) return prepared ? 'Preview the changed draft first.' : 'Preview the effective prompt first.';
+    return '';
+  }
+
+  function refresh() {
+    $('copy-input').setAttribute('aria-disabled', !input.value.trim() || Boolean(draft.value.trim()));
+    $('prepare').setAttribute('aria-disabled', !draft.value.trim());
+    $('payload').hidden = !prepared;
+    $('draft-status').textContent = ready()
+      ? 'Preview ready. Previewing never sends.'
+      : prepared ? 'Draft changed. Preview it again before running.'
+      : 'Paste a prompt or copy the current line. Nothing is sent.';
+    $('draft-status').className = prepared && !ready() ? 'warning' : 'muted';
+    const reason = blockReason();
+    $('run').setAttribute('aria-disabled', Boolean(reason));
+    const runHelp = reason || `Run sends this prepared text to ${choices.map(select => routes.get(select.value).name).join(' and ')}.`;
+    if ($('run-help').textContent !== runHelp) $('run-help').textContent = runHelp;
+  }
+
+  function makeReplies() {
+    $('results').replaceChildren();
+    resultRows.length = 0;
+    for (const route of attempt.routes) {
+      const card = document.createElement('section');
+      card.className = 'reply';
+      const name = document.createElement('h3');
+      name.textContent = route.name;
+      const text = document.createElement('p');
+      text.className = 'transcript';
+      const append = document.createElement('button');
+      append.type = 'button';
+      append.textContent = 'Append reply to draft';
+      append.setAttribute('aria-label', `Append ${route.name} reply to draft`);
+      append.addEventListener('click', () => {
+        const quote = `${route.name}:\n${text.textContent}`;
+        editDraft(draft.value ? `${draft.value}\n\n${quote}` : quote);
+        draft.focus();
+      });
+      card.append(name, text, append);
+      $('results').append(card);
+      resultRows.push({ text, append });
+    }
+  }
+
+  function archiveAttempt() {
+    if (!attempt) return;
+    const detail = document.createElement('details');
+    detail.className = 'history';
+    const heading = document.createElement('summary');
+    heading.textContent = `Comparison ${attempt.id} · ${attempt.stateLabel}`;
+    const payload = document.createElement('pre');
+    payload.textContent = attempt.effective;
+    const replies = document.createElement('dl');
+    resultRows.forEach(({ text }, i) => {
+      const route = document.createElement('dt');
+      route.textContent = attempt.routes[i].name;
+      const reply = document.createElement('dd');
+      reply.textContent = text.textContent;
+      replies.append(route, reply);
+    });
+    detail.append(heading, payload, replies);
+    $('history').prepend(detail);
+  }
+
+  const labels = {
+    running: 'Running both routes. Return to the terminal without interrupting them.',
+    complete: 'Two replies received. Claims and references are unverified.',
+    partial: 'Partial result. The second route failed. No retry was sent.',
+    contradicted: 'The second reply conflicts with the fixture evidence. Inspect the claim before reusing it.',
+    unknown: 'Connection lost. The second route’s outcome is unknown. No retry was sent.',
+    stopped: 'Comparison stopped in the fixture. The terminal was not interrupted.'
+  };
+
+  function setResult(state, long = false) {
+    const stopFocused = document.activeElement === $('stop');
+    attempt.state = state;
+    attempt.stateLabel = { running: 'Running', complete: 'Two replies', partial: 'Partial', contradicted: 'Contradicted reply', unknown: 'Outcome unknown', stopped: 'Stopped' }[state];
+    $('run-status').textContent = `Comparison ${attempt.id}. ${labels[state]}`;
+    $('run-status').className = ['partial', 'contradicted', 'unknown'].includes(state) ? 'warning' : 'muted';
+    $('stop').hidden = state !== 'running';
+    $('ack').hidden = state !== 'unknown' || unknownAcknowledged;
+    resultRows.forEach(({ text, append }, i) => {
+      const received = ['complete', 'contradicted'].includes(state) || (i === 0 && ['partial', 'unknown'].includes(state));
+      text.textContent = received
+        ? `Unverified · ${attempt.routes[i].reply}${long ? '\n\n' + attempt.routes[i].reply.repeat(20) : ''}`
+        : { running: 'Waiting for first output…', partial: 'No reply · route failed', unknown: 'No reply confirmed · outcome unknown', stopped: 'No reply · stopped' }[state];
+      if (state === 'contradicted' && i === 1) {
+        text.textContent = 'Contradicted · “The worker never checks for cancellation.” The fixture shows a check before dequeue at src/worker.rs:87. It does not show what happens after dequeue.';
+        text.classList.add('warning');
+      }
+      if (long) {
+        text.tabIndex = 0;
+        text.setAttribute('role', 'region');
+        text.setAttribute('aria-label', `${attempt.routes[i].name} reply`);
+      }
+      append.hidden = !received;
+    });
+    refresh();
+    if (stopFocused && state !== 'running') (state === 'stopped' ? $('run') : $('snapshot-label')).focus();
+  }
+
+  function startComparison(state = 'running', fixture = false, long = false) {
+    if (blockReason()) return;
+    archiveAttempt();
+    unknownAcknowledged = false;
+    attempt = { id: ++ordinal, effective: prepared.effective, routes: choices.map(select => routes.get(select.value)) };
+    $('attempt').hidden = false;
+    $('snapshot').textContent = attempt.effective;
+    $('snapshot-label').textContent = `Comparison ${attempt.id} · input for both routes`;
+    $('run-snapshot').open = false;
+    makeReplies();
+    setResult(state, long);
+    if (!fixture) timer = window.setTimeout(() => setResult('complete'), 900);
+  }
+
+  function showState() {
+    clearTimeout(timer);
+    const state = $('state').value;
+    attempt = null;
+    prepared = null;
+    $('results').replaceChildren();
+    $('history').replaceChildren();
+    $('attempt').hidden = true;
+    $('stop').hidden = true;
+    $('ack').hidden = true;
+    $('run-status').textContent = '';
+    input.disabled = state === 'terminal-offline';
+    $('terminal-status').hidden = !input.disabled;
+    $('terminal-status').textContent = input.disabled
+      ? 'Terminal unavailable in C:\\src\\parcel-worker. Reconnect in the native host; no alternate route was opened.'
+      : '';
+    $('terminal-hint').hidden = input.disabled;
+    if (state === 'ready' || input.disabled) {
+      editDraft('');
+      closeTools(false);
+      return;
+    }
+    const seed = 'Trace cancellation from the queue to the worker. Name what a test needs to prove.';
+    editDraft(state === 'empty' ? '' : state === 'overflow' ? `${seed}\n\n${'src/nested-very-long-module/'.repeat(40)}` : seed);
+    openTools(['empty', 'stale'].includes(state) ? 'preview' : 'compare', false);
+    if (state === 'empty') return;
+    prepare();
+    if (state === 'stale') {
+      editDraft(`${seed}\nInclude a missing acknowledgement.`);
+      return;
+    }
+    choices[0].value = 'claude';
+    choices[1].value = $('capability').value === 'limited' ? 'agy' : 'copilot';
+    startComparison(state === 'overflow' ? 'complete' : state, true, state === 'overflow');
+  }
+
+  function luminance(css) {
+    const rgb = css.match(/[\d.]+/g).slice(0, 3).map(n => +n / 255);
+    return rgb.map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4)
+      .reduce((sum, n, i) => sum + n * [.2126, .7152, .0722][i], 0);
+  }
+
+  function contrastRatio(ink, ground) {
+    const values = [luminance(ink), luminance(ground)];
+    return (Math.max(...values) + .05) / (Math.min(...values) + .05);
+  }
+
+  function measure() {
+    const frame = $('workspace').getBoundingClientRect();
+    if (!frame.width || !frame.height) {
+      $('checks').textContent = 'Frame did not render. Nothing measured.';
+      return;
+    }
+    const sample = document.createElement('span');
+    sample.hidden = true;
+    document.body.append(sample);
+    const pairs = [
+      ['text', 'surface'], ['text', 'surface-sunken'], ['text-muted', 'surface'],
+      ['text-muted', 'surface-raised'], ['text-muted', 'surface-sunken'],
+      ['accent', 'surface'], ['accent', 'surface-sunken'], ['accent-contrast', 'accent'],
+      ['stale', 'surface'], ['stale', 'surface-sunken']
+    ];
+    function ratio(ink, ground) {
+      sample.style.color = `var(--${ink})`;
+      sample.style.backgroundColor = `var(--${ground})`;
+      const style = getComputedStyle(sample);
+      return contrastRatio(style.color, style.backgroundColor);
+    }
+    const forcedColors = matchMedia('(forced-colors: active)').matches;
+    const checks = $('contrast-pairs');
+    const ratios = forcedColors ? [] : pairs.map(([ink, ground]) => ratio(ink, ground));
+    checks.replaceChildren();
+    checks.hidden = forcedColors;
+    if (!forcedColors) {
+      const borders = [['focus', 'surface'], ['focus', 'surface-sunken'], ['border-strong', 'surface'], ['border-strong', 'surface-sunken']];
+      function record(label, value, floor) {
+        const item = document.createElement('li');
+        item.textContent = `${label}, ${value.toFixed(2)}:1 (${value >= floor ? 'pass' : 'below floor'})`;
+        checks.append(item);
+      }
+      for (const [kind, group, floor] of [['Text', pairs, 4.5], ['Control', borders, 3]]) {
+        group.forEach(([ink, ground]) => record(`${kind}: ${ink} on ${ground}`, ratio(ink, ground), floor));
+      }
+      if (!$('inspector').hidden) {
+        const placeholder = getComputedStyle(draft, '::placeholder');
+        const ink = placeholder.color;
+        const ground = getComputedStyle(draft).backgroundColor;
+        const alpha = /^rgba\(/.test(ink) ? Number(ink.match(/[\d.]+/g)[3]) : 1;
+        const strength = +placeholder.opacity * alpha;
+        const inkChannels = ink.match(/[\d.]+/g);
+        const mixed = ground.match(/[\d.]+/g).slice(0, 3)
+          .map((channel, i) => inkChannels[i] * strength + channel * (1 - strength));
+        record('Text: rendered draft placeholder', contrastRatio(`rgb(${mixed.join(',')})`, ground), 4.5);
+      }
+    }
+    sample.remove();
+    const controls = [...document.querySelectorAll('button, summary, select, textarea')].filter(el => el.getClientRects().length);
+    const small = controls.filter(el => el.offsetHeight < 24 || el.offsetWidth < 24).length;
+    const width = document.documentElement.clientWidth;
+    const overflow = document.documentElement.scrollWidth > width;
+    const clipped = controls.filter(el => {
+      const box = el.getBoundingClientRect();
+      return box.left < 0 || box.right > width;
+    }).length;
+    const contrast = forcedColors
+      ? 'forced colors, contrast not measured'
+      : `sampled text contrast ${Math.min(...ratios).toFixed(2)}:1`;
+    const opens = openMs === null ? 'not measured' : `${openMs.toFixed(1)} ms (layout read, not paint)`;
+    $('checks').textContent = `${Math.round(frame.width)} × ${Math.round(frame.height)} px · ${contrast} · ${small} targets below 24 px · ${clipped} horizontally clipped targets · page overflow ${overflow ? 'yes' : 'no'} · last inspector open ${opens} · no animated transitions.`;
+  }
+
+  input.addEventListener('input', refresh);
+  input.addEventListener('compositionstart', () => { composition = true; });
+  input.addEventListener('compositionend', () => { composition = false; });
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey ||
+        event.isComposing || composition || event.keyCode === 229) return;
+    event.preventDefault();
+    if (!event.repeat) submitLine();
+  });
+  document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => openTools(button.dataset.open)));
+  $('tools').addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !$('tools').open) return;
+    $('tools').open = false;
+    $('tools-trigger').focus();
+  });
+  $('inspector').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.isComposing && event.target.tagName !== 'SELECT') closeTools();
+  });
+  $('close').addEventListener('click', () => closeTools());
+  $('show-preview').addEventListener('click', () => chooseTool('preview'));
+  $('show-compare').addEventListener('click', () => chooseTool('compare'));
+  $('copy-input').addEventListener('click', () => {
+    if ($('copy-input').getAttribute('aria-disabled') === 'true') {
+      $('draft-status').textContent = draft.value.trim()
+        ? 'The draft already has text. Clear it before copying another line.'
+        : 'No unsent terminal line to copy. Paste or type in the draft.';
+      return;
+    }
+    editDraft(input.value);
+    $('draft-status').textContent = 'Copied. Terminal input is unchanged.';
+    draft.focus();
+  });
+  draft.addEventListener('input', () => { revision += 1; refresh(); });
+  $('prepare').addEventListener('click', () => {
+    if (!draft.value.trim()) {
+      $('draft-status').textContent = 'Enter a draft first. No prompt was prepared.';
+      return;
+    }
+    prepare();
+  });
+  choices.forEach(select => select.addEventListener('change', refresh));
+  $('run').addEventListener('click', () => startComparison());
+  $('stop').addEventListener('click', () => {
+    clearTimeout(timer);
+    setResult('stopped');
+  });
+  $('ack').addEventListener('click', () => {
+    unknownAcknowledged = true;
+    $('ack').hidden = true;
+    $('run-status').textContent = `Comparison ${attempt.id} retained as unknown. No retry was sent.`;
+    refresh();
+    $('run').focus();
+  });
+  $('persona').addEventListener('change', event => {
+    if (event.target.value === 'iteration') openTools('compare', false);
+    else closeTools(false);
+  });
+  $('state').addEventListener('change', showState);
+  $('theme').addEventListener('change', event => { document.documentElement.dataset.theme = event.target.value; });
+  ['viewport', 'density', 'motion'].forEach(id => $(id).addEventListener('change', event => {
+    document.body.dataset[id] = event.target.value;
+    if (id === 'motion') measure();
+  }));
+  $('capability').addEventListener('change', refresh);
+  $('measure').addEventListener('click', measure);
+  refresh();
+  input.focus({ preventScroll: true });
+</script>
+</body>
+</html>

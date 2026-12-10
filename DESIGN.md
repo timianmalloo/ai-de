@@ -214,6 +214,34 @@ Node selection → provenance render p95 <100ms; list filter update p95 <250ms; 
 render p95 <2s on the approved corpus (spec Part C). A degraded result renders a bounded, labelled
 state — never a silent omission.
 
+## Prompt shell (exploratory)
+
+The [shell-first prompt slice](docs/mockups/prompt-shell.md) applies `KeyboardVelocity` inside the
+workbench. The native process owns the first keystroke. AI-DE's panel is closed by default, with
+one text-labeled **Tools** control at the host edge. The native session is not an optimistic
+projection of a governed run; the inspector holds a separate draft and shows a send boundary.
+
+Use `{typography.mono}` on the terminal and effective input, `{typography.ui}` for host controls,
+`{colors.surface-sunken}` for the terminal, `{colors.surface}` for the inspector and
+`{colors.border-strong}` for control outlines. Follow the contrast matrix and its light and
+forced-color equivalents. Default spacing uses the existing pane rhythm. A closed panel reserves
+no width; an open one docks beside the terminal or flows below it at narrow widths.
+
+| Surface | State and copy |
+|---|---|
+| Terminal | Ready and focused; unavailable names the active repo/process; no fallback route. Long lines wrap in the fixture; the native process's own rendering is a separate contract. |
+| Inspector | Empty: “Paste a prompt or copy the current line.” Read-only effective input, or stale: “Draft changed. Preview it again before running.” |
+| Comparison | Missing/duplicate/unavailable route names why the run is blocked. Running keeps its original draft and model routes. Partial or unknown outcomes retain received output and never silently retry. “Unverified” claims remain distinct from observed output. |
+
+Motion inventory: no animated pane, skeleton, or scroll. Opening and closing are discrete layout
+changes; streaming or state changes must not remount the terminal or steal focus. Prototype targets:
+inspector ready within 100ms of opening on a warm page, no unsolicited first-paint layout shifts,
+and zero provider/network dependencies. These are local design targets, not runtime guarantees.
+HAX: make capabilities clear, support dismissal and correction, make uncertainty visible. Shape of
+AI: a Wayfinder at **Tools**, an explicit compare action, and a disclosure showing what will be sent.
+The fixture has no metered usage. A real compare shows route-specific billing context and known
+limits before confirmation; unknown quota or cost is not zero.
+
 ---
 
 ## The workbench (US-9)

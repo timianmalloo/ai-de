@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-10T16:22:08Z",
+  "generated": "2026-12-10T22:17:38Z",
   "audit": [
     {
       "actor": null,
@@ -28503,6 +28503,55 @@ window.AUDIT_DATA = {
       "started_at": "2026-12-10T16:00:40Z",
       "duration_seconds": 1284.0,
       "supersedes": "al-01M9GBYEGY8YYEF1NCK7G8WG0V"
+    },
+    {
+      "id": "al-01M9H0D4XR2YMYF0T88PZ2T8RG",
+      "shortname": "Shell-first prompt design",
+      "datetime": "2026-12-10T22:15:27Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "prompt": "proposal looks good... i still feel there may be too much \"ceremony\" around the prompt experience\ntoday the developer is in CLI or in something like CLaude or Copilot... it should still be centered on an experience like a shell but with the capabilities (like preview compiled propt) when you need it. It should also provide an expandable multi-model surface when iterating but the default experience must feel like CLI ++\n---\nredo the /ui-design focusing on the prompt experience and getting it closer to a CLI experience with rich capabilities as the current tooling and mockup has... the degenerate case is just a dev in a shell working on their repo with their harness of choice. Then richness builds from the degenerate case in a natural, organic and easy to discover way (e.g. toolbars, tooltips, hints)",
+      "summary": "prompt logged for reuse",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success"
+    },
+    {
+      "id": "al-01M9H0DNFPC6EGGYG73589D6S4",
+      "shortname": "ui-design-prompt-shell",
+      "datetime": "2026-12-10T22:15:44Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "prompt": "proposal looks good... i still feel there may be too much \"ceremony\" around the prompt experience\ntoday the developer is in CLI or in something like CLaude or Copilot... it should still be centered on an experience like a shell but with the capabilities (like preview compiled propt) when you need it. It should also provide an expandable multi-model surface when iterating but the default experience must feel like CLI ++\n---\nredo the /ui-design focusing on the prompt experience and getting it closer to a CLI experience with rich capabilities as the current tooling and mockup has... the degenerate case is just a dev in a shell working on their repo with their harness of choice. Then richness builds from the degenerate case in a natural, organic and easy to discover way (e.g. toolbars, tooltips, hints)",
+      "summary": "Shell-first HTML, direction, design tokens, independent Edge accessibility review with four red-to-green findings, and focused browser proof. Native execution and authority unchanged and not qualified by the mockup.",
+      "kind": "skill",
+      "skill": "ui-design",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "previews/workbench/prompt-shell/index.html",
+        "docs/reviews/ui-prompt-shell.md",
+        "docs/proof/prompt-shell-preview.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Redo AI-DE prompt entry as a native shell with optional richer tools.",
+      "done_when": "A runnable offline mockup gives the shell the first keystroke, exposes compiled preview and comparison on demand, preserves terminal draft and focus, and has documented review evidence.",
+      "tier": "T1",
+      "fan_out": 2,
+      "duration_source": "session-start-hook",
+      "started_at": "2026-12-10T22:05:45Z",
+      "duration_seconds": 599.0,
+      "change": "cl-01M9H0D7VTC311TVXFANY1VDK8",
+      "git": {
+        "sha": "f51b8281921fe4a104dfc178276d91452ac70b2e",
+        "short": "f51b82819",
+        "branch": "spec/rust-port",
+        "pushed": null
+      }
     }
   ],
   "changes": [
@@ -32650,6 +32699,29 @@ window.AUDIT_DATA = {
       },
       "supersedes": "cl-01M9GBZKYKS95T6GC5QAMC2E0K",
       "audit_ref": "al-01M9GC62BCE0K8FA4RXNYWRHGB"
+    },
+    {
+      "id": "cl-01M9H0D7VTC311TVXFANY1VDK8",
+      "datetime": "2026-12-10T22:15:30Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "kind": "design",
+      "skill": "ui-design",
+      "title": "Default prompt entry to the native terminal",
+      "prompt": "proposal looks good... i still feel there may be too much \"ceremony\" around the prompt experience\ntoday the developer is in CLI or in something like CLaude or Copilot... it should still be centered on an experience like a shell but with the capabilities (like preview compiled propt) when you need it. It should also provide an expandable multi-model surface when iterating but the default experience must feel like CLI ++\n---\nredo the /ui-design focusing on the prompt experience and getting it closer to a CLI experience with rich capabilities as the current tooling and mockup has... the degenerate case is just a dev in a shell working on their repo with their harness of choice. Then richness builds from the degenerate case in a natural, organic and easy to discover way (e.g. toolbars, tooltips, hints)",
+      "summary": "Prototyped a shell-first entry and opt-in exact prompt preview and comparison without changing native authority or governed execution.",
+      "rationale": "The core repo-and-harness flow merits no notebook setup; richer inspection earns space only when requested.",
+      "artifacts": [
+        "docs/mockups/prompt-shell.md",
+        "docs/notes/prompt-shell-entry.md"
+      ],
+      "tags": [],
+      "git": {
+        "before": "f51b8281",
+        "after": "f51b8281921fe4a104dfc178276d91452ac70b2e",
+        "branch": "spec/rust-port",
+        "pushed": null,
+        "commits": []
+      }
     }
   ],
   "messages": [

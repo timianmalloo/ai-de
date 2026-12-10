@@ -1236,6 +1236,10 @@ for both or split.*
   constrained width, with the real longest label, shows the clip. This is the pack UX-A/UX family
   ("archetype/label mis-applied at a width the task cannot hold") seen at the widget scale.
 - **Instances:**
+  - 2026-12-10 — shell-first Tools clipped on the left at 320px although the page had no horizontal
+    scroll. Sweep: both Tools actions and the inspector/review rows. Anchor to the window header,
+    not its small trigger's box. `tools/verify-prompt-shell.py` checks the open actions' actual
+    rectangles; review controls also count clipped targets independently of page overflow.
   - 2026 — the workbench activity rail rendered a 9px caption under a 20px glyph in a 56px column;
     "Explore/Coordinate/Compose" clipped. Fixed by going icon-only with tooltip + `AutomationProperties.Name`
     (the VS Code / JetBrains idiom). INV/review: `docs/reviews/ui-activity-rail.md`.
@@ -1687,6 +1691,12 @@ for both or split.*
 - **Status:** `partially-controlled`
 
 ### DC-039 — A focus-trapped surface reused in a new host without re-wiring its escape
+
+- **Recurrence (2026-12-10, prompt shell):** comparison completion hid a focused Stop button,
+  returning focus to BODY. Sweep: Stop, unknown acknowledgement, tool close, and completion with
+  terminal focus. Restore focus from the active element at the visibility boundary, not from a
+  global focus reset. `tools/verify-prompt-shell.py` checks both targeted focus recovery and return
+  to the terminal. The independent Edge reviewer saw red and green.
 
 - **Recurrence (2026-10-18, notebook workbench HTML):** moving a pane left focus in a hidden move menu; restoring focus mode left focus on BODY. Sweep: dock move, hide, focus/restore, dialogs and checklist rerender. The fix returns focus to a visible pane/editor target and avoids needless same-parent reparenting. `tools/verify-workbench-v2.py` checks visible focus after move/restore and checklist updates. The independent UX reviewer observed the failures before correction and verified the fixes. This proves the HTML interaction, not native WPF focus.
 

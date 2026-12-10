@@ -12,6 +12,7 @@ links:
   - { to: kb-spec-first-software-factory, rel: depends-on }
   - { to: kb-code-knowledge-graphs, rel: depends-on }
   - { to: kb-operational-and-test-dashboards, rel: depends-on }
+  - { to: mockup-prompt-shell, rel: relates-to }
 review-by: "2027-03-10"
 summary: >-
   Researches how AI-DE could become a Rust-hosted workbench where CLI sessions, repository
@@ -22,6 +23,10 @@ summary: >-
 # Beyond the terminal: a Rust workbench for AI-DE
 
 **Research overview · 10 December 2026 · Options, not an architecture decision**
+
+**Prompt experience follow-up:** [Try the shell-first mockup](../../../previews/workbench/prompt-shell/index.html).
+The terminal gets the first keystroke. Compiled preview and model comparison open from **Tools**
+without taking over the shell.
 
 The CLI is already a good place to tell an agent what to do. It is a poor place to keep the whole job in view once two agents are working, the repository is unfamiliar, and the decision depends on a test report, a change to an architectural boundary, and a screenshot. The step beyond the CLI is not a more elaborate chat window. It is being able to move from intent to execution to source to evidence, and back, without reconstructing the context each time.
 
