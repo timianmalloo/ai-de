@@ -5031,6 +5031,14 @@ for both or split.*
 
 ### DC-119 — A "gate set green" claim made from one platform, for a gate set that runs on two
 
+- **Recurrence (2026-12-10, build run 48402509084):** the Ubuntu lane ran nine Windows-only cases.
+  Their `SupportedOSPlatform("windows")` annotation directs the compiler, not the xUnit selector.
+  The sweep covered all Windows platform annotations in Core tests; the incorrect lane admitted
+  six console census cases and three real pipe round trips. The fix adds the existing `Platform`
+  trait at the class or method that declares the restriction, rather than adding skips or changing
+  the selectors. `WindowsTestLaneTests.WindowsOnlyTests_UseTheWindowsCiLane` checks public Core
+  xUnit facts and theories with the unversioned Windows annotation for the matching lane trait
+  on their class or method. The new control failed on the unfixed assembly.
 - **Shape:** the repo's suites are split by platform on purpose — `AiDe.Core.Tests.portable` runs on
   **Linux** in CI and `AiDe.Core.Tests.nonportable` is `[Trait("Platform","Windows")]`. A developer
   or agent runs **everything locally on Windows**, sees every suite and every gate pass, and reports

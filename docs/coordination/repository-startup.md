@@ -152,8 +152,26 @@ paths become necessary or the route guards must change, stop for a seam ruling. 
 write containment was not qualified; no implementation was dispatched. This staging does not
 supersede the whole-track design gate or authorize a partial release.
 
+## Portable CI preflight repair (2026-12-10)
+
+The Ubuntu test job on `beae78d1` ran 2,939 tests and failed nine. Each failed case
+was annotated for Windows in C# but lacked the trait read by CI's test selector:
+six census cases short-circuited before their injected process queries, and three
+pipe round trips reached an unsupported Windows principal API. Before the fix,
+the actual portable selector discovered all nine. The new Core lane invariant
+failed on that assembly. With the existing Windows trait applied, all nine tests
+and the invariant passed on Windows; the portable selector discovered none of the
+nine. No test was skipped and no product, workflow or gate predicate changed.
+This verifies the routing repair locally, not the next Ubuntu CI run or startup
+acceptance. The separate hosted `gates` failures remain open.
+
+The environment inventory found no configured self-hosted GitHub Actions runner
+or usable Windows sandbox. Ubuntu can run Python through WSL but has no .NET SDK
+installed and cannot provide attended WPF evidence. The active desktop and native
+harness profiles were not used for testing.
+
 | Status | Result |
 |---|---|
-| Completed | The independent integration clone regenerated both owed artifacts and passed dispatch infrastructure preflight. |
-| Remaining | Product design vetoes, native evidence, write qualification, and inherited hosted failures prevent merge and push. |
+| Completed | The isolated clone passed dispatch infrastructure preflight. The nine misrouted cases were restored to the Windows CI lane without reducing coverage. |
+| Remaining | Product design vetoes, attended evidence, write qualification, the hosted `gates` job, and rerun of portable CI prevent merge and push. |
 | Best next action | Qualify the isolated editor-only slice, then stage it without enabling new automatic actions or weakening the release gates. |

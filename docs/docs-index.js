@@ -10925,7 +10925,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "2f69b315a623cb16f193f825e0444a4070d9d2ba4fc9be4576d6f12f73413fdd"
+      "sourceSha256": "569dca3bffd9f8e47a8ee6f592fa3a7f6df9ad6a8f461183fdb9206a6e3feb75"
     },
     {
       "id": "design-session-profiler",
@@ -19386,7 +19386,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "73cc0c8c8e1169fdc2c3d2d5cb7f759e0e0b35e4ce29bfa3ec74d10c04fe103a"
+      "sourceSha256": "3782402135c47b9038e306e58701bb79ba33a6299a09975c699cf0e45930f892"
     },
     {
       "id": "coordination-workbench-loops",
@@ -26964,5 +26964,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "3b09c9718150680bbb4941aeb9ea3b4d02f4a6fb70f74f5f620fe8a839a14ad8"
+  "graphSha256": "cd10194e9c197f506644d3fba691b0ad7118b002d1da990af51231a0bd6c0d57"
 };

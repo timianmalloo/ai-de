@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-10T16:43:05Z",
+  "generated": "2026-12-10T18:43:41Z",
   "audit": [
     {
       "actor": null,
@@ -28642,6 +28642,36 @@ window.AUDIT_DATA = {
         "short": "568985da1",
         "branch": "feature/startup-first",
         "pushed": true
+      }
+    },
+    {
+      "id": "al-01M9GM98KYJ6EWY28BDQJ04WYH",
+      "shortname": "startup-ci-platform-lane-preflight",
+      "datetime": "2026-12-10T18:43:37Z",
+      "session": "67c33b03-f882-472d-9cf9-77acbbdb3ffc",
+      "prompt": "autonomously execute on the best next action continue until startup release is NOT blocked and you can push green and remote and local can be up to date and consistent",
+      "summary": "Verified the nine upstream Ubuntu failures were misrouted Windows tests. Added a red-first invariant; all nine unchanged Windows tests and the invariant pass and the portable selector contains none of those nine. No product dispatch or push. Independent startup and remaining hosted gates still block release.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/repository-startup.md"
+      ],
+      "tags": [],
+      "outcome": "blocked",
+      "compiled": false,
+      "goal": "Advance the startup release to a green remote build and synchronized local main.",
+      "done_when": "Startup acceptance gates pass on the release candidate and local and remote main match.",
+      "tier": "T2",
+      "fan_out": 3,
+      "started_at": "2026-12-10T18:35:40Z",
+      "duration_seconds": 477.0,
+      "git": {
+        "sha": "726616444e06243effab82a0d1d39a9e1af898dd",
+        "short": "726616444",
+        "branch": "feature/startup-first",
+        "pushed": false
       }
     }
   ],

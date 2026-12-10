@@ -62,6 +62,7 @@ public sealed class AttemptWithdrawTests : IDisposable
     /// <summary>The withdraw over the real daemon pipe (the client the shell holds), as T14's notebook ops are proved.</summary>
     [Fact]
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    [Trait("Platform", "Windows")]
     public async Task AWithdraw_RoundTripsOverThePipe_AndTheStoreReadsWithdrawn()
     {
         var row = Held();
