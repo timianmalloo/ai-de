@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-10-21T00:53:17Z",
+  "generated": "2026-12-10T20:48:38Z",
   "audit": [
     {
       "actor": null,
@@ -28385,6 +28385,26 @@ window.AUDIT_DATA = {
       "fan_out": 1,
       "started_at": "2026-10-21T00:26:06Z",
       "duration_seconds": 1630.0
+    },
+    {
+      "id": "al-01M9GVAPZMM605907PXC9RJX9V",
+      "shortname": "hosted-startup-gates",
+      "datetime": "2026-12-10T20:46:45Z",
+      "session": "67c33b03-f882-472d-9cf9-77acbbdb3ffc",
+      "prompt": "you dont need to be stopping \nyou should continue autonomously until comlpete",
+      "summary": "Published diagnostics only with the unchanged manual workflow; hardened the mockup render control locally. Full hosted release remains blocked.",
+      "kind": "skill",
+      "skill": "implement",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/proof/hosted-mockup-render-integrity.md"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Restore a trustworthy hosted startup baseline without running interactive tests on the active desktop",
+      "done_when": "An exact .NET 11 revision passes every applicable gate and local and remote state agree"
     }
   ],
   "changes": [
