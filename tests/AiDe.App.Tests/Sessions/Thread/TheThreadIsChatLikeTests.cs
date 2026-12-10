@@ -26,16 +26,23 @@ public sealed class TheThreadIsChatLikeTests
 
     private static SessionDocumentSurface Document(IEnumerable<TurnView> turns) => ThreadFixtures.Document(turns);
 
-    private static (double ComposerTop, double EditorHeight, double ThreadHeight, double CompiledHeight) Layout(SessionDocumentSurface document, double width = Width, double height = Height)
+    private static (double ComposerTop, double EditorHeight, double ThreadHeight, double CompiledHeight) Layout(
+        SessionDocumentSurface document, double width, double height, Action<string> mark)
     {
+        mark("measure");
         document.Measure(new Size(width, height));
+        mark("arrange");
         document.Arrange(new Rect(0, 0, width, height));
+        mark("update layout before background apply");
         document.UpdateLayout();
 
         // The thread's Apply is a Background dispatcher operation; a headless run pumps it once.
+        mark("pump background apply");
         document.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, () => { });
+        mark("update layout after background apply");
         document.UpdateLayout();
 
+        mark("read rendered geometry");
         var composer = document.Composer;
         var editor = ThreadFixtures.Visuals<WebView2>(document).Single();
         var compiled = ThreadFixtures.Visuals<TextBox>(document).Single(box => box.IsReadOnly && box.MaxHeight <= ComposerSurface.CompiledPromptMaxHeight + 1);
@@ -67,17 +74,20 @@ public sealed class TheThreadIsChatLikeTests
     [InlineData(800, 600, true)]
     public void TheEditorsTopEdgeIsEqualAt1_5_40Turns_AndNeitherRegionStarves(double width, double height, bool structureOpen)
     {
+        var phase = "start STA";
         Sta.Run(() =>
         {
             var tops = new List<double>();
             foreach (var count in new[] { 1, 5, 40 })
             {
+                Volatile.Write(ref phase, $"{count} turns: compose document");
                 var turns = count == 40 ? ThreadFixtures.Forty() : ThreadFixtures.Five().Take(count).ToList();
                 using var document = Document(turns);
                 document.Composer.CompiledPromptOpen = true;   // the 30-line compiled prompt row (Q14)
                 document.Composer.StructureOpen = structureOpen;
 
-                var (top, editor, thread, compiled) = Layout(document, width, height);
+                var (top, editor, thread, compiled) = Layout(document, width, height,
+                    step => Volatile.Write(ref phase, $"{count} turns: {step}"));
                 tops.Add(top);
 
                 Assert.True(editor >= ComposerSurface.EditorFloor - 0.5, $"{count} turns at {width}×{height}: the editor host is {editor:F1} px; the floor is {ComposerSurface.EditorFloor}");
@@ -106,11 +116,12 @@ public sealed class TheThreadIsChatLikeTests
                 var structure = ThreadFixtures.Visuals<Expander>(composer).Single(e => AutomationProperties.GetName(e).StartsWith("Goal,", StringComparison.Ordinal));
                 var structureTop = structure.TransformToAncestor(composer).Transform(new Point(0, 0)).Y;
                 Assert.True(editorBottom <= Math.Min(linesTop, structureTop) + 0.5, $"{count} turns at {height} (structure {(structureOpen ? "open" : "collapsed")}): the editor ends at {editorBottom:F1} px but the lines begin at {Math.Min(linesTop, structureTop):F1} px — they overlap (composer {composer.ActualHeight:F1} px arranged, {composer.DesiredSize.Height:F1} desired, minimum {composer.MinimumHeight:F1}, belt {belt}, thread {thread:F1})");
+                Volatile.Write(ref phase, $"{count} turns: dispose document");
             }
 
             Assert.Equal(tops[0], tops[1], 0.5);
             Assert.Equal(tops[1], tops[2], 0.5);
-        });
+        }, describeProgress: () => Volatile.Read(ref phase));
     }
 
     /// <summary>
@@ -120,6 +131,7 @@ public sealed class TheThreadIsChatLikeTests
     [Fact]
     public void FortyTurns_RealizeFewerContainersThanTurns_TheDeltaTo400IsBounded_AndTheRecordEqualsTheTree()
     {
+        var phase = "start STA";
         Sta.Run(() =>
         {
             var lines = new List<string>();
@@ -133,14 +145,17 @@ public sealed class TheThreadIsChatLikeTests
 
                 foreach (var count in new[] { 40, 400 })
                 {
+                    Volatile.Write(ref phase, $"{count} turns: compose feed");
                     var turns = count == 40
                         ? ThreadFixtures.Forty()
                         : Enumerable.Range(0, 10).SelectMany(r => ThreadFixtures.Forty().Select(t => ThreadFixtures.Turn(t.Ordinal + 40 * r, t.SourceText, t.Decorations, t.State, t.Outcome, t.Events))).ToList();
                     var (feed, thread, _) = ThreadFixtures.Feed(turns);
                     var window = new Window { Width = Width, Height = Height, Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false, Content = feed };
+                    Volatile.Write(ref phase, $"{count} turns: show test window");
                     window.Show();
                     try
                     {
+                        Volatile.Write(ref phase, $"{count} turns: scroll and update layout");
                         feed.ScrollIntoView(feed.Items[^1]);
                         window.UpdateLayout();
                         realized[count] = feed.RealizedContainers;
@@ -148,11 +163,13 @@ public sealed class TheThreadIsChatLikeTests
                         // One applied event after the scroll: the record it writes and the tree it
                         // leaves are read at the same instant (E12's falsifier: record ≠ tree).
                         thread.Append(turns[^1].Ordinal, ThreadFixtures.Line(1, "claude-code", "late"));
+                        Volatile.Write(ref phase, $"{count} turns: apply append and update layout");
                         window.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, () => { });
                         window.UpdateLayout();
                         realizedAfterApply[count] = feed.RealizedContainers;
 
                         var samples = new List<double>();
+                        Volatile.Write(ref phase, $"{count} turns: measure repeated layout");
                         for (var i = 0; i < 12; i++)
                         {
                             var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -166,6 +183,7 @@ public sealed class TheThreadIsChatLikeTests
                     }
                     finally
                     {
+                        Volatile.Write(ref phase, $"{count} turns: close test window");
                         window.Close();
                     }
                 }
@@ -195,7 +213,7 @@ public sealed class TheThreadIsChatLikeTests
             {
                 WorkbenchDiagnostics.Sink = previous;
             }
-        });
+        }, describeProgress: () => Volatile.Read(ref phase));
     }
 
     /// <summary><b>L3.</b> The follow rule is a structural pin: pinned → the last turn comes into view; mid-thread → the offset never moves.</summary>
@@ -242,12 +260,14 @@ public sealed class TheThreadIsChatLikeTests
     [Fact]
     public void ARunningTurnShowsItsLastFourLines_TheFoldIsBounded_AndTheSplitVirtualizes()
     {
+        var phase = "compose feed";
         Sta.Run(() =>
         {
             var running = ThreadFixtures.Running(6, lines: 140);
             var turns = ThreadFixtures.Five().Append(running).ToList();
             var (feed, _, _) = ThreadFixtures.Feed(turns);
             var window = new Window { Width = Width, Height = Height, Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false, Content = feed };
+            Volatile.Write(ref phase, "show test window");
             window.Show();
             try
             {
@@ -262,11 +282,13 @@ public sealed class TheThreadIsChatLikeTests
                 Assert.Equal(28, row.Conversation.Count);
                 Assert.All(row.Conversation, r => Assert.Equal("running", r.StatusWord));
 
+                Volatile.Write(ref phase, "realize the running turn");
                 var container = ThreadFixtures.Container(feed, 5);
                 var rendered = ThreadFixtures.Visuals<ThreadText>(container).Count(t => t.Text.StartsWith("b6 line", StringComparison.Ordinal));
                 Assert.Equal(TurnItem.FoldLines + 28, rendered);
 
                 // The split over ten thousand rows realizes a viewport, not the list.
+                Volatile.Write(ref phase, "render the split with 10,000 rows");
                 var big = ThreadFixtures.Turn(7, "big", ThreadFixtures.Decorations("free-form", "T0", null, "message"), TurnState.Completed,
                     new OutcomeView("claude-code", null, 0, null, null, 10_000), ThreadFixtures.Lines(7, 10_000));
                 var split = new ConsoleSurface();
@@ -278,9 +300,10 @@ public sealed class TheThreadIsChatLikeTests
             }
             finally
             {
+                Volatile.Write(ref phase, "close test window");
                 window.Close();
             }
-        });
+        }, describeProgress: () => Volatile.Read(ref phase));
     }
 
     /// <summary>
@@ -294,6 +317,7 @@ public sealed class TheThreadIsChatLikeTests
     [Fact]
     public void AtRest_TheThreadRendersUnderTheAppTheme_TheRingsAreDrawn_AndRecyclingCarriesNoState()
     {
+        var phase = "compose document";
         ResourceDictionary theme = null!;
         Sta.Pump(
             create: () => Document(ThreadFixtures.Forty()),
@@ -305,9 +329,11 @@ public sealed class TheThreadIsChatLikeTests
                 window.Background = (Brush)theme["SurfaceRaisedBrush"];
                 window.Width = Width;
                 window.Height = Height;
+                Volatile.Write(ref phase, "show themed test window");
             },
             body: (window, document) =>
             {
+                Volatile.Write(ref phase, "pump background apply and update layout");
                 document.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, () => { });
                 document.UpdateLayout();
                 var feed = document.Thread;
@@ -315,6 +341,7 @@ public sealed class TheThreadIsChatLikeTests
                 Assert.Equal(ThemeProbe.Token(theme, "SurfaceRaisedBrush"), ((SolidColorBrush)feed.Background).Color);
                 Assert.Equal(ThemeProbe.Token(theme, "TextBrush"), ((SolidColorBrush)feed.Foreground).Color);
 
+                Volatile.Write(ref phase, "realize completed turn");
                 var container = ThreadFixtures.Container(feed, 1);   // b2, completed
                 var words = ThreadFixtures.Visuals<ThreadText>(container).First(t => t.Text.StartsWith("Refactor the layout", StringComparison.Ordinal));
                 Assert.Equal(ThemeProbe.Token(theme, "TextBrush"), ThemeProbe.Ink(words));
@@ -327,6 +354,7 @@ public sealed class TheThreadIsChatLikeTests
                 var completedWord = ThreadFixtures.Visuals<ThreadText>(container).Single(t => t.Text == "completed");
                 Assert.Equal(ThemeProbe.Token(theme, "VerifiedBrush"), ThemeProbe.Ink(completedWord));
 
+                Volatile.Write(ref phase, "focus and render failed turn");
                 feed.FocusItem(16);   // b17, failed
                 feed.Rows[16].IsFoldOpen = true;
                 feed.UpdateLayout();
@@ -355,6 +383,7 @@ public sealed class TheThreadIsChatLikeTests
                 Assert.DoesNotContain(ThreadFixtures.Visuals<Border>(container), b => b.IsVisible && b.BorderThickness.Left == 1 && b.CornerRadius.TopLeft == 4);
 
                 // The container's ring on focus, the fold header's ring on its focus — one ring each.
+                Volatile.Write(ref phase, "read the focus rings");
                 Assert.True(container.Focus(), "the container refused focus");
                 container.UpdateLayout();
                 var ring = ThreadFixtures.Visuals<Border>(container).First(b => b.BorderThickness.Left == 2);
@@ -368,6 +397,7 @@ public sealed class TheThreadIsChatLikeTests
                 Assert.Equal(ThemeProbe.Token(theme, "FocusBrush"), ((SolidColorBrush)headerRing.BorderBrush).Color);
 
                 // Recycling carries no state (Q13): expand b1's fold, End, Home — b1 comes back expanded, no other turn is.
+                Volatile.Write(ref phase, "recycle the expanded turn");
                 feed.Rows[0].IsFoldOpen = true;
                 feed.FocusItem(feed.Items.Count - 1);
                 feed.UpdateLayout();
@@ -392,8 +422,10 @@ public sealed class TheThreadIsChatLikeTests
                     Assert.True(borrowed || Math.Abs(element.Opacity - 1.0) < 0.001, $"{element.GetType().Name} at opacity {element.Opacity}");
                 }
 
+                Volatile.Write(ref phase, "close themed window and dispose document");
                 return Task.CompletedTask;
-            });
+            },
+            describeProgress: () => Volatile.Read(ref phase));
     }
 
     private static async Task PumpAsync(Window window)

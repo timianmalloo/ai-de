@@ -36,7 +36,7 @@ public static class Sta
     public const int DefaultTimeoutSeconds = 60;
 
     /// <summary>Runs <paramref name="body"/> on an STA thread and returns its value.</summary>
-    public static T Run<T>(Func<T> body, int timeoutSeconds = DefaultTimeoutSeconds)
+    public static T Run<T>(Func<T> body, int timeoutSeconds = DefaultTimeoutSeconds, Func<string>? describeProgress = null)
     {
         T result = default!;
         Exception? failure = null;
@@ -69,14 +69,17 @@ public static class Sta
         // AFTER the failure check, deliberately. A body that threw usually also finished, but when
         // both happen the exception is the more informative of the two — reporting the timeout first
         // would bury it exactly the way the wrappers did.
-        Assert.True(finished, $"the STA thread did not finish within {timeoutSeconds}s");
+        if (!finished)
+        {
+            Assert.Fail(TimeoutMessage($"the STA thread did not finish within {timeoutSeconds}s", describeProgress));
+        }
 
         return result;
     }
 
     /// <summary>Runs <paramref name="body"/> on an STA thread.</summary>
-    public static void Run(Action body, int timeoutSeconds = DefaultTimeoutSeconds) =>
-        Run<object?>(() => { body(); return null; }, timeoutSeconds);
+    public static void Run(Action body, int timeoutSeconds = DefaultTimeoutSeconds, Func<string>? describeProgress = null) =>
+        Run<object?>(() => { body(); return null; }, timeoutSeconds, describeProgress);
 
     /// <summary>
     /// Runs an async body on an STA thread with a <b>pumping dispatcher</b> and a real window.
@@ -102,7 +105,8 @@ public static class Sta
         Func<Window, T, Task> body,
         Func<T, UIElement>? content = null,
         Action<Window>? configure = null,
-        int timeoutSeconds = DefaultTimeoutSeconds)
+        int timeoutSeconds = DefaultTimeoutSeconds,
+        Func<string>? describeProgress = null)
         where T : UIElement
     {
         Exception? failure = null;
@@ -149,7 +153,7 @@ public static class Sta
                     Thread.Sleep(10);
                 }
 
-                if (!done) failure ??= new TimeoutException("the pumped STA body did not complete");
+                if (!done) failure ??= new TimeoutException(TimeoutMessage("the pumped STA body did not complete", describeProgress));
             }
             catch (Exception ex)
             {
@@ -180,12 +184,16 @@ public static class Sta
         thread.IsBackground = true;
         thread.Start();
 
-        Assert.True(
-            thread.Join(TimeSpan.FromSeconds(timeoutSeconds + 30)),
-            "the pumped STA thread did not finish");
+        if (!thread.Join(TimeSpan.FromSeconds(timeoutSeconds + 30)))
+        {
+            Assert.Fail(TimeoutMessage("the pumped STA thread did not finish", describeProgress));
+        }
 
         Rethrow(failure, "this test needs a real window and the WebView2 runtime");
     }
+
+    private static string TimeoutMessage(string message, Func<string>? describeProgress) =>
+        describeProgress is null ? message : $"{message}; phase: {describeProgress()}";
 
     /// <summary>
     /// Rethrows a captured failure, wrapping <b>only</b> what a wrapper would describe truthfully.
