@@ -495,6 +495,7 @@ public sealed class ChecklistOperationsTests : IDisposable
 
     [Fact]
     [SupportedOSPlatform("windows")]
+    [Trait("Platform", "Windows")]
     public async Task B_TheFiveOperations_RoundTripOverThePipe_RefusalsAreStableCodes_AndTheActorIsThePipePrincipal()
     {
         var journey = OpenWork();

@@ -9,6 +9,7 @@ namespace AiDe.Core.Tests;
 /// never softens what a good read shows (DC-NEW-wl-t12-census).
 /// </summary>
 [SupportedOSPlatform("windows")]
+[Trait("Platform", "Windows")]
 public sealed class ConsoleHostCensusTests
 {
     private static readonly TimeSpan NoWait = TimeSpan.Zero;
