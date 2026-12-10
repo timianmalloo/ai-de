@@ -4668,8 +4668,11 @@ def cmd_regen(root, repo, timeout=120):
     return (1 if failed else 0), results
 
 
+_BUILTIN_MERGE_DRIVERS = frozenset(("binary", "text", "union"))
+
+
 def driver_status(repo):
-    """Is the merge driver EFFECTIVE? Requires reading BOTH sources (spike S13).
+    """Check merge declarations against Git's built-ins and custom registrations.
 
     `git check-attr` reports the DECLARATION whether or not a driver exists, and
     `git config` reports the registration without knowing what it covers. Only comparing
@@ -4677,10 +4680,9 @@ def driver_status(repo):
     CLONE is exactly where the gap appears. A worktree is not: it shares the parent's
     config and inherits the registration.
 
-    This answers "is a driver registered", which is not the same question as "will its
-    path still be there next month" -- see driver_path_status.
+    A built-in needs no configuration. A custom registration is not proof that the
+    command's script is present -- see driver_path_status.
     """
-    declared, err = _git(repo, "check-attr", "--all", "--", ".")
     names = set()
     out, _ = _git(repo, "config", "--get-regexp", r"^merge\..*\.driver")
     for line in (out or "").splitlines():
@@ -4696,8 +4698,9 @@ def driver_status(repo):
             if value not in ("unspecified", "unset", "set"):
                 declared_names.add(value)
                 covered += 1
-    missing = sorted(declared_names - names)
+    missing = sorted(declared_names - names - _BUILTIN_MERGE_DRIVERS)
     return {"declared": sorted(declared_names), "registered": sorted(names),
+            "built_in": sorted(declared_names & _BUILTIN_MERGE_DRIVERS),
             "missing": missing, "covered_paths": covered,
             # R4: a scan of zero tracked files has not established "none declared".
             "files_scanned": len((attrs or "").splitlines())}
@@ -4984,16 +4987,20 @@ def cmd_doctor(root, repo):
     status = driver_status(repo)
     if status["missing"]:
         print("merge driver     NOT EFFECTIVE  [COORD-DRIVER-NOT-EFFECTIVE]")
-        print("  declared    .gitattributes covers {} path(s) via {}".format(
-            status["covered_paths"], ", ".join(status["missing"])))
+        print("  declared    unregistered custom driver(s): {}".format(
+            ", ".join(status["missing"])))
         print("  registered  no - `git config merge.<name>.driver` is unset in this clone")
         print("  effect      those files will conflict normally instead of regenerating")
         print("  remedy      run `coord install` in the PRIMARY checkout of this clone;"
               " .git/config is per-clone and never committed (a worktree shares it)")
         problems += 1
     elif status["declared"]:
-        print("merge driver     effective - {} declared, {} registered".format(
-            ", ".join(status["declared"]), ", ".join(status["registered"])))
+        print("merge driver     effective - {} declared across {} path(s)".format(
+            ", ".join(status["declared"]), status["covered_paths"]))
+        if status["built_in"]:
+            print("  built-in    {}".format(", ".join(status["built_in"])))
+        if status["registered"]:
+            print("  registered  {}".format(", ".join(status["registered"])))
     elif status["files_scanned"] == 0:
         # R4 again, in code written the same afternoon the rule was cited. A scan of zero
         # tracked files has not established that no driver is declared.

@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-10T12:49:10Z",
+  "generated": "2026-12-10T14:07:33Z",
   "audit": [
     {
       "actor": null,
@@ -28585,6 +28585,36 @@ window.AUDIT_DATA = {
       "done_when": "Real composed startup meets RE-01 through RE-06 and is integrated into the interactive checkout.",
       "tier": "T2",
       "fan_out": 3
+    },
+    {
+      "id": "al-01M9G4FN2VV5QKBMMYZ78ERXAG",
+      "shortname": "coordinate-repository-startup",
+      "datetime": "2026-12-10T14:07:29Z",
+      "session": "67c33b03-f882-472d-9cf9-77acbbdb3ffc",
+      "prompt": "autonomously execute on the best next action",
+      "summary": "Red-first Git fixture verified the merge diagnostic repair. Primary Docs Explorer validation rejected an untracked Daydream note; left the note and two owed regenerations intact. No product track dispatched or joined.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/repository-startup.md"
+      ],
+      "tags": [],
+      "outcome": "blocked",
+      "compiled": false,
+      "goal": "Clear the startup dispatch gates and execute the existing plan without disrupting the interactive checkout.",
+      "done_when": "The startup track is verified and integrated, or a specific remaining gate is demonstrated and the handoff retained.",
+      "tier": "T2",
+      "fan_out": 3,
+      "started_at": "2026-12-10T14:02:27Z",
+      "duration_seconds": 302.0,
+      "git": {
+        "sha": "f26859200368c3eaea789805d1891103741ec13c",
+        "short": "f26859200",
+        "branch": "feature/startup-first",
+        "pushed": null
+      }
     }
   ],
   "changes": [

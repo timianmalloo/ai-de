@@ -89,8 +89,28 @@ The pack's reported 15× workflow fan-out cost is evidence about the pattern, no
 - `CSharpProjectReader` documents and implements a project-as-data path, not MSBuild evaluation. That fact alone does not establish checkout trust, Windows link containment across all path inputs, or revocation at publication. `MainWindowViewModel.OpenAsync` checks existence, computes the workspace ID and connects or launches; this composition does not carry the RE-02 trust decision. Design and review that specific boundary before enabling automatic index.
 - Spec reviewers accepted the security and interaction requirements and the falsifiability of the composed tests. No product write, dispatch or join has been observed. The mockup is a distinct proof surface.
 
+## Execution readback (2026-12-10)
+
+The Git configuration diagnostic was wrong: `union` is built into Git. A real Git fixture in
+`tools/test_coord_driver_status.py` reported `binary`, `text`, and `union` as missing before the
+fix, alongside the deliberately unavailable custom driver. After the fix it reported only the
+unavailable custom driver and retained the custom registration separately. The fix does not
+change attributes, merge semantics, or the regeneration check. See DC-228 for the failure class.
+
+The primary checkout still owns `.agents/regen-owed.txt`, with entries for `docs/audit/audit-data.js`
+and `docs/docs-index.js`. `docs-graph.py derive` directed its output outside that checkout and
+reported missing frontmatter in the untracked `docs/daydream/index.md`; `docs-graph.py validate`
+then returned exit 1 for that defect. Clearing the marker after derive's exit 0 would not prove
+valid regeneration. A linked-tree `coord regen` would also mutate the primary marker (DC-153),
+so neither the file nor the marker was changed.
+
+**Planned vs actual:** one product track planned, zero dispatched; no seam request, product write,
+or join. The startup branch carries the diagnostic repair, not the conversation-first feature.
+The concrete trust and native route design, write containment, and composed/attended evidence
+remain open; the earlier mockup and spec reviews do not clear them.
+
 | Status | Result |
 |---|---|
-| Completed | One-track handoff, bounded release oracles, and dispatch preflight. |
-| Remaining | No product track dispatched: `coord doctor` refused. Checkout trust/routing design and native qualification are still open. |
-| Best next action | Establish why `coord doctor` reports `union` as ineffective, inspect the two outstanding regeneration obligations, then re-run preflight before dispatching. |
+| Completed | One-track handoff, bounded release oracles, and a red-first repair of the merge-driver check. |
+| Remaining | Primary regeneration is not verified. No product track has been dispatched. |
+| Best next action | Resolve the primary Docs Explorer validation failure without losing the local Daydream file, then regenerate and read dispatch preflight back before assigning the startup track. |
