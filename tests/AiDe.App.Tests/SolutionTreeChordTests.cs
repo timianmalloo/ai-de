@@ -63,6 +63,6 @@ public sealed class SolutionTreeChordTests
 #endif
         var root = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory, "..", "..", "..", "..", "AiDe.App.SolutionTreeProbe", "bin"));
-        return Path.Combine(root, configuration, "net10.0-windows", "AiDe.App.SolutionTreeProbe.exe");
+        return Path.Combine(root, configuration, "net11.0-windows", "AiDe.App.SolutionTreeProbe.exe");
     }
 }

@@ -30,7 +30,7 @@ does not create a new entry. Read this at grounding (CI5) for the area you are w
 4. A control is not a control until it has been **observed failing** on the un-fixed code.
 5. If the class would help any project — not just this one — raise it upstream via `/extendaibundle` (CI8).
 
-**Status counts:** controlled 125 · partially-controlled 69 · uncontrolled 37
+**Status counts:** controlled 126 · partially-controlled 69 · uncontrolled 37
 *(Not typed by hand — `python tools/verify-defect-register.py` fails when this line disagrees with the entries, and `--fix-counts` rewrites it.)*
 
 **Recurrences since last review:** 7.
@@ -829,6 +829,7 @@ for both or split.*
 - **Control, and the sweep:** the `ProjectReference` is added with the rationale inline. Swept — **all five** probe projects (`TerminalProbe`, `CanvasProbe`, `WebHostProbe`, `ComposerProbe`, `AcpProbe`) are now referenced by a test project. The edge was **proved rather than assumed**: the probe's output was deleted, only `AiDe.App.Tests` was built, and the probe came back. *A missing probe fails loudly; a stale one fails as someone else's bug.*
 - **Recurrence, 2026-08-30 — the harness chose the stale build on purpose.** `ShellBootstrapTests` launches a real daemon, and picked its configuration as *"Release if a Release directory exists, else Debug"*. A single `dotnet publish -c Release`, run for something else entirely, created that directory — so Debug tests began launching a Release daemon built hours earlier. When the IPC protocol changed, three tests failed with `ipc.unsupported_version`, which is version negotiation working perfectly and the harness pointing at the wrong binary. **The existing control did not hold because it was written about build ORDER, and this was build SELECTION** — the daemon was built, and freshly; the harness went and found a different one.
 - **What the fix had to get right on the second try.** The configuration now comes from the test assembly's own path, and the staleness check compares the `AiDe.Core.dll` beside the daemon with the one beside the tests — content, not timestamps. Timestamps were tried first and were wrong: a daemon that did not need rebuilding is OLDER than the tests and perfectly current, so every incremental build reported staleness. Observed failing against the stale Release build, with the diagnosis it now prints.
+- **Recurrence, .NET 11 migration:** `AppWindowCloseLeavesNoTerminalHostTests` and `TerminalGuiHostTests` made the same directory-existence choice. A .NET 10 Release directory could mask a valid .NET 11 Debug executable. The test-source sweep found those two selectors. Both now use their assembly's build configuration, following the other GUI probes; neither inspects sibling configurations. See the [migration proof](../proof/net11-migration.md) for the limit of non-interactive verification.
 - **Signature:** a test drives a separate executable — an out-of-process probe, a CLI, a helper — and
   that executable is **not** a build-order dependency of the test project. It was built once, by
   somebody building the whole solution, and every run since has exercised that old binary. The gate
@@ -8266,6 +8267,15 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
 - **Control:** the rule `coord` itself uses — **no session identity, no write.** `DesktopHold.Append` returns without writing when `AGENT_SESSION` is unset, because a desktop hold serializes a fleet and where there is no fleet there is nothing to announce. Measured both directions on the real suite: `AGENT_SESSION` unset ⇒ **0 lines appended**, so the tree stays clean and mutation replay starts; `AGENT_SESSION` set ⇒ **2 lines appended** (START and END), so Ruling 115's serialization is intact. The stronger control, owed and not built: a CI step asserting the tree is clean **immediately after** the test step, so the dirt is attributed to the step that caused it rather than to the next one that trips over it.
 - **Status:** `partially-controlled` — the write is guarded and the attribution repaired; the attribute-the-dirt-to-its-cause check is owed.
 
+
+### DC-232 — A toolchain upgrade exposes a fixture shape that the old compiler accepted
+
+- **Signature:** the retargeted production code builds, but a full solution build fails on a newly enabled analyzer in the test projects.
+- **Why it survives:** building the app or running previously compiled tests never feeds the fixture source to the new analyzer.
+- **Instance and sweep:** the first .NET 11 solution build emitted 13 WFO2000 diagnostics. They all came from WPF test properties that created a fresh reference on access. The solution build was the sweep, including consumers; no production site reported this diagnostic.
+- **Derive:** express fresh values as factory methods so callers still read the current epoch or get independent options and collections. Remove the unused property, not the analyzer. Let the compiler check the import and call-site dependencies.
+- **Control:** the pinned SDK builds the full solution with warnings as errors. It refused the original property shape and accepted the methods without a suppression. The [migration proof](../proof/net11-migration.md) records the focused caller checks.
+- **Status:** `controlled` for the solution and its pinned analyzer set.
 
 ### UI-REFERENCE-IDENTITY — Missing reference metadata is replaced by the first known symbol
 

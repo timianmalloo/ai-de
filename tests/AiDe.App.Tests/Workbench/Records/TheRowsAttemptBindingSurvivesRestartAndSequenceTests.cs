@@ -26,7 +26,7 @@ public sealed class TheRowsAttemptBindingSurvivesRestartAndSequenceTests : IDisp
 
     private string LockFile => Path.Combine(_fixture.Root, ".aide", "attempt-host.lock");
 
-    private AttemptScope Scope => new("ws-t16b", _fixture.Store.CoreEpoch, SessionGeneration: 1);
+    private AttemptScope CreateScope() => new("ws-t16b", _fixture.Store.CoreEpoch, SessionGeneration: 1);
 
     private static string LineOf(NotebookRuns runs, TurnView turn) =>
         new TurnItem(turn) { Attempt = runs.AttemptOf(turn.Ordinal)?.Attempt }.BindingLine;
@@ -57,7 +57,7 @@ public sealed class TheRowsAttemptBindingSurvivesRestartAndSequenceTests : IDisp
                 using (host)
                 {
                     using var model = _fixture.NewModel();
-                    model.Runs.BindHost(host, Scope);
+                    model.Runs.BindHost(host, CreateScope());
                     var document = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                     window.Content = document;
                     _fixture.ConfigureStub(document);
@@ -76,7 +76,7 @@ public sealed class TheRowsAttemptBindingSurvivesRestartAndSequenceTests : IDisp
                 using var restarted = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                 using var reopened = _fixture.NewModel();
                 var opened = new TaskCompletionSource<IAttemptHost>(TaskCreationOptions.RunContinuationsAsynchronously);
-                reopened.Runs.BindHostWhenOpen(() => opened.Task, Scope);
+                reopened.Runs.BindHostWhenOpen(() => opened.Task, CreateScope());
                 using var surface = new SessionDocumentSurface(reopened, null, new RecordingAnnouncer());
                 window.Content = surface;
                 opened.SetResult(restarted);
@@ -102,7 +102,7 @@ public sealed class TheRowsAttemptBindingSurvivesRestartAndSequenceTests : IDisp
                 Directory.CreateDirectory(SessionPaths.SessionDirectory(_fixture.Root, NotebookFixture.SessionId));
                 using var host = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                 using var model = _fixture.NewModel();
-                model.Runs.BindHost(host, Scope);
+                model.Runs.BindHost(host, CreateScope());
                 using var document = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = document;
                 _fixture.ConfigureStub(document);
@@ -166,7 +166,7 @@ public sealed class TheRowsAttemptBindingSurvivesRestartAndSequenceTests : IDisp
                 Directory.CreateDirectory(SessionPaths.SessionDirectory(_fixture.Root, NotebookFixture.SessionId));
                 using var host = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                 using var model = _fixture.NewModel();
-                model.Runs.BindHost(host, Scope);
+                model.Runs.BindHost(host, CreateScope());
                 using var document = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = document;
                 _fixture.ConfigureStub(document);

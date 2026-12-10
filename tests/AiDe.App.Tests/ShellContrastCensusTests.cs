@@ -410,7 +410,7 @@ public sealed class ShellContrastCensusTests(ITestOutputHelper output)
         var root = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory, "..", "..", "..", "..", "AiDe.App.ContrastProbe", "bin"));
 
-        return Path.Combine(root, configuration, "net10.0-windows", "AiDe.App.ContrastProbe.exe");
+        return Path.Combine(root, configuration, "net11.0-windows", "AiDe.App.ContrastProbe.exe");
     }
 
     // ──────────────────────────────────────────────────────────────── the report ──

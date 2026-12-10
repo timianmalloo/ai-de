@@ -3607,7 +3607,7 @@ window.DOCS_INDEX = {
           "mermaid": "flowchart TB\n  classDef core fill:#1A1F26,stroke:#5FB98F,color:#E4E9EF\n  classDef app fill:#1A1F26,stroke:#5B9DD9,color:#E4E9EF\n  classDef ext fill:#0D1014,stroke:#98A3B2,stroke-dasharray:4 3,color:#98A3B2\n  classDef store fill:#0D1014,stroke:#D8A650,color:#D8A650\n\n  subgraph shell[\"AiDe.App — shell (three DockHosts, ADR-0045)\"]\n    Rail[\"Left hierarchy: Factory · Review · Understand<br/>+ feature children (derived from kind rows)\"]\n    Notebook[\"NotebookSurface (CodeMirror 6 / WebView2)<br/>rich ⇄ source projections · completion · diagnostics<br/>(ADR-0043)\"]\n    Exec[\"ExecutionSurface<br/>attempt state fold · permissions · queue/steer/stop<br/>(ADR-0041)\"]\n    Viz[\"VisualizerSurface<br/>sequence · components · data · code · metadata\"]\n    Check[\"ChecklistSurface · ChangePacket · TestEvidence · RigorBacklog\"]\n    Conn[\"ConnectionsSurface<br/>six families · observed readiness · native sign-in\"]\n    Coord[\"CoordinationSurface<br/>graph · requests · recovery (read first)\"]\n    Term[\"TerminalSurface (explicit, secondary)\"]\n    Registry[\"SurfaceModelRegistry<br/>models keyed by object identity, workspace-owned\"]\n  end\n\n  subgraph core[\"AiDe.Core — authority and folds (T0)\"]\n    Records[\"Workbench records schema group<br/>journey · notebook_revision · execution_attempt ·<br/>permission_decision · evidence_link · disposition ·<br/>obligation · test_attempt · profile_observation (ADR-0039)\"]\n    Folds[\"Folds: AttemptState · AcceptanceEligibility ·<br/>Closure · Currentness · Readiness\"]\n    Compile[\"Compilation (ADR-0033/0034, unchanged)<br/>envelope · Project() · projection_sha\"]\n    Queries[\"IWorkspaceQueries (bounded)<br/>Find · Describe · SearchContent · Knowledge · Graph\"]\n    Assess[\"Assessment projections<br/>change packet · test worthiness · drift · rigor\"]\n    Profiles[\"HarnessProfileBinding (ADR-0042)<br/>probe → observations · sanitized env · fingerprint\"]\n    CoordRM[\"CoordinationReadModel (ADR-0044)<br/>refs · manifest · requests · board · watcher\"]\n  end\n\n  subgraph plane[\"Agent plane (existing) + transports\"]\n    Host[\"GovernedRunHost.RunAsync — the one run root\"]\n    Relay[\"RunEventRelay — single reader republished\"]\n    Mappers[\"Mappers: ACP (claude/codex adapters, copilot, grok) ·<br/>agy stream-json · muse exec JSONL → RunEvent (+raw frame)\"]\n  end\n\n  Store[(\"workspace.db (SQLite)<br/>+ run logs · envelope-events.jsonl\")]:::store\n  Pack[(\"AI-Forward pack: refs · .agents/ · runner · join\")]:::ext\n  Native[(\"Native harness CLIs + their credential stores\")]:::ext\n  Repo[(\"Repository · worktrees · PRs\")]:::ext\n\n  Rail --> Notebook & Exec & Viz & Check & Conn & Coord & Term\n  Notebook --> Registry\n  Exec --> Registry\n  Registry --> Records\n  Notebook -->|completion/hover| Queries\n  Notebook -->|prepare| Compile\n  Compile -->|projection_sha| Records\n  Exec -->|dispatch attempt| Host\n  Host --> Mappers --> Relay --> Exec\n  Relay --> Folds\n  Records --> Folds --> Exec & Check\n  Assess --> Records\n  Queries --> Viz\n  Repo --> Queries\n  Repo --> Assess\n  Conn --> Profiles --> Native\n  Host --> Native\n  Coord --> CoordRM --> Pack\n  Records --> Store\n  class shell,Rail,Notebook,Exec,Viz,Check,Conn,Coord,Term,Registry app\n  class core,Records,Folds,Compile,Queries,Assess,Profiles,CoordRM core\n  class plane,Host,Relay,Mappers app"
         }
       ],
-      "sourceSha256": "63334dd1c298bf9e982cc6978eb8360ccc642718a46fc8b470c88bf2444f5431"
+      "sourceSha256": "959c41dac04f4ea43a5d01e5bfe9b1e72157b569145311d0d21afd86ca8d6d43"
     },
     {
       "id": "architecture-agent-plane",
@@ -10925,7 +10925,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "771f223224f6c6bd330a5a08a849ffc0a501d68c31a997cdd0143728793535b9"
+      "sourceSha256": "32f21e5b13ea7bf57621d7a4be531dd4e3d5d271a45aa67b51e2cbc9b1b5a1cf"
     },
     {
       "id": "design-session-profiler",
@@ -21114,6 +21114,40 @@ window.DOCS_INDEX = {
       "sourceSha256": "fbbcbf911fa324d431399f3c3ffaa9d7bc8a2ea27f55b9018f012dfe7e7a49a5"
     },
     {
+      "id": "proof-net11-migration",
+      "path": "docs/proof/net11-migration.md",
+      "title": ".NET 11 migration: equivalence and local test handoff",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-09",
+      "reviewSuggested": [],
+      "summary": "The SDK and framework migration, matched .NET 10 and .NET 11 results, packaged sidecar startup, and the desktop and hosted evidence still owed.",
+      "tags": [
+        "dotnet",
+        "migration",
+        "release",
+        "proof"
+      ],
+      "links": [
+        {
+          "to": "architecture",
+          "rel": "documents"
+        },
+        {
+          "to": "forensic-review-rev110-proof",
+          "rel": "relates-to"
+        },
+        {
+          "to": "release-plan-ai-native-ide",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "f76aa51e97dab1b26a9cff0c4f919e50ef536b93da8d1ca9d30b160065719365"
+    },
+    {
       "id": "proof-ownership-qualification",
       "path": "docs/proof/ownership-qualification.md",
       "title": "Published ownership gate qualification",
@@ -26799,5 +26833,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "23c45ad4cb16365aa19fc55d388cf5f8b8073ac8c7a110eb4e1c3d7c467875e8"
+  "graphSha256": "090a79e1f19e77ef8b2cfe7f924fb2fff25a505ffdc95c66a4ca733913195677"
 };

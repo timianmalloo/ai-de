@@ -2,12 +2,14 @@
 
 AI-DE is a tooling framework for experimenting with agent-to-agent coding scenarios with an assumption of spec-first, TDD.
 It assumes, generated code is transient, but you still need to be able to navigate it at scale so it goes back to exploring the entire repo as a model then viewers over the different types of data in the model.
-It is built with C# and WPF on .NET 10. The repository includes a small MVVM seam, unit tests, CI, and the AI-Forward Pack for agent-assisted engineering workflows.
+It is built with C# and WPF on .NET 11. The repository includes a small MVVM seam, unit tests, CI, and the AI-Forward Pack for agent-assisted engineering workflows.
 
 ## Prerequisites
 
 - Windows 10 or later
-- .NET 10 SDK (the exact feature band is pinned in [`global.json`](global.json))
+- .NET 11 SDK (minimum version in [`global.json`](global.json)); the framework-dependent app needs the .NET 11 Windows Desktop Runtime.
+
+See the [.NET 11 migration proof](docs/proof/net11-migration.md) for what was verified and how to return to the .NET 10 build.
 
 ## Build locally
 

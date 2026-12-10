@@ -29,7 +29,7 @@ jobs:
   #
   # The money is small and worth stating honestly: ~31s moving from a 2x runner to a 1x one. The big
   # multiplier win — moving the 1,719 Core tests to Linux — is NOT available: they launch the
-  # net10.0-windows daemon as a real process and exercise ConPTY via CREATE_NEW_CONSOLE, so that
+  # Windows daemon as a real process and exercise ConPTY via CREATE_NEW_CONSOLE, so that
   # lock is real rather than a target-framework label (CE9 — recorded as a cost to remove later,
   # not accepted as a floor).
   # ---------------------------------------------------------------------------------------------
@@ -583,9 +583,9 @@ jobs:
   # ---------------------------------------------------------------------------------------------
   # THE PORTABLE 94% OF THE CORE SUITE, ON LINUX AT 1x.
   #
-  # AiDe.Core.Tests targets net10.0 and 1,486 of its 1,719 cases run there today. What pinned
+  # AiDe.Core.Tests targets portable .NET. What pinned
   # the whole suite to a 2x Windows runner was ONE build-order ProjectReference to AiDe.Daemon
-  # (net10.0-windows), which cannot be built off Windows - present for the 9 cases that launch the
+  # (Windows-only), which cannot be built off Windows - present for the cases that launch the
   # daemon as a process. That reference is now conditioned on Windows, and the cases that need it
   # declare [Trait("Platform", "Windows")].
   #
@@ -602,6 +602,8 @@ jobs:
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -620,8 +622,7 @@ jobs:
           if-no-files-found: warn
 
   # ---------------------------------------------------------------------------------------------
-  # RING 0/1 — everything that needs .NET, on Windows because it genuinely needs Windows: WPF
-  # (net10.0-windows), ConPTY, and the daemon launched as a separate process.
+  # RING 0/1 — the .NET work that needs Windows: WPF, ConPTY, and the separate daemon process.
   #
   # Steps stay in COST-ASCENDING order, measured on the runner: test 317s, compilation coverage 82s,
   # published layout 4s, mutation replay 612s. Cheapest first, so a failure is reported by the
@@ -642,6 +643,8 @@ jobs:
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
 
       - name: Restore
         run: dotnet restore .\AiDe.sln
@@ -662,7 +665,7 @@ jobs:
       #
       # THIS JOB NOW RUNS ONLY WHAT NEEDS WINDOWS. `AiDe.App.Tests` is WPF, so all 399 of it. Of
       # `AiDe.Core.Tests`, only what genuinely needs it
-      # - kernel32, powershell, the net10.0-windows daemon, and tests that assert Windows path
+      # - kernel32, powershell, the Windows daemon, and tests that assert Windows path
       # semantics on purpose. Every test that merely FAILED on Linux has since been diagnosed and
       # fixed; the quarantine bucket is empty and the filter no longer names it.
       - name: Test — the Windows-locked half (with run-integrity gate)

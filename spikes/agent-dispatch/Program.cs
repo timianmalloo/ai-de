@@ -63,7 +63,7 @@ finally
 
 static string Locate() => Path.GetFullPath(Path.Combine(
     AppContext.BaseDirectory, "..", "..", "..", "..", "..",
-    "tests", "AiDe.Core.TerminalHost", "bin", "Debug", "net10.0", "AiDe.Core.TerminalHost.exe"));
+    "tests", "AiDe.Core.TerminalHost", "bin", "Debug", "net11.0", "AiDe.Core.TerminalHost.exe"));
 
 static int RunInNewConsole(string exe, string arguments, TimeSpan limit)
 {

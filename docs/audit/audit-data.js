@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-09T19:29:20Z",
+  "generated": "2026-12-10T00:35:04Z",
   "audit": [
     {
       "actor": null,
@@ -28458,6 +28458,45 @@ window.AUDIT_DATA = {
       "done_when": "Pin and update the checkout; publish a source-grounded review, readiness verdict, proof, and triage backlog with wave dispositions.",
       "tier": "T2",
       "fan_out": 3
+    },
+    {
+      "id": "al-01M9ENYDMQP2EB9EJTJFY44FC2",
+      "shortname": "net11-migration-request",
+      "datetime": "2026-12-10T00:34:10Z",
+      "session": "net11-67c33b03",
+      "prompt": "lets rev to target .net 11 and then do the migration\ni can then test after the migration",
+      "summary": "prompt logged for reuse",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success"
+    },
+    {
+      "id": "al-01M9ENYE5MTSEE4K26B0JEXX76",
+      "shortname": "migrate-net11",
+      "datetime": "2026-12-10T00:34:11Z",
+      "session": "net11-67c33b03",
+      "prompt": "lets rev to target .net 11 and then do the migration\ni can then test after the migration",
+      "summary": "Retargeted SDK, solution, CI and sidecars to .NET 11. Matched 78 passing headless cases and verified both published sidecars start. Gated for local tester handoff; foreground and hosted qualification remain.",
+      "kind": "skill",
+      "skill": "migrate",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/proof/net11-migration.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Retarget AI-DE to .NET 11 and leave a Release app for the operator to test.",
+      "done_when": "Current checkout has .NET 11 targets and usable Release artifacts; bounded headless and package checks pass, and the desktop is left for operator testing.",
+      "tier": "T2",
+      "fan_out": 2,
+      "started_at": "2026-12-10T00:24:52Z",
+      "duration_seconds": 559.0
     }
   ],
   "changes": [
@@ -32556,6 +32595,28 @@ window.AUDIT_DATA = {
         "commits": [
           "a768644c docs: design WL-1b - obligations, evidence and acceptance; Proof Pack skeleton with draft demo; T22 hand-off"
         ]
+      }
+    },
+    {
+      "id": "cl-01M9ENYESQQMJYKT7XN3YF4BMF",
+      "datetime": "2026-12-10T00:34:11Z",
+      "session": "net11-67c33b03",
+      "kind": "migration",
+      "skill": "migrate",
+      "title": ".NET 10 to .NET 11",
+      "prompt": "lets rev to target .net 11 and then do the migration\ni can then test after the migration",
+      "summary": "SDK 11.0.101 and .NET 11 TFMs; same platform boundaries and sidecar contracts. Fresh fixture factories satisfy the target SDK analyzer; Debug tests no longer prefer an unrelated Release tree.",
+      "rationale": "Operator requested the next major .NET runtime before interactive testing; no product behavior or dependencies intentionally changed.",
+      "artifacts": [
+        "docs/proof/net11-migration.md"
+      ],
+      "tags": [],
+      "git": {
+        "before": "a98e621a71041697b109503aa7b5946f99caea73",
+        "after": "a98e621a71041697b109503aa7b5946f99caea73",
+        "branch": "migration/net11",
+        "pushed": null,
+        "commits": []
       }
     }
   ],

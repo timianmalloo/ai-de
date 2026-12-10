@@ -27,12 +27,12 @@ public sealed class PerspectiveLayoutSlotTests : IDisposable
     // saved envelope carrying a retired kind is dropped by the host WITH a report, never by the store in silence.
     private static IReadOnlySet<string> Kinds => SurfaceContentFactory.RestorableKinds;
 
-    private static IReadOnlySet<string> NoSurfaces => new HashSet<string>(StringComparer.Ordinal);
+    private static IReadOnlySet<string> NoSurfaces() => new HashSet<string>(StringComparer.Ordinal);
 
     private static ZoneBackedLayoutService Host(Perspective row) => new(DockHost.AdmissionFor(row));
 
     private LayoutPersistence PersistenceFor(ZoneBackedLayoutService host) =>
-        new(host, LayoutPath, NoSurfaces, restorableKinds: Kinds);
+        new(host, LayoutPath, NoSurfaces(), restorableKinds: Kinds);
 
     /// <summary>
     /// A pre-Addendum-C <c>zones.json</c>: today's default, saved, plus one opened class diagram

@@ -86,7 +86,7 @@ public sealed class AttemptQueueAndSweepTests
     public async Task TheBackstopTimer_SweepsAndEmits_OnItsInterval()
     {
         using var f = new AttemptHostFixture();
-        using var host = await f.OpenAsync(f.Options with { SweepBackstop = TimeSpan.FromMilliseconds(100) });
+        using var host = await f.OpenAsync(f.CreateOptions() with { SweepBackstop = TimeSpan.FromMilliseconds(100) });
 
         var until = DateTime.UtcNow + Bound;
         while (f.Telemetry("attempt.sweep").Count(e => e.GetProperty("trigger").GetString() == "backstop") < 2)

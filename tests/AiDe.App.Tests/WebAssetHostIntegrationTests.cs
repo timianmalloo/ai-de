@@ -60,6 +60,6 @@ public sealed class WebAssetHostIntegrationTests
         var root = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory, "..", "..", "..", "..", "AiDe.App.WebHostProbe", "bin"));
 
-        return Path.Combine(root, configuration, "net10.0-windows", "AiDe.App.WebHostProbe.exe");
+        return Path.Combine(root, configuration, "net11.0-windows", "AiDe.App.WebHostProbe.exe");
     }
 }
