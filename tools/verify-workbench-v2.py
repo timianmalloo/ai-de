@@ -8,6 +8,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'docs/mockups/factory-workbench-v2.html'
+FRAME_CHECK='Nonzero rendered frame and no initial layout failures'
+MISSING_API='Workbench API did not render'
 
 def main(argv=None):
  parser=argparse.ArgumentParser(description=__doc__)
@@ -31,8 +33,11 @@ def main(argv=None):
    except Exception as e:results.append({'check':name,'passed':False,'error':str(e)[:900]});raise
   def require(condition,message):
    if not condition:raise AssertionError(message)
+  def check_frame():
+   require(page.evaluate("typeof window.__workbench?.audit === 'function'"),MISSING_API)
+   require(page.evaluate('window.__workbench.audit().findings.length')==0,'Initial frame failed')
   try:
-   check('Nonzero rendered frame and no initial layout failures',lambda:require(page.evaluate('window.__workbench.audit().findings.length')==0,'Initial frame failed'))
+   check(FRAME_CHECK,check_frame)
    check('Feature destinations live in left navigation',lambda:require(page.locator('#navigation .children .child').count()==4 and page.locator('#runPane [role=tab]').count()==0,'Feature map mismatch'))
    click('start');click('start-system')
    check('System-first entry creates investigation without a work item',lambda:require(state()['entry']=='system' and state()['scope']=='repo' and 'no work item' in page.locator('#statusScope').inner_text(),'System entry forced work'))
@@ -141,9 +146,15 @@ def self_test():
  import tempfile
  with tempfile.TemporaryDirectory() as tmp:
   page=Path(tmp)/'empty.html';page.write_text('<!doctype html><title>x</title><p>no workbench</p>',encoding='utf-8',newline='\n')
-  if main(['--target',str(page),'--out',str(Path(tmp)/'interactions.json')])!=1:
-   print('self-test FAILED: a page with no workbench passed the journey');return 1
- print('self-test OK - a page with no workbench fails the journey');return 0
+  receipt=Path(tmp)/'interactions.json'
+  code=main(['--target',str(page),'--out',str(receipt)])
+  output=json.loads(receipt.read_text(encoding='utf-8')) if receipt.is_file() else {}
+  expected=[{'check':FRAME_CHECK,'passed':False,'error':MISSING_API}]
+  if (code!=1 or output.get('checks')!=expected
+      or output.get('journey_completed') is not False or output.get('browser_errors')!=[]):
+   print('self-test FAILED: the browser did not record the planted missing Workbench API',file=sys.stderr)
+   return 1
+ print('self-test OK - the rendered blank fixture lacks the Workbench API');return 0
 
 import sys
 for _stream in (sys.stdout, sys.stderr):

@@ -21,8 +21,13 @@ its exit status nor an empty-output check.
 | Claim | Evidence and oracle | Confidence and limits |
 |---|---|---|
 | An empty browser response is not a clean render. | `tools/verify-mockup-audits.py --self-test` injects exit 0 with no DOM; it exited 1 before the fix with “an empty browser result was treated as clean,” and passes with the fix. A second fixture injects exit 7 with output and requires the exit-code finding. Both use the same `findings_for` path as the sweep. | Verified for both simulated process responses. This does not qualify every browser build. |
-| Operational failures cannot satisfy the broken-fixture oracle. | The self-test requires both the planted `h_theme` ReferenceError and the stuck verdict. The hidden fixture must report “page not rendered,” and the healthy fixture must return no findings. All three ran in headless Edge against real HTML; the 24-page sweep also ran with zero findings on the hardened checker. | Verified in local, non-interactive Edge. The hosted self-test timeout is unresolved. |
+| Operational failures cannot satisfy the broken-fixture oracle. | The self-test requires both the planted `h_theme` ReferenceError and the stuck verdict. The hidden fixture must report “page not rendered,” and the healthy fixture must return no findings. All three ran in headless Edge; the 24-page sweep also ran with zero findings on the hardened checker. [Hosted run 48644737274](https://github.com/timianmalloo/ai-de/actions/runs/48644737274/job/149503615136) observed both planted diagnostics and swept all 24 pages. | Verified locally and on that hosted run. The cause of the earlier timeout is still unknown. |
+| An error exit is not proof the Workbench negative fixture was exercised. | Replacing the journey with an exit-1 stub once passed `tools/verify-workbench-v2.py --self-test`. The same stub now fails. A real headless Edge render of the blank fixture recorded exactly the missing Workbench API check and no browser errors, and passed the self-test. | Verified using installed local Edge. Hosted Playwright is still missing, so this does not prove a hosted Workbench run. |
 
 This repair does not reroute hosted browsers, change the timeout, alter the workflow policy, or prove
-the Windows App or .NET 11 hosted lanes. The diagnostic run kept the workflow tree byte-for-byte equal
-to `main`; its job conclusion is not a substitute for the Windows test result files.
+the Windows App lane. The .NET 11 diagnostic kept the workflow tree byte-for-byte equal to `main`.
+The Linux job installed SDK `11.0.101`; its uploaded TRX recorded 2,931 executed, 2,931 passed, and no
+failures or skips. The overall gates job failed audit evidence, composer craft, and the missing
+Playwright dependency. It also exposed an omitted tier in the new diagnostic audit entry. That entry
+must not be carried unchanged into an integration candidate; the published diagnostic record stays
+intact. A job conclusion is not a substitute for the Windows test result files.
