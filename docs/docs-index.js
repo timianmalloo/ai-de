@@ -10907,7 +10907,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "958f7ddee8ebcb0637866eb468e628a5906d3c953cd96f629959bc4c8a81e4dd"
+      "sourceSha256": "771f223224f6c6bd330a5a08a849ffc0a501d68c31a997cdd0143728793535b9"
     },
     {
       "id": "design-session-profiler",
@@ -26327,5 +26327,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "4e7cac53e1679a1ebde930d77ede65a8b3d888145244331bec9f422090fce44c"
+  "graphSha256": "7e7cbba75796275ad5349b6e9ef7f193a92852dec7f2e1a0897f73ce37d865b6"
 };
