@@ -13,11 +13,14 @@ links:
   - { to: kb-code-knowledge-graphs, rel: depends-on }
   - { to: kb-operational-and-test-dashboards, rel: depends-on }
   - { to: mockup-prompt-shell, rel: relates-to }
+  - { to: spec-rust-workbench-execution-goal, rel: relates-to }
 review-by: "2027-03-10"
 summary: >-
   Researches how AI-DE could become a Rust-hosted workbench where CLI sessions, repository
   navigation, artifacts and verifiable results stay connected. Separates parity from product
   evolution, with competing host paths and the evidence needed to choose among them.
+review-suggested:
+  - { by: spec-rust-workbench-execution-goal, on: 2026-12-10, reason: "The execution goal qualifies the shell-first direction, parity and staged Windows release; keep the research overview distinct from delivery requirements." }
 ---
 
 # Beyond the terminal: a Rust workbench for AI-DE
@@ -27,6 +30,9 @@ summary: >-
 **Prompt experience follow-up:** [Try the shell-first mockup](../../../previews/workbench/prompt-shell/index.html).
 The terminal gets the first keystroke. Compiled preview and model comparison open from **Tools**
 without taking over the shell.
+
+**Delivery specification:** [From the native shell to a Rust workbench](../../../previews/workbench/rust-workbench-execution-goal.html)
+turns the shell-first direction and the research into Windows parity, UX and release gates.
 
 The CLI is already a good place to tell an agent what to do. It is a poor place to keep the whole job in view once two agents are working, the repository is unfamiliar, and the decision depends on a test report, a change to an architectural boundary, and a screenshot. The step beyond the CLI is not a more elaborate chat window. It is being able to move from intent to execution to source to evidence, and back, without reconstructing the context each time.
 

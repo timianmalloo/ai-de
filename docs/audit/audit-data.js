@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-10T22:17:38Z",
+  "generated": "2026-12-11T00:17:27Z",
   "audit": [
     {
       "actor": null,
@@ -28552,6 +28552,53 @@ window.AUDIT_DATA = {
         "branch": "spec/rust-port",
         "pushed": null
       }
+    },
+    {
+      "id": "al-01M9H74PJR4C4F0DA7SBDH1MR2",
+      "shortname": "rust-workbench-execution-goal-request",
+      "datetime": "2026-12-11T00:13:11Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "prompt": "/specify the rust port and the ux changes as a full execution goal starting from the current AI-DE bits to the new rust impl",
+      "summary": "Request a full execution-goal specification for the Rust port and shell-first UX.",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success"
+    },
+    {
+      "id": "al-01M9H7C81VEDSMCFTBRX1AM6RN",
+      "shortname": "specify-rust-workbench-execution-goal",
+      "datetime": "2026-12-11T00:17:18Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "prompt": "/specify the rust port and the ux changes as a full execution goal starting from the current AI-DE bits to the new rust impl",
+      "summary": "Authored and independently reviewed one functional, UX and UI spec covering Rust parity, native-first entry, exact comparison, large-repo navigation, assurance and reversible adoption. No Rust candidate or architecture was qualified.",
+      "kind": "skill",
+      "skill": "specify",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/specs/rust-workbench-execution-goal.md",
+        "previews/workbench/rust-workbench-execution-goal.html"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Specify the path from the current AI-DE to the Rust workbench.",
+      "done_when": "One linked spec defines what must carry over, what changes in the UX, and what evidence clears each delivery milestone.",
+      "tier": "T2",
+      "fan_out": 3,
+      "started_at": "2026-12-11T00:08:59Z",
+      "duration_seconds": 499.0,
+      "change": "cl-01M9H7C7JVN091KQ299GGYPV6V",
+      "git": {
+        "sha": "ff2094c3e9108eb2c0056e0b611bd412cf222dfd",
+        "short": "ff2094c3e",
+        "branch": "spec/rust-port",
+        "pushed": null
+      }
     }
   ],
   "changes": [
@@ -32718,6 +32765,28 @@ window.AUDIT_DATA = {
       "git": {
         "before": "f51b8281",
         "after": "f51b8281921fe4a104dfc178276d91452ac70b2e",
+        "branch": "spec/rust-port",
+        "pushed": null,
+        "commits": []
+      }
+    },
+    {
+      "id": "cl-01M9H7C7JVN091KQ299GGYPV6V",
+      "datetime": "2026-12-11T00:17:17Z",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "kind": "spec",
+      "skill": "specify",
+      "title": "Set the AI-DE Rust workbench execution goal",
+      "prompt": "/specify the rust port and the ux changes as a full execution goal starting from the current AI-DE bits to the new rust impl",
+      "summary": "Reconcile pinned Rust parity and Workbench Loops with shell-first arrival, bounded extensibility, understanding and review evidence, then define four qualification gates.",
+      "rationale": "Keep native use immediate without weakening preparation, authority or evidence, and separate replacement qualification from platform selection.",
+      "artifacts": [
+        "docs/specs/rust-workbench-execution-goal.md"
+      ],
+      "tags": [],
+      "git": {
+        "before": "ff2094c3",
+        "after": "ff2094c3e9108eb2c0056e0b611bd412cf222dfd",
         "branch": "spec/rust-port",
         "pushed": null,
         "commits": []

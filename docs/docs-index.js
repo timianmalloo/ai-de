@@ -18575,7 +18575,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "discovery",
       "reviewBy": "2027-03-10",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "spec-rust-workbench-execution-goal",
+          "on": "2026-12-10",
+          "reason": "The execution goal qualifies the shell-first direction, parity and staged Windows release; keep the research overview distinct from delivery requirements."
+        }
+      ],
       "summary": "Researches how AI-DE could become a Rust-hosted workbench where CLI sessions, repository navigation, artifacts and verifiable results stay connected. Separates parity from product evolution, with competing host paths and the evidence needed to choose among them.",
       "tags": [
         "rust",
@@ -18608,10 +18614,14 @@ window.DOCS_INDEX = {
         {
           "to": "mockup-prompt-shell",
           "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
         }
       ],
       "diagrams": [],
-      "sourceSha256": "c89d9b354d03d369ff9d79ebf4601b18e3aa54cc94f073df05f9a779d5c26fb1"
+      "sourceSha256": "94f73cb4c4a8dae1661a8910ecf91fa72f8eb1bfbf9c4a700d108a72d1b18ff9"
     },
     {
       "id": "kb-rust-factory-comparables",
@@ -25648,6 +25658,73 @@ window.DOCS_INDEX = {
       "sourceSha256": "564f192317520d2e6c87be60d6fd1e72117189e2f5d7baacb17b8f8dea593a24"
     },
     {
+      "id": "spec-rust-workbench-execution-goal",
+      "path": "docs/specs/rust-workbench-execution-goal.md",
+      "title": "AI-DE execution goal: from the native shell to a Rust workbench",
+      "type": "spec",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "specification",
+      "reviewBy": "2027-06-08",
+      "reviewSuggested": [],
+      "summary": "Defines the behavior, user journeys and release evidence that qualify AI-DE's Windows Rust replacement. The native shell gets the first keystroke; optional tools connect governed execution, large-repository understanding and review evidence without changing native authority.",
+      "tags": [
+        "rust",
+        "windows",
+        "terminal",
+        "migration",
+        "workbench",
+        "assurance"
+      ],
+      "links": [
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-understanding-views",
+          "rel": "depends-on"
+        },
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "depends-on"
+        },
+        {
+          "to": "note-prompt-shell-entry",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "depends-on"
+        },
+        {
+          "to": "proof-prompt-shell-preview",
+          "rel": "depends-on"
+        },
+        {
+          "to": "architecture",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "B2. Flows and acceptance",
+          "mermaid": "flowchart TD\n    open[Open repo] --> usable{Repo and native process available?}\n    usable -- No --> repair[Show named problem and recover or choose repo]\n    repair --> open\n    usable -- Yes --> shell[Factory: first key to native session]\n    shell -- Native shell or harness --> shell\n    shell -- Tools --> draft[Separate tool draft: type paste or explicitly copy]\n    draft -- Preview --> preview[Inspect effective text and included context: no send]\n    preview -- Edit or change scope --> draft\n    draft -- Compare --> ready{Two eligible routes and current preparation?}\n    ready -- No --> held[Explain why and retain draft]\n    held --> draft\n    ready -- Yes --> confirm[Review exact input routes and permissions]\n    confirm -- Cancel --> draft\n    confirm -- Confirm --> running[Two independent attempts]\n    running -- Active --> inspect[Follow or return to native session]\n    inspect --> shell\n    running -- Complete or interrupted --> result[Attributed results: partial stopped contradicted or unknown if applicable]\n    result -- Inspect receipt --> receipt[Exact attempt and observed receipt]\n    result -- Open cited source --> cited[Understand at pinned snapshot]\n    result -- Review this run --> runReview[Review at the run baseline]\n    receipt -- Back --> result\n    cited -- Back --> result\n    runReview -- Back --> result\n    result -- Explicit new draft --> draft\n    preview -- Back to terminal --> shell\n    result -- Back to terminal --> shell\n    draft -- Back to terminal --> shell"
+        },
+        {
+          "kind": "flowchart",
+          "title": "B2. Flows and acceptance",
+          "mermaid": "flowchart TD\n    entry[Factory or a scoped repo and PR link] --> purpose{What does the user want?}\n    purpose -- Understand --> scope[Understand: name question and snapshot]\n    scope --> coverage{Usable evidence?}\n    coverage -- Absent stale or partial --> recover[Show limits: open Files or refresh scope]\n    recover -- Refresh --> scope\n    recover -- Keep bounded result --> finding\n    coverage -- Yes --> source[Grouped view then scoped relationship then source]\n    source --> finding[Keep finding or close investigation]\n    finding -- Explicit promotion --> work[Factory: proposed work and obligations]\n    finding -- Back --> entry\n    purpose -- Deliver or assess readiness --> work\n    work --> review[Review: exact change baseline and separate signals]\n    review --> drill[Open evidence and its source or attempt]\n    drill --> authority{Allowed to record a disposition?}\n    authority -- No --> readOnly[Inspect only: no disposition]\n    readOnly --> review\n    authority -- Yes --> sufficient{Current evidence satisfies obligations?}\n    sufficient -- No --> pending[Show gaps and record Hold with reasons]\n    pending -- Explicit policy permitted resolution --> decision\n    pending --> review\n    sufficient -- Yes --> decision[Record explicit human disposition]\n    decision -- Return to work or source --> entry"
+        }
+      ],
+      "sourceSha256": "9bcb5e15a48e987b274ebd5b8692aa8883da90f76a1a14a14899226f264d1f32"
+    },
+    {
       "id": "spec-terminal-sessions",
       "path": "docs/specs/terminal-sessions.md",
       "title": "Multiple terminal sessions — lifecycle, rename, tab colour & colour schemes (spec)",
@@ -26778,5 +26855,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "88bdc3567160072a2265a15265364cee85fb120149ed931fc52d2f5c85d44559"
+  "graphSha256": "abbf7b43575718459c1e1ee8ff9dad2bf84cd78ed8c67e7c604488ea01a29e7f"
 };
