@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>0046 Rust Workspace Authority</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from 0046-rust-workspace-authority.md</div><h1>ADR-0046: Preserve workspace authority and history across the Rust port</h1>
+<p><strong>Proposed.</strong> Acceptance requires independent data, test, security and release review. This ADR does not approve any schema change, workspace admission or retirement.</p>
+<h2>Context and decision</h2>
+<p>Changing the implementation language does not change what an attempt, revision, or observation meant. Retain the integrated operational workspace store with the dimensional shape in <a href="../../docs/adr/0039-workbench-records-durable-representation.md">ADR-0039</a>, the existing envelope/event authorities, and the attempt cutpoints in <a href="../../docs/adr/0041-execution-attempt-lifecycle.md">ADR-0041</a>. Retain identities, ordering, format versions, provenance and unknown outcomes. Do not introduce a Rust shadow ledger, dual-write permission facts, or make a model result authorize a command.</p>
+<p>Keep the existing history rules. Interval-version purpose/owner/profile facts only as the canonical ADRs permit; mutable layout is a preference, not history. Preserve one revision per saved authoring revision, one attempt per effect eligibility, one ordered outcome record per observation, and one concrete decision per granted action. Add a producer-specific observation only after qualifying its reader and attribution. In particular:</p>
+<table><thead><tr><th>Record grain</th><th>Aggregation and history</th></tr></thead><tbody><tr><td>One test case attempt in a named runner invocation</td><td>Counts over disjoint populations only. Replays preserve earlier failures and retries; a final result does not replace them.</td></tr><tr><td>One coverage opportunity or one report with declared scope and metric</td><td>Keep eligible and covered components; percentages are derived, never summed across incompatible reports.</td></tr><tr><td>One eval sample at exact dataset, input, route, rubric and budget cohort</td><td>Keep the sample and adjudication. Recompute the rate from compatible adjudicated samples and disclose ungraded or omitted samples.</td></tr><tr><td>One proof verification observation at a claim revision and artifact identity</td><td>A pointer is not a verdict. Preserve historic verification and derive applicability to the current claim.</td></tr></tbody></table>
+<p>Continue the existing dimensional decision because as-of evidence and interpretability are core product behavior; accept read-time folds and measured indexes. An exact durable shape for new producers is a later slice decision, not a speculative migration. Derived projections must replay without redelivery of commands.</p>
+<h2>Transition and recovery</h2>
+<p>Prove compatibility against copied stores first. Use expand → migrate → switch reads → contract, with distinct exit evidence for each. Never infer missing history, provenance or scope during backfill. Do not copy a live SQLite main file as a backup while it can have uncheckpointed WAL state. Prove a consistent snapshot method on the actual legacy options and exercise restart before bringing a new writer near it.</p>
+<blockquote><strong>Writer admission trigger:</strong> when workspace ownership is absent, competing, stale or uncertain, neither runtime may write until the named operator restores one proven authority.</blockquote>
+<p>The handoff disables and verifies the old writer before admitting a new one. Inventory mutations originating in the desktop, daemon, standalone MCP and discovered legacy or maintenance writers. Every path must use the same mutation fence or be proven excluded. A stale writer or wrong workspace must leave durable state unchanged. Exact locking/fencing mechanics depend on G0 legacy behavior. If the old version cannot participate, require a demonstrated hard external exclusion and verify it after interruption. Without such a mechanism, keep the old authority and refuse cutover.</p>
+<p>Verify the named operator and workspace at the authority boundary in both directions. Rehearse refused transitions and interruption without changing the source checkout or vendor credentials. Rollback must reopen the committed legacy history <strong>and</strong> required records created after Rust&#x27;s admission, without recreating or retrying any external activity. Prefer tested backward reads; otherwise qualify an explicitly approved local recovery reader and its limits. A backup from before admission is not sufficient. Unsupported version combinations are refused visibly and leave the workspace intact.</p>
+<h2>Alternatives and proof</h2>
+<p>A new append-only event store could model the domain but would add conversion, ordering, recovery and replay surfaces before proving the current ones. A read-only adapter is useful for characterization; it cannot by itself complete the port. The cost accepted by retaining the model is reproducing existing durability and historical-read semantics in Rust, then measuring the resulting folds instead of copying computed flags into the new code.</p>
+<p>Hold this decision on any difference in normalized IDs, bytes, order, scope, authority or uncertainty. Required evidence includes golden cross-runtime exports, append/interval invariant tests, a rebuilt projection, abrupt kill at the send and handoff seams, dual-writer refusals, candidate-era recovery, and a signed installed run. See F8/F9 and G2/G3 in the execution goal.</p></main></body></html>

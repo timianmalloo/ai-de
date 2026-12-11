@@ -6813,6 +6813,13 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
 
 ### DC-154 — A security control written for one shape is applied to every shape, and refuses work it cannot protect
 
+- **Recurrence (2026-12-10, Rust port preflight):** `coord doctor` applied the custom-driver
+  registration rule to `merge=union`, even though Git provides `union` without configuration.
+  The sweep covered Git's three documented built-ins (`text`, `binary`, `union`); the doctor now
+  separates those from custom registrations without changing custom driver or path checks.
+  `coord doctor --self-test` failed with all three built-ins incorrectly missing, then passed
+  with those available and an unregistered custom driver still refused.
+
 - **Shape:** a control derived for a shape that carries a risk (a lane that can write needs a lease,
   so the seam monitor can discriminate) is applied by the gate to every instance of the broader type
   (every send), the shape without the risk included. The refusal is correct by the control's letter

@@ -1600,7 +1600,8 @@ def _build_parser():
     dc.add_argument("decide_args", nargs=argparse.REMAINDER)
     rg = sub.add_parser("regen", help="run the regenerations the driver deferred")
     rg.add_argument("--timeout", type=float, default=120)
-    sub.add_parser("doctor", help="is the driver effective? is the registry sane?")
+    doctor = sub.add_parser("doctor", help="is the driver effective? is the registry sane?")
+    doctor.add_argument("--self-test", action="store_true", help="verify merge driver detection")
     alloc = sub.add_parser("allocate", help="one collision-proof identifier")
     alloc.add_argument("--scheme", required=True)
     res = sub.add_parser("resolve", help="resolve an id prefix; never picks a first match")
@@ -4668,6 +4669,9 @@ def cmd_regen(root, repo, timeout=120):
     return (1 if failed else 0), results
 
 
+_BUILTIN_MERGE_DRIVERS = frozenset({"text", "binary", "union"})
+
+
 def driver_status(repo):
     """Is the merge driver EFFECTIVE? Requires reading BOTH sources (spike S13).
 
@@ -4677,8 +4681,8 @@ def driver_status(repo):
     CLONE is exactly where the gap appears. A worktree is not: it shares the parent's
     config and inherits the registration.
 
-    This answers "is a driver registered", which is not the same question as "will its
-    path still be there next month" -- see driver_path_status.
+    Git's built-in drivers need no registration (gitattributes, Built-in merge drivers).
+    Custom registration is not the same as script longevity -- see driver_path_status.
     """
     declared, err = _git(repo, "check-attr", "--all", "--", ".")
     names = set()
@@ -4696,11 +4700,51 @@ def driver_status(repo):
             if value not in ("unspecified", "unset", "set"):
                 declared_names.add(value)
                 covered += 1
-    missing = sorted(declared_names - names)
+    missing = sorted(declared_names - names - _BUILTIN_MERGE_DRIVERS)
     return {"declared": sorted(declared_names), "registered": sorted(names),
             "missing": missing, "covered_paths": covered,
             # R4: a scan of zero tracked files has not established "none declared".
             "files_scanned": len((attrs or "").splitlines())}
+
+
+def cmd_doctor_self_test():
+    import tempfile
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+        "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+    }):
+        repo = Path(tmp)
+        custom = "aide-self-test-driver"
+        (repo / ".gitattributes").write_text(
+            "union.log merge=union\ntext.log merge=text\nbinary.log merge=binary\n"
+            f"custom.log merge={custom}\n", encoding="utf-8"
+        )
+        for name in ("union", "text", "binary", "custom"):
+            (repo / f"{name}.log").touch()
+        for args in (("init", "--quiet"), ("add", "--", ".")):
+            _, error = _git(repo, *args)
+            if error:
+                print(f"coord doctor --self-test: {error}", file=sys.stderr)
+                return 1
+
+        missing = driver_status(repo)["missing"]
+        if missing != [custom]:
+            print(f"coord doctor --self-test: expected only {custom} missing, got {missing}",
+                  file=sys.stderr)
+            return 1
+        _, error = _git(repo, "config", f"merge.{custom}.driver", "git merge-file %A %O %B")
+        if error:
+            print(f"coord doctor --self-test: {error}", file=sys.stderr)
+            return 1
+        missing = driver_status(repo)["missing"]
+        if missing:
+            print(f"coord doctor --self-test: registered driver still missing: {missing}",
+                  file=sys.stderr)
+            return 1
+
+    print("coord doctor --self-test: built-ins available; unregistered custom driver detected")
+    return 0
 
 
 # The driver command is `"<python>" "<script>" merge-<class> %A %O %B %P`. Read the script
@@ -5346,7 +5390,7 @@ def main(argv=None):
         return code
 
     if args.cmd == "doctor":
-        return cmd_doctor(root, repo)
+        return cmd_doctor_self_test() if args.self_test else cmd_doctor(root, repo)
 
     if args.cmd == "allocate":
         print(new_id(args.scheme))

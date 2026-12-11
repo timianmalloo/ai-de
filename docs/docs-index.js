@@ -2509,6 +2509,40 @@ window.DOCS_INDEX = {
       "sourceSha256": "9d0d63cd4fd3b42ecc382aabb8cd0a6cd626640041ad57b743741dc209e83ef6"
     },
     {
+      "id": "adr-0046-rust-workspace-authority",
+      "path": "docs/adr/0046-rust-workspace-authority.md",
+      "title": "ADR-0046: Preserve workspace authority and history across the Rust port",
+      "type": "adr",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retain the workspace record model and transfer writer authority once per named workspace, without a second ledger or replayed effects.",
+      "tags": [
+        "rust",
+        "workspace",
+        "storage",
+        "rollback"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "adr-0039-workbench-records-durable-representation",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0041-execution-attempt-lifecycle",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "d9c1f9e8620bbcde29ad8806874172602c1cee794c741007f04cd250a6aa6a40"
+    },
+    {
       "id": "api-aide-app",
       "path": "docs/api/AiDe.App.md",
       "title": "API: AiDe.App",
@@ -3332,6 +3366,54 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "7ca8700cf58fdf699d07a93b2d29b3fb9a1624848c509c48b4eda22612970453"
+    },
+    {
+      "id": "arch-rust-workbench",
+      "path": "docs/design/rust-workbench-architecture.md",
+      "title": "AI-DE Rust workbench: target architecture",
+      "type": "architecture",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Replace first-party .NET authority with a Rust core and native Windows shell, preserving a native CLI first and qualifying each seam before adoption.",
+      "tags": [
+        "rust",
+        "workbench",
+        "windows",
+        "architecture"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "adr-0046-rust-workspace-authority",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0043-notebook-editor-codemirror-canonical-source",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0044-coordination-read-model-over-pack-authorities",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0045-perspective-set-factory-review-understand",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "What stays together",
+          "mermaid": "flowchart LR\n  User[Developer] --> Factory[Factory: terminal at rest]\n  User --> Other[Understand / Review]\n  Factory -->|terminal keys only| PTY[Native terminal adapter]\n  PTY --> Native[Native shell / harness]\n  Factory -->|explicit Tools / Notebook| Views[Bundled first-party views]\n  Other --> Views\n  Views -->|typed intents and query results| App[Windows desktop adapter]\n  App -->|scoped command / query| Daemon[Workspace daemon]\n  MCP[Rust MCP stdio adapter] -->|qualified tools only| Daemon\n  Daemon --> Core[Rust core: validation, folds, query, authority]\n  Core --> Store[Workspace SQLite + existing append-only records]\n  Core -->|one verified grant per route| Route[Native route adapters]\n  Route --> Harness[Separate native harness processes]\n  Core -->|scoped read adapters| Evidence[Checkout / bounded extractors / pack / evidence producers]"
+        }
+      ],
+      "sourceSha256": "82c7788a18cb347232328dca9115430ecf59ec587d65d75e9567f55b7f23fe26"
     },
     {
       "id": "architecture",
@@ -10941,7 +11023,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "6b20a51b90c0a0415ad04ce7062d621ce56bde0a0596a9770500731bd8234b6f"
+      "sourceSha256": "d5859a4dc1fd40ab5127adae376755b369f462c2bc34767787e773a219b73d39"
     },
     {
       "id": "design-session-profiler",
@@ -19558,6 +19640,39 @@ window.DOCS_INDEX = {
       "sourceSha256": "4ca22685db704bea072312d2a683d8e771a5c5ce2757822e8527e25b9087ab78"
     },
     {
+      "id": "coordination-rust-workbench-port",
+      "path": "docs/coordination/rust-workbench-port.md",
+      "title": "Coordination plan - AI-DE Rust workbench port",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Take the Windows Rust workbench from baseline capture through isolated vertical slices to one signed candidate and a human-governed authority handoff.",
+      "tags": [
+        "coordination",
+        "rust",
+        "worktrees"
+      ],
+      "links": [
+        {
+          "to": "arch-rust-workbench",
+          "rel": "implements"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "proof-rust-workbench-entry",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "7f8b781c3d1237a24b40159c84c398de24541253ae20d80a873f3a1a265df492"
+    },
+    {
       "id": "coordination-workbench-loops",
       "path": "docs/coordination/coordination-workbench-loops.md",
       "title": "Coordination plan - workbench loops (WL-0 → WL-6)",
@@ -21792,6 +21907,36 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "3fa78362c62e33417ccb65fd3db64f230fd348dcc1b8ea1ad88b5fe0c264c8e0"
+    },
+    {
+      "id": "proof-rust-workbench-entry",
+      "path": "docs/proof/rust-workbench-entry.md",
+      "title": "Proof: Rust workbench programme entry measurements",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Initial Windows build and seat configuration measurements, plus the failed preflight that prevents product author dispatch.",
+      "tags": [
+        "rust",
+        "windows",
+        "baseline",
+        "coordination"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "1a086fde189d3fe89590dd59965b1e10c0ddf1ce628bb045b104a871f54be730"
     },
     {
       "id": "proof-s2-settings-and-sentinels",
@@ -26855,5 +27000,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "abbf7b43575718459c1e1ee8ff9dad2bf84cd78ed8c67e7c604488ea01a29e7f"
+  "graphSha256": "216cc5f26daed256d7c9c1c286637503157c02b573d601c95bf28c32a4c65e6a"
 };
