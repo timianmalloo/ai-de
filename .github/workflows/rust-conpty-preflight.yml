@@ -1,0 +1,189 @@
+name: Rust ConPTY preflight
+
+on:
+  push:
+    branches:
+      - validation/rust-conpty-preflight
+
+permissions: {}
+
+jobs:
+  preflight:
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Verify and run the pinned guest preflight helper
+        shell: pwsh
+        env:
+          SOURCE_COMMIT: '377ca5c87329e235d8a2485f78bd5502d5e88de0'
+          SOURCE_URI: 'https://raw.githubusercontent.com/timianmalloo/ai-de/377ca5c87329e235d8a2485f78bd5502d5e88de0/rust/packaging/qualification/conpty-guest.ps1'
+          EXPECTED_HELPER_SHA256: '60a7acb4a8a979172b6d983059e4bbe87fdc3c5dbc8dd57b59f975cd70702c52'
+          SECURITY_APPROVAL_ID: 'static-e9279980-preflight-only'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-StrictMode -Version Latest
+
+          if ($env:GITHUB_RUN_ATTEMPT -ne '1') {
+            throw 'ConPTY preflight reruns are refused before source download.'
+          }
+
+          $architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+          if ($architecture -ne [System.Runtime.InteropServices.Architecture]::X64) {
+            throw "The preflight requires x64 Windows; the runner reported '$architecture'."
+          }
+
+          $tempRoot = Join-Path $env:RUNNER_TEMP 'aide-conpty-preflight'
+          if (Test-Path -LiteralPath $tempRoot) {
+            throw 'The preflight temp path already exists; refusing to reuse it.'
+          }
+
+          $null = New-Item -ItemType Directory -Path $tempRoot
+          $currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+          $acl = Get-Acl -LiteralPath $tempRoot
+          $acl.SetAccessRuleProtection($true, $false)
+          foreach ($rule in @($acl.Access)) {
+            $acl.RemoveAccessRuleSpecific($rule)
+          }
+          $acl.SetOwner($currentUser)
+          $acl.AddAccessRule([System.Security.AccessControl.FileSystemAccessRule]::new(
+            $currentUser,
+            [System.Security.AccessControl.FileSystemRights]::FullControl,
+            'ContainerInherit,ObjectInherit',
+            'None',
+            'Allow'
+          ))
+          Set-Acl -LiteralPath $tempRoot -AclObject $acl
+
+          $securedAcl = Get-Acl -LiteralPath $tempRoot
+          if (-not $securedAcl.AreAccessRulesProtected) {
+            throw 'The preflight temp directory still inherits access rules.'
+          }
+          $allowedRules = @($securedAcl.Access | Where-Object {
+            $_.AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow
+          })
+          if ($allowedRules.Count -ne 1 -or
+              $allowedRules[0].IdentityReference.Translate(
+                [System.Security.Principal.SecurityIdentifier]
+              ) -ne $currentUser) {
+            throw 'The preflight temp directory contains an unexpected access grant.'
+          }
+
+          $helperPath = Join-Path $tempRoot 'conpty-guest.ps1'
+          Invoke-WebRequest `
+            -Uri $env:SOURCE_URI `
+            -OutFile $helperPath `
+            -TimeoutSec 20 `
+            -MaximumRedirection 0 `
+            -UseBasicParsing
+
+          $actualDigest = (Get-FileHash -LiteralPath $helperPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualDigest -ne $env:EXPECTED_HELPER_SHA256) {
+            throw 'The pinned helper digest does not match. The candidate placeholder is fail-closed.'
+          }
+
+          $securityApprovalId = $env:SECURITY_APPROVAL_ID
+          if ([string]::IsNullOrWhiteSpace($securityApprovalId) -or
+              $securityApprovalId -ne 'static-e9279980-preflight-only') {
+            throw 'The exact reviewed security approval ID is not configured.'
+          }
+
+          . $helperPath
+          $env:AIDE_CONPTY_PREFLIGHT_APPROVAL = (
+            "$env:GITHUB_RUN_ID/$env:GITHUB_RUN_ATTEMPT/$env:GITHUB_JOB/$securityApprovalId"
+          )
+          $helperOutput = @(
+            Invoke-ConPtyGuestPreflight `
+              -HostedDisposableDesktop `
+              -SecurityApprovalId $securityApprovalId
+          )
+          if ($helperOutput.Count -ne 1 -or
+              [string]::IsNullOrWhiteSpace([string]$helperOutput[0])) {
+            throw 'The guest preflight helper did not return exactly one receipt.'
+          }
+
+          $rawReceipt = [string]$helperOutput[0] | ConvertFrom-Json -ErrorAction Stop
+          $requiredProof = @(
+            'active_console',
+            'guest_sid_matches_created',
+            'guest_non_admin',
+            'guest_session_matches',
+            'guest_only_traverse_privilege',
+            'known_payload_read',
+            'runner_marker_open',
+            'runner_process_open',
+            'guest_marker_denied',
+            'guest_process_denied',
+            'runner_recheck',
+            'guest_station_open',
+            'guest_desktop_open',
+            'processes_reclaimed',
+            'exact_aces_absent',
+            'scratch_absent',
+            'account_absent'
+          )
+          foreach ($field in $requiredProof) {
+            $value = $rawReceipt.$field
+            if ($value -isnot [bool] -or -not $value) {
+              throw "The guest preflight receipt did not prove '$field'."
+            }
+          }
+          $guestProcessStarted = $rawReceipt.guest_process_started
+          if ($guestProcessStarted -isnot [bool] -or $guestProcessStarted) {
+            throw 'The guest preflight receipt must prove that no guest process started.'
+          }
+          $elapsedIsInteger = $rawReceipt.elapsed_ms -is [int] -or
+            $rawReceipt.elapsed_ms -is [long]
+          if ($rawReceipt.event -ne 'conpty_guest_preflight' -or
+              $rawReceipt.result -ne 'passed' -or
+              -not $elapsedIsInteger -or
+              [long]$rawReceipt.elapsed_ms -lt 0) {
+            throw 'The guest preflight receipt is not an exact successful preflight result.'
+          }
+
+          $sanitizedReceipt = [ordered]@{
+            schema = 'aide.conpty-preflight.result.v1'
+            event = 'conpty_guest_preflight'
+            result = 'passed'
+            elapsed_ms = [long]$rawReceipt.elapsed_ms
+            source = [ordered]@{
+              repository = 'timianmalloo/ai-de'
+              commit = $env:SOURCE_COMMIT
+              path = 'rust/packaging/qualification/conpty-guest.ps1'
+            }
+            helperSha256 = $actualDigest
+            workflowSha = $env:GITHUB_SHA
+            runner = [ordered]@{
+              os = $env:RUNNER_OS
+              imageOs = $env:ImageOS
+              imageVersion = $env:ImageVersion
+              architecture = 'x64'
+            }
+            run = [ordered]@{
+              id = $env:GITHUB_RUN_ID
+              attempt = $env:GITHUB_RUN_ATTEMPT
+              number = $env:GITHUB_RUN_NUMBER
+              job = $env:GITHUB_JOB
+            }
+            proof = [ordered]@{}
+          }
+          foreach ($field in $requiredProof) {
+            $sanitizedReceipt.proof[$field] = $true
+          }
+          $sanitizedReceipt.proof['guest_process_started'] = $false
+          $artifactPath = Join-Path $tempRoot 'sanitized-preflight.json'
+          $artifactJson = $sanitizedReceipt | ConvertTo-Json -Compress -Depth 3
+          [System.IO.File]::WriteAllText(
+            $artifactPath,
+            $artifactJson,
+            [System.Text.UTF8Encoding]::new($false)
+          )
+
+      - name: Upload the successful sanitized preflight receipt
+        if: ${{ success() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rust-conpty-preflight
+          path: ${{ runner.temp }}\aide-conpty-preflight\sanitized-preflight.json
+          if-no-files-found: error
+          retention-days: 1
