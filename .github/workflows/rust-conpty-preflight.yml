@@ -92,17 +92,229 @@ jobs:
           $env:AIDE_CONPTY_PREFLIGHT_APPROVAL = (
             "$env:GITHUB_RUN_ID/$env:GITHUB_RUN_ATTEMPT/$env:GITHUB_JOB/$securityApprovalId"
           )
-          $helperOutput = @(
+          $helperOutput = [System.Collections.Generic.List[string]]::new()
+          $helperFailure = $null
+          try {
             Invoke-ConPtyGuestPreflight `
               -HostedDisposableDesktop `
-              -SecurityApprovalId $securityApprovalId
-          )
+              -SecurityApprovalId $securityApprovalId |
+              ForEach-Object { $helperOutput.Add([string]$_) }
+          }
+          catch {
+            $helperFailure = $_
+          }
+
+          if ($null -ne $helperFailure) {
+            if ($helperFailure.Exception.Message -cne 'CONPTY_GUEST_PREFLIGHT_FAILED' -or
+                $helperOutput.Count -ne 1 -or
+                [string]::IsNullOrWhiteSpace($helperOutput[0])) {
+              throw 'The guest preflight helper failed without a recognizable receipt.'
+            }
+
+            try {
+              $failureReceipt = $helperOutput[0] |
+                ConvertFrom-Json -NoEnumerate -ErrorAction Stop
+            }
+            catch {
+              throw 'The guest preflight helper failure receipt is invalid.'
+            }
+            if ($failureReceipt -isnot [pscustomobject]) {
+              throw 'The guest preflight helper failure receipt is not an object.'
+            }
+
+            $allowedFailureCodes = @(
+              'CONPTY_GUEST_HOST_REQUIRED',
+              'CONPTY_GUEST_SECURITY_APPROVAL_REQUIRED',
+              'CONPTY_GUEST_PREFLIGHT_ALREADY_INVOKED',
+              'CONPTY_GUEST_NO_CHECKOUT_REQUIRED',
+              'CONPTY_GUEST_RUNNER_NOT_ELEVATED',
+              'CONPTY_GUEST_RUNNER_IDENTITY',
+              'CONPTY_GUEST_HOST_ACTIVE_DESKTOP',
+              'CONPTY_GUEST_LOCAL_PATH_REQUIRED',
+              'CONPTY_GUEST_PATH_OBJECT_TYPE',
+              'CONPTY_GUEST_HOST_SESSION_NOT_ACTIVE',
+              'CONPTY_GUEST_HOST_WTS_NOT_ACTIVE',
+              'CONPTY_GUEST_ACCOUNT_SID',
+              'CONPTY_GUEST_ACCOUNT_NAME',
+              'CONPTY_GUEST_ACCOUNT_BUFFER_FREE',
+              'CONPTY_GUEST_TOKEN_SID',
+              'CONPTY_GUEST_TOKEN_ADMIN',
+              'CONPTY_GUEST_TOKEN_ELEVATED',
+              'CONPTY_GUEST_TOKEN_NOT_PRIMARY',
+              'CONPTY_GUEST_TOKEN_SESSION',
+              'CONPTY_GUEST_TOKEN_PRIVILEGES',
+              'CONPTY_GUEST_GUEST_PAYLOAD_PROOF',
+              'CONPTY_GUEST_DESKTOP_NULL_DACL',
+              'CONPTY_GUEST_DESKTOP_ACE_ALREADY_EXISTS',
+              'CONPTY_GUEST_DESKTOP_ACE_NOT_APPLIED',
+              'CONPTY_GUEST_DESKTOP_ACE_UNEXPECTED',
+              'CONPTY_GUEST_SYNTHETIC_SESSION',
+              'CONPTY_GUEST_SYNTHETIC_IMAGE',
+              'CONPTY_GUEST_SYNTHETIC_OWNER',
+              'CONPTY_GUEST_PRIVATE_MARKER_PROOF',
+              'CONPTY_GUEST_PRIVATE_PROCESS_PROOF',
+              'CONPTY_GUEST_HOST_SESSION',
+              'CONPTY_GUEST_WINDOW_STATION',
+              'CONPTY_GUEST_INPUT_DESKTOP',
+              'CONPTY_GUEST_PRIVATE_DIRECTORY',
+              'CONPTY_GUEST_HOST_WTS_STATE',
+              'CONPTY_GUEST_INPUT_DESKTOP_CLOSE',
+              'CONPTY_GUEST_USER_OBJECT_NAME',
+              'CONPTY_GUEST_ACCOUNT_ADD',
+              'CONPTY_GUEST_GUEST_LOGON',
+              'CONPTY_GUEST_RESTRICTED_TOKEN',
+              'CONPTY_GUEST_ACCOUNT_READ',
+              'CONPTY_GUEST_TOKEN_PRIVILEGE_LOOKUP',
+              'CONPTY_GUEST_TOKEN_INFORMATION_SIZE',
+              'CONPTY_GUEST_TOKEN_INFORMATION',
+              'CONPTY_GUEST_GUEST_STATION_OPEN',
+              'CONPTY_GUEST_GUEST_STATION_CLOSE',
+              'CONPTY_GUEST_GUEST_DESKTOP_OPEN',
+              'CONPTY_GUEST_GUEST_DESKTOP_CLOSE',
+              'CONPTY_GUEST_DESKTOP_DACL_SIZE',
+              'CONPTY_GUEST_DESKTOP_DACL_READ',
+              'CONPTY_GUEST_DESKTOP_DACL_WRITE',
+              'CONPTY_GUEST_DESKTOP_ACE_REMAINS',
+              'CONPTY_GUEST_WINDOW_STATION_CLOSE',
+              'CONPTY_GUEST_SCRATCH_REMAINS',
+              'CONPTY_GUEST_ACCOUNT_REPLACED',
+              'CONPTY_GUEST_ACCOUNT_DELETE',
+              'CONPTY_GUEST_ACCOUNT_REMAINS',
+              'CONPTY_GUEST_JOB_CREATE',
+              'CONPTY_GUEST_JOB_LIMIT',
+              'CONPTY_GUEST_STARTUP_ATTRIBUTE_SIZE',
+              'CONPTY_GUEST_STARTUP_ATTRIBUTE',
+              'CONPTY_GUEST_STARTUP_JOB',
+              'CONPTY_GUEST_SENTINEL_CREATE',
+              'CONPTY_GUEST_JOB_MEMBERSHIP',
+              'CONPTY_GUEST_PROCESS_TOKEN',
+              'CONPTY_GUEST_SYNTHETIC_IMAGE_QUERY',
+              'CONPTY_GUEST_PROCESS_WAIT',
+              'CONPTY_GUEST_JOB_ACCOUNTING',
+              'CONPTY_GUEST_JOB_TERMINATE',
+              'CONPTY_GUEST_PROCESS_TERMINATE',
+              'CONPTY_GUEST_PROCESS_NOT_REAPED',
+              'CONPTY_GUEST_JOB_NOT_EMPTY',
+              'CONPTY_GUEST_HANDLE_CLOSE',
+              'CONPTY_GUEST_SYSTEM_FAILURE'
+            )
+            $eventProperty = $failureReceipt.PSObject.Properties['event']
+            $resultProperty = $failureReceipt.PSObject.Properties['result']
+            $elapsedProperty = $failureReceipt.PSObject.Properties['elapsed_ms']
+            $guestStartedProperty = $failureReceipt.PSObject.Properties['guest_process_started']
+            $elapsedIsInteger = $null -ne $elapsedProperty -and
+              ($elapsedProperty.Value -is [int] -or $elapsedProperty.Value -is [long])
+            if ($null -eq $eventProperty -or $eventProperty.Value -isnot [string] -or
+                $eventProperty.Value -cne 'conpty_guest_preflight' -or
+                $null -eq $resultProperty -or $resultProperty.Value -isnot [string] -or
+                $resultProperty.Value -cne 'failed' -or
+                -not $elapsedIsInteger -or
+                [long]$elapsedProperty.Value -lt 0 -or
+                $null -eq $guestStartedProperty -or
+                $guestStartedProperty.Value -isnot [bool] -or
+                $guestStartedProperty.Value) {
+              throw 'The guest preflight helper failure receipt is unrecognized.'
+            }
+
+            $failureCodeProperty = $failureReceipt.PSObject.Properties['failure_code']
+            $failureCode = $null
+            if ($null -ne $failureCodeProperty) {
+              if ($failureCodeProperty.Value -isnot [string]) {
+                throw 'The guest preflight helper failure code is invalid.'
+              }
+              $failureCodeMatch = [Regex]::Match(
+                $failureCodeProperty.Value,
+                '^(?<base>CONPTY_GUEST_[A-Z0-9_]+)(?::[0-9]+)?$'
+              )
+              $failureCode = $failureCodeMatch.Groups['base'].Value
+              if (-not $failureCodeMatch.Success -or $failureCode -notin $allowedFailureCodes) {
+                throw 'The guest preflight helper failure code is unrecognized.'
+              }
+            }
+
+            $safeFailure = [ordered]@{
+              schema = 'aide.conpty-preflight.diagnostic.v1'
+              event = 'conpty_guest_preflight'
+              result = 'failed'
+              stage = 'preflight'
+              cleanup = [ordered]@{}
+            }
+            if ($null -ne $failureCode) {
+              $safeFailure.failure_code = $failureCode
+            }
+
+            $cleanupCodeProperty = $failureReceipt.PSObject.Properties['cleanup_code']
+            $cleanupCodeRecognized = $false
+            if ($null -ne $cleanupCodeProperty) {
+              if ($cleanupCodeProperty.Value -isnot [string]) {
+                throw 'The guest preflight helper cleanup code is invalid.'
+              }
+              $cleanupCodeMatch = [Regex]::Match(
+                $cleanupCodeProperty.Value,
+                '^CONPTY_GUEST_CLEANUP:(?<stages>[a-z_]+(?:,[a-z_]+)*)$'
+              )
+              $allowedCleanupStages = @(
+                'synthetic_runner',
+                'desktop_ace',
+                'desktop_handle',
+                'station_handle',
+                'token',
+                'scratch',
+                'scratch_readback',
+                'account_delete',
+                'account_readback'
+              )
+              $cleanupStages = $cleanupCodeMatch.Groups['stages'].Value -split ','
+              $unknownCleanupStages = @(
+                $cleanupStages | Where-Object { $_ -notin $allowedCleanupStages }
+              )
+              if (-not $cleanupCodeMatch.Success -or $unknownCleanupStages.Count -ne 0) {
+                throw 'The guest preflight helper cleanup code is unrecognized.'
+              }
+              $safeFailure.cleanup.code = 'CONPTY_GUEST_CLEANUP'
+              $safeFailure.cleanup.stages = @($cleanupStages)
+              $cleanupCodeRecognized = $true
+            }
+            if ($null -eq $failureCode -and -not $cleanupCodeRecognized) {
+              throw 'The guest preflight helper failure receipt has no recognized code.'
+            }
+
+            $safeFailure.cleanup.proof = [ordered]@{}
+            foreach ($field in @(
+              'processes_reclaimed',
+              'exact_aces_absent',
+              'scratch_absent',
+              'account_absent'
+            )) {
+              $proofProperty = $failureReceipt.PSObject.Properties[$field]
+              if ($null -eq $proofProperty -or $null -eq $proofProperty.Value) {
+                continue
+              }
+              if ($proofProperty.Value -isnot [bool]) {
+                throw 'The guest preflight helper cleanup proof is invalid.'
+              }
+              $safeFailure.cleanup.proof[$field] = $proofProperty.Value
+            }
+
+            Write-Output ($safeFailure | ConvertTo-Json -Compress -Depth 5)
+            throw 'CONPTY_GUEST_PREFLIGHT_DIAGNOSED_FAILURE'
+          }
+
           if ($helperOutput.Count -ne 1 -or
               [string]::IsNullOrWhiteSpace([string]$helperOutput[0])) {
             throw 'The guest preflight helper did not return exactly one receipt.'
           }
 
-          $rawReceipt = [string]$helperOutput[0] | ConvertFrom-Json -ErrorAction Stop
+          try {
+            $rawReceipt = [string]$helperOutput[0] |
+              ConvertFrom-Json -NoEnumerate -ErrorAction Stop
+          }
+          catch {
+            throw 'The guest preflight helper receipt is invalid.'
+          }
+          if ($rawReceipt -isnot [pscustomobject]) {
+            throw 'The guest preflight helper receipt is not an object.'
+          }
           $requiredProof = @(
             'active_console',
             'guest_sid_matches_created',
@@ -132,10 +344,16 @@ jobs:
           if ($guestProcessStarted -isnot [bool] -or $guestProcessStarted) {
             throw 'The guest preflight receipt must prove that no guest process started.'
           }
+          $eventProperty = $rawReceipt.PSObject.Properties['event']
+          $resultProperty = $rawReceipt.PSObject.Properties['result']
           $elapsedIsInteger = $rawReceipt.elapsed_ms -is [int] -or
             $rawReceipt.elapsed_ms -is [long]
-          if ($rawReceipt.event -ne 'conpty_guest_preflight' -or
-              $rawReceipt.result -ne 'passed' -or
+          if ($null -eq $eventProperty -or
+              $eventProperty.Value -isnot [string] -or
+              $eventProperty.Value -cne 'conpty_guest_preflight' -or
+              $null -eq $resultProperty -or
+              $resultProperty.Value -isnot [string] -or
+              $resultProperty.Value -cne 'passed' -or
               -not $elapsedIsInteger -or
               [long]$rawReceipt.elapsed_ms -lt 0) {
             throw 'The guest preflight receipt is not an exact successful preflight result.'
