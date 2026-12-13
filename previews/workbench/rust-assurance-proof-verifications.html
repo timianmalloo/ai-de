@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Assurance Proof Verifications</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from rust-assurance-proof-verifications.md</div><h1>Exact-baseline proof verifications</h1>
+<p><strong>Verified in candidate `fa35815ae706059d635f85e1e60106f2b66772af`, not in the workbench.</strong> One input row is one immutable observation of a named claim revision, artifact digest, workspace/content baseline, verifier version and policy revision. Observation IDs are unique and order must be unambiguous within a compatible history. Only the latest observation at the exact selected baseline determines the current verified, disproven, or unverified state.</p>
+<table><thead><tr><th>Claim</th><th>Oracle in <code>rust/crates/aide-core/src/assurance/proof_verifications.rs</code></th></tr></thead><tbody><tr><td>Artifact presence is not acceptance or verification.</td><td><code>project_proof_verifications_missing_exact_artifact_returns_no_artifact</code>, <code>project_proof_verifications_reference_only_does_not_verify</code> and <code>project_proof_verifications_exact_verified_observation_is_verified</code> distinguish absence, undisputed presence without verification, and exact verification.</td></tr><tr><td>Historical verification cannot become current.</td><td><code>project_proof_verifications_changed_baseline_preserves_stale_history</code> retains history of older content; <code>project_proof_verifications_other_workspace_is_not_historical</code> excludes foreign-workspace observations.</td></tr><tr><td>Ambiguous records cannot choose a winner.</td><td><code>project_proof_verifications_reused_observation_id_is_refused</code>, <code>project_proof_verifications_ambiguous_order_is_refused</code> and <code>project_proof_verifications_duplicate_artifact_identity_is_refused</code> require rejection.</td></tr></tbody></table>
+<p><strong>Red and green.</strong> The author observed two failures before workspace and observation identity were enforced. The coordinator checked the final commit&#x27;s sole file against SHA-256 <code>233190af4942544fe2b2518651f095d9f27a783b022633171d058fb821e5c083</code>, ran Rust 2024 formatting, built the normal library with warnings denied, and observed all 13 MSVC tests pass. The final implementation checks duplicate IDs using borrowed strings without the earlier pairwise scan.</p>
+<p><strong>Residual gap.</strong> The inputs and evidence references are synthetic. The reader does not retrieve artifacts, authenticate a live producer, accept work, or render Review. The exact-baseline assertions must also hold when this reader is composed with retries, coverage and evals.</p></main></body></html>

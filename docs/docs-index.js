@@ -3413,7 +3413,7 @@ window.DOCS_INDEX = {
           "mermaid": "flowchart LR\n  User[Developer] --> Factory[Factory: terminal at rest]\n  User --> Other[Understand / Review]\n  Factory -->|terminal keys only| PTY[Native terminal adapter]\n  PTY --> Native[Native shell / harness]\n  Factory -->|explicit Tools / Notebook| Views[Bundled first-party views]\n  Other --> Views\n  Views -->|typed intents and query results| App[Windows desktop adapter]\n  App -->|scoped command / query| Daemon[Workspace daemon]\n  MCP[Rust MCP stdio adapter] -->|qualified tools only| Daemon\n  Daemon --> Core[Rust core: validation, folds, query, authority]\n  Core --> Store[Workspace SQLite + existing append-only records]\n  Core -->|one verified grant per route| Route[Native route adapters]\n  Route --> Harness[Separate native harness processes]\n  Core -->|scoped read adapters| Evidence[Checkout / bounded extractors / pack / evidence producers]"
         }
       ],
-      "sourceSha256": "82c7788a18cb347232328dca9115430ecf59ec587d65d75e9567f55b7f23fe26"
+      "sourceSha256": "38f9cc16f4e41f62ed6b2435f7720448a787ea008449571a497f57fdf67c5341"
     },
     {
       "id": "architecture",
@@ -7437,6 +7437,31 @@ window.DOCS_INDEX = {
       "sourceSha256": "5c1ffe250e7fd5c71aab5c29fbd2354d161ace7fb6fa674b13d4f725f6c07f14"
     },
     {
+      "id": "note-rulings",
+      "path": "docs/notes/rulings.md",
+      "title": "Rulings register - partial archival recovery",
+      "type": "decision-note",
+      "status": "accepted",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-03-11",
+      "reviewSuggested": [],
+      "summary": "Accepted-plan decisions 32-35 and 37 are recovered; their original council returns are not recorded.",
+      "tags": [
+        "ruling",
+        "recovery",
+        "workbench-loops"
+      ],
+      "links": [
+        {
+          "to": "note-addendum-c-council-rulings",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "50cabd2eb3b84617c500a3ff8d760bf9ebc46f0c7f49039a55f1c455f2702f32"
+    },
+    {
       "id": "note-session-design-decoration-line",
       "path": "docs/notes/session-design-decoration-line.md",
       "title": "The decoration line — one grammar for every turn (class · tier · lease · shape · template, provenance on demand), the task class per prompt with free-form as the explicit default, and where the tier control sits",
@@ -10867,6 +10892,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "a66f888c0ddbc39af440904869c2b5b127e89360e1768cf2a05e3612d76df5a3"
     },
     {
+      "id": "coordination-rust-port-laptop-handoff",
+      "path": "docs/coordination/rust-port-laptop-handoff.md",
+      "title": "Rust workbench: laptop handoff",
+      "type": "doc",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Resume the retained Rust port on an interactive Windows host without bypassing qualification.",
+      "tags": [
+        "rust-port",
+        "coordination",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "coordination-rust-port-resume",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "88676769bd5a4a4d5f98cae69e12f48e49ff8d768a21d6ef2aeefdbdcfb471d8"
+    },
+    {
       "id": "coordination-understanding-views",
       "path": "docs/coordination/understanding-views.md",
       "title": "Coordination plan - Addendum C deferred understanding views",
@@ -11023,7 +11077,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "d5859a4dc1fd40ab5127adae376755b369f462c2bc34767787e773a219b73d39"
+      "sourceSha256": "b358f927e1d91b6adb9358bb0b9b1a3cd716553d7d16a64c4b0bf34cc4fdd4f6"
     },
     {
       "id": "design-session-profiler",
@@ -19640,6 +19694,40 @@ window.DOCS_INDEX = {
       "sourceSha256": "4ca22685db704bea072312d2a683d8e771a5c5ce2757822e8527e25b9087ab78"
     },
     {
+      "id": "coordination-rust-port-resume",
+      "path": "docs/coordination/rust-port-resume.md",
+      "title": "Coordination plan - Rust port resumption",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Resume W0–W5 from retained source, using separately owned prerequisite tracks without promoting partial evidence or changing the release gates.",
+      "tags": [
+        "coordination",
+        "worktrees",
+        "parallelism",
+        "rust-port"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "cc33d717f28913f959ed10ad50ad789c70c9bc2892a01a8742f8ee059a5d52bb"
+    },
+    {
       "id": "coordination-rust-workbench-port",
       "path": "docs/coordination/rust-workbench-port.md",
       "title": "Coordination plan - AI-DE Rust workbench port",
@@ -19670,7 +19758,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "7f8b781c3d1237a24b40159c84c398de24541253ae20d80a873f3a1a265df492"
+      "sourceSha256": "bb22ffe54301b3b4962af6b7a7cec09f1467eb7bd37f913b277882669333fcdc"
     },
     {
       "id": "coordination-workbench-loops",
@@ -21907,6 +21995,252 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "3fa78362c62e33417ccb65fd3db64f230fd348dcc1b8ea1ad88b5fe0c264c8e0"
+    },
+    {
+      "id": "proof-rust-assurance-coverage",
+      "path": "docs/proof/rust-assurance-coverage.md",
+      "title": "Proof: exact-report Rust coverage",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust core reader derives a compatible coverage denominator and retains exact-cohort opportunity evidence.",
+      "tags": [
+        "rust",
+        "assurance",
+        "coverage"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "4a8c840645f330aac2020392eddadc6e9a64e02160bdd3e79615a3fb32aedfd7"
+    },
+    {
+      "id": "proof-rust-assurance-eval-samples",
+      "path": "docs/proof/rust-assurance-eval-samples.md",
+      "title": "Proof: exact-cohort Rust eval samples",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust core reader derives an eval rate from adjudicated samples at one declared cohort and keeps missing evidence distinct.",
+      "tags": [
+        "rust",
+        "assurance",
+        "eval"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "4962b046fa65f157f24ea9936d5af2aea3d3e1ae6cd8753bb0a87480cd0eb17b"
+    },
+    {
+      "id": "proof-rust-assurance-proof-verifications",
+      "path": "docs/proof/rust-assurance-proof-verifications.md",
+      "title": "Proof: exact-baseline Rust proof verifications",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust core reader separates proof presence, compatible historical verification and current verification at one exact baseline.",
+      "tags": [
+        "rust",
+        "assurance",
+        "verification"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "7b24061d68bf09c8aebc98f67a2e65f976ee9f7b158f890beb4dbda216129f16"
+    },
+    {
+      "id": "proof-rust-assurance-test-attempts",
+      "path": "docs/proof/rust-assurance-test-attempts.md",
+      "title": "Proof: exact-baseline test retry history",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Isolated Rust core candidates preserve retry history and derive separate first and final case counts for an exact test invocation and baseline.",
+      "tags": [
+        "rust",
+        "assurance",
+        "tests"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "257177f4db55e0a60293979c0579f120ce7ae1e18460e85d2082bd0f6a2f042c"
+    },
+    {
+      "id": "proof-rust-baseline-g0-census",
+      "path": "docs/proof/rust-baseline-g0-census.md",
+      "title": "Rust baseline G0 retained-criterion and public-seam census candidate",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retained evidence candidate for the G0 criterion and public-seam census. It does not establish G0 completion or release qualification.",
+      "tags": [],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "be7da89273fe5e1f9f68fcbf3b9dbc2fe0b5d710fbc516db6d6ba9e98dcd0c4e"
+    },
+    {
+      "id": "proof-rust-baseline-mcp-stdio",
+      "path": "docs/proof/rust-baseline-mcp-stdio.md",
+      "title": "Legacy MCP stdio discovery: source-run baseline",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "One Windows source-run observed the initialize reply, notification silence and five advertised tools. This is not a shipped or Rust parity result.",
+      "tags": [
+        "rust",
+        "windows",
+        "baseline",
+        "mcp"
+      ],
+      "links": [
+        {
+          "to": "proof-rust-workbench-entry",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "488e7687c7d56a8a4f381f1e4a2b469c4b95ff77ad00f188e4fd016e6d539f74"
+    },
+    {
+      "id": "proof-rust-host-first-key",
+      "path": "docs/proof/rust-host-first-key.md",
+      "title": "Proof: first-key routing on hosted Windows",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated hosted Windows job proved the Rust example's one-key route to an owned synthetic child and refusal on an actual selected-child launch failure.",
+      "tags": [
+        "rust",
+        "windows",
+        "terminal",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "312f274f7246a23a82dbb2e4ce7b0fdbda318eb62e89aaae431b99f81c810441"
+    },
+    {
+      "id": "proof-rust-source-snapshot-reference",
+      "path": "docs/proof/rust-source-snapshot-reference.md",
+      "title": "Proof: exact-snapshot Rust source references",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust reference fixture binds byte ranges to one immutable capture, including dirty content and omitted paths.",
+      "tags": [
+        "rust",
+        "source-understanding",
+        "snapshot"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "ad54a3f5e0330961a7478ca94bd90159cc916f5283549e2a30a85e20f6679bb7"
     },
     {
       "id": "proof-rust-workbench-entry",
@@ -25312,7 +25646,7 @@ window.DOCS_INDEX = {
           "mermaid": "flowchart TD\n    A[Open checkout] --> B{Allowed to browse?}\n    B -- No --> C[Explain; choose another checkout]\n    C --> A\n    B -- Yes --> D[Files and focused Work draft]\n    D --> E{Ready to prepare?}\n    E -- Not qualified --> F[Choose or recheck native route]\n    F -- Cancel or unavailable --> D\n    F -- Qualified --> E\n    E -- Yes --> G[Review exact input and route]\n    G -- Edit or route changed --> D\n    G -- Explicit Send --> H[Attributed stream and outcome]\n    H --> D\n    D --> I[Understand]\n    I --> J{Current index evidence?}\n    J -- Partial or stale --> K[Show coverage and valid recovery]\n    J -- Ready --> L[Grouped map and scoped paths]\n    J -- Unavailable --> M[Files and explanation]\n    K --> D\n    L --> D\n    M --> D"
         }
       ],
-      "sourceSha256": "87fcd6b87665f46764b885ad761078d5e0975d5260d9abc48662e62b79552a19"
+      "sourceSha256": "f08a65bc08b1f85936f300cf7e3fee4b076805335d4aa96eac23654ddaaa27b2"
     },
     {
       "id": "spec-ai-native-ide",
@@ -25867,7 +26201,7 @@ window.DOCS_INDEX = {
           "mermaid": "flowchart TD\n    entry[Factory or a scoped repo and PR link] --> purpose{What does the user want?}\n    purpose -- Understand --> scope[Understand: name question and snapshot]\n    scope --> coverage{Usable evidence?}\n    coverage -- Absent stale or partial --> recover[Show limits: open Files or refresh scope]\n    recover -- Refresh --> scope\n    recover -- Keep bounded result --> finding\n    coverage -- Yes --> source[Grouped view then scoped relationship then source]\n    source --> finding[Keep finding or close investigation]\n    finding -- Explicit promotion --> work[Factory: proposed work and obligations]\n    finding -- Back --> entry\n    purpose -- Deliver or assess readiness --> work\n    work --> review[Review: exact change baseline and separate signals]\n    review --> drill[Open evidence and its source or attempt]\n    drill --> authority{Allowed to record a disposition?}\n    authority -- No --> readOnly[Inspect only: no disposition]\n    readOnly --> review\n    authority -- Yes --> sufficient{Current evidence satisfies obligations?}\n    sufficient -- No --> pending[Show gaps and record Hold with reasons]\n    pending -- Explicit policy permitted resolution --> decision\n    pending --> review\n    sufficient -- Yes --> decision[Record explicit human disposition]\n    decision -- Return to work or source --> entry"
         }
       ],
-      "sourceSha256": "9bcb5e15a48e987b274ebd5b8692aa8883da90f76a1a14a14899226f264d1f32"
+      "sourceSha256": "e095b3a18ab5bb5dc0fa5d3a4f4df85f3fc8b5cf51ca49cb4ae25a4ff350b331"
     },
     {
       "id": "spec-terminal-sessions",
@@ -27000,5 +27334,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "216cc5f26daed256d7c9c1c286637503157c02b573d601c95bf28c32a4c65e6a"
+  "graphSha256": "0f5dd2bc27e68cc6f8cf9556f57c8bc8c38a40bad00abf2d33e0479595f78790"
 };

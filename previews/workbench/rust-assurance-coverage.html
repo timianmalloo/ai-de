@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Assurance Coverage</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from rust-assurance-coverage.md</div><h1>Exact-report coverage</h1>
+<p><strong>Verified in candidate `b1c08efbc360ab53fbe88d769ad148358926e469`, not in the workbench.</strong> One input row describes one opportunity in a named producer&#x27;s exact report, baseline, scope, metric kind, and policy. The reader counts covered and uncovered opportunities from that cohort only. It discloses excluded and generated rows outside the denominator and retains their opaque source references. It does not open those targets or grant access to them.</p>
+<table><thead><tr><th>Claim</th><th>Oracle in <code>rust/crates/aide-core/src/assurance/coverage.rs</code></th></tr></thead><tbody><tr><td>Counts use compatible opportunities, not pooled percentages.</td><td><code>project_coverage_mixed_rows_matches_exact_line_population_and_discloses_omissions</code> requires one of two eligible line opportunities, one excluded, and one generated. Branch, other-scope, and other-baseline rows cannot alter it.</td></tr><tr><td>No compatible eligible opportunity is not measured.</td><td><code>project_coverage_only_excluded_and_generated_is_not_measured</code> checks both omissions and their source references. <code>project_coverage_wrong_baseline_is_not_measured_without_inference</code> checks that another baseline cannot fill the gap.</td></tr><tr><td>Repeated identity cannot inflate the count.</td><td><code>project_coverage_duplicate_identity_returns_explicit_error</code> supplies covered and uncovered at one identity and requires a typed conflict.</td></tr><tr><td>Drill-down uses the same cohort as the counts.</td><td><code>project_coverage_exact_cohort_returns_only_traceable_opportunity_references</code> requires exact matching opportunity, classification, and source. Sources of interleaved observations from a different report or baseline must be absent.</td></tr></tbody></table>
+<p><strong>Red and green.</strong> The author observed the drill-down test fail before the projection had a source reference. The Coordinator reran formatting and the locked offline MSVC workspace library tests against the corrected source (SHA-256 <code>427ac10527e393762ae8cbe062a6e7d232085d4335f23a1c78d1ed0d602c255a</code>): nine core and seven desktop tests passed. The exact local commit changes only the coverage module and its registration.</p>
+<p><strong>Residual gap.</strong> The input is synthetic. No coverage producer, storage, source-access check, renderer, or report-scale performance was qualified. A future read-only evidence route must authorize and resolve the reference against the same report. This local candidate is not a W2 or F5 pass and has not been published.</p></main></body></html>
