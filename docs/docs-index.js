@@ -7437,6 +7437,31 @@ window.DOCS_INDEX = {
       "sourceSha256": "5c1ffe250e7fd5c71aab5c29fbd2354d161ace7fb6fa674b13d4f725f6c07f14"
     },
     {
+      "id": "note-rulings",
+      "path": "docs/notes/rulings.md",
+      "title": "Rulings register - partial archival recovery",
+      "type": "decision-note",
+      "status": "accepted",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-03-11",
+      "reviewSuggested": [],
+      "summary": "Accepted-plan decisions 32-35 and 37 are recovered; their original council returns are not recorded.",
+      "tags": [
+        "ruling",
+        "recovery",
+        "workbench-loops"
+      ],
+      "links": [
+        {
+          "to": "note-addendum-c-council-rulings",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "50cabd2eb3b84617c500a3ff8d760bf9ebc46f0c7f49039a55f1c455f2702f32"
+    },
+    {
       "id": "note-session-design-decoration-line",
       "path": "docs/notes/session-design-decoration-line.md",
       "title": "The decoration line — one grammar for every turn (class · tier · lease · shape · template, provenance on demand), the task class per prompt with free-form as the explicit default, and where the tier control sits",
@@ -21909,6 +21934,53 @@ window.DOCS_INDEX = {
       "sourceSha256": "3fa78362c62e33417ccb65fd3db64f230fd348dcc1b8ea1ad88b5fe0c264c8e0"
     },
     {
+      "id": "proof-rust-baseline-g0-census",
+      "path": "docs/proof/rust-baseline-g0-census.md",
+      "title": "Rust baseline G0 retained-criterion and public-seam census candidate",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retained evidence candidate for the G0 criterion and public-seam census. It does not establish G0 completion or release qualification.",
+      "tags": [],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "be7da89273fe5e1f9f68fcbf3b9dbc2fe0b5d710fbc516db6d6ba9e98dcd0c4e"
+    },
+    {
+      "id": "proof-rust-baseline-mcp-stdio",
+      "path": "docs/proof/rust-baseline-mcp-stdio.md",
+      "title": "Legacy MCP stdio discovery: source-run baseline",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "One Windows source-run observed the initialize reply, notification silence and five advertised tools. This is not a shipped or Rust parity result.",
+      "tags": [
+        "rust",
+        "windows",
+        "baseline",
+        "mcp"
+      ],
+      "links": [
+        {
+          "to": "proof-rust-workbench-entry",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "488e7687c7d56a8a4f381f1e4a2b469c4b95ff77ad00f188e4fd016e6d539f74"
+    },
+    {
       "id": "proof-rust-workbench-entry",
       "path": "docs/proof/rust-workbench-entry.md",
       "title": "Proof: Rust workbench programme entry measurements",
@@ -27000,5 +27072,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "216cc5f26daed256d7c9c1c286637503157c02b573d601c95bf28c32a4c65e6a"
+  "graphSha256": "d129d82b95fc18b8e8df0ef6954bee55356b4e1cab56429b7352c83ced2ecd1d"
 };

@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-11T02:07:37Z",
+  "generated": "2026-12-13T22:32:18Z",
   "audit": [
     {
       "actor": null,
@@ -28840,6 +28840,26 @@ window.AUDIT_DATA = {
       },
       "mode": "pass-through",
       "dispatchable": true
+    },
+    {
+      "id": "al-01M9RRHK97B73HN8TVH50JYR7V",
+      "shortname": "optimize-graph-rust-handoff-w0",
+      "datetime": "2026-12-13T22:32:00Z",
+      "session": "a8754c26-a3e4-4f2c-9d71-ace85bc1ffc6",
+      "prompt": "commit and push all\nI will start in a different session and harness on another laptop where you can run interactively",
+      "summary": "Prepared an isolated publication snapshot from reviewed Rust port inputs. Retained original commits and raw ledgers locally; no release gate or default branch was changed.",
+      "kind": "skill",
+      "skill": "optimize-graph",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Publish the active Rust port handoff and independent W0 reference.",
+      "done_when": "Both public refs resolve to the reviewed snapshots; originals remain local.",
+      "tier": "T1",
+      "fan_out": 0
     }
   ],
   "changes": [
