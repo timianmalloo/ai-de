@@ -578,3 +578,5 @@ docs/.smart-env/
 **/docs/audit/.run-starts.json.tmp
 **/.agents/log/audit/.run-starts.json
 **/.agents/log/audit/.run-starts.json.tmp
+
+/rust/target/

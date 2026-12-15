@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-13T22:31:02Z",
+  "generated": "2026-12-15T16:46:43Z",
   "audit": [
     {
       "actor": null,
@@ -28860,6 +28860,45 @@ window.AUDIT_DATA = {
       "done_when": "Both public refs resolve to the reviewed snapshots; originals remain local.",
       "tier": "T1",
       "fan_out": 0
+    },
+    {
+      "id": "al-01M9X9DZERGFFBKAXAYMM5BBWG",
+      "shortname": "fetch latest for the AI-DE project",
+      "datetime": "2026-12-15T16:44:05Z",
+      "session": "prompt-log",
+      "prompt": "fetch latest for the AI-DE project\nthen\nclean up all local worktrees\nthen\nlook at the current state of the rust port and CLI++ experience and baseline on what needs to  be done to complete waves w0->w5\nyou have full control of decisions and execution, you also are single user on this laptop and of the repo so you can run local tests for evidence etc here\n$prepare-for-coordination build the plan to fully complete waves w0->w5 and push so we have a fully functional CLI++ experience in Rust that i can then validate\n$execute-with-coordination said plan... use gpt-6.3-Astra xhigh as the ownner making all calls, use gpt-6.3-sol as the coordinator and then let the coordinator choose the most economical models to use to execute tasks.\nwhile you are executing provide a tabular summary of all waves and tasks with status, whats pending, whats blocked (and how YOU intend to unblock) and what models you are choosing (with spend in tokens) for each task\n\nthe goal is to get to a fully functional solution here without a human in the loop ... so really looking for the Owner role to be making the calls and actively unblocking tasks and since you ae the sole thing on this machine you can use it to run local tests interactively as you see fit for whatever evidence or validatiions you need to do",
+      "summary": "prompt logged for reuse",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success"
+    },
+    {
+      "id": "al-01M9X9JS9MPMAG0WTANZ08X1HQ",
+      "shortname": "coordination-rust-cli-validation",
+      "datetime": "2026-12-15T16:46:42Z",
+      "session": "rust-owner",
+      "prompt": "fetch latest for the AI-DE project\nthen\nclean up all local worktrees\nthen\nlook at the current state of the rust port and CLI++ experience and baseline on what needs to  be done to complete waves w0->w5\nyou have full control of decisions and execution, you also are single user on this laptop and of the repo so you can run local tests for evidence etc here\n$prepare-for-coordination build the plan to fully complete waves w0->w5 and push so we have a fully functional CLI++ experience in Rust that i can then validate\n$execute-with-coordination said plan... use gpt-6.3-Astra xhigh as the ownner making all calls, use gpt-6.3-sol as the coordinator and then let the coordinator choose the most economical models to use to execute tasks.\nwhile you are executing provide a tabular summary of all waves and tasks with status, whats pending, whats blocked (and how YOU intend to unblock) and what models you are choosing (with spend in tokens) for each task\n\nthe goal is to get to a fully functional solution here without a human in the loop ... so really looking for the Owner role to be making the calls and actively unblocking tasks and since you ae the sole thing on this machine you can use it to run local tests interactively as you see fit for whatever evidence or validatiions you need to do",
+      "summary": "Three isolated tracks. Serial census, integration and signing. Fold W4 into shell.",
+      "kind": "skill",
+      "skill": "prepare-for-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/rust-cli-validation.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Rust CLI++ W0-W5",
+      "done_when": "Integrated and qualified validation build pushed",
+      "tier": "T1",
+      "fan_out": 0,
+      "started_at": "2026-12-15T16:40:28Z",
+      "duration_seconds": 374.0
     }
   ],
   "changes": [
