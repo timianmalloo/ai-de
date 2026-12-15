@@ -6,3 +6,6 @@
 {"agent": "rust-coord", "at": 1797353203.8996644, "code": null, "kind": "allowed", "path": "docs/audit/audit-log.jsonl", "session": "rust-coord", "wi": ""}
 {"agent": "rust-coord", "at": 1797353203.9476647, "code": null, "kind": "allowed", "path": "docs/coordination/rust-cli-validation.html", "session": "rust-coord", "wi": ""}
 {"agent": "rust-coord", "at": 1797353203.9961717, "code": null, "kind": "allowed", "path": "docs/coordination/rust-cli-validation.md", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353239.1010683, "code": null, "kind": "allowed", "path": ".agents/decisions/rust-coord.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353239.154582, "code": null, "kind": "allowed", "path": "docs/docs-index.js", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353239.2105825, "code": null, "kind": "allowed", "path": "previews/workbench/rust-cli-validation.html", "session": "rust-coord", "wi": ""}

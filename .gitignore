@@ -580,3 +580,5 @@ docs/.smart-env/
 **/.agents/log/audit/.run-starts.json.tmp
 
 /rust/target/
+# Cargo source entry points share a directory name with .NET build output.
+!/rust/crates/*/src/bin/
