@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-15T18:51:53Z",
+  "generated": "2026-12-15T19:13:47Z",
   "audit": [
     {
       "actor": null,
@@ -29116,6 +29116,35 @@ window.AUDIT_DATA = {
       },
       "started_at": "2026-12-15T18:49:07Z",
       "duration_seconds": 166.0
+    },
+    {
+      "id": "al-01M9XJ030KYH600690DAJBFFJ3",
+      "shortname": "hosted-rust-plan",
+      "datetime": "2026-12-15T19:13:47Z",
+      "session": "next-plan",
+      "prompt": "keep going",
+      "summary": "Detected hosted failures on the Windows CLI development source, separated audit, workflow and routing.",
+      "kind": "skill",
+      "skill": "prepare-for-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/rust-hosted-validation.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Qualify the Rust development branch on real hosted runners",
+      "done_when": "Identify failing jobs, isolate disjoint paths and specify measurable exits",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-15T19:12:25Z",
+      "duration_seconds": 82.0
     }
   ],
   "changes": [
