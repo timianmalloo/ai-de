@@ -640,6 +640,25 @@ jobs:
           # fire is the defect it was written to prevent, one layer up.
           fetch-depth: 0
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install Playwright for the offline Edge gate
+        id: install-playwright
+        run: python -m pip install playwright==1.62.0
+
+      # These browser gates depend on the install above. A failed install remains the job failure
+      # instead of being replaced by a misleading import error.
+      - name: Prompt shell focus gate — self-test
+        if: ${{ !cancelled() && steps.install-playwright.outcome == 'success' }}
+        run: python tools/verify-prompt-shell.py --self-test
+
+      - name: Prompt shell offline Edge gate
+        if: ${{ !cancelled() && steps.install-playwright.outcome == 'success' }}
+        run: python tools/verify-prompt-shell.py
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
 
@@ -648,11 +667,6 @@ jobs:
 
       - name: Build
         run: dotnet build .\AiDe.sln --configuration Release --no-restore
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
 
       # Not a bare `dotnet test`. That command prints "Passed!" for a run whose host CRASHED
       # partway through — nothing failed, execution just stopped — so a green step can hide any

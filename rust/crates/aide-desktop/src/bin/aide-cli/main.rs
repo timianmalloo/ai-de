@@ -1,6 +1,9 @@
+mod command_line;
+mod entries;
 mod runtime;
 mod store;
 
+use entries::{Entry, EntryKind, EntryStore};
 use runtime::{Job, Watcher, excluded_directory, has_dotnet_project};
 use std::env;
 use std::ffi::OsString;
@@ -18,15 +21,25 @@ const MAX_FILE_BYTES: u64 = 1_000_000;
 const MAX_MATCHES: usize = 100;
 type SourceMatch = (PathBuf, usize, String);
 const HELP: &str = "aide-cli — local developer workbench\n\
-Usage: aide-cli [--workbench] [--data DIR] [--help]\n\
+Usage: aide-cli [--workbench] [--data DIR] [--entries DIR] [--help]\n\
 By default, `pwsh -NoProfile` opens first. Exit PowerShell to enter the workbench.\n\
 Use --workbench to bypass PowerShell. In the workbench, `shell` opens PowerShell\n\
 in the workspace and returns here on exit.\n\
 Commands: help, shell, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
           draft <COMMAND>, preview, run, status, stop, changes, note <TEXT>,\n\
           restore, review, workspace, quit\n\
+Entries (opt in with --entries DIR): work new ID GOAL | OBLIGATION,\n\
+          investigate new ID TEXT, work list, investigate list,\n\
+          work open ID, investigate open ID, back,\n\
+          promote SOURCE ID GOAL | OBLIGATION, confirm, cancel\n\
+Promotion previews are memory-only. Only confirm saves linked proposed work.\n\
 Drafts are memory-only and never run until you enter `run`. Jobs execute a\n\
 local program directly in the workspace. `stop` ends only the direct child.\n\
+Quotes group arguments, including empty arguments. Backslash escapes quotes,\n\
+backslash, and unquoted whitespace; other Windows path backslashes stay literal.\n\
+Single quotes keep backslashes literal. No shell expansion or pipelines.\n\
+An initial double backslash (UNC prefix) stays double, also in double quotes.\n\
+Notes and entries directories must be separate; equal or nested roots refuse startup.\n\
 Recursive scans skip .git, target, node_modules, artifacts, test-results,\n\
 TestResults, graphify-out, and bin/obj beside .NET project files. `changes`\n\
 compares bounded snapshots of the workspace; edits between polls can coalesce.\n\
@@ -38,6 +51,7 @@ struct Options {
     help: bool,
     workbench: bool,
     data: Option<PathBuf>,
+    entries: Option<PathBuf>,
 }
 
 struct ActiveJob {
@@ -56,19 +70,25 @@ fn parse_options(args: impl IntoIterator<Item = OsString>) -> Result<Options, St
         help: false,
         workbench: false,
         data: None,
+        entries: None,
     };
     while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("--help" | "-h") => options.help = true,
             Some("--workbench") => options.workbench = true,
-            Some("--data") => {
+            Some("--data" | "--entries") => {
+                let option = arg.to_string_lossy();
                 let Some(path) = args.next() else {
-                    return Err("--data requires a directory".into());
+                    return Err(format!("{option} requires a directory"));
                 };
                 if path.is_empty() {
-                    return Err("--data requires a non-empty directory".into());
+                    return Err(format!("{option} requires a non-empty directory"));
                 }
-                options.data = Some(PathBuf::from(path));
+                if option == "--entries" {
+                    options.entries = Some(PathBuf::from(path));
+                } else {
+                    options.data = Some(PathBuf::from(path));
+                }
             }
             _ => return Err(format!("unsupported argument: {}", arg.to_string_lossy())),
         }
@@ -117,7 +137,7 @@ fn main() -> ExitCode {
                 );
             }
             let data_dir = options.data.unwrap_or_else(fresh_data_dir);
-            match run_workbench(&workspace, &data_dir) {
+            match run_workbench(&workspace, &data_dir, options.entries.as_deref()) {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(error) => {
                     eprintln!("aide-cli: {error}");
@@ -132,7 +152,28 @@ fn main() -> ExitCode {
     }
 }
 
-fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
+fn run_workbench(workspace: &Path, data_dir: &Path, entries_dir: Option<&Path>) -> io::Result<()> {
+    if let Some(entries_dir) = entries_dir {
+        let notes = resolve_storage_root(workspace, data_dir)?;
+        let entries = resolve_storage_root(workspace, entries_dir)?;
+        if storage_contains(&notes, &entries)? || storage_contains(&entries, &notes)? {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "STORAGE_ROOT_OVERLAP: --data and --entries must be separate, non-nested directories; neither store was opened",
+            ));
+        }
+    }
+    let mut entries = match entries_dir.map(|dir| EntryStore::open(dir, workspace)) {
+        Some(Ok(entries)) => Some(entries),
+        Some(Err(error)) => {
+            eprintln!(
+                "Entries unavailable: {}. Entries disabled; local files, shell and notes remain available.",
+                escape_terminal_controls(&error.to_string())
+            );
+            None
+        }
+        None => None,
+    };
     let mut store = Store::open(data_dir)?;
     let mut watcher = match Watcher::new(workspace) {
         Ok(watcher) => Some(watcher),
@@ -144,6 +185,8 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
     let mut job: Option<ActiveJob> = None;
     let mut draft: Option<String> = None;
     let mut job_results: Vec<JobResult> = Vec::new();
+    let mut navigation: Vec<(EntryKind, u64)> = Vec::new();
+    let mut promotion: Option<PendingPromotion> = None;
 
     println!("AI-DE local workbench — {}", workspace.display());
     println!("Data: {} | type `help` for commands", data_dir.display());
@@ -174,7 +217,7 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
             }
             break;
         }
-        let line = line.trim();
+        let line = line.trim_end_matches(['\r', '\n']).trim_start();
         if line.is_empty() {
             continue;
         }
@@ -252,18 +295,30 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
                 }
             }
             "draft" => {
-                let text = rest.trim();
-                if text.is_empty() {
-                    println!("Usage: draft <PROGRAM [ARG ...]>");
-                    continue;
+                match command_line::parse(rest) {
+                    Ok(_) => {
+                        draft = Some(rest.to_owned());
+                        println!(
+                            "Draft saved in memory. It has not run. Enter `preview` to inspect it."
+                        );
+                    }
+                    Err(error) => {
+                        // An invalid replacement must never leave an older command runnable.
+                        draft = None;
+                        println!(
+                            "Draft refused: {error}. Previous draft cleared. Usage: draft <PROGRAM [ARG ...]>"
+                        );
+                    }
                 }
-                draft = Some(text.to_owned());
-                println!("Draft saved in memory. It has not run. Enter `preview` to inspect it.");
             }
             "preview" => match draft.as_deref() {
-                Some(text) => println!(
-                    "Factory draft (not executed):\n  {text}\nEnter `run` to start this local program."
-                ),
+                Some(text) => match command_line::parse(text) {
+                    Ok(argv) => println!(
+                        "Factory draft (not executed):\n  {}\nargv: {argv:?}\nEnter `run` to start this local program.",
+                        escape_terminal_controls(text)
+                    ),
+                    Err(error) => println!("Preview refused: {error}"),
+                },
                 None => println!("No Factory draft. Use `draft <PROGRAM [ARG ...]>` first."),
             },
             "run" => {
@@ -276,14 +331,16 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
                     println!("No draft to run. Use `draft` and `preview` first.");
                     continue;
                 };
-                let mut words = text.split_whitespace();
-                let Some(program) = words.next() else {
-                    println!("Draft is empty.");
-                    continue;
+                let argv = match command_line::parse(text) {
+                    Ok(argv) => argv,
+                    Err(error) => {
+                        println!("Run refused: {error}");
+                        continue;
+                    }
                 };
-                let mut command = Command::new(program);
+                let mut command = Command::new(&argv[0]);
                 command
-                    .args(words)
+                    .args(&argv[1..])
                     .current_dir(workspace)
                     .stdin(Stdio::null());
                 match Job::spawn(&mut command) {
@@ -368,6 +425,16 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
                 }
             }
             "restore" => print_notes(store.records()),
+            "work" | "investigate" | "back" | "promote" | "confirm" | "cancel" => {
+                match entries.as_mut() {
+                    Some(entries) => {
+                        entry_command(entries, &mut navigation, &mut promotion, verb, rest)
+                    }
+                    None => println!(
+                        "Entries disabled. Restart with --entries DIR to save work and investigations."
+                    ),
+                }
+            }
             "review" => {
                 match observe_job(&mut job, &mut job_results) {
                     Ok(Some(result)) => println!(
@@ -405,6 +472,301 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
         }
     }
     Ok(())
+}
+
+// Resolve aliases before comparing, without creating a directory or opening a store.
+// A missing suffix is normalized only after resolving its nearest existing ancestor,
+// so a junction in that ancestor cannot be hidden by a lexical path comparison.
+fn resolve_storage_root(workspace: &Path, path: &Path) -> io::Result<PathBuf> {
+    let mut ancestor = workspace.join(path);
+    let mut suffix = Vec::new();
+    let mut resolved = loop {
+        match ancestor.canonicalize() {
+            Ok(resolved) => break resolved,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                match ancestor.components().next_back() {
+                    Some(Component::Normal(part)) => suffix.push(part.to_os_string()),
+                    Some(Component::ParentDir) => suffix.push(OsString::from("..")),
+                    Some(Component::CurDir) => suffix.push(OsString::from(".")),
+                    _ => return Err(error),
+                }
+                if !ancestor.pop() {
+                    return Err(error);
+                }
+            }
+            Err(error) => return Err(error),
+        }
+    };
+    for part in suffix.into_iter().rev() {
+        if part == ".." {
+            resolved.pop();
+        } else if part != "." {
+            resolved.push(part);
+        }
+    }
+    Ok(resolved)
+}
+
+fn storage_contains(parent: &Path, child: &Path) -> io::Result<bool> {
+    let mut child = child.components();
+    for part in parent.components() {
+        let Some(next) = child.next() else {
+            return Ok(false);
+        };
+        if !storage_component_eq(part.as_os_str(), next.as_os_str())? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+#[cfg(not(windows))]
+fn storage_component_eq(left: &std::ffi::OsStr, right: &std::ffi::OsStr) -> io::Result<bool> {
+    Ok(left == right)
+}
+
+#[cfg(windows)]
+fn storage_component_eq(left: &std::ffi::OsStr, right: &std::ffi::OsStr) -> io::Result<bool> {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn CompareStringOrdinal(
+            left: *const u16,
+            left_len: i32,
+            right: *const u16,
+            right_len: i32,
+            ignore_case: i32,
+        ) -> i32;
+    }
+    let left: Vec<u16> = left.encode_wide().collect();
+    let right: Vec<u16> = right.encode_wide().collect();
+    let length = |len: usize| {
+        i32::try_from(len)
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "STORAGE_PATH_LENGTH"))
+    };
+    // SAFETY: both UTF-16 buffers remain live for the call, with checked lengths.
+    match unsafe {
+        CompareStringOrdinal(
+            left.as_ptr(),
+            length(left.len())?,
+            right.as_ptr(),
+            length(right.len())?,
+            1,
+        )
+    } {
+        0 => Err(io::Error::last_os_error()),
+        result => Ok(result == 2), // CSTR_EQUAL, stringapiset.h / winnls.h.
+    }
+}
+
+struct PendingPromotion {
+    source: u64,
+    id: u64,
+    goal: String,
+    obligation: String,
+}
+
+fn positive_id(text: &str) -> Result<u64, &'static str> {
+    if text.is_empty() || !text.bytes().all(|ch| ch.is_ascii_digit()) {
+        return Err("ENTRY_ID: use a positive integer");
+    }
+    text.parse::<u64>()
+        .ok()
+        .filter(|id| *id > 0)
+        .ok_or("ENTRY_ID: use a positive integer within u64 range")
+}
+
+fn work_fields(text: &str) -> Result<(String, String), &'static str> {
+    let (goal, obligation) = text
+        .split_once('|')
+        .ok_or("ENTRY_FIELDS: use GOAL | OBLIGATION")?;
+    if goal.trim().is_empty() || obligation.trim().is_empty() {
+        return Err("ENTRY_FIELDS: goal and obligation must both contain text");
+    }
+    Ok((redact_secrets(goal), redact_secrets(obligation)))
+}
+
+fn show_entry(entry: &Entry) {
+    let kind = match entry.kind {
+        EntryKind::Work => "work",
+        EntryKind::Investigation => "investigation",
+    };
+    println!(
+        "Active {kind} {}: {}",
+        entry.id,
+        escape_terminal_controls(&entry.text)
+    );
+    if let Some(obligation) = &entry.obligation {
+        println!("Obligation: {}", escape_terminal_controls(obligation));
+    }
+    if let Some(source) = entry.origin {
+        println!("Origin: investigation {source}");
+    }
+}
+
+fn activate(
+    entries: &EntryStore,
+    navigation: &mut Vec<(EntryKind, u64)>,
+    kind: EntryKind,
+    id: u64,
+) {
+    if navigation.last() != Some(&(kind, id)) {
+        navigation.push((kind, id));
+    }
+    if let Some(entry) = entries.get(id) {
+        show_entry(entry);
+    }
+}
+
+fn entry_command(
+    entries: &mut EntryStore,
+    navigation: &mut Vec<(EntryKind, u64)>,
+    pending: &mut Option<PendingPromotion>,
+    verb: &str,
+    rest: &str,
+) {
+    let result: Result<(), String> = (|| {
+        match verb {
+            "work" | "investigate" => {
+                let kind = if verb == "work" {
+                    EntryKind::Work
+                } else {
+                    EntryKind::Investigation
+                };
+                let (action, rest) = split_once_word(rest);
+                match action {
+                    "new" => {
+                        let (id, text) = split_once_word(rest);
+                        let id = positive_id(id)?;
+                        let (text, obligation) = if kind == EntryKind::Work {
+                            let (goal, obligation) = work_fields(text)?;
+                            (goal, Some(obligation))
+                        } else {
+                            if text.trim().is_empty() {
+                                return Err("ENTRY_FIELDS: investigation requires text".into());
+                            }
+                            (redact_secrets(text), None)
+                        };
+                        entries
+                            .save(id, kind, &text, obligation.as_deref())
+                            .map_err(|e| e.to_string())?;
+                        println!(
+                            "Saved {verb} {id}. Recognizable credential assignments were filtered; inspect the saved text."
+                        );
+                    }
+                    "list" if rest.trim().is_empty() => {
+                        let mut count = 0;
+                        for entry in entries.all().iter().filter(|entry| entry.kind == kind) {
+                            println!(
+                                "{verb} {}: {}",
+                                entry.id,
+                                escape_terminal_controls(&entry.text)
+                            );
+                            count += 1;
+                        }
+                        if count == 0 {
+                            println!("No saved {verb} entries.");
+                        }
+                    }
+                    "open" => {
+                        let id = positive_id(rest.trim())?;
+                        match entries.get(id) {
+                            Some(entry) if entry.kind == kind => {
+                                activate(entries, navigation, kind, id)
+                            }
+                            _ => println!("Entry {id} not found in {verb}. Use `{verb} list`."),
+                        }
+                    }
+                    _ => {
+                        return Err(format!(
+                            "Usage: {verb} new ID {} | {verb} list | {verb} open ID",
+                            if kind == EntryKind::Work {
+                                "GOAL | OBLIGATION"
+                            } else {
+                                "TEXT"
+                            }
+                        ));
+                    }
+                }
+            }
+            "back" if rest.trim().is_empty() => {
+                navigation.pop();
+                match navigation.last().and_then(|(_, id)| entries.get(*id)) {
+                    Some(entry) => show_entry(entry),
+                    None => println!("No active entry. Use `work list` or `investigate list`."),
+                }
+            }
+            "promote" => {
+                // Clear before validating a replacement: a rejected new proposal is never
+                // permission to confirm an older one the user no longer sees.
+                if pending.take().is_some() {
+                    println!("Previous promotion preview discarded.");
+                }
+                let (source, rest) = split_once_word(rest);
+                let (id, fields) = split_once_word(rest);
+                let source = positive_id(source)?;
+                let id = positive_id(id)?;
+                let (goal, obligation) = work_fields(fields)?;
+                if entries
+                    .get(source)
+                    .is_none_or(|entry| entry.kind != EntryKind::Investigation)
+                {
+                    return Err(
+                        "ENTRY_SOURCE: select an existing investigation with `investigate list`"
+                            .into(),
+                    );
+                }
+                if id == source {
+                    return Err("ENTRY_ID: proposed work must have a distinct identity".into());
+                }
+                println!(
+                    "Promotion preview (not saved): investigation {source} -> proposed work {id}\nGoal: {}\nObligation: {}\nEnter `confirm` to save or `cancel` to discard.",
+                    escape_terminal_controls(&goal),
+                    escape_terminal_controls(&obligation)
+                );
+                *pending = Some(PendingPromotion {
+                    source,
+                    id,
+                    goal,
+                    obligation,
+                });
+            }
+            "confirm" if rest.trim().is_empty() => match pending.as_ref() {
+                Some(proposal) => {
+                    entries
+                        .promote(
+                            proposal.source,
+                            proposal.id,
+                            &proposal.goal,
+                            &proposal.obligation,
+                        )
+                        .map_err(|e| e.to_string())?;
+                    let id = proposal.id;
+                    println!("Proposed work {id} saved. Source investigation remains separate.");
+                    *pending = None;
+                    activate(entries, navigation, EntryKind::Work, id);
+                }
+                None => {
+                    println!("No pending promotion. Use `promote SOURCE ID GOAL | OBLIGATION`.")
+                }
+            },
+            "cancel" if rest.trim().is_empty() => {
+                if pending.take().is_some() {
+                    println!("Promotion cancelled. Nothing saved.");
+                } else {
+                    println!("No pending promotion.");
+                }
+            }
+            _ => return Err(format!("Usage: {verb} (no arguments)")),
+        }
+        Ok(())
+    })();
+    if let Err(error) = result {
+        println!(
+            "Entry command refused: {}",
+            escape_terminal_controls(&error)
+        );
+    }
 }
 
 fn split_once_word(text: &str) -> (&str, &str) {
@@ -721,6 +1083,33 @@ mod tests {
         assert_eq!(parsed.data, Some(PathBuf::from("notes")));
         assert!(parse_options(["--magic"].map(OsString::from)).is_err());
         assert!(parse_options(["--data"].map(OsString::from)).is_err());
+        assert!(parse_options(["--entries"].map(OsString::from)).is_err());
+        assert!(parse_options(["--entries", ""].map(OsString::from)).is_err());
+        assert_eq!(
+            parse_options(["--entries", "work history λ"].map(OsString::from))
+                .unwrap()
+                .entries,
+            Some(PathBuf::from("work history λ"))
+        );
+    }
+
+    #[test]
+    fn entry_ids_and_work_fields_enforce_the_pinned_boundary() {
+        for id in ["", "0", "-1", "+1", "1 2", "18446744073709551616", "λ"] {
+            assert!(positive_id(id).is_err(), "{id:?}");
+        }
+        assert_eq!(positive_id("18446744073709551615"), Ok(u64::MAX));
+        assert_eq!(positive_id("1"), Ok(1));
+        for fields in ["", "Goal", "Goal | ", " | Proof"] {
+            assert!(work_fields(fields).is_err());
+        }
+        assert_eq!(
+            work_fields("Goal token=sentinel_GOAL | Proof Bearer sentinel_OBLIGATION").unwrap(),
+            (
+                "Goal [REDACTED]".into(),
+                "Proof [REDACTED] [REDACTED]".into()
+            )
+        );
     }
 
     #[test]

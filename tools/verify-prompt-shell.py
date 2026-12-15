@@ -1,6 +1,8 @@
 """Verify the shell-first workbench fixture offline in Edge."""
 import argparse
 from pathlib import Path
+import sys
+import tempfile
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -109,10 +111,88 @@ def prove_reflow(page):
         expect(page.locator("#contrast-pairs")).to_contain_text("rendered draft placeholder")
 
 
+def self_test(target):
+    focus_call = "input.focus({ preventScroll: true });"
+    fixture = target.read_text(encoding="utf-8")
+    if fixture.count(focus_call) != 1:
+        print("self-test FAILED: fixture focus call was not found exactly once", file=sys.stderr)
+        return 1
+
+    with tempfile.TemporaryDirectory(prefix="verify-prompt-shell-") as directory:
+        mutated = Path(directory) / "index.html"
+        mutated.write_text(fixture.replace(focus_call, "input.blur();"), encoding="utf-8", newline="\n")
+        error_mutated = Path(directory) / "error.html"
+        error_mutated.write_text(
+            fixture.replace(focus_call, "throw new Error('self-test injected page error'); input.blur();"),
+            encoding="utf-8", newline="\n")
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(channel="msedge")
+            try:
+                expected = "first keystroke is not native input"
+
+                def is_expected_focus_failure(focus, errors, failure):
+                    return focus != "terminal-input" and not errors and failure == expected
+
+                def observe_initial_focus(path):
+                    page = browser.new_page(offline=True)
+                    errors = []
+                    page.on("pageerror", lambda error: errors.append(str(error)))
+                    page.goto(path.resolve().as_uri())
+                    focused_id = page.evaluate("document.activeElement.id")
+                    try:
+                        prove_entry(page)
+                    except AssertionError as error:
+                        failure = str(error)
+                    else:
+                        failure = None
+                    finally:
+                        page.close()
+                    return focused_id, errors, failure
+
+                intact_focus, intact_errors, intact_failure = observe_initial_focus(target)
+                if intact_errors or intact_focus != "terminal-input" or intact_failure:
+                    print(
+                        "self-test FAILED: intact fixture did not load cleanly with terminal input focused "
+                        f"(focus={intact_focus!r}, page errors={intact_errors}, assertion={intact_failure!r})",
+                        file=sys.stderr)
+                    return 1
+
+                focus, errors, failure = observe_initial_focus(mutated)
+                if not is_expected_focus_failure(focus, errors, failure):
+                    print(
+                        "self-test FAILED: clean focus mutation did not reach only the expected assertion "
+                        f"(focus={focus!r}, page errors={errors}, assertion={failure!r})",
+                        file=sys.stderr)
+                    return 1
+
+                error_focus, page_errors, error_failure = observe_initial_focus(error_mutated)
+                if not page_errors or error_failure != expected or error_focus == "terminal-input":
+                    print(
+                        "self-test FAILED: injected page error did not accompany the focus failure "
+                        f"(focus={error_focus!r}, page errors={page_errors}, assertion={error_failure!r})",
+                        file=sys.stderr)
+                    return 1
+                if not page_errors[0].endswith("self-test injected page error"):
+                    print(f"self-test FAILED: unexpected injected page error: {page_errors[0]}", file=sys.stderr)
+                    return 1
+                if is_expected_focus_failure(error_focus, page_errors, error_failure):
+                    print("self-test FAILED: injected page error was accepted as a focus mutation", file=sys.stderr)
+                    return 1
+
+                print("verify-prompt-shell: self-test OK — intact focus passes; clean focus mutation fails; page errors are rejected")
+                return 0
+            finally:
+                browser.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=TARGET)
+    parser.add_argument("--self-test", action="store_true", help="prove the first-focus assertion detects a private mutation")
     args = parser.parse_args()
+    if args.self_test:
+        return self_test(args.target)
+
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="msedge")
         page = browser.new_page(viewport={"width": 1440, "height": 1000}, offline=True)
@@ -127,7 +207,14 @@ def main():
         assert not requests and not errors, (requests, errors)
         browser.close()
     print("Shell entry, comparison safety and 320 px reflow verified offline.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+    raise SystemExit(main())
