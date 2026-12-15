@@ -73,7 +73,7 @@ CLI opts into durable entries with `--entries DIR`. Use `work new ID GOAL | OBLI
 | 2 | Isolate Edge, writer-crash and CLI process tests | three concurrent workers | Independent files and fixtures |
 | 3 | Stack gate, storage and CLI commits, conductor join and verify | one recount | Test the merged checkout |
 
-The prior orchestration cost estimate is 15×. Isolation of actual browser, file lock and child processes justifies three workers. Retry transient errors once. At a deadline return evidence and escalate to Owner. At 400k context compact or hand off. Stop when every exit is measured or explicitly blocked. Production authority, independently observed guest, external intake, two-model dispatch and signed migration retain the [previous qualification requirements](rust-cli-validation.md).
+The prior orchestration cost estimate is 15×. Isolation of actual browser, file lock and child processes justifies three workers. Retry transient errors once. At a deadline return evidence and escalate to Owner. At 400k context compact or hand off. Stop when every exit is measured or explicitly blocked. Production authority, independently observed guest, external intake, two-model dispatch and signed migration retain the [previous qualification requirements](../../docs/coordination/rust-cli-validation.md).
 
 ## Validate on Windows
 
@@ -132,4 +132,4 @@ Totals include cached input. Counts use the session counters for the continuatio
 
 | Completed | Remaining | Best next action |
 |---|---|---|
-| Development slice and local checks on [e06bf73c](https://github.com/timianmalloo/ai-de/commit/e06bf73c17954fb43ac2d4b2f9d47577a08f6e91) | Production desktop, qualified external routes, semantic navigation, migration, signed installation and recovery | Use the [test evidence](../proof/rust-cli-entries.md) and the [W0–W5 qualification backlog](rust-cli-validation.md#qualification-backlog) together |
+| Development slice and local checks on [e06bf73c](https://github.com/timianmalloo/ai-de/commit/e06bf73c17954fb43ac2d4b2f9d47577a08f6e91) | Production desktop, qualified external routes, semantic navigation, migration, signed installation and recovery | Use the [test evidence](../../docs/proof/rust-cli-entries.md) and the [W0–W5 qualification backlog](../../docs/coordination/rust-cli-validation.md#qualification-backlog) together |

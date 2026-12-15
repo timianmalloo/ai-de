@@ -15,7 +15,7 @@ summary: >-
 
 # CLI++ entry and argument checks
 
-The [runbook](../coordination/rust-cli-entries.md#validate-on-windows) describes the interactive exercise. Source commit `e06bf73c17954fb43ac2d4b2f9d47577a08f6e91` has Rust tree `450e6ceaaea7a7afd7f29e6d71514cb8b08536ad`. On 2026-12-15 the candidate passed 156 tests using the same all-target command that passed 137 tests on the previous build. Two process helpers are invoked by their parent tests and ignored as standalone tests.
+The [runbook](../../docs/coordination/rust-cli-entries.md#validate-on-windows) describes the interactive exercise. Source commit `e06bf73c17954fb43ac2d4b2f9d47577a08f6e91` has Rust tree `450e6ceaaea7a7afd7f29e6d71514cb8b08536ad`. On 2026-12-15 the candidate passed 156 tests using the same all-target command that passed 137 tests on the previous build. Two process helpers are invoked by their parent tests and ignored as standalone tests.
 
 ```powershell
 cargo test --locked --offline --workspace --all-targets --manifest-path rust/Cargo.toml

@@ -9265,3 +9265,9 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
 - **Reproduction** — The trial created an entry directory under a valid notes root before refusing the altered notes inventory. Check both nesting directions and roots that do not exist yet.
 - **Control** — Resolve storage roots before opening either store. The CLI journey regression inspects original bytes after refusal and reopens both stores. An external process check also exercised a junction alias.
 - **Status:** `partially-controlled` — trusted local development directories. No guarantee against concurrent hostile filesystem replacement.
+
+### DC-NEW-cli-test-verdict — A successful native command masks an earlier process failure
+
+- **Sweep** — Both hosted Windows jobs showed success with failed application TRX results. PowerShell returned zero for a synthetic failure followed by success.
+- **Control** — Give each test command its own blocking workflow step. The Core partition still runs on application failure. Only two successful steps constitute a passing result. Preserve artifact upload.
+- **Status:** `partially-controlled` — exercise all four status pairs locally and require a hosted run before hosted closure.

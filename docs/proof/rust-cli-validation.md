@@ -15,7 +15,7 @@ summary: >-
 
 # Windows development validation
 
-The [runbook](../coordination/rust-cli-validation.md#try-the-development-build) opens a standalone console program. Qualification remains open. The production desktop handoff still refuses native launch with exit 70.
+The [runbook](../../docs/coordination/rust-cli-validation.md#try-the-development-build) opens a standalone console program. Qualification remains open. The production desktop handoff still refuses native launch with exit 70.
 
 ## Candidate
 

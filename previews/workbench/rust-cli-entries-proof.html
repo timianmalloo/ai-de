@@ -23,7 +23,7 @@ th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); 
 .source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
 @media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
 </style></head><body><main><div class="source">Rendered from rust-cli-entries.md</div><h1>CLI++ entry and argument checks</h1>
-<p>The <a href="../coordination/rust-cli-entries.md#validate-on-windows">runbook</a> describes the interactive exercise. Source commit <code>e06bf73c17954fb43ac2d4b2f9d47577a08f6e91</code> has Rust tree <code>450e6ceaaea7a7afd7f29e6d71514cb8b08536ad</code>. On 2026-12-15 the candidate passed 156 tests using the same all-target command that passed 137 tests on the previous build. Two process helpers are invoked by their parent tests and ignored as standalone tests.</p>
+<p>The <a href="../../docs/coordination/rust-cli-entries.md#validate-on-windows">runbook</a> describes the interactive exercise. Source commit <code>e06bf73c17954fb43ac2d4b2f9d47577a08f6e91</code> has Rust tree <code>450e6ceaaea7a7afd7f29e6d71514cb8b08536ad</code>. On 2026-12-15 the candidate passed 156 tests using the same all-target command that passed 137 tests on the previous build. Two process helpers are invoked by their parent tests and ignored as standalone tests.</p>
 <pre><code class="language-powershell">cargo test --locked --offline --workspace --all-targets --manifest-path rust/Cargo.toml
 python tools/verify-prompt-shell.py --self-test
 python tools/verify-prompt-shell.py

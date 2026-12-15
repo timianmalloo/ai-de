@@ -23,7 +23,7 @@ th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); 
 .source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
 @media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
 </style></head><body><main><div class="source">Rendered from rust-cli-validation.md</div><h1>Windows development validation</h1>
-<p>The <a href="../coordination/rust-cli-validation.md#try-the-development-build">runbook</a> opens a standalone console program. Qualification remains open. The production desktop handoff still refuses native launch with exit 70.</p>
+<p>The <a href="../../docs/coordination/rust-cli-validation.md#try-the-development-build">runbook</a> opens a standalone console program. Qualification remains open. The production desktop handoff still refuses native launch with exit 70.</p>
 <h2>Candidate</h2>
 <p>Recorded on 2026-12-15 from commit <code>6eabda3b</code>, Rust tree <code>df89cbe305ef7d5f7f19e643cfd223c85b20ab8e</code>. Cargo 1.98.1 built the locked workspace on Windows. PowerShell 7.6.11 ran in an 80 by 24 terminal with redirected input and output both false.</p>
 <table><thead><tr><th>Local build artifact</th><th>Bytes</th><th>SHA-256</th></tr></thead><tbody><tr><td>aide-cli.exe</td><td>433152</td><td>733E2143613937E5DA0A52950FFA290652BC7F4D4064072E04282919550E738C</td></tr><tr><td>aide-cli-windows-dev.zip</td><td>201160</td><td>894443EF58F9C18972873A045E8E4436F3A1D8D32386FE19A14AD8F49442FD17</td></tr></tbody></table>

@@ -21,7 +21,7 @@ summary: >-
 | coord doctor | registry ok, 12 patterns, merge driver effective, no live leases, 845 historical untyped requests | Installed once in the primary checkout. Each linked tree inherits configuration and runs doctor. |
 | pack-doctor | zero failures, doorbells not recorded | Use explicit receipts. Codex file boundaries are observed only. No reliance on automatic notification. |
 | Leadership | rust-coord epoch 8, Sol 6.2 high, rust-owner Astra 6.3 xhigh | Sol 6.3 unavailable. Send decisions to rust-owner, record rulings in docs/notes/rulings.md. |
-| Sources | [Execution goal](../specs/rust-workbench-execution-goal.md) refines spec-ai-de-rust-port and spec-workbench-loops-ux in the graph | [Previous receipts](rust-port-resume.md) and [laptop constraints](rust-port-laptop-handoff.md) govern qualification. |
+| Sources | [Execution goal](../../docs/specs/rust-workbench-execution-goal.md) refines spec-ai-de-rust-port and spec-workbench-loops-ux in the graph | [Previous receipts](../../docs/coordination/rust-port-resume.md) and [laptop constraints](../../docs/coordination/rust-port-laptop-handoff.md) govern qualification. |
 
 ## Artifact classes
 
@@ -84,7 +84,7 @@ The planning prior is roughly 15× tokens for orchestration versus a single conv
 
 | Wave | Remaining acceptance and unblock route |
 |---|---|
-| W0 | Reconcile every [census](../proof/rust-baseline-g0-census.md) row to actual integrated checks and versioned reference fixtures. |
+| W0 | Reconcile every [census](../../docs/proof/rust-baseline-g0-census.md) row to actual integrated checks and versioned reference fixtures. |
 | W1 | Obtain a disposable guest and independent observer for native first key, resize, IME, focus, restore and isolation. Hyper-V enumeration was denied. Review the production issuer before enabling it. |
 | W2 | Qualify store copies and writer fencing through recovery. Prove work and investigation separation, revision replay, dirty snapshot indexing, C# binding, scope omissions, latency and four assurance cohorts. |
 | W3 | Admit bounded intake before external requests. Verify two model routes, independent grants, revocation, replay, Stop correlation, MCP parity and watcher liveness. |
@@ -97,6 +97,8 @@ The planning prior is roughly 15× tokens for orchestration versus a single conv
 
 
 ## Try the development build
+
+This is the original validation record. For the current executable, use the [entries and quoted commands walkthrough](../../docs/coordination/rust-cli-entries.md#validate-on-windows).
 
 On Windows with PowerShell 7 and Rust installed, run from the repository root.
 
@@ -134,7 +136,7 @@ Run `pwsh -File rust/packaging/validate-cli.ps1` for the unsigned ZIP rehearsal.
 | W3 + W4 checkout correction | GPT-6.2 Sol high | 22 / 30 | 1395536 | 1301709 | 13998 | Shared exclusions and clearer terminal help |
 | W0, integration and W5, measured through 17:40 UTC | GPT-6.3 Astra | 251 / shared | 26957094 | 26747211 | 48574 | Shared primary session across planning, tests, packaging and integration. Additional closing work excluded. |
 
-See the [validation evidence](../proof/rust-cli-validation.md) for exact artifact identities and limitations.
+See the [validation evidence](../../docs/proof/rust-cli-validation.md) for exact artifact identities and limitations.
 
 Session receipts include input on every turn. The original token budgets underestimated repeated input, especially cached input. Output is included in total tokens. No dollar cost is inferred. Separate worktrees isolated the file and crash tests. One mistaken shell claim on runtime.rs was released before any overlapping edit. The three track sessions returned clean and were rebased into one conductor input. No cross-track API change was required.
 

@@ -36,6 +36,7 @@ summary: >-
 | A audit | docs/ai-forward-pack/scripts/{audit-log,prompt-log}.py, tools/test-pack-deviations.py | none | T2 | 0 | 48 calls / 42k output tokens / 25 min | Strict matching append-only prompt correction and forward goal capture, negative and positive tests | GPT-6.2 Sol high |
 | B workflow | .github/workflows/build.yml | none | T2 | 0 | 40 calls / 35k output tokens / 20 min | Reproduce detector prerequisites, exercise controls, use explicit policy ref, retain genuine workflow drift | GPT-6.1 Sol high |
 | C routing | tests/AiDe.Core.Tests/Attempts/AttemptWithdrawTests.cs, Checklist/ChecklistOperationsTests.cs, ConsoleHostCensusTests.cs, Notebooks/NotebookOperationsTests.cs, WindowsTestLaneTests.cs under that project and tools/expected-test-counts.json | none | T2 | 0 | 36 calls / 30k output tokens / 20 min | Nine identified Windows tests executed, all retained, new guard proven by mutation, 2931 portable + 192 Windows = 3123 | GPT-6 Luna high |
+| D verdict | .github/workflows/build.yml after B | First and second hosted receipts | T1 | 0 | 20 calls / 16k output tokens / 12 min | Both commands run on App failure and no failed combination is green | GPT-6.1 Sol high |
 
 ## Serial spine
 
@@ -91,4 +92,10 @@ For seven prompts, the record itself or a later matching receipt supplied the or
 
 ### Verification boundaries
 
-The candidate is a development branch. The preservation check compares the entire workflow tree against the fetched remote main. It reports genuine drift when the development workflow changes. No control was disabled to obtain a green result. The Rust program and validation package are unchanged from [the tested entries build](../proof/rust-cli-entries.md).
+The candidate is a development branch. The preservation check compares the entire workflow tree against the fetched remote main. It reports genuine drift when the development workflow changes. No control was disabled to obtain a green result. The Rust program and validation package are unchanged from [the tested entries build](../../docs/proof/rust-cli-entries.md).
+
+### Emergency follow-up at epoch 10
+
+The [second hosted run](https://github.com/timianmalloo/ai-de/actions/runs/49629060476) ran the application and Windows Core tests in one PowerShell step. The application verifier returned failure. The successful Core verifier supplied the final process status. The first hosted run had the same masking. A local synthetic failure followed by success returned 0.
+
+Reassign the workflow after B closes. Preserve the two exact commands and their filters. Run Core after App succeeds or fails, but never after cancellation or when App was skipped. Keep the upload independent. Exercise all four combinations locally. No hosted acceptance is implied without another run. The existing Windows UI observations stay unresolved.
