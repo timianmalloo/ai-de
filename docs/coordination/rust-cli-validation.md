@@ -132,7 +132,7 @@ Run `pwsh -File rust/packaging/validate-cli.ps1` for the unsigned ZIP rehearsal.
 | W2 | GPT-6.1 Sol high | 30 / 45 | 3098729 | 2943684 | 28159 | Store, contention, Unicode and recovery tests |
 | W3 | GPT-6.2 Sol high | 21 / 45 | 1355321 | 1281135 | 19887 | Child ownership and snapshot polling |
 | W3 + W4 checkout correction | GPT-6.2 Sol high | 22 / 30 | 1395536 | 1301709 | 13998 | Shared exclusions and clearer terminal help |
-| W0, integration and W5, measured through 17:29 UTC | GPT-6.3 Astra | 237 / shared | 24605727 | 24404576 | 46075 | Shared primary session across planning, tests, packaging and integration. Additional closing work excluded. |
+| W0, integration and W5, measured through 17:40 UTC | GPT-6.3 Astra | 251 / shared | 26957094 | 26747211 | 48574 | Shared primary session across planning, tests, packaging and integration. Additional closing work excluded. |
 
 See the [validation evidence](../proof/rust-cli-validation.md) for exact artifact identities and limitations.
 
