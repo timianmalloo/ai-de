@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Cli Validation</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from rust-cli-validation.md</div><h1>Windows development validation</h1>
+<p>The <a href="../coordination/rust-cli-validation.md#try-the-development-build">runbook</a> opens a standalone console program. Qualification remains open. The production desktop handoff still refuses native launch with exit 70.</p>
+<h2>Candidate</h2>
+<p>Recorded on 2026-12-15 from commit <code>6eabda3b</code>, Rust tree <code>df89cbe305ef7d5f7f19e643cfd223c85b20ab8e</code>. Cargo 1.98.1 built the locked workspace on Windows. PowerShell 7.6.11 ran in an 80 by 24 terminal with redirected input and output both false.</p>
+<table><thead><tr><th>Local build artifact</th><th>Bytes</th><th>SHA-256</th></tr></thead><tbody><tr><td>aide-cli.exe</td><td>433152</td><td>733E2143613937E5DA0A52950FFA290652BC7F4D4064072E04282919550E738C</td></tr><tr><td>aide-cli-windows-dev.zip</td><td>201160</td><td>894443EF58F9C18972873A045E8E4436F3A1D8D32386FE19A14AD8F49442FD17</td></tr></tbody></table>
+<p>The hashes identify these local bytes. A rebuilt archive can differ. Windows reported NotSigned. No publisher identity, production migration, signing or public distribution was exercised.</p>
+<h2>Observations</h2>
+<table><thead><tr><th>Area</th><th>Observed behavior</th><th>Limit of the observation</th></tr></thead><tbody><tr><td>Shell</td><td>The first command <code>7*11</code> returned 77. Exiting PowerShell entered the workbench. A second <code>shell</code> and return preserved a draft.</td><td>Inherited terminal only. No independent guest observation, launch issuer, IME or native layout qualification.</td></tr><tr><td>Files and Understand</td><td>Searching for preview_probe returned the known line in example.rs. After editing from PowerShell, changes reported example.rs. On the full checkout a 256 MiB overrun led to the generated-directory fix. The corrected scan included src/bin and excluded a generated DLL in a simultaneous-edit fixture.</td><td>Bounded text search and periodic comparisons on request. No semantic index, continuously running event service or performance matrix.</td></tr><tr><td>Factory and Review</td><td>Preview left the draft unsent. After explicit launch and a draft edit, Stop reported the prior natural exit 9 and Review retained the original command. An independent two-job test stopped a running direct child and checked attribution during the next job.</td><td>No managed model dispatch, two-route proof, authenticated external intake or descendant-process guarantee.</td></tr><tr><td>History</td><td>A note reopened in a new process while a draft did not. The initial attribution and spacing regressions were red, then green. The prefixed-key extension also failed before correction. Tests check persisted bytes as well as reopened text.</td><td>Disposable local stores on trusted filesystems. Selected credential patterns only. Process crash tests do not establish power-loss recovery, legacy migration or multi-workspace authorization.</td></tr><tr><td>Packaging</td><td>The local rehearsal built a ZIP, checked extracted bytes against the executable, rejected a changed copy, then extracted afresh and ran help.</td><td>Does not exercise installation, signed recovery or rollback of user records.</td></tr></tbody></table>
+<h2>Repeatable checks</h2>
+<pre><code class="language-powershell">cargo test --locked --workspace --manifest-path rust/Cargo.toml
+cargo clippy --locked --manifest-path rust/Cargo.toml --bin aide-cli --message-format short
+pwsh -File rust/packaging/validate-cli.ps1</code></pre>
+<p>The merged workspace passed 126 tests. The ignored entry is the process_child helper, which the parent tests invoke explicitly. The initial workspace passed 79 tests. Clippy reported two existing warnings in coverage.rs and layout_restore.rs. There were no diagnostics in the new executable. The package script checks the unsigned local copy before invoking it.</p>
+<p>The first conductor recount took 619 seconds. The application project passed 1275 of 1279 cases and Core passed 3121 of 3122. Five skipped cases are outside those pass totals. The portable and Windows subsets are partitions of Core and must never be added to it.</p>
+<p>The first repository-wide gate run reported 45 of 50 passing. The historical audit signal check, prompt-shell self-test registration, workflow coverage, portable text I/O and subprocess encoding checks failed. One new missing planning signal was corrected by an append-only replacement. The remaining 77 audit findings predate this branch. The pack encoding check flags the historical front-door oracle that the repository-specific check explicitly preserves. No acceptance tests or thresholds were relaxed.</p></main></body></html>

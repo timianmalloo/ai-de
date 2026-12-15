@@ -2,7 +2,7 @@
 id: coordination-rust-cli-validation
 title: "Coordination plan - Rust CLI++ local validation and release gates"
 type: plan
-status: proposed
+status: in-review
 owner: "@timianmalloo"
 tags: [coordination, worktrees, parallelism]
 links:
@@ -93,7 +93,7 @@ The planning prior is roughly 15× tokens for orchestration versus a single conv
 
 | Completed | Remaining | Best next action |
 |---|---|---|
-| Fetch, cleanup, 79 baseline Rust tests, independent Owner review of development scope | Implementation and qualification | Dispatch isolated workers |
+| Local development integration, 126 passing Rust tests and unsigned ZIP check | G0–G3, native desktop and migration evidence | Follow the validation guide and retain the production hold |
 
 
 ## Try the development build
@@ -132,6 +132,9 @@ Run `pwsh -File rust/packaging/validate-cli.ps1` for the unsigned ZIP rehearsal.
 | W2 | GPT-6.1 Sol high | 30 / 45 | 3098729 | 2943684 | 28159 | Store, contention, Unicode and recovery tests |
 | W3 | GPT-6.2 Sol high | 21 / 45 | 1355321 | 1281135 | 19887 | Child ownership and snapshot polling |
 | W3 + W4 checkout correction | GPT-6.2 Sol high | 22 / 30 | 1395536 | 1301709 | 13998 | Shared exclusions and clearer terminal help |
+| W0, integration and W5, measured through 17:29 UTC | GPT-6.3 Astra | 237 / shared | 24605727 | 24404576 | 46075 | Shared primary session across planning, tests, packaging and integration. Additional closing work excluded. |
+
+See the [validation evidence](../proof/rust-cli-validation.md) for exact artifact identities and limitations.
 
 Session receipts include input on every turn. The original token budgets underestimated repeated input, especially cached input. Output is included in total tokens. No dollar cost is inferred. Separate worktrees isolated the file and crash tests. One mistaken shell claim on runtime.rs was released before any overlapping edit. The three track sessions returned clean and were rebased into one conductor input. No cross-track API change was required.
 

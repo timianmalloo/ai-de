@@ -19698,7 +19698,7 @@ window.DOCS_INDEX = {
       "path": "docs/coordination/rust-cli-validation.md",
       "title": "Coordination plan - Rust CLI++ local validation and release gates",
       "type": "plan",
-      "status": "proposed",
+      "status": "in-review",
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2027-01-11",
@@ -19720,7 +19720,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "b1b936108d0e3ef03e3756d4601ee8d8975a73715de0c6721c33be3055d3fdfe"
+      "sourceSha256": "026cfb10bd30fc92c13cc7dfe2928d115d73c1f1741bec8abe5894a7cd3ebd9a"
     },
     {
       "id": "coordination-rust-port-resume",
@@ -22203,6 +22203,36 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "488e7687c7d56a8a4f381f1e4a2b469c4b95ff77ad00f188e4fd016e6d539f74"
+    },
+    {
+      "id": "proof-rust-cli-validation",
+      "path": "docs/proof/rust-cli-validation.md",
+      "title": "Rust CLI++ development validation on Windows",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Windows console, storage, local job, snapshot and unsigned packaging observations for the Rust development CLI.",
+      "tags": [
+        "rust",
+        "windows",
+        "terminal",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "coordination-rust-cli-validation",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "3cc143b614286f1efdbaa713b24affcfa6acc72d56bde8d0f0e53d4989461a22"
     },
     {
       "id": "proof-rust-host-first-key",
@@ -27363,5 +27393,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "4655d05faf29472d91af5dd20daeb8f27d33970d238106fe1f5c6ed3ad653ab4"
+  "graphSha256": "507ec86e1b7ffaf76068fe2c604ee20cb8488d591e12a1505050dfccc891d4b4"
 };
