@@ -19694,6 +19694,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "4ca22685db704bea072312d2a683d8e771a5c5ce2757822e8527e25b9087ab78"
     },
     {
+      "id": "coordination-rust-cli-entries",
+      "path": "docs/coordination/rust-cli-entries.md",
+      "title": "Rust CLI++ work, investigations and direct execution",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Continue the Windows development handoff with explicit work and investigation histories, direct argument handling and the shell fixture gate.",
+      "tags": [
+        "coordination",
+        "rust",
+        "terminal"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-cli-validation",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "a1855476f7475fbb7459ff1424d03416c45f0c404010e2a79af70b522e8ae3b5"
+    },
+    {
       "id": "coordination-rust-cli-validation",
       "path": "docs/coordination/rust-cli-validation.md",
       "title": "Coordination plan - Rust CLI++ local validation and release gates",
@@ -27393,5 +27422,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "ba0a7116a0a049492b559182a3cc815f1bde3419765cb6d177f6381ef135b708"
+  "graphSha256": "2815428e01321a61fd5ee4954891f2827d59bafae6d8d33584d92f2218899894"
 };

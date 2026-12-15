@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-15T17:35:28Z",
+  "generated": "2026-12-15T18:51:53Z",
   "audit": [
     {
       "actor": null,
@@ -29072,6 +29072,50 @@ window.AUDIT_DATA = {
         "verification_executed": true,
         "acceptance_met": true
       }
+    },
+    {
+      "id": "al-01M9XGMX31V3MHKQVAHTTD1DDP",
+      "shortname": "keep going",
+      "datetime": "2026-12-15T18:50:12Z",
+      "session": "prompt-log",
+      "prompt": "keep going",
+      "summary": "prompt logged for reuse",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success"
+    },
+    {
+      "id": "al-01M9XGQZBC0W2X11JFB9JKVF3P",
+      "shortname": "rust-next-plan",
+      "datetime": "2026-12-15T18:51:53Z",
+      "session": "rust-next",
+      "prompt": "keep going",
+      "summary": "Three tracks with frozen entry and direct execution boundaries. Independent Owner review.",
+      "kind": "skill",
+      "skill": "prepare-for-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/rust-cli-entries.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Continue W0-W5",
+      "done_when": "Independent paths and executable exits established",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-15T18:49:07Z",
+      "duration_seconds": 166.0
     }
   ],
   "changes": [
