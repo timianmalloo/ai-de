@@ -19694,6 +19694,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "4ca22685db704bea072312d2a683d8e771a5c5ce2757822e8527e25b9087ab78"
     },
     {
+      "id": "coordination-rust-cli-validation",
+      "path": "docs/coordination/rust-cli-validation.md",
+      "title": "Coordination plan - Rust CLI++ local validation and release gates",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Integrate a developer workbench on Windows and distinguish repeatable local evidence from G0 through G3 qualification.",
+      "tags": [
+        "coordination",
+        "worktrees",
+        "parallelism"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-port-resume",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "67a98aae4b7655df8a3c697f7575ddbdc1831e1c82e48217bfc888a0a9b7c1ae"
+    },
+    {
       "id": "coordination-rust-port-resume",
       "path": "docs/coordination/rust-port-resume.md",
       "title": "Coordination plan - Rust port resumption",
@@ -27334,5 +27363,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "0f5dd2bc27e68cc6f8cf9556f57c8bc8c38a40bad00abf2d33e0479595f78790"
+  "graphSha256": "c70a15f96b8ed8bc928a1dcc1c76e8819964c723a8f1e928efe44acc3f03fc52"
 };
