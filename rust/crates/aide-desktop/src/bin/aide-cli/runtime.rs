@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::ffi::OsStr;
 use std::fs::{self, File, Metadata};
 use std::hash::{DefaultHasher, Hasher};
 use std::io::{self, Read};
@@ -57,6 +58,37 @@ const MAX_DEPTH: usize = 64;
 const MAX_ENTRIES: usize = 32_768;
 const MAX_BYTES: u64 = 256 * 1024 * 1024;
 
+pub(super) fn has_dotnet_project(entries: &[fs::DirEntry]) -> io::Result<bool> {
+    for entry in entries {
+        let name = entry.file_name();
+        if Path::new(&name).extension().is_some_and(|extension| {
+            ["csproj", "fsproj", "vbproj"]
+                .iter()
+                .any(|kind| extension.eq_ignore_ascii_case(kind))
+        }) && entry.file_type()?.is_file()
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+pub(super) fn excluded_directory(name: &OsStr, dotnet_project: bool) -> bool {
+    [
+        ".git",
+        "target",
+        "node_modules",
+        "artifacts",
+        "test-results",
+        "TestResults",
+        "graphify-out",
+    ]
+    .iter()
+    .any(|excluded| name.eq_ignore_ascii_case(excluded))
+        || (dotnet_project
+            && (name.eq_ignore_ascii_case("bin") || name.eq_ignore_ascii_case("obj")))
+}
+
 #[derive(PartialEq, Eq)]
 enum Entry {
     Directory,
@@ -67,9 +99,9 @@ enum Entry {
     },
 }
 
-/// Compares snapshots of the selected local tree. Entries under .git, links, reparse
-/// points and special files are outside the observation scope. Changes between polls
-/// can coalesce. An unsuccessful scan keeps the last successful snapshot.
+/// Compares snapshots of the selected local tree. Skips Git metadata, generated
+/// directories, links, reparse points and special files. Changes between polls can
+/// coalesce. An unsuccessful scan keeps the last successful snapshot.
 pub struct Watcher {
     root: PathBuf,
     snapshot: BTreeMap<PathBuf, Entry>,
@@ -131,13 +163,17 @@ impl Scan {
             return Err(limit_error("depth", MAX_DEPTH as u64, path));
         }
         let _directory = hold_directory(path)?;
-        for entry in fs::read_dir(path)? {
-            let entry = entry?;
-            self.entries_left = self
-                .entries_left
-                .checked_sub(1)
-                .ok_or_else(|| limit_error("entry", MAX_ENTRIES as u64, path))?;
-            if entry.file_name().eq_ignore_ascii_case(".git") {
+        let entries = fs::read_dir(path)?
+            .take(self.entries_left + 1)
+            .collect::<io::Result<Vec<_>>>()?;
+        self.entries_left = self
+            .entries_left
+            .checked_sub(entries.len())
+            .ok_or_else(|| limit_error("entry", MAX_ENTRIES as u64, path))?;
+        let dotnet_project = has_dotnet_project(&entries)?;
+        for entry in entries {
+            let name = entry.file_name();
+            if name.eq_ignore_ascii_case(".git") {
                 continue;
             }
 
@@ -147,8 +183,11 @@ impl Scan {
                 continue;
             }
 
-            let relative = relative.join(entry.file_name());
+            let relative = relative.join(&name);
             if metadata.is_dir() {
+                if excluded_directory(&name, dotnet_project) {
+                    continue;
+                }
                 self.walk(&path, &relative, depth + 1)?;
                 self.entries.insert(relative, Entry::Directory);
             } else if metadata.is_file() {
@@ -492,6 +531,44 @@ mod tests {
             watcher.changes().unwrap(),
             paths(&["a", "empty", "src/b", "src/z"])
         );
+        assert!(watcher.changes().unwrap().is_empty());
+    }
+
+    #[test]
+    fn watcher_skips_generated_directories_and_reports_source_bin_edits() {
+        let temp = TempDir::new();
+        let root = &temp.0;
+        let build_dirs = [
+            "docs/proof/factory-evolution/Bin/Debug/net10.0",
+            "docs/proof/factory-evolution/OBJ/Debug/net10.0",
+            "rust/target/debug",
+            "web/node_modules/package",
+            "artifacts/test-results",
+            "web/test-results",
+            "tests/TestResults",
+            "graphify-out",
+        ];
+        for dir in build_dirs {
+            fs::create_dir_all(root.join(dir)).unwrap();
+        }
+        fs::write(
+            root.join("docs/proof/factory-evolution/Probe.csproj"),
+            b"<Project/>",
+        )
+        .unwrap();
+        File::create(root.join(build_dirs[0]).join("generated.dll"))
+            .unwrap()
+            .set_len(MAX_BYTES + 1)
+            .unwrap();
+        fs::create_dir_all(root.join("src/bin")).unwrap();
+        fs::write(root.join("src/bin/main.rs"), b"before").unwrap();
+
+        let mut watcher = Watcher::new(root).unwrap();
+        for dir in build_dirs {
+            fs::write(root.join(dir).join("rebuild.log"), b"build output").unwrap();
+        }
+        fs::write(root.join("src/bin/main.rs"), b"edited source").unwrap();
+        assert_eq!(watcher.changes().unwrap(), paths(&["src/bin/main.rs"]));
         assert!(watcher.changes().unwrap().is_empty());
     }
 

@@ -1,7 +1,7 @@
-mod store;
 mod runtime;
+mod store;
 
-use runtime::{Job, Watcher};
+use runtime::{Job, Watcher, excluded_directory, has_dotnet_project};
 use std::env;
 use std::ffi::OsString;
 use std::fs::{self, File};
@@ -19,12 +19,19 @@ const MAX_MATCHES: usize = 100;
 type SourceMatch = (PathBuf, usize, String);
 const HELP: &str = "aide-cli — local developer workbench\n\
 Usage: aide-cli [--workbench] [--data DIR] [--help]\n\
-Without --data, work notes use a fresh disposable directory in the OS temp area.\n\
-Commands: help, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
+By default, `pwsh -NoProfile` opens first. Exit PowerShell to enter the workbench.\n\
+Use --workbench to bypass PowerShell. In the workbench, `shell` opens PowerShell\n\
+in the workspace and returns here on exit.\n\
+Commands: help, shell, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
           draft <COMMAND>, preview, run, status, stop, changes, note <TEXT>,\n\
           restore, review, workspace, quit\n\
 Drafts are memory-only and never run until you enter `run`. Jobs execute a\n\
-local program directly in the workspace, without a shell wrapper.\n";
+local program directly in the workspace. `stop` ends only the direct child.\n\
+Recursive scans skip .git, target, node_modules, artifacts, test-results,\n\
+TestResults, graphify-out, and bin/obj beside .NET project files. `changes`\n\
+compares bounded snapshots of the workspace; edits between polls can coalesce.\n\
+Without --data, notes are saved to a fresh directory in the OS temp area.\n\
+Keep secrets and sensitive text out of notes. Automatic redaction is limited.\n";
 
 #[derive(Debug, Eq, PartialEq)]
 struct Options {
@@ -45,7 +52,11 @@ struct JobResult {
 
 fn parse_options(args: impl IntoIterator<Item = OsString>) -> Result<Options, String> {
     let mut args = args.into_iter();
-    let mut options = Options { help: false, workbench: false, data: None };
+    let mut options = Options {
+        help: false,
+        workbench: false,
+        data: None,
+    };
     while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("--help" | "-h") => options.help = true,
@@ -101,7 +112,9 @@ fn main() -> ExitCode {
                         return ExitCode::FAILURE;
                     }
                 };
-                eprintln!("aide-cli: initial PowerShell session exited with {status}; entering workbench");
+                eprintln!(
+                    "aide-cli: initial PowerShell session exited with {status}; entering workbench"
+                );
             }
             let data_dir = options.data.unwrap_or_else(fresh_data_dir);
             match run_workbench(&workspace, &data_dir) {
@@ -143,10 +156,20 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
             if let Some(active) = job.as_mut() {
                 match active.process.stop() {
                     Ok(status) => {
-                        println!("Input closed. Stop requested; direct child exit observed: {status}");
-                        job_results.push(JobResult { launch_command: active.launch_command.clone(), status });
+                        println!(
+                            "Input closed. Stop requested; direct child exit observed: {status}"
+                        );
+                        job_results.push(JobResult {
+                            launch_command: active.launch_command.clone(),
+                            status,
+                        });
                     }
-                    Err(error) => return Err(io::Error::new(error.kind(), format!("input closed while stopping the local job: {error}"))),
+                    Err(error) => {
+                        return Err(io::Error::new(
+                            error.kind(),
+                            format!("input closed while stopping the local job: {error}"),
+                        ));
+                    }
                 }
             }
             break;
@@ -168,7 +191,9 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
                     .stderr(Stdio::inherit())
                     .status()
                 {
-                    Ok(status) => println!("PowerShell returned with {status}; the Factory draft is still available."),
+                    Ok(status) => println!(
+                        "PowerShell returned with {status}; the Factory draft is still available."
+                    ),
                     Err(error) => eprintln!("Could not start pwsh -NoProfile: {error}"),
                 }
             }
@@ -178,9 +203,20 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
                     .and_then(|path| list_files(&path))
                 {
                     Ok((paths, truncated)) => {
-                        if paths.is_empty() { println!("No files found."); }
-                        for path in paths { println!("{}", path.display()); }
-                        println!("File scan bounds: depth {MAX_DEPTH}, {MAX_FILES} files, {MAX_ENTRIES} entries.{}", if truncated { " Listing truncated at a bound." } else { "" });
+                        if paths.is_empty() {
+                            println!("No files found.");
+                        }
+                        for path in paths {
+                            println!("{}", path.display());
+                        }
+                        println!(
+                            "File scan bounds: depth {MAX_DEPTH}, {MAX_FILES} files, {MAX_ENTRIES} entries.{}",
+                            if truncated {
+                                " Listing truncated at a bound."
+                            } else {
+                                ""
+                            }
+                        );
                     }
                     Err(error) => eprintln!("Files failed: {error}"),
                 },
@@ -192,13 +228,23 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
                     println!("Usage: {verb} <TEXT> [PATH]");
                     continue;
                 }
-                match safe_relative(path.trim(), true).and_then(|relative| validate_relative_path(workspace, &relative)) {
+                match safe_relative(path.trim(), true)
+                    .and_then(|relative| validate_relative_path(workspace, &relative))
+                {
                     Ok(root) => match search_source(&root, query) {
                         Ok((matches, truncated)) => {
                             for (path, line, text) in &matches {
                                 println!("{}:{line}: {text}", path.display());
                             }
-                            println!("{} match(es); scan bounds: depth {MAX_DEPTH}, {MAX_FILES} files, {MAX_ENTRIES} entries, {MAX_FILE_BYTES} bytes per file, {MAX_MATCHES} results.{}", matches.len(), if truncated { " Results may be truncated." } else { "" });
+                            println!(
+                                "{} match(es); scan bounds: depth {MAX_DEPTH}, {MAX_FILES} files, {MAX_ENTRIES} entries, {MAX_FILE_BYTES} bytes per file, {MAX_MATCHES} results.{}",
+                                matches.len(),
+                                if truncated {
+                                    " Results may be truncated."
+                                } else {
+                                    ""
+                                }
+                            );
                         }
                         Err(error) => eprintln!("Understand failed: {error}"),
                     },
@@ -215,7 +261,9 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
                 println!("Draft saved in memory. It has not run. Enter `preview` to inspect it.");
             }
             "preview" => match draft.as_deref() {
-                Some(text) => println!("Factory draft (not executed):\n  {text}\nEnter `run` to start this local program."),
+                Some(text) => println!(
+                    "Factory draft (not executed):\n  {text}\nEnter `run` to start this local program."
+                ),
                 None => println!("No Factory draft. Use `draft <PROGRAM [ARG ...]>` first."),
             },
             "run" => {
@@ -234,18 +282,33 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
                     continue;
                 };
                 let mut command = Command::new(program);
-                command.args(words).current_dir(workspace).stdin(Stdio::null());
+                command
+                    .args(words)
+                    .current_dir(workspace)
+                    .stdin(Stdio::null());
                 match Job::spawn(&mut command) {
                     Ok(started) => {
-                        job = Some(ActiveJob { process: started, launch_command: text.to_owned() });
+                        job = Some(ActiveJob {
+                            process: started,
+                            launch_command: text.to_owned(),
+                        });
                         println!("Started local job. Use `status` to observe its actual exit.");
                     }
                     Err(error) => eprintln!("Job start failed: {error}"),
                 }
             }
             "status" => match observe_job(&mut job, &mut job_results) {
-                Ok(Some(result)) => println!("Job exited: {} — {status}", result.launch_command, status = result.status),
-                Ok(None) if job.is_some() => println!("Job is running: {}", job.as_ref().map(|active| active.launch_command.as_str()).unwrap_or("unknown command")),
+                Ok(Some(result)) => println!(
+                    "Job exited: {} — {status}",
+                    result.launch_command,
+                    status = result.status
+                ),
+                Ok(None) if job.is_some() => println!(
+                    "Job is running: {}",
+                    job.as_ref()
+                        .map(|active| active.launch_command.as_str())
+                        .unwrap_or("unknown command")
+                ),
                 Ok(None) => println!("No job is running."),
                 Err(error) => eprintln!("Job status failed: {error}"),
             },
@@ -253,25 +316,39 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
                 Some(active) => match active.process.poll() {
                     Ok(Some(status)) => {
                         println!("Job had already exited: {status}");
-                        job_results.push(JobResult { launch_command: active.launch_command.clone(), status });
+                        job_results.push(JobResult {
+                            launch_command: active.launch_command.clone(),
+                            status,
+                        });
                         job = None;
                     }
                     Ok(None) => match active.process.stop() {
-                    Ok(status) => {
-                        println!("Stop requested; direct child exit observed: {status}");
-                        job_results.push(JobResult { launch_command: active.launch_command.clone(), status });
-                        job = None;
+                        Ok(status) => {
+                            println!("Stop requested; direct child exit observed: {status}");
+                            job_results.push(JobResult {
+                                launch_command: active.launch_command.clone(),
+                                status,
+                            });
+                            job = None;
+                        }
+                        Err(error) => eprintln!("Stop outcome uncertain: {error}"),
+                    },
+                    Err(error) => {
+                        eprintln!("Stop outcome uncertain; could not poll the child first: {error}")
                     }
-                    Err(error) => eprintln!("Stop outcome uncertain: {error}"),
-                },
-                    Err(error) => eprintln!("Stop outcome uncertain; could not poll the child first: {error}"),
                 },
                 None => println!("No running job."),
             },
             "changes" => match watcher.as_mut() {
                 Some(watcher) => match watcher.changes() {
-                    Ok(paths) if paths.is_empty() => println!("No changes since the last snapshot."),
-                    Ok(paths) => for path in paths { println!("{}", path.display()); },
+                    Ok(paths) if paths.is_empty() => {
+                        println!("No changes since the last snapshot.")
+                    }
+                    Ok(paths) => {
+                        for path in paths {
+                            println!("{}", path.display());
+                        }
+                    }
                     Err(error) => eprintln!("Change scan failed: {error}"),
                 },
                 None => println!("Watcher is unavailable for this workspace."),
@@ -284,19 +361,27 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
                 }
                 let id = format!("note-{}", unique_stamp());
                 match store.append(&id, &text) {
-                    Ok(()) => println!("Saved note {id}. Recognizable credential assignments were filtered; inspect the saved text."),
+                    Ok(()) => println!(
+                        "Saved note {id}. Recognizable credential assignments were filtered; inspect the saved text."
+                    ),
                     Err(error) => eprintln!("Note save failed: {error}"),
                 }
             }
             "restore" => print_notes(store.records()),
             "review" => {
                 match observe_job(&mut job, &mut job_results) {
-                    Ok(Some(result)) => println!("Observed job exit: {} — {}", result.launch_command, result.status),
+                    Ok(Some(result)) => println!(
+                        "Observed job exit: {} — {}",
+                        result.launch_command, result.status
+                    ),
                     Ok(None) => {}
                     Err(error) => eprintln!("Could not read current job result: {error}"),
                 }
                 if let Some(result) = job_results.last() {
-                    println!("Latest observed job: {} — actual exit {}", result.launch_command, result.status);
+                    println!(
+                        "Latest observed job: {} — actual exit {}",
+                        result.launch_command, result.status
+                    );
                 } else {
                     println!("No local job exit has been observed.");
                 }
@@ -309,7 +394,9 @@ fn run_workbench(workspace: &Path, data_dir: &Path) -> io::Result<()> {
             "quit" | "exit" => {
                 observe_job(&mut job, &mut job_results)?;
                 if job.is_some() {
-                    println!("A job is still running. Enter `stop` and wait for its exit before leaving.");
+                    println!(
+                        "A job is still running. Enter `stop` and wait for its exit before leaving."
+                    );
                 } else {
                     break;
                 }
@@ -329,31 +416,52 @@ fn split_once_word(text: &str) -> (&str, &str) {
 
 fn safe_relative(text: &str, allow_empty: bool) -> Result<PathBuf, &'static str> {
     if text.is_empty() {
-        return if allow_empty { Ok(PathBuf::new()) } else { Err("path is empty") };
+        return if allow_empty {
+            Ok(PathBuf::new())
+        } else {
+            Err("path is empty")
+        };
     }
     let path = Path::new(text);
-    if path.is_absolute() || path.components().any(|component| !matches!(component, Component::Normal(_))) {
+    if path.is_absolute()
+        || path
+            .components()
+            .any(|component| !matches!(component, Component::Normal(_)))
+    {
         return Err("use a workspace-relative path without `.` or `..` components");
     }
     Ok(path.to_path_buf())
 }
 
 fn validate_relative_path(workspace: &Path, relative: &Path) -> Result<PathBuf, &'static str> {
-    let base = workspace.canonicalize().map_err(|_| "workspace path cannot be resolved")?;
+    let base = workspace
+        .canonicalize()
+        .map_err(|_| "workspace path cannot be resolved")?;
     let mut candidate = base.clone();
     for component in relative.components() {
-        let Component::Normal(part) = component else { return Err("path is not workspace-relative") };
+        let Component::Normal(part) = component else {
+            return Err("path is not workspace-relative");
+        };
         candidate.push(part);
-        let metadata = fs::symlink_metadata(&candidate).map_err(|_| "path does not exist or cannot be inspected")?;
-        if is_link_or_reparse(&metadata) { return Err("symlink or reparse-point paths are not followed") }
+        let metadata = fs::symlink_metadata(&candidate)
+            .map_err(|_| "path does not exist or cannot be inspected")?;
+        if is_link_or_reparse(&metadata) {
+            return Err("symlink or reparse-point paths are not followed");
+        }
     }
-    let resolved = candidate.canonicalize().map_err(|_| "path cannot be resolved")?;
-    if !resolved.starts_with(&base) { return Err("path resolves outside the workspace") }
+    let resolved = candidate
+        .canonicalize()
+        .map_err(|_| "path cannot be resolved")?;
+    if !resolved.starts_with(&base) {
+        return Err("path resolves outside the workspace");
+    }
     Ok(resolved)
 }
 
 #[cfg(unix)]
-fn is_link_or_reparse(metadata: &fs::Metadata) -> bool { metadata.file_type().is_symlink() }
+fn is_link_or_reparse(metadata: &fs::Metadata) -> bool {
+    metadata.file_type().is_symlink()
+}
 
 #[cfg(windows)]
 fn is_link_or_reparse(metadata: &fs::Metadata) -> bool {
@@ -362,7 +470,9 @@ fn is_link_or_reparse(metadata: &fs::Metadata) -> bool {
 }
 
 #[cfg(not(any(unix, windows)))]
-fn is_link_or_reparse(metadata: &fs::Metadata) -> bool { metadata.file_type().is_symlink() }
+fn is_link_or_reparse(metadata: &fs::Metadata) -> bool {
+    metadata.file_type().is_symlink()
+}
 
 fn list_files(root: &Path) -> io::Result<(Vec<PathBuf>, bool)> {
     let mut found = Vec::new();
@@ -373,34 +483,54 @@ fn list_files(root: &Path) -> io::Result<(Vec<PathBuf>, bool)> {
     Ok((found, truncated))
 }
 
-fn walk_files(root: &Path, current: &Path, depth: usize, found: &mut Vec<PathBuf>, visited: &mut usize, truncated: &mut bool) -> io::Result<()> {
+fn walk_files(
+    root: &Path,
+    current: &Path,
+    depth: usize,
+    found: &mut Vec<PathBuf>,
+    visited: &mut usize,
+    truncated: &mut bool,
+) -> io::Result<()> {
     if depth > MAX_DEPTH || found.len() >= MAX_FILES || *visited >= MAX_ENTRIES {
         *truncated = true;
         return Ok(());
     }
     let remaining = MAX_ENTRIES.saturating_sub(*visited);
-    let mut entries = fs::read_dir(current)?.take(remaining + 1).collect::<Result<Vec<_>, _>>()?;
+    let mut entries = fs::read_dir(current)?
+        .take(remaining + 1)
+        .collect::<Result<Vec<_>, _>>()?;
     if entries.len() > remaining {
         *truncated = true;
         entries.truncate(remaining);
     }
     entries.sort_by_key(|entry| entry.file_name());
+    let dotnet_project = has_dotnet_project(&entries)?;
     for entry in entries {
-        if found.len() >= MAX_FILES { break; }
+        if found.len() >= MAX_FILES {
+            break;
+        }
+        let name = entry.file_name();
+        *visited += 1;
+        if name.eq_ignore_ascii_case(".git") {
+            continue;
+        }
         let path = entry.path();
         let metadata = fs::symlink_metadata(&path)?;
-        *visited += 1;
-        if is_link_or_reparse(&metadata) { continue; }
+        if is_link_or_reparse(&metadata) {
+            continue;
+        }
         let file_type = metadata.file_type();
         if file_type.is_dir() {
-            if !matches!(entry.file_name().to_str(), Some(".git" | "target" | "node_modules")) {
+            if !excluded_directory(&name, dotnet_project) {
                 walk_files(root, &path, depth + 1, found, visited, truncated)?;
             }
         } else if file_type.is_file() {
             found.push(path.strip_prefix(root).unwrap_or(&path).to_path_buf());
         }
     }
-    if found.len() >= MAX_FILES || *visited >= MAX_ENTRIES { *truncated = true; }
+    if found.len() >= MAX_FILES || *visited >= MAX_ENTRIES {
+        *truncated = true;
+    }
     Ok(())
 }
 
@@ -408,20 +538,40 @@ fn search_source(root: &Path, query: &str) -> io::Result<(Vec<SourceMatch>, bool
     let mut matches = Vec::new();
     let (files, mut truncated) = list_files(root)?;
     for relative in files {
-        if matches.len() >= MAX_MATCHES { truncated = true; break; }
+        if matches.len() >= MAX_MATCHES {
+            truncated = true;
+            break;
+        }
         let path = root.join(&relative);
         let metadata = fs::symlink_metadata(&path)?;
-        if is_link_or_reparse(&metadata) || metadata.len() > MAX_FILE_BYTES { truncated = true; continue; }
+        if is_link_or_reparse(&metadata) || metadata.len() > MAX_FILE_BYTES {
+            truncated = true;
+            continue;
+        }
         let mut file = File::open(&path)?;
         let mut bytes = Vec::with_capacity(metadata.len().min(MAX_FILE_BYTES) as usize);
-        Read::by_ref(&mut file).take(MAX_FILE_BYTES + 1).read_to_end(&mut bytes)?;
-        if bytes.len() as u64 > MAX_FILE_BYTES { truncated = true; continue; }
-        if bytes.contains(&0) { continue; }
+        Read::by_ref(&mut file)
+            .take(MAX_FILE_BYTES + 1)
+            .read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > MAX_FILE_BYTES {
+            truncated = true;
+            continue;
+        }
+        if bytes.contains(&0) {
+            continue;
+        }
         let source = String::from_utf8_lossy(&bytes);
         for (index, line) in source.lines().enumerate() {
             if line.contains(query) {
-                matches.push((relative.clone(), index + 1, escape_terminal_controls(&line.chars().take(240).collect::<String>())));
-                if matches.len() >= MAX_MATCHES { truncated = true; break; }
+                matches.push((
+                    relative.clone(),
+                    index + 1,
+                    escape_terminal_controls(&line.chars().take(240).collect::<String>()),
+                ));
+                if matches.len() >= MAX_MATCHES {
+                    truncated = true;
+                    break;
+                }
             }
         }
     }
@@ -429,18 +579,34 @@ fn search_source(root: &Path, query: &str) -> io::Result<(Vec<SourceMatch>, bool
 }
 
 fn escape_terminal_controls(text: &str) -> String {
-    text.chars().flat_map(|ch| {
-        if ch.is_control() { ch.escape_default().collect::<Vec<_>>() }
-        else { vec![ch] }
-    }).collect()
+    text.chars()
+        .flat_map(|ch| {
+            if ch.is_control() {
+                ch.escape_default().collect::<Vec<_>>()
+            } else {
+                vec![ch]
+            }
+        })
+        .collect()
 }
 
-fn observe_job(job: &mut Option<ActiveJob>, results: &mut Vec<JobResult>) -> io::Result<Option<JobResult>> {
-    let Some(active) = job.as_mut() else { return Ok(None) };
+fn observe_job(
+    job: &mut Option<ActiveJob>,
+    results: &mut Vec<JobResult>,
+) -> io::Result<Option<JobResult>> {
+    let Some(active) = job.as_mut() else {
+        return Ok(None);
+    };
     match active.process.poll()? {
         Some(status) => {
-            let result = JobResult { launch_command: active.launch_command.clone(), status };
-            results.push(JobResult { launch_command: result.launch_command.clone(), status: result.status });
+            let result = JobResult {
+                launch_command: active.launch_command.clone(),
+                status,
+            };
+            results.push(JobResult {
+                launch_command: result.launch_command.clone(),
+                status: result.status,
+            });
             *job = None;
             Ok(Some(result))
         }
@@ -449,16 +615,24 @@ fn observe_job(job: &mut Option<ActiveJob>, results: &mut Vec<JobResult>) -> io:
 }
 
 fn print_notes(records: &[(String, String)]) {
-    let notes: Vec<_> = records.iter().filter(|(id, _)| id.starts_with("note-")).collect();
+    let notes: Vec<_> = records
+        .iter()
+        .filter(|(id, _)| id.starts_with("note-"))
+        .collect();
     if notes.is_empty() {
         println!("No saved work notes.");
         return;
     }
-    for (id, text) in notes { println!("{id}: {text}"); }
+    for (id, text) in notes {
+        println!("{id}: {text}");
+    }
 }
 
 fn unique_stamp() -> u128 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|duration| duration.as_nanos()).unwrap_or(0)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_nanos())
+        .unwrap_or(0)
 }
 
 fn redact_secrets(text: &str) -> String {
@@ -471,7 +645,10 @@ fn redact_secrets(text: &str) -> String {
         if lower == "bearer" {
             output.push("[REDACTED]".to_owned());
             index += 1;
-            if index < words.len() { output.push("[REDACTED]".to_owned()); index += 1; }
+            if index < words.len() {
+                output.push("[REDACTED]".to_owned());
+                index += 1;
+            }
             continue;
         }
         if let Some((key, value)) = lower.split_once('=')
@@ -479,7 +656,9 @@ fn redact_secrets(text: &str) -> String {
         {
             output.push("[REDACTED]".to_owned());
             index += 1;
-            if value.is_empty() && index < words.len() { index += 1; }
+            if value.is_empty() && index < words.len() {
+                index += 1;
+            }
             continue;
         }
         if is_secret_key(&lower) && index + 1 < words.len() {
@@ -487,13 +666,17 @@ fn redact_secrets(text: &str) -> String {
             if next == "=" {
                 output.push("[REDACTED]".to_owned());
                 index += 2;
-                if index < words.len() { index += 1; }
+                if index < words.len() {
+                    index += 1;
+                }
                 continue;
             }
             if let Some(value) = next.strip_prefix('=') {
                 output.push("[REDACTED]".to_owned());
                 index += 2;
-                if value.is_empty() && index < words.len() { index += 1; }
+                if value.is_empty() && index < words.len() {
+                    index += 1;
+                }
                 continue;
             }
         }
@@ -505,10 +688,23 @@ fn redact_secrets(text: &str) -> String {
 
 fn is_secret_key(key: &str) -> bool {
     let key = key.trim_matches(|ch: char| !ch.is_ascii_alphanumeric() && ch != '_' && ch != '-');
-    matches!(key, "token" | "access_token" | "password" | "secret" | "client_secret" | "api_key" | "apikey")
-        || ["_token", "-token", "_secret", "-secret", "_password", "-password", "_api_key", "-api_key", "_apikey", "-apikey"]
-            .iter()
-            .any(|suffix| key.ends_with(suffix))
+    matches!(
+        key,
+        "token" | "access_token" | "password" | "secret" | "client_secret" | "api_key" | "apikey"
+    ) || [
+        "_token",
+        "-token",
+        "_secret",
+        "-secret",
+        "_password",
+        "-password",
+        "_api_key",
+        "-api_key",
+        "_apikey",
+        "-apikey",
+    ]
+    .iter()
+    .any(|suffix| key.ends_with(suffix))
 }
 
 #[cfg(test)]
@@ -517,7 +713,9 @@ mod tests {
 
     #[test]
     fn help_and_workbench_arguments_are_accepted_and_unknown_arguments_fail() {
-        let parsed = parse_options(["--help", "--workbench", "--data", "notes"].map(OsString::from)).unwrap();
+        let parsed =
+            parse_options(["--help", "--workbench", "--data", "notes"].map(OsString::from))
+                .unwrap();
         assert!(parsed.help);
         assert!(parsed.workbench);
         assert_eq!(parsed.data, Some(PathBuf::from("notes")));
@@ -527,7 +725,10 @@ mod tests {
 
     #[test]
     fn source_paths_cannot_escape_the_workspace() {
-        assert_eq!(safe_relative("src/main.rs", true).unwrap(), PathBuf::from("src/main.rs"));
+        assert_eq!(
+            safe_relative("src/main.rs", true).unwrap(),
+            PathBuf::from("src/main.rs")
+        );
         assert!(safe_relative("../private", true).is_err());
         assert!(safe_relative("C:\\private", true).is_err());
     }
@@ -547,7 +748,10 @@ mod tests {
                 .arg(root.join("inside"))
                 .status()
                 .unwrap();
-            assert!(status.success(), "could not create directory junction for the path refusal test");
+            assert!(
+                status.success(),
+                "could not create directory junction for the path refusal test"
+            );
         }
         assert!(validate_relative_path(&root, Path::new("inside/file.rs")).is_ok());
         assert!(validate_relative_path(&root, Path::new("link/file.rs")).is_err());
@@ -559,8 +763,13 @@ mod tests {
 
     #[test]
     fn notes_redact_common_secret_assignments_and_bearer_values() {
-        let redacted = redact_secrets("keep token=abc password=hunter2 Bearer abc token = sentinel_ONE password= sentinel_TWO API_KEY =sentinel_THREE GITHUB_TOKEN=sentinel_FOUR SERVICE_API_KEY = sentinel_FIVE DB_PASSWORD=sentinel_SIX SSH-PASSWORD=sentinel_SEVEN");
-        assert_eq!(redacted, "keep [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED]");
+        let redacted = redact_secrets(
+            "keep token=abc password=hunter2 Bearer abc token = sentinel_ONE password= sentinel_TWO API_KEY =sentinel_THREE GITHUB_TOKEN=sentinel_FOUR SERVICE_API_KEY = sentinel_FIVE DB_PASSWORD=sentinel_SIX SSH-PASSWORD=sentinel_SEVEN",
+        );
+        assert_eq!(
+            redacted,
+            "keep [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED]"
+        );
         assert!(!redacted.contains("abc"));
         assert!(!redacted.contains("hunter2"));
         assert!(!redacted.contains("sentinel_"));
@@ -568,24 +777,37 @@ mod tests {
 
     #[test]
     fn command_split_keeps_the_user_text_after_the_command() {
-        assert_eq!(split_once_word("note remember this"), ("note", "remember this"));
+        assert_eq!(
+            split_once_word("note remember this"),
+            ("note", "remember this")
+        );
         assert_eq!(split_once_word("quit"), ("quit", ""));
     }
 
     #[test]
     fn listing_and_search_are_sorted_and_bounded_to_text_files() {
         let root = std::env::temp_dir().join(format!("aide-cli-test-{}", unique_stamp()));
-        fs::create_dir_all(root.join("src")).unwrap();
+        fs::create_dir_all(root.join("src/bin")).unwrap();
+        fs::create_dir_all(root.join("dotnet/bin/Debug")).unwrap();
         fs::write(root.join("z.rs"), "alpha\nneedle\n").unwrap();
-        fs::write(root.join("src/a.rs"), "needle too\n").unwrap();
+        fs::write(root.join("src/bin/a.rs"), "needle too\n").unwrap();
+        fs::write(root.join("dotnet/Example.csproj"), "<Project/>").unwrap();
+        fs::write(
+            root.join("dotnet/bin/Debug/generated.cs"),
+            "needle generated\n",
+        )
+        .unwrap();
         fs::write(root.join("binary"), [0, 1, 2]).unwrap();
         let (paths, truncated) = list_files(&root).unwrap();
         assert!(!truncated);
-        assert_eq!(paths, vec![PathBuf::from("binary"), PathBuf::from("src/a.rs"), PathBuf::from("z.rs")]);
+        assert_eq!(
+            paths,
+            ["binary", "dotnet/Example.csproj", "src/bin/a.rs", "z.rs"].map(PathBuf::from)
+        );
         let (hits, truncated) = search_source(&root, "needle").unwrap();
         assert!(!truncated);
         assert_eq!(hits.len(), 2);
-        assert_eq!(hits[0].0, PathBuf::from("src/a.rs"));
+        assert_eq!(hits[0].0, PathBuf::from("src/bin/a.rs"));
         fs::remove_dir_all(root).unwrap();
     }
 
@@ -604,7 +826,10 @@ mod tests {
 
     #[test]
     fn source_output_escapes_terminal_controls() {
-        assert_eq!(escape_terminal_controls("hello\u{1b}[31m"), "hello\\u{1b}[31m");
+        assert_eq!(
+            escape_terminal_controls("hello\u{1b}[31m"),
+            "hello\\u{1b}[31m"
+        );
         assert_eq!(escape_terminal_controls("line\nnext"), "line\\nnext");
     }
 }
