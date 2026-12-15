@@ -1,1 +1,14 @@
 {"agent": "rust-coord", "at": 1797362028.4381475, "kind": "session-start", "path": "-", "seq": 1, "session": "hosted-audit", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-hosted-audit"}
+{"agent": "hosted-audit", "at": 1797362224.457648, "kind": "claim", "path": "tools/test-pack-deviations.py", "seq": 2, "session": "hosted-audit", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362224.6663413, "kind": "release", "path": "tools/test-pack-deviations.py", "seq": 3, "session": "hosted-audit", "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362252.4422836, "kind": "claim", "path": "tools/test-pack-deviations.py", "seq": 4, "session": "hosted-audit", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362252.6561997, "kind": "release", "path": "tools/test-pack-deviations.py", "seq": 5, "session": "hosted-audit", "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362388.7524621, "kind": "claim", "path": "docs/ai-forward-pack/scripts/audit-log.py", "seq": 6, "session": "hosted-audit", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362388.9865546, "kind": "claim", "path": "docs/ai-forward-pack/scripts/prompt-log.py", "seq": 7, "session": "hosted-audit", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362389.2146032, "kind": "release", "path": "docs/ai-forward-pack/scripts/audit-log.py", "seq": 8, "session": "hosted-audit", "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362389.2971442, "kind": "release", "path": "docs/ai-forward-pack/scripts/prompt-log.py", "seq": 9, "session": "hosted-audit", "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362449.1591122, "kind": "claim", "path": "tools/test-pack-deviations.py", "seq": 10, "session": "hosted-audit", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362449.3611412, "kind": "release", "path": "tools/test-pack-deviations.py", "seq": 11, "session": "hosted-audit", "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362475.8235097, "kind": "claim", "path": "docs/ai-forward-pack/scripts/audit-log.py", "seq": 12, "session": "hosted-audit", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362476.037819, "kind": "release", "path": "docs/ai-forward-pack/scripts/audit-log.py", "seq": 13, "session": "hosted-audit", "wi": "WI-0"}
+{"agent": "hosted-audit", "at": 1797362653.0964828, "kind": "session-end", "path": "-", "seq": 14, "session": "hosted-audit", "wi": "WI-0", "worktree": "ai-de-rust-hosted-audit"}

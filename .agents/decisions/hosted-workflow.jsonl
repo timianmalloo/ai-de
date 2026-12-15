@@ -1,0 +1,3 @@
+{"agent": "hosted-workflow", "at": 1797362506.5397782, "code": null, "kind": "allowed", "path": ".github/workflows/build.yml", "session": "hosted-workflow", "wi": ""}
+{"agent": "hosted-workflow", "at": 1797362506.5923815, "code": null, "kind": "allowed", "path": "docs/mockups/session-front-door.html", "session": "hosted-workflow", "wi": ""}
+{"agent": "hosted-workflow", "at": 1797362506.6474411, "code": null, "kind": "allowed", "path": "tools/verify-ui-craft-floor.py", "session": "hosted-workflow", "wi": ""}

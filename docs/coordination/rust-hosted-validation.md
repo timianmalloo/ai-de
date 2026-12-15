@@ -70,3 +70,25 @@ summary: >-
 | 4 | Push development source and dispatch Build once | one hosted run | Compare exact SHAs and results |
 
 The prior orchestration estimate is 15×. Control fixtures, test builds and workflow investigations need isolation. Each track hands off at 400k context or its row deadline. Retry transient failures once, escalate persistent blockers to the Owner. No changes to product authority, skip sets, gate thresholds, protection settings or frozen oracles. Exit when all receipts are checked or the outstanding controls are named.
+
+## Execution record
+
+The [first hosted workflow](https://github.com/timianmalloo/ai-de/actions/runs/49623371804) ran on `e06bf73c`. Both Windows Edge checks passed. The Linux run put nine Windows-specific cases in the portable partition. It also exposed the missing Playwright prerequisite, a policy reference unavailable in a detached checkout, and an unreported contrast problem in the threshold self-test.
+
+| Task | Worker | Calls / budget | Total tokens | Cached input | Output | Exit observation |
+|---|---|---|---|---|---|---|
+| A | GPT-6.2 Sol high | 28 / 48 | 2105103 | 1998636 | 20163 | Nine pack regression tests passed. The forward goal check passed against origin/main. |
+| B | GPT-6.1 Sol high | 29 / 40 | 2483110 | 2361122 | 20074 | Real offline Workbench journey passed 36 checks under Linux. The UI threshold self-test passed four cases. |
+| C | GPT-6 Luna high | 25 / 36 | 1644956 | 1543264 | 19003 | The six edited files match the tested 3a9a1075 routing change. Removing a Windows trait made the new control fail. |
+
+The coordinator selected the workers and the primary session dispatched and joined them. The Owner approved a narrow expansion for the workflow task after the detector reported a 3.0:1 comment on the session front door. The comment now uses the existing muted-text token. The Linux reproduction with Impeccable 4.13.16 still identified 43 Major color findings under src/AiDe.App/Web. These are separate from the session-front-door correction. The gate stays blocking.
+
+### Retained pack deviation
+
+Keep the prompt metadata forwarding and prompt correction matching in audit-log.py and prompt-log.py when updating the pack. Run `python tools/test-pack-deviations.py` after an update. A correction must appear later, reference an unambiguous original ID, match the prompt verbatim and preserve the session and kind. It needs a valid goal, completion condition and tier. Corrections cannot excuse excess delegation. The substantive kinds and comparison against the baseline stay in force.
+
+For seven prompts, the record itself or a later matching receipt supplied the original goal and completion criteria. Each append names its source. The register driver normalized key ordering in the join, so the original writer-created lines were recovered through a Git union. The first 2,167,925 bytes were identical to the pre-join file. All 1,090 parsed objects were equal in the same order before the seven corrections were appended. Missing skill verification signals are different. No outcome was inferred for those 77 records.
+
+### Verification boundaries
+
+The candidate is a development branch. The preservation check compares the entire workflow tree against the fetched remote main. It reports genuine drift when the development workflow changes. No control was disabled to obtain a green result. The Rust program and validation package are unchanged from [the tested entries build](../proof/rust-cli-entries.md).

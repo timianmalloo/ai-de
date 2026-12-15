@@ -19752,6 +19752,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "31eb4f023fa878919ed990f77b98d1c06edab151458e2dfe7501685f926297e6"
     },
     {
+      "id": "coordination-rust-hosted-validation",
+      "path": "docs/coordination/rust-hosted-validation.md",
+      "title": "Rust development branch hosted validation",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Repair newly observed CI prerequisites and preserve evidence from the Windows and Linux runners.",
+      "tags": [
+        "rust",
+        "coordination",
+        "verification"
+      ],
+      "links": [
+        {
+          "to": "coordination-rust-cli-entries",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "8bc3422055b15eab53334845d8374789f8fd404dba71b6abce366ea002544656"
+    },
+    {
       "id": "coordination-rust-port-resume",
       "path": "docs/coordination/rust-port-resume.md",
       "title": "Coordination plan - Rust port resumption",
@@ -27451,5 +27480,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "e33a293bb2f17661ed058f521f07f31446e1008a372a32595447289b3858b820"
+  "graphSha256": "ae6b9506a196afe0514585e93debd5c88efb5aa4c73ee58a0414585cf4b08552"
 };
