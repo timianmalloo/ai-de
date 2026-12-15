@@ -704,10 +704,13 @@ jobs:
       # - kernel32, powershell, the net10.0-windows daemon, and tests that assert Windows path
       # semantics on purpose. Every test that merely FAILED on Linux has since been diagnosed and
       # fixed; the quarantine bucket is empty and the filter no longer names it.
-      - name: Test — the Windows-locked half (with run-integrity gate)
-        run: |
-          python tools/verify-test-run.py --only AiDe.App.Tests
-          python tools/verify-test-run.py --only AiDe.Core.Tests --filter 'Platform=Windows' --key AiDe.Core.Tests.nonportable
+      - name: Test — Windows App (with run-integrity gate)
+        id: App
+        run: python tools/verify-test-run.py --only AiDe.App.Tests
+
+      - name: Test — Windows Core (with run-integrity gate)
+        if: ${{ !cancelled() && (steps.App.outcome == 'success' || steps.App.outcome == 'failure') }}
+        run: python tools/verify-test-run.py --only AiDe.Core.Tests --filter 'Platform=Windows' --key AiDe.Core.Tests.nonportable
 
       # The joins harness is not in AiDe.sln, so a change to GraphAsync broke it while the solution
       # build stayed green and the next measurement silently ran a STALE BINARY (DC-023, with the
