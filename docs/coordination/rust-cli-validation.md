@@ -95,3 +95,54 @@ The planning prior is roughly 15× tokens for orchestration versus a single conv
 |---|---|---|
 | Fetch, cleanup, 79 baseline Rust tests, independent Owner review of development scope | Implementation and qualification | Dispatch isolated workers |
 
+
+## Try the development build
+
+On Windows with PowerShell 7 and Rust installed, run from the repository root.
+
+```powershell
+cargo build --release --locked --manifest-path rust/Cargo.toml --bin aide-cli
+$notes = Join-Path ([IO.Path]::GetTempPath()) ("aide-notes-" + [guid]::NewGuid())
+.\rust\target\release\aide-cli.exe --data $notes
+```
+
+The first prompt belongs to PowerShell. Use `exit` to open the workbench. Use `shell` to go back to PowerShell and `exit` again to resume. To go directly to the workbench on a later visit, use `.\rust\target\release\aide-cli.exe --workbench --data $notes` from the same project. Save the printed data path if you will reopen from a different PowerShell session.
+
+| At the workbench prompt | What to observe |
+|---|---|
+| `files rust/crates/aide-desktop/src` | Bounded source list relative to the selected directory |
+| `understand Watcher rust/crates/aide-desktop/src/bin/aide-cli` | Text matches and lines. No semantic binding claim. |
+| `draft git status --short`, then `preview` | Nothing runs before the explicit `run` command. |
+| `run`, then `status` and `review` | A local executable and separate observation of its exit. Arguments are split on spaces. Use the native shell for quoting, pipes and redirection. |
+| `draft ping.exe -n 30 127.0.0.1`, `run`, `stop`, `review` | Request termination of one owned child. An observed exit does not prove termination of its descendants. |
+| `note check the watcher`, then `quit` | Reopen with the same data path and run `restore` to check the note. |
+| `changes` | A comparison against the last successful snapshot. Short-lived changes between polls may be missed. |
+
+Use a trusted disposable directory for notes. Do not point it at an existing AI-DE store or share it between workspaces. Only explicit notes are durable. Keep credentials out of notes, drafts and command lines. Redaction covers selected forms only. Omitting `--data` creates a fresh temporary store on each launch, which can remain on disk.
+
+Run `pwsh -File rust/packaging/validate-cli.ps1` for the unsigned ZIP rehearsal. It compares extracted bytes with the local build, rejects a modified copy and exercises help on a fresh extraction. It does not authenticate a publisher or exercise an installed upgrade.
+
+## Planned versus actual
+
+| Seat or track | Model | Calls / budget | Total tokens | Cached input | Output | Result |
+|---|---|---|---|---|---|---|
+| Owner and independent review | GPT-6.3 Astra xhigh | 17 / 24 | 754421 | 693974 | 4017 | Required immutable job identity, honest Stop status and credential regression controls |
+| Coordinator selection | GPT-6.2 Sol high | 4 / 10 | 261920 | 200888 | 5366 | Chose workers. The primary session operated dispatch and integration. |
+| W1 + W4 | GPT-6 Luna high | 62 / 65 | 7245277 | 7073385 | 44452 | Shell, direct workbench and review fixes |
+| W2 | GPT-6.1 Sol high | 30 / 45 | 3098729 | 2943684 | 28159 | Store, contention, Unicode and recovery tests |
+| W3 | GPT-6.2 Sol high | 21 / 45 | 1355321 | 1281135 | 19887 | Child ownership and snapshot polling |
+| W3 + W4 checkout correction | GPT-6.2 Sol high | 22 / 30 | 1395536 | 1301709 | 13998 | Shared exclusions and clearer terminal help |
+
+Session receipts include input on every turn. The original token budgets underestimated repeated input, especially cached input. Output is included in total tokens. No dollar cost is inferred. Separate worktrees isolated the file and crash tests. One mistaken shell claim on runtime.rs was released before any overlapping edit. The three track sessions returned clean and were rebased into one conductor input. No cross-track API change was required.
+
+### Boundary correction on the real checkout
+
+The first watcher exhausted the 256 MiB budget in a .NET build directory. The follow-up session owns main.rs and runtime.rs only after their original owners returned. It has the same decision path and observed-only Codex boundary, a 20 minute deadline, zero fan-out and a 35k output-token budget. Exit requires an unchanged cap, a successful snapshot on AI-DE and detection of an edited Rust source file under src/bin while ignoring generated output. If the scope is still too large, surface the refusal instead of returning an empty result.
+
+### Independent observations
+
+- A local interactive PowerShell command returned 77 before workbench startup. Exiting entered the workbench. Source search returned a known line, preview had no side effects, a running local child was stopped, and a note reopened in another process.
+- Two failed regression tests exposed mutable draft attribution and note leakage. The corrected build passed both. The additional prefixed-key case failed before its fix and passed afterwards. A separate child exited naturally with code 9. Stop reported the prior exit and Review retained the launched command after a draft change.
+- Polling the corrected executable in AI-DE completed within the unchanged limit. In a disposable project a simultaneous edit to src/bin/main.rs and generated bin/Debug/noise.dll reported only the Rust source. The next poll reported no change.
+- The original reference run observed Grok 1.0.41 against a 1.0.30 fixture. An isolated temporary home with cached Grok 1.0.30 and codex-acp 1.10.0 produced four passing engine initialization checks. No global tool version changed.
+- The executable named aide-desktop still refuses production startup with exit 70. The local development CLI does not establish native desktop acceptance, model route parity or signed migration readiness.

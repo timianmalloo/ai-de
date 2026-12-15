@@ -11077,7 +11077,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "b358f927e1d91b6adb9358bb0b9b1a3cd716553d7d16a64c4b0bf34cc4fdd4f6"
+      "sourceSha256": "5842ea75e653fe41013a444d5a474ff5a60391cfd95e873cf419fd08fd0093a6"
     },
     {
       "id": "design-session-profiler",
@@ -19720,7 +19720,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "67a98aae4b7655df8a3c697f7575ddbdc1831e1c82e48217bfc888a0a9b7c1ae"
+      "sourceSha256": "b1b936108d0e3ef03e3756d4601ee8d8975a73715de0c6721c33be3055d3fdfe"
     },
     {
       "id": "coordination-rust-port-resume",
@@ -27363,5 +27363,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "c70a15f96b8ed8bc928a1dcc1c76e8819964c723a8f1e928efe44acc3f03fc52"
+  "graphSha256": "4655d05faf29472d91af5dd20daeb8f27d33970d238106fe1f5c6ed3ad653ab4"
 };

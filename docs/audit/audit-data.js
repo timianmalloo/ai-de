@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-15T16:46:43Z",
+  "generated": "2026-12-15T17:14:56Z",
   "audit": [
     {
       "actor": null,
@@ -28899,6 +28899,33 @@ window.AUDIT_DATA = {
       "fan_out": 0,
       "started_at": "2026-12-15T16:40:28Z",
       "duration_seconds": 374.0
+    },
+    {
+      "id": "al-01M9XB6DTNP7KCDMQBZMJJ5J65",
+      "shortname": "join-rust-cli-validation",
+      "datetime": "2026-12-15T17:14:55Z",
+      "session": "rust-coord",
+      "prompt": "the join of rust-dev-shell into feature/rust-cli-validation",
+      "summary": "CLI development tracks and independent CLI journey tests. recount_seconds=619 (docs_only=False).",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Join the Rust CLI validation stack",
+      "done_when": "Integrated recount, verify gates and release build pass",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-15T17:04:34Z",
+      "duration_seconds": 621.0
     }
   ],
   "changes": [

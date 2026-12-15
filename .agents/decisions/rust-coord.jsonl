@@ -18,3 +18,10 @@
 {"agent": "rust-coord", "at": 1797353932.8937523, "code": null, "kind": "allowed", "path": ".agents/log/rust-store.jsonl", "session": "rust-coord", "wi": ""}
 {"agent": "rust-coord", "at": 1797353932.9372616, "code": null, "kind": "allowed", "path": ".gitignore", "session": "rust-coord", "wi": ""}
 {"agent": "rust-coord", "at": 1797353932.9812613, "code": null, "kind": "allowed", "path": "rust/packaging/validate-cli.ps1", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797354190.0976024, "code": null, "kind": "allowed", "path": ".agents/decisions/rust-coord.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797354190.1433725, "code": null, "kind": "allowed", "path": ".agents/decisions/rust-store.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797354190.1893294, "code": null, "kind": "allowed", "path": ".agents/log/rust-coord.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797354190.2350123, "code": null, "kind": "allowed", "path": ".agents/log/rust-shell.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797354190.279017, "code": null, "kind": "allowed", "path": ".agents/log/rust-store.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797354190.3240206, "code": null, "kind": "allowed", "path": "docs/lessons/defect-classes.html", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797354190.3705275, "code": null, "kind": "allowed", "path": "docs/lessons/defect-classes.md", "session": "rust-coord", "wi": ""}

@@ -1,3 +1,4 @@
 {"agent": "rust-coord", "at": 1797353245.6019943, "kind": "session-start", "path": "-", "seq": 1, "session": "rust-runtime", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-dev-runtime"}
 {"agent": "rust-runtime", "at": 1797353424.1771424, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 2, "session": "rust-runtime", "ttl": 600.0, "wi": "WI-0"}
 {"agent": "rust-runtime", "at": 1797353718.2862742, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 3, "session": "rust-runtime", "wi": "WI-0"}
+{"agent": "rust-runtime", "at": 1797354367.8956103, "kind": "session-end", "path": "-", "seq": 4, "session": "rust-runtime", "wi": "WI-0", "worktree": "ai-de-rust-dev-runtime"}
