@@ -34,6 +34,7 @@ Conventions
   prompt or a summary; required fields must be supplied (flags, --*-file, or --from-json -).
 """
 import argparse, datetime, html, json, os, re, subprocess, sys
+from collections import Counter
 
 # Windows consoles default to cp1252, which cannot encode the box/arrow glyphs this
 # tool prints - `prompt-log.py --help` crashed outright with UnicodeEncodeError (FR-047).
@@ -59,6 +60,7 @@ ISO = "%Y-%m-%dT%H:%M:%SZ"
 # goal-state expected by `selfcheck`.
 AUDIT_KINDS = ["skill", "command", "script", "prompt", "commit", "manual", "session-import",
                "compilation"]
+AUDIT_TIERS = ("T0", "T1", "T2")
 RECORD_KINDS = {"prompt", "compilation"}
 CHANGE_KINDS = ["architecture", "design", "knowledge", "migration", "decision", "spec", "other"]
 
@@ -176,7 +178,12 @@ def budget_findings(entries):
     """
     no_budget, over = [], []
     for entry in entries or []:
-        for run in entry.get("agent_runs") or []:
+        runs = entry.get("agent_runs", [])
+        if not isinstance(runs, list):
+            continue
+        for run in runs:
+            if not isinstance(run, dict):
+                continue
             row = {"shortname": entry.get("shortname", "?"), "id": entry.get("id"),
                    "agent": run.get("agent", "?")}
             if run.get("budget_calls") is None:
@@ -507,7 +514,7 @@ def ids_at_ref(root, which, ref):
             entry = json.loads(line)
         except (json.JSONDecodeError, ValueError):
             continue
-        if isinstance(entry, dict) and entry.get("id"):
+        if isinstance(entry, dict) and _has_text(entry.get("id")):
             ids.add(entry["id"])
     return ids
 
@@ -1205,9 +1212,58 @@ def cmd_suggest(args):
 # (the same presence check, run offline over the fleet corpus) - kept as one small stable definition
 # per script because both are standalone stdlib scripts that cannot import each other cleanly.
 # `compilation` is deliberately absent (P7): a compilation is a record of a prompt, not a turn,
-# so `selfcheck` never asks it for a goal-state - exactly as for `prompt`.
+# so `selfcheck` never asks it for a goal-state.
 PACKO_SUBSTANTIVE = {"skill", "manual", "prompt", "command"}
 
+
+def _has_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _agent_run_count(entry):
+    runs = entry.get("agent_runs", [])
+    if isinstance(runs, list) and all(isinstance(run, dict) for run in runs):
+        return len(runs)
+    return None
+
+
+def _fan_out_violation(entry):
+    runs = _agent_run_count(entry)
+    cap = entry.get("fan_out")
+    return runs is None or (cap is not None and (type(cap) is not int or runs > cap))
+
+
+def _prompt_corrections(entries):
+    """Find direct corrections in append order, withholding ambiguous record IDs."""
+    ids = Counter(e["id"] for e in entries if _has_text(e.get("id")))
+    earlier = {}
+    corrected = set()
+    invalid = []
+    for entry in entries:
+        if entry.get("kind") != "prompt":
+            continue
+        eid = entry.get("id")
+        unique_id = _has_text(eid) and ids[eid] == 1
+        if "supersedes" in entry:
+            target_id = entry["supersedes"]
+            target = earlier.get(target_id) if _has_text(target_id) else None
+            parallelism = entry.get("parallelism", {})
+            if (unique_id and target is not None
+                    and all(_has_text(entry.get(field)) for field in
+                            ("prompt", "session", "goal", "done_when"))
+                    and entry["prompt"] == target.get("prompt")
+                    and entry["session"] == target.get("session")
+                    and entry.get("tier") in AUDIT_TIERS
+                    and not _fan_out_violation(entry)
+                    and isinstance(parallelism, dict)
+                    and parallelism.get("unparseable_runs", 0) == 0
+                    and (entry.get("fan_out") is not None or not entry.get("agent_runs"))):
+                corrected.add(target_id)
+            else:
+                invalid.append(entry)
+        if unique_id:
+            earlier[eid] = entry
+    return corrected, invalid
 
 
 def main_line_findings(entries):
@@ -1242,25 +1298,33 @@ def main_line_findings(entries):
 
 
 def cmd_selfcheck(args):
-    """Bounded inline session self-assessment (FC-1, spec-agent-focus-controls). One deterministic
-    pass over a session's substantive turns -> goal-state presence gaps + done_when->summary review
-    pairs. Advisory and never a scope verdict (the agent/human judges drift); no network, no model,
-    no second pass. This is the rung-2 mechanical aid to the CT25 closing self-assessment."""
-    entries = read_log(args.root, "audit")
-    if args.session:
-        entries = [e for e in entries if e.get("session") == args.session]
-    subst = [e for e in entries if e.get("kind") in PACKO_SUBSTANTIVE]
-    gaps = [e for e in subst if not e.get("done_when")]
-    have = [e for e in subst if e.get("done_when")]
-    tier_gaps = [e for e in have if not e.get("tier")]
-    over_cap = [e for e in subst if e.get("fan_out") is not None and len(e.get("agent_runs") or []) > int(e.get("fan_out") or 0)]
-    if getattr(args, "since", None):
-        known = ids_at_ref(args.root, "audit", args.since)
-        if known is not None:
-            gaps = [e for e in gaps if e.get("id") not in known]
-            tier_gaps = [e for e in tier_gaps if e.get("id") not in known]
-            over_cap = [e for e in over_cap if e.get("id") not in known]
-    gate_fail = bool(getattr(args, "gate", False) and (gaps or tier_gaps or over_cap))
+    """Report goal-state gaps, invalid corrections, tier and fan-out findings, and scope review."""
+    rows = read_log(args.root, "audit")
+    entries = [e for e in rows if isinstance(e, dict)]
+    non_object_rows = len(rows) - len(entries)
+    corrected, invalid = _prompt_corrections(entries)
+    known = (ids_at_ref(args.root, "audit", args.since) or set()) if args.since else set()
+
+    def in_session(e):
+        return not args.session or e.get("session") == args.session
+
+    def is_new(e):
+        eid = e.get("id")
+        return not isinstance(eid, str) or eid not in known
+
+    subst = [e for e in entries if in_session(e) and isinstance(e.get("kind"), str)
+             and e["kind"] in PACKO_SUBSTANTIVE]
+    new = [e for e in subst if is_new(e)]
+    gaps = [e for e in new
+            if (not _has_text(e.get("done_when"))
+                or (e["kind"] == "prompt" and not _has_text(e.get("goal"))))
+            and not (e["kind"] == "prompt" and _has_text(e.get("id")) and e["id"] in corrected)]
+    have = [e for e in subst if _has_text(e.get("done_when"))]
+    tier_gaps = [e for e in new if (e.get("done_when") or "tier" in e)
+                 and e.get("tier") not in AUDIT_TIERS]
+    over_cap = [e for e in new if _fan_out_violation(e)]
+    invalid = [e for e in invalid if in_session(e) and is_new(e)]
+    gate_fail = bool(args.gate and (gaps or tier_gaps or over_cap or invalid or non_object_rows))
     budgets = budget_findings(subst)
     mainline = main_line_findings(subst)
     review = [{"shortname": e.get("shortname", "?"),
@@ -1272,7 +1336,10 @@ def cmd_selfcheck(args):
             "gaps": [{"shortname": e.get("shortname", "?"), "id": e.get("id")} for e in gaps],
             "tier_gaps": [{"shortname": e.get("shortname", "?"), "id": e.get("id")} for e in tier_gaps],
             "over_cap": [{"shortname": e.get("shortname", "?"), "id": e.get("id"), "fan_out": e.get("fan_out"),
-                          "agent_runs": len(e.get("agent_runs") or [])} for e in over_cap],
+                          "agent_runs": _agent_run_count(e)} for e in over_cap],
+            "invalid_corrections": [{"shortname": e.get("shortname", "?"), "id": e.get("id"),
+                                     "supersedes": e["supersedes"]} for e in invalid],
+            "non_object_rows": non_object_rows,
             "budget_gaps": budgets["no_budget"],
             "over_budget": budgets["over_budget"],
             "main_line_gaps": mainline["no_budget"],
@@ -1281,17 +1348,21 @@ def cmd_selfcheck(args):
         }, ensure_ascii=False, indent=2))
         return 1 if gate_fail else 0
     scope = f"session {args.session}" if args.session else "all sessions"
-    if not subst:
+    if not subst and not non_object_rows:
         print(f"no substantive turns for {scope}")
         return 0
     print(f"self-assessment ({scope}): {len(subst)} substantive turn(s), "
-          f"{len(gaps)} without a goal-state")
+          f"{len(gaps)} unresolved goal-state gap(s)")
+    if non_object_rows:
+        print(f"  malformed audit rows: {non_object_rows} JSON value(s) are not objects.")
     if gaps:
-        print("  goal-state GAPS (substantive turns that recorded no done_when - the PACK-O signal):")
+        print("  goal-state GAPS (missing or invalid done_when, or missing or invalid goal on a prompt):")
         for e in gaps:
             print(f"    [gap] {e.get('shortname', '?')}")
-    else:
-        print(f"  all {len(subst)} substantive turns recorded a goal-state.")
+    if invalid:
+        print("  INVALID prompt corrections (require a unique earlier matching prompt, goal-state, tier and fan-out):")
+        for e in invalid:
+            print(f"    [correction] {e.get('shortname', '?')}: {e.get('id')!r} -> {e['supersedes']!r}")
     if mainline["no_budget"]:
         print("  MAIN-LINE budget GAPS (no budget on the turn's own loop - which is where 91%")
         print("                         of a measured session's cost was, at 10x the cost per")
@@ -1313,19 +1384,19 @@ def cmd_selfcheck(args):
         for row in budgets["over_budget"]:
             print(f"    [over] {row['shortname']}: {row['agent']} used {row['calls']} of {row['budget_calls']}")
     if tier_gaps:
-        print("  tier GAPS (goal-state without a tier - the ceremony budget was never declared, CT19 / CTX-C):")
+        print("  tier GAPS (missing or invalid ceremony tier, CT19 / CTX-C):")
         for e in tier_gaps:
             print(f"    [tier] {e.get('shortname', '?')}")
     if over_cap:
-        print("  fan-out OVER CAP (more agent_runs than the declared fan_out - a council above tier unless a hard gate was named):")
+        print("  fan-out INVALID OR OVER CAP:")
         for e in over_cap:
-            print(f"    [cap] {e.get('shortname', '?')}: {len(e.get('agent_runs') or [])} runs vs cap {e.get('fan_out')}")
+            print(f"    [cap] {e.get('shortname', '?')}: {_agent_run_count(e)} runs vs cap {e.get('fan_out')}")
     if review:
         print("  scope review (done_when -> summary; judge drift yourself, this is not a verdict):")
         for r in review:
-            print(f"    {r['shortname']}: '{r['done_when'][:60]}' -> '{r['summary'][:80]}'")
+            print(f"    {r['shortname']}: '{r['done_when'][:60]}' -> '{str(r['summary'])[:80]}'")
     if gate_fail:
-        print("  GATE: FAIL - a substantive turn in scope recorded no goal-state/tier or exceeded its fan-out cap.")
+        print("  GATE: FAIL - resolve the audit findings above.")
     return 1 if gate_fail else 0
 
 
@@ -1403,7 +1474,7 @@ def main():
                                                             "argv through a Windows console is not UTF-8 (pack finding #1)")
     ap_a.add_argument("--done-when", dest="done_when", help="the terminal condition (front matter CT19); the PACK-O presence signal /dream mines (AL5b)")
     ap_a.add_argument("--done-when-file", dest="done_when_file", help="read --done-when from a UTF-8 file")
-    ap_a.add_argument("--tier", choices=["T0", "T1", "T2"], help="the turn's declared ceremony tier (front matter CT19)")
+    ap_a.add_argument("--tier", choices=AUDIT_TIERS, help="the turn's declared ceremony tier (front matter CT19)")
     ap_a.add_argument("--fan-out", dest="fan_out", type=int, help="the declared fan-out cap: most sub-agents the turn may convene (CT19; 0 at T0, 2 at T1)")
     # Watcher telemetry convention (AL2a): the safe, close-observable deterministic signals a turn
     # may record. Tri-state (absent -> omitted -> the watcher reader's conservative default; NG1).
@@ -1493,8 +1564,8 @@ def main():
     ap_sc.add_argument("--json", action="store_true")
     ap_sc.add_argument("--since", help="a git ref (e.g. origin/main); consider only entries whose id "
                                        "is absent from that ref's committed audit log - a forward ratchet")
-    ap_sc.add_argument("--gate", action="store_true", help="exit non-zero when a substantive turn in "
-                                       "scope recorded no goal-state/tier or exceeded its declared fan-out cap")
+    ap_sc.add_argument("--gate", action="store_true", help="exit non-zero for unresolved goal-state, "
+                                       "tier, fan-out or prompt correction findings in scope")
 
     ap_imp = sub.add_parser("import", help="ingest a session-export JSON array into the audit log")
     ap_imp.add_argument("--file", default="-", help="JSON file (or - for stdin)")
