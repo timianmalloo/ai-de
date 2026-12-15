@@ -39,6 +39,7 @@ Quotes group arguments, including empty arguments. Backslash escapes quotes,\n\
 backslash, and unquoted whitespace; other Windows path backslashes stay literal.\n\
 Single quotes keep backslashes literal. No shell expansion or pipelines.\n\
 An initial double backslash (UNC prefix) stays double, also in double quotes.\n\
+Notes and entries directories must be separate; equal or nested roots refuse startup.\n\
 Recursive scans skip .git, target, node_modules, artifacts, test-results,\n\
 TestResults, graphify-out, and bin/obj beside .NET project files. `changes`\n\
 compares bounded snapshots of the workspace; edits between polls can coalesce.\n\
@@ -152,6 +153,16 @@ fn main() -> ExitCode {
 }
 
 fn run_workbench(workspace: &Path, data_dir: &Path, entries_dir: Option<&Path>) -> io::Result<()> {
+    if let Some(entries_dir) = entries_dir {
+        let notes = resolve_storage_root(workspace, data_dir)?;
+        let entries = resolve_storage_root(workspace, entries_dir)?;
+        if storage_contains(&notes, &entries)? || storage_contains(&entries, &notes)? {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "STORAGE_ROOT_OVERLAP: --data and --entries must be separate, non-nested directories; neither store was opened",
+            ));
+        }
+    }
     let mut entries = match entries_dir.map(|dir| EntryStore::open(dir, workspace)) {
         Some(Ok(entries)) => Some(entries),
         Some(Err(error)) => {
@@ -461,6 +472,91 @@ fn run_workbench(workspace: &Path, data_dir: &Path, entries_dir: Option<&Path>) 
         }
     }
     Ok(())
+}
+
+// Resolve aliases before comparing, without creating a directory or opening a store.
+// A missing suffix is normalized only after resolving its nearest existing ancestor,
+// so a junction in that ancestor cannot be hidden by a lexical path comparison.
+fn resolve_storage_root(workspace: &Path, path: &Path) -> io::Result<PathBuf> {
+    let mut ancestor = workspace.join(path);
+    let mut suffix = Vec::new();
+    let mut resolved = loop {
+        match ancestor.canonicalize() {
+            Ok(resolved) => break resolved,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                match ancestor.components().next_back() {
+                    Some(Component::Normal(part)) => suffix.push(part.to_os_string()),
+                    Some(Component::ParentDir) => suffix.push(OsString::from("..")),
+                    Some(Component::CurDir) => suffix.push(OsString::from(".")),
+                    _ => return Err(error),
+                }
+                if !ancestor.pop() {
+                    return Err(error);
+                }
+            }
+            Err(error) => return Err(error),
+        }
+    };
+    for part in suffix.into_iter().rev() {
+        if part == ".." {
+            resolved.pop();
+        } else if part != "." {
+            resolved.push(part);
+        }
+    }
+    Ok(resolved)
+}
+
+fn storage_contains(parent: &Path, child: &Path) -> io::Result<bool> {
+    let mut child = child.components();
+    for part in parent.components() {
+        let Some(next) = child.next() else {
+            return Ok(false);
+        };
+        if !storage_component_eq(part.as_os_str(), next.as_os_str())? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+#[cfg(not(windows))]
+fn storage_component_eq(left: &std::ffi::OsStr, right: &std::ffi::OsStr) -> io::Result<bool> {
+    Ok(left == right)
+}
+
+#[cfg(windows)]
+fn storage_component_eq(left: &std::ffi::OsStr, right: &std::ffi::OsStr) -> io::Result<bool> {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn CompareStringOrdinal(
+            left: *const u16,
+            left_len: i32,
+            right: *const u16,
+            right_len: i32,
+            ignore_case: i32,
+        ) -> i32;
+    }
+    let left: Vec<u16> = left.encode_wide().collect();
+    let right: Vec<u16> = right.encode_wide().collect();
+    let length = |len: usize| {
+        i32::try_from(len)
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "STORAGE_PATH_LENGTH"))
+    };
+    // SAFETY: both UTF-16 buffers remain live for the call, with checked lengths.
+    match unsafe {
+        CompareStringOrdinal(
+            left.as_ptr(),
+            length(left.len())?,
+            right.as_ptr(),
+            length(right.len())?,
+            1,
+        )
+    } {
+        0 => Err(io::Error::last_os_error()),
+        result => Ok(result == 2), // CSTR_EQUAL, stringapiset.h / winnls.h.
+    }
 }
 
 struct PendingPromotion {

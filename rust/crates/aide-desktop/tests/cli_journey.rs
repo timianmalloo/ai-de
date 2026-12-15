@@ -287,6 +287,19 @@ fn entries_cancel_confirm_back_and_restart_preserve_separate_histories() {
     assert!(confirmed.contains("Proposed work 8"), "{confirmed}");
     assert!(confirmed.contains("Active investigation 7"), "{confirmed}");
     assert!(confirmed.contains("Origin: investigation 7"), "{confirmed}");
+    let back = entries_session(root, "work open 10\ninvestigate open 7\nback\nquit\n");
+    let contexts: Vec<_> = back
+        .lines()
+        .filter_map(|line| line.find("Active ").map(|index| &line[index..]))
+        .collect();
+    assert_eq!(
+        contexts,
+        [
+            "Active work 10: Ship λ [REDACTED]",
+            "Active investigation 7: Why λ? [REDACTED]",
+            "Active work 10: Ship λ [REDACTED]"
+        ]
+    );
     let reopened = entries_session(
         root,
         "work list\ninvestigate list\nwork open 8\nback\nconfirm\npreview\nquit\n",
@@ -415,4 +428,117 @@ fn help_describes_entries_and_direct_argument_grammar_without_opening_stores() {
         assert!(help.contains(text), "missing {text:?}: {help}");
     }
     assert!(!root.join("entries").exists() && !root.join("notes").exists());
+}
+
+fn storage_snapshot(root: &Path) -> Vec<(std::path::PathBuf, Option<Vec<u8>>)> {
+    fn visit(root: &Path, path: &Path, rows: &mut Vec<(std::path::PathBuf, Option<Vec<u8>>)>) {
+        let mut children: Vec<_> = fs::read_dir(path)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .collect();
+        children.sort();
+        for child in children {
+            if child.is_dir() {
+                rows.push((child.strip_prefix(root).unwrap().to_owned(), None));
+                visit(root, &child, rows);
+            } else {
+                rows.push((
+                    child.strip_prefix(root).unwrap().to_owned(),
+                    Some(fs::read(&child).unwrap()),
+                ));
+            }
+        }
+    }
+    let mut rows = Vec::new();
+    visit(root, root, &mut rows);
+    rows
+}
+
+fn refuse_storage_pair(root: &Path, notes: &Path, entries: &Path) {
+    let before = storage_snapshot(root);
+    let mut child = Command::new(env!("CARGO_BIN_EXE_aide-cli"))
+        .current_dir(root.join("workspace"))
+        .arg("--workbench")
+        .arg("--data")
+        .arg(notes)
+        .arg("--entries")
+        .arg(entries)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"note must not save\nwork new 99 Must not save | Proof\nquit\n")
+        .unwrap();
+    let output = finish_session(child);
+    assert!(
+        !output.status.success(),
+        "overlapping stores accepted: {output:?}"
+    );
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("STORAGE_ROOT_OVERLAP"),
+        "{output:?}"
+    );
+    assert_eq!(
+        storage_snapshot(root),
+        before,
+        "refusal changed storage bytes or inventory"
+    );
+    let reopened = entries_session(root, "restore\nwork open 1\nquit\n");
+    assert!(
+        reopened.contains("original note") && reopened.contains("Active work 1: Original work"),
+        "{reopened}"
+    );
+}
+
+#[test]
+fn overlapping_storage_roots_refuse_both_directions_and_preserve_original_histories() {
+    let scratch = Scratch::new("storage-overlap");
+    let root = &scratch.0;
+    entries_session(
+        root,
+        "note original note\nwork new 1 Original work | Original proof\nquit\n",
+    );
+    for (notes, entries) in [
+        (root.join("notes"), root.join("notes/entries")),
+        (root.join("entries/notes"), root.join("entries")),
+        (root.join("notes"), root.join("notes")),
+        (root.join("NOTES"), root.join("notes/new/../ENTRIES")),
+        (root.join("ENTRIES/new/../NOTES"), root.join("entries")),
+        (
+            root.join("fresh-notes"),
+            root.join("fresh-notes/new/../entries"),
+        ),
+        (
+            root.join("fresh-entries/new/../notes"),
+            root.join("fresh-entries"),
+        ),
+        (root.join("new-λ"), root.join("NEW-Λ/entries")),
+    ] {
+        refuse_storage_pair(root, &notes, &entries);
+    }
+    // Existing junctions and non-existing suffixes must resolve to the same root.
+    let alias = root.join("alias");
+    let link = Command::new("cmd.exe")
+        .args(["/d", "/c", "mklink", "/J"])
+        .arg(&alias)
+        .arg(root.join("notes"))
+        .output()
+        .unwrap();
+    assert!(link.status.success(), "{link:?}");
+    refuse_storage_pair(root, &root.join("notes"), &alias.join("new/../entries"));
+    fs::remove_dir(&alias).unwrap();
+    let link = Command::new("cmd.exe")
+        .args(["/d", "/c", "mklink", "/J"])
+        .arg(&alias)
+        .arg(root.join("entries"))
+        .output()
+        .unwrap();
+    assert!(link.status.success(), "{link:?}");
+    refuse_storage_pair(root, &alias.join("new/../notes"), &root.join("entries"));
+    fs::remove_dir(&alias).unwrap();
 }
