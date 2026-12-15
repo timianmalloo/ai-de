@@ -11077,7 +11077,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "5842ea75e653fe41013a444d5a474ff5a60391cfd95e873cf419fd08fd0093a6"
+      "sourceSha256": "b32ecd45badd0a89dedb23996dd8e2a5d412992582cece34341d3e8a0957339d"
     },
     {
       "id": "design-session-profiler",
@@ -19720,7 +19720,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "a1855476f7475fbb7459ff1424d03416c45f0c404010e2a79af70b522e8ae3b5"
+      "sourceSha256": "41d6aec6464d23c1252be4f4a5d2b35f448918365f21cf6ea85002ccc10c1a4d"
     },
     {
       "id": "coordination-rust-cli-validation",
@@ -22232,6 +22232,35 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "488e7687c7d56a8a4f381f1e4a2b469c4b95ff77ad00f188e4fd016e6d539f74"
+    },
+    {
+      "id": "proof-rust-cli-entries",
+      "path": "docs/proof/rust-cli-entries.md",
+      "title": "Windows CLI++ entries and direct execution evidence",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Windows process and durability observations for work, investigation and direct execution on the development branch.",
+      "tags": [
+        "rust",
+        "terminal",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "coordination-rust-cli-entries",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "f8b5c20f4952b64355e58bf327f9a102b26840fbc97ab6fc2b711121144ecd81"
     },
     {
       "id": "proof-rust-cli-validation",
@@ -27422,5 +27451,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "2815428e01321a61fd5ee4954891f2827d59bafae6d8d33584d92f2218899894"
+  "graphSha256": "e33a293bb2f17661ed058f521f07f31446e1008a372a32595447289b3858b820"
 };

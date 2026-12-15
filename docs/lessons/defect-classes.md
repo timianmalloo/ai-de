@@ -9258,3 +9258,10 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
 - **Reproduction** — A synthetic value survived a spaced token assignment. Consume the value across assignment boundaries before appending the note.
 - **Control** — The spaced-assignment journey in rust/crates/aide-desktop/tests/cli_journey.rs checks both raw bytes and Review in a fresh process.
 - **Status:** `partially-controlled` — selected assignment patterns only. Keep sensitive input out of notes.
+
+### DC-NEW-rust-cli-store-overlap — Creating one store changes the closed inventory of another
+
+- **Class and sweep** — Independently valid directories can coincide or nest through relative paths, case changes or junctions. Opening either first can make the other unreadable.
+- **Reproduction** — The trial created an entry directory under a valid notes root before refusing the altered notes inventory. Check both nesting directions and roots that do not exist yet.
+- **Control** — Resolve storage roots before opening either store. The CLI journey regression inspects original bytes after refusal and reopens both stores. An external process check also exercised a junction alias.
+- **Status:** `partially-controlled` — trusted local development directories. No guarantee against concurrent hostile filesystem replacement.

@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-15T18:51:53Z",
+  "generated": "2026-12-15T19:16:23Z",
   "audit": [
     {
       "actor": null,
@@ -29116,6 +29116,98 @@ window.AUDIT_DATA = {
       },
       "started_at": "2026-12-15T18:49:07Z",
       "duration_seconds": 166.0
+    },
+    {
+      "id": "al-01M9XJ21HM5Q52RWA4WDYSX7W8",
+      "shortname": "rust-cli-entries-join",
+      "datetime": "2026-12-15T19:14:51Z",
+      "session": "rust-next-exec",
+      "prompt": "keep going",
+      "summary": "Confirmed promotion, return to work, direct argument boundaries, store isolation and two hosted Edge checks. Hosted Linux failures require separate follow-up.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/rust-cli-entries.md",
+        "docs/proof/rust-cli-entries.md"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Continue closing the Rust W0-W5 gaps on the published development branch",
+      "done_when": "Integrated improvements tested and pushed with remaining qualification blockers identified",
+      "tier": "T2",
+      "fan_out": 3,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": false
+      },
+      "started_at": "2026-12-15T18:51:53Z",
+      "duration_seconds": 1378.0,
+      "agent_runs": [
+        {
+          "agent": "gate",
+          "started_at": "2026-12-15T18:52:26Z",
+          "ended_at": "2026-12-15T19:00:08Z",
+          "duration_seconds": 462.0,
+          "calls": 36,
+          "budget_calls": 35,
+          "over_budget": true
+        },
+        {
+          "agent": "entries",
+          "started_at": "2026-12-15T18:52:26Z",
+          "ended_at": "2026-12-15T19:00:20Z",
+          "duration_seconds": 474.0,
+          "calls": 16,
+          "budget_calls": 50,
+          "over_budget": false
+        },
+        {
+          "agent": "console",
+          "started_at": "2026-12-15T18:52:26Z",
+          "ended_at": "2026-12-15T19:06:03Z",
+          "duration_seconds": 817.0,
+          "calls": 34,
+          "budget_calls": 60,
+          "over_budget": false
+        }
+      ],
+      "parallelism": {
+        "agent_seconds": 1753.0,
+        "span_seconds": 817.0,
+        "speedup": 2.15,
+        "peak_concurrency": 3
+      }
+    },
+    {
+      "id": "al-01M9XJ4TKTJW07BR0BNP8C6687",
+      "shortname": "join-rust-cli-entries",
+      "datetime": "2026-12-15T19:16:22Z",
+      "session": "rust-coord",
+      "prompt": "the join of rust-next-console into feature/rust-cli-validation",
+      "summary": "Independent promotion, cancellation, argument and alias checks. recount_seconds=605 (docs_only=False).",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Join the Rust CLI validation stack",
+      "done_when": "Integrated recount, verify gates and release build pass",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-15T19:06:16Z",
+      "duration_seconds": 606.0
     }
   ],
   "changes": [

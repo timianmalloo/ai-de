@@ -1,0 +1,2 @@
+{"agent": "rust-coord", "at": 1797362031.0640914, "kind": "session-start", "path": "-", "seq": 1, "session": "hosted-routing", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-hosted-routing"}
+{"agent": "hosted-routing", "at": 1797362179.3331056, "kind": "claim", "path": "tests/AiDe.Core.Tests/WindowsTestLaneTests.cs", "seq": 2, "session": "hosted-routing", "ttl": 300.0, "wi": "WI-0"}

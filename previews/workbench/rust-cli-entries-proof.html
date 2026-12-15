@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Cli Entries</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from rust-cli-entries.md</div><h1>CLI++ entry and argument checks</h1>
+<p>The <a href="../coordination/rust-cli-entries.md#validate-on-windows">runbook</a> describes the interactive exercise. Source commit <code>e06bf73c17954fb43ac2d4b2f9d47577a08f6e91</code> has Rust tree <code>450e6ceaaea7a7afd7f29e6d71514cb8b08536ad</code>. On 2026-12-15 the candidate passed 156 tests using the same all-target command that passed 137 tests on the previous build. Two process helpers are invoked by their parent tests and ignored as standalone tests.</p>
+<pre><code class="language-powershell">cargo test --locked --offline --workspace --all-targets --manifest-path rust/Cargo.toml
+python tools/verify-prompt-shell.py --self-test
+python tools/verify-prompt-shell.py
+python tools/verify-gate-self-tests.py
+python tools/verify-project-coverage.py
+pwsh -File rust/packaging/validate-cli.ps1</code></pre>
+<table><thead><tr><th>Evidence</th><th>Observation</th></tr></thead><tbody><tr><td>W0</td><td>Edge loaded the original offline fixture. The self-test rejected an unfocused starting page, detected the focus mutation and distinguished an injected script error. The local registration and project coverage checks passed for 41 gates and 43 projects.</td></tr><tr><td>W1</td><td>A live terminal opened PowerShell first. Evaluating 6*7 printed 42. Exit entered the workbench. The production desktop continued to return 70 without arguments and 64 on an unsupported invocation.</td></tr><tr><td>W2</td><td>An independent process reopened the original work, the separate investigation and a linked proposal. A second checkout could not read or change the entries. Its Files command remained usable. Exact retries, two writer contention, corruption and process crash recovery have regression tests.</td></tr><tr><td>W2 isolation</td><td>Before correction the nested-root fixture changed the original inventory. After correction seven external overlap cases preserved the inventory and both histories reopened. The committed test includes ten cases and exercises junction and case aliases.</td></tr><tr><td>W3</td><td>A real test recipient at a path with spaces received quoted arguments, empty fields, Unicode and trailing backslashes. Malformed input did not dispatch. Direct-child execution is not a governed provider route.</td></tr><tr><td>W4</td><td>Work 1 to investigation 2 and back restored work 1 and its obligation. Cancelling a preview left the work list unchanged. Confirming a new preview saved work 3 with origin 2. A later process reopened all three, with no fabricated job result.</td></tr><tr><td>W5</td><td>A local ZIP was checked against the executable, a changed copy was rejected, and a fresh extraction ran help. Windows reported NotSigned.</td></tr></tbody></table>
+<table><thead><tr><th>Artifact</th><th>Bytes</th><th>SHA-256</th></tr></thead><tbody><tr><td>aide-cli.exe</td><td>486912</td><td>A202D7960197BA5B536C82FCFD4CDE52227212E8C540F135DD2469DCA89215DA</td></tr><tr><td>aide-cli-windows-dev.zip</td><td>224591</td><td>63F30E87120FACED10238BD8CF125386BBDCBB5BCA92D25543A7EF88346139E8</td></tr></tbody></table>
+<p>The <a href="https://github.com/timianmalloo/ai-de/actions/runs/49623371804">hosted Build run</a> targets the source commit above. Its browser fixture is separate from the Rust tests run locally. No signed publisher, admitted guest, legacy writer transition or G0–G3 acceptance is established.</p></main></body></html>

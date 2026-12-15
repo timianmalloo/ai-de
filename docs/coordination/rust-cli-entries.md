@@ -74,3 +74,62 @@ CLI opts into durable entries with `--entries DIR`. Use `work new ID GOAL | OBLI
 | 3 | Stack gate, storage and CLI commits, conductor join and verify | one recount | Test the merged checkout |
 
 The prior orchestration cost estimate is 15×. Isolation of actual browser, file lock and child processes justifies three workers. Retry transient errors once. At a deadline return evidence and escalate to Owner. At 400k context compact or hand off. Stop when every exit is measured or explicitly blocked. Production authority, independently observed guest, external intake, two-model dispatch and signed migration retain the [previous qualification requirements](rust-cli-validation.md).
+
+## Validate on Windows
+
+From a PowerShell 7 prompt at the root of the checkout, build the development binary and choose two independent store paths. To return later, keep the same checkout location and reuse the two paths.
+
+```powershell
+cargo build --release --locked --offline --manifest-path rust/Cargo.toml --bin aide-cli
+$demo = Join-Path $env:LOCALAPPDATA 'AI-DE/cli-entry-demo'
+.\rust\target\release\aide-cli.exe --data "$demo/notes" --entries "$demo/history"
+```
+
+The first prompt is PowerShell. Enter `exit` to reach the workbench, or start the executable with `--workbench` to go straight there. At the `aide>` prompt, use one command per line.
+
+```text
+work new 1 Check CLI | Run tests
+work open 1
+investigate new 2 Why did the scan stop?
+investigate open 2
+back
+promote 2 3 Check scope | Verify cap
+cancel
+work list
+promote 2 3 Check scope | Verify cap
+confirm
+work open 3
+quit
+```
+
+After `back`, expect work 1 and its obligation. The first list contains work 1 only. Reopening work 3 after confirmation shows its origin in investigation 2. Restart with the same paths to check the histories. Positive integer IDs are shared across both kinds. A retry must match the original content. An entry cannot silently replace another.
+
+Keep credentials out of notes, drafts and work records. Known assignment forms are filtered, but the stores contain readable local data. Use trusted directories outside the checkout. The entry store binds to the canonical directory location. A move is not a migration. A different checkout at the same location inherits that location. Notes retain their previous, separate storage behavior. Equal and nested roots are refused. Omitting `--entries` disables the new history commands.
+
+### Check preview and explicit launch
+
+```text
+draft "C:\Program Files\PowerShell\7\pwsh.exe" -NoProfile -Command "6 * 9"
+preview
+run
+status
+review
+```
+
+On the validation machine the draft displayed one executable and three arguments. Only `run` started the command. It printed 54 and returned exit code 0. Direct execution now supports grouped and empty arguments. Use `shell` for shell syntax. Stop controls the direct child only. History does not store the command line or process output.
+
+## Planned versus actual
+
+| Task | Model | Calls / budget | Total tokens | Cached input | Output | Result |
+|---|---|---|---|---|---|---|
+| Owner | GPT-6.3 Astra xhigh | 18 / 18 | 1665744 | 1618183 | 4118 | Blocked overlapping stores, cleared the corrected paths |
+| Coordinator | GPT-6.2 Sol high | 3 / 6 | 263311 | 186629 | 3856 | Chose three workers and proposed the API |
+| W0 | GPT-6 Luna high | 36 / 35 | 2292051 | 2197659 | 19513 | Browser assertion, browser error and CI checks |
+| W2 | GPT-6.2 Sol high | 16 / 50 | 1317117 | 1206581 | 20897 | Workspace marker, entry history and one confirmed promotion |
+| W1, W3 and W4 | GPT-6.1 Sol high | 34 / 60 | 3592758 | 3449702 | 30864 | Quoting, navigation and root isolation |
+
+Totals include cached input. Counts use the session counters for the continuation only. The W0 worker exceeded the call estimate by one after the extra check distinguishing a broken starting page from an intended focus failure. The two Rust tracks tested against a private combined copy before joining. No generic writer lease was needed across those tracks. The overlap finding was resolved by the shell author with preflight validation before either store opens.
+
+| Completed | Remaining | Best next action |
+|---|---|---|
+| Development slice and local checks on [e06bf73c](https://github.com/timianmalloo/ai-de/commit/e06bf73c17954fb43ac2d4b2f9d47577a08f6e91) | Production desktop, qualified external routes, semantic navigation, migration, signed installation and recovery | Use the [test evidence](../proof/rust-cli-entries.md) and the [W0–W5 qualification backlog](rust-cli-validation.md#qualification-backlog) together |

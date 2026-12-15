@@ -1,0 +1,3 @@
+{"agent": "rust-coord", "at": 1797361940.032359, "kind": "session-start", "path": "-", "seq": 1, "session": "next-plan", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-hosted-plan"}
+{"agent": "next-plan", "at": 1797361988.0079706, "kind": "claim", "path": "docs/coordination/rust-hosted-validation.md", "seq": 2, "session": "next-plan", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "next-plan", "at": 1797361988.202001, "kind": "release", "path": "docs/coordination/rust-hosted-validation.md", "seq": 3, "session": "next-plan", "wi": "WI-0"}
