@@ -17,6 +17,7 @@
 //! file or move the directory while open. After an I/O failure, drop and reopen:
 //! the last attempted append can have committed without an acknowledgment.
 
+use std::borrow::Cow;
 use std::collections::HashSet;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
@@ -28,6 +29,41 @@ const PENDING: &str = "pending";
 const HEAD: &str = "head";
 const HEAD_PENDING: &str = "head.pending";
 const MARKER: &[u8] = b"AIDE-LOCAL-STORE-1\n";
+const ENTRY_MARKER: &[u8] = b"AIDE-ENTRY-STORE-1\n";
+
+enum StoreType<'a> {
+    Notes,
+    Entries(&'a Path),
+}
+
+impl StoreType<'_> {
+    fn marker(&self) -> Cow<'static, [u8]> {
+        let Self::Entries(workspace) = self else {
+            return Cow::Borrowed(MARKER);
+        };
+        let mut marker = ENTRY_MARKER.to_vec();
+        // Compare the complete canonical path in its native representation.
+        // Platform tags keep the two encodings distinct across copied stores.
+        #[cfg(windows)]
+        {
+            use std::os::windows::ffi::OsStrExt;
+            marker.extend_from_slice(b"windows-utf16le\n");
+            marker.extend(
+                workspace
+                    .as_os_str()
+                    .encode_wide()
+                    .flat_map(u16::to_le_bytes),
+            );
+        }
+        #[cfg(not(windows))]
+        {
+            marker.extend_from_slice(std::env::consts::OS.as_bytes());
+            marker.push(b'\n');
+            marker.extend_from_slice(workspace.as_os_str().as_encoded_bytes());
+        }
+        Cow::Owned(marker)
+    }
+}
 const MAGIC: &[u8; 8] = b"AIDEST01";
 
 pub struct Store {
@@ -39,19 +75,39 @@ pub struct Store {
 
 impl Store {
     pub fn open(dir: &Path) -> io::Result<Self> {
+        Self::open_with(dir, StoreType::Notes, |_| Ok(())).map(|(store, ())| store)
+    }
+
+    pub(super) fn open_entries<T>(
+        dir: &Path,
+        canonical_workspace: &Path,
+        replay: impl FnOnce(&[(String, String)]) -> io::Result<T>,
+    ) -> io::Result<(Self, T)> {
+        Self::open_with(dir, StoreType::Entries(canonical_workspace), replay)
+    }
+
+    fn open_with<T>(
+        dir: &Path,
+        store_type: StoreType<'_>,
+        replay: impl FnOnce(&[(String, String)]) -> io::Result<T>,
+    ) -> io::Result<(Self, T)> {
         let started = Instant::now();
-        let result = Self::open_inner(dir);
+        let result = Self::open_inner(dir, &store_type.marker(), replay);
         report(
             "open",
             started,
-            result.as_ref().ok().map(|s| s.records.len()),
+            result.as_ref().ok().map(|(store, _)| store.records.len()),
             0,
             &result,
         );
         result
     }
 
-    fn open_inner(dir: &Path) -> io::Result<Self> {
+    fn open_inner<T>(
+        dir: &Path,
+        expected_marker: &[u8],
+        replay: impl FnOnce(&[(String, String)]) -> io::Result<T>,
+    ) -> io::Result<(Self, T)> {
         match fs::symlink_metadata(dir) {
             Ok(m) if !m.file_type().is_dir() => return Err(corrupt("STORE_DIRECTORY")),
             Ok(_) => (),
@@ -78,17 +134,23 @@ impl Store {
         };
         lock.try_lock()?;
         if created {
-            lock.write_all(MARKER)?;
+            lock.write_all(expected_marker)?;
             lock.sync_all()?;
             sync_directory(dir)?;
             write_head(dir, 0)?;
         } else {
             let mut marker = Vec::new();
             (&mut lock)
-                .take(MARKER.len() as u64 + 1)
+                .take(expected_marker.len() as u64 + 1)
                 .read_to_end(&mut marker)?;
-            if marker != MARKER {
-                return Err(corrupt("STORE_MARKER"));
+            if marker != expected_marker {
+                let wrong_workspace =
+                    marker.starts_with(ENTRY_MARKER) && expected_marker.starts_with(ENTRY_MARKER);
+                return Err(corrupt(if wrong_workspace {
+                    "STORE_WORKSPACE"
+                } else {
+                    "STORE_MARKER"
+                }));
             }
         }
         // Re-scan under the lock: a former owner could have published after the
@@ -125,6 +187,9 @@ impl Store {
         if records.len() < committed || records.len().saturating_sub(committed) > 1 {
             return Err(corrupt("STORE_HEAD_COUNT"));
         }
+        // Validate the caller's committed payloads while the same lock is held
+        // and before any recovery can discard files.
+        let view = replay(&records[..committed])?;
         // One fully synced record can have been linked before the commit-count
         // replacement. It is uncommitted, unlike any record below the count.
         if records.len() > committed {
@@ -137,12 +202,15 @@ impl Store {
             }
         }
         sync_directory(dir)?;
-        Ok(Self {
-            dir: dir.to_owned(),
-            _lock: lock,
-            records,
-            failed: false,
-        })
+        Ok((
+            Self {
+                dir: dir.to_owned(),
+                _lock: lock,
+                records,
+                failed: false,
+            },
+            view,
+        ))
     }
 
     pub fn append(&mut self, id: &str, text: &str) -> io::Result<()> {
@@ -371,7 +439,7 @@ fn checkpoint(point: &str) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use std::fs;
     use std::io::Write;
@@ -380,10 +448,10 @@ mod tests {
     use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{Duration, Instant};
 
-    struct Temp(PathBuf);
+    pub(crate) struct Temp(PathBuf);
 
     impl Temp {
-        fn new() -> Self {
+        pub(crate) fn new() -> Self {
             static NEXT: AtomicU64 = AtomicU64::new(0);
             loop {
                 let path = std::env::temp_dir().join(format!(
@@ -399,8 +467,12 @@ mod tests {
             }
         }
 
-        fn data(&self) -> PathBuf {
-            self.0.join("data")
+        pub(crate) fn path(&self) -> &Path {
+            &self.0
+        }
+
+        pub(crate) fn data(&self) -> PathBuf {
+            self.path().join("data")
         }
     }
 
@@ -748,7 +820,7 @@ mod tests {
         assert!(temp.data().join(PENDING).is_dir());
     }
 
-    struct Process(Child);
+    pub(crate) struct Process(pub(crate) Child);
     impl Drop for Process {
         fn drop(&mut self) {
             let _ = self.0.kill();
@@ -757,7 +829,11 @@ mod tests {
     }
 
     fn child(temp: &Temp, mode: &str, cutpoint: &str) -> Process {
-        let test_module = module_path!().split_once("::").unwrap().1;
+        spawn_child(temp, module_path!(), mode, cutpoint)
+    }
+
+    pub(crate) fn spawn_child(temp: &Temp, module: &str, mode: &str, cutpoint: &str) -> Process {
+        let test_module = module.split_once("::").unwrap().1;
         Process(
             Command::new(std::env::current_exe().unwrap())
                 .args([
@@ -777,7 +853,7 @@ mod tests {
         )
     }
 
-    fn await_ready(process: &mut Process, temp: &Temp) {
+    pub(crate) fn await_ready(process: &mut Process, temp: &Temp) {
         let deadline = Instant::now() + Duration::from_secs(15);
         while !temp.0.join("ready").exists() {
             assert!(
