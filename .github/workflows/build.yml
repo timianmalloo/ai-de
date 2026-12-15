@@ -59,6 +59,19 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Set up Node for the UI craft detector
+        id: craft-node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+
+      # Pin the detector selected during Linux reproduction, including its real contrast finding.
+      # Falling back to an older global package would hide that finding.
+      - name: Install the UI craft detector
+        id: craft-detector
+        if: ${{ !cancelled() && steps.craft-node.outcome == 'success' }}
+        run: npm install --global impeccable@4.13.16
+
       # ---------------------------------------------------------------------------------------
       # STEP ORDER IS COST-ASCENDING, AND THAT IS LOAD-BEARING (INV-0005).
       #
@@ -225,7 +238,7 @@ jobs:
       # composer HTML is advisory at 17 Majors until it is tokenized -- a gate that is red on
       # day one gets muted, which is worse than advisory.
       - name: UI craft floor (gated, committed source only)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.craft-detector.outcome == 'success' }}
         run: |
           python tools/verify-ui-craft-floor.py --self-test
           python tools/verify-ui-craft-floor.py
@@ -556,19 +569,31 @@ jobs:
         run: python docs/ai-forward-pack/scripts/verify-no-new-console-launches.py
 
       # RES-1 (docs/proof/workbench-loops-support/hygiene/residuals.md), the user's decision 2026-10-20: self-tests only.
-      # The policy gate compares .github/workflows on HEAD with main through git, so it needs this job's fetch-depth: 0.
-      # verify-workbench-v2.py's full journey needs Playwright and Chromium, which this job does not install; it stays a
-      # local run, and its self-test here proves the gate can fail.
+      # Compare HEAD with an explicitly fetched remote policy: checkout need not create local main.
+      # Genuine workflow drift remains a failure. The full Workbench journey stays local;
+      # even its negative self-test launches Chromium and needs the browser prerequisites.
       - name: Preservation workflow policy gate — self-test
         if: ${{ !cancelled() }}
         run: python tools/verify-preservation-workflow-policy.py --self-test
 
-      - name: Preservation workflow policy matches main
+      - name: Fetch preservation workflow policy
+        id: preservation-policy
         if: ${{ !cancelled() }}
-        run: python tools/verify-preservation-workflow-policy.py
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+
+      - name: Preservation workflow policy matches main
+        if: ${{ !cancelled() && steps.preservation-policy.outcome == 'success' }}
+        run: python tools/verify-preservation-workflow-policy.py --policy refs/remotes/origin/main
+
+      - name: Install Workbench self-test browser prerequisites
+        id: workbench-browser
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
 
       - name: Workbench v2 gate — self-test
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.workbench-browser.outcome == 'success' }}
         run: python tools/verify-workbench-v2.py --self-test
 
       # RES-1's addendum (T15, Ruling 157): no account email in tracked docs/proof or .agents.

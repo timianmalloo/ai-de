@@ -213,7 +213,7 @@ def self_test():
                         "defect this gate exists to prevent")
     if major:
         failures.append(f"threshold: a Major threshold should pass on this artifact today, "
-                        f"got {len(major)} defect(s)")
+                        f"got {len(major)} defect(s): {major}")
 
     # Ruling 154 (1): an exempt-by-rule page is still scanned. Unexempted, its colour findings
     # fail; exempted, they pass; so the exemption is real and is scoped to the one rule.
