@@ -9244,3 +9244,17 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
   `completed` versus null. It passed when `RecordCommandReceipt` shared the revision transaction.
 - **Status:** `partially-controlled` — the synthetic C# characterization passed in its worktree.
   No joined gate or Rust product writer consumes this control yet.
+
+### DC-NEW-rust-cli-result-identity — A mutable draft overwrites the identity of an observed execution
+
+- **Signature and sweep** — Review names whichever draft is current when polling, stopping or starting another job. An exit status alone also cannot establish what caused the exit.
+- **Reproduction** — Editing the draft before Stop printed the unsent replacement twice, including during the next job. Keep launch identity with the owned child and distinguish a prior exit from a Stop request.
+- **Control** — In rust/crates/aide-desktop/tests/cli_journey.rs the two-job journey edits a draft during execution and checks the rendered Review and Stop receipt.
+- **Status:** `partially-controlled` — scoped to the direct child in the development CLI.
+
+### DC-NEW-rust-cli-secret-spacing — A value escapes redaction when whitespace separates the assignment
+
+- **Signature and sweep** — Splitting on spaces can leave the secret in a different token from the key. Check the display, serialized record and reopened history.
+- **Reproduction** — A synthetic value survived a spaced token assignment. Consume the value across assignment boundaries before appending the note.
+- **Control** — The spaced-assignment journey in rust/crates/aide-desktop/tests/cli_journey.rs checks both raw bytes and Review in a fresh process.
+- **Status:** `partially-controlled` — selected assignment patterns only. Keep sensitive input out of notes.

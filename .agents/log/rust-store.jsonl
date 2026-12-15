@@ -1,3 +1,4 @@
 {"agent": "rust-coord", "at": 1797353239.3291025, "kind": "session-start", "path": "-", "seq": 1, "session": "rust-store", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-dev-store"}
 {"agent": "rust-store", "at": 1797353344.801931, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/store.rs", "seq": 2, "session": "rust-store", "ttl": 900.0, "wi": "WI-0"}
 {"agent": "rust-store", "at": 1797353708.239606, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/store.rs", "seq": 3, "session": "rust-store", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "rust-store", "at": 1797353947.8323877, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/store.rs", "seq": 4, "session": "rust-store", "wi": "WI-0"}

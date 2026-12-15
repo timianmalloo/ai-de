@@ -9,3 +9,12 @@
 {"agent": "rust-coord", "at": 1797353239.1010683, "code": null, "kind": "allowed", "path": ".agents/decisions/rust-coord.jsonl", "session": "rust-coord", "wi": ""}
 {"agent": "rust-coord", "at": 1797353239.154582, "code": null, "kind": "allowed", "path": "docs/docs-index.js", "session": "rust-coord", "wi": ""}
 {"agent": "rust-coord", "at": 1797353239.2105825, "code": null, "kind": "allowed", "path": "previews/workbench/rust-cli-validation.html", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353932.6167302, "code": null, "kind": "allowed", "path": ".agents/decisions/rust-coord.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353932.6627297, "code": null, "kind": "allowed", "path": ".agents/decisions/rust-runtime.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353932.7117321, "code": null, "kind": "allowed", "path": ".agents/decisions/rust-shell.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353932.755243, "code": null, "kind": "allowed", "path": ".agents/log/rust-coord.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353932.8002424, "code": null, "kind": "allowed", "path": ".agents/log/rust-runtime.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353932.8467531, "code": null, "kind": "allowed", "path": ".agents/log/rust-shell.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353932.8937523, "code": null, "kind": "allowed", "path": ".agents/log/rust-store.jsonl", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353932.9372616, "code": null, "kind": "allowed", "path": ".gitignore", "session": "rust-coord", "wi": ""}
+{"agent": "rust-coord", "at": 1797353932.9812613, "code": null, "kind": "allowed", "path": "rust/packaging/validate-cli.ps1", "session": "rust-coord", "wi": ""}
