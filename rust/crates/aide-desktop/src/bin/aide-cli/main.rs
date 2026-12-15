@@ -504,8 +504,11 @@ fn redact_secrets(text: &str) -> String {
 }
 
 fn is_secret_key(key: &str) -> bool {
-    matches!(key.trim_matches(|ch: char| !ch.is_ascii_alphanumeric() && ch != '_' && ch != '-'),
-        "token" | "access_token" | "password" | "secret" | "client_secret" | "api_key" | "apikey")
+    let key = key.trim_matches(|ch: char| !ch.is_ascii_alphanumeric() && ch != '_' && ch != '-');
+    matches!(key, "token" | "access_token" | "password" | "secret" | "client_secret" | "api_key" | "apikey")
+        || ["_token", "-token", "_secret", "-secret", "_api_key", "-api_key", "_apikey", "-apikey"]
+            .iter()
+            .any(|suffix| key.ends_with(suffix))
 }
 
 #[cfg(test)]
@@ -556,8 +559,8 @@ mod tests {
 
     #[test]
     fn notes_redact_common_secret_assignments_and_bearer_values() {
-        let redacted = redact_secrets("keep token=abc password=hunter2 Bearer abc token = sentinel_ONE password= sentinel_TWO API_KEY =sentinel_THREE");
-        assert_eq!(redacted, "keep [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED]");
+        let redacted = redact_secrets("keep token=abc password=hunter2 Bearer abc token = sentinel_ONE password= sentinel_TWO API_KEY =sentinel_THREE GITHUB_TOKEN=sentinel_FOUR SERVICE_API_KEY = sentinel_FIVE");
+        assert_eq!(redacted, "keep [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED] [REDACTED]");
         assert!(!redacted.contains("abc"));
         assert!(!redacted.contains("hunter2"));
         assert!(!redacted.contains("sentinel_"));
