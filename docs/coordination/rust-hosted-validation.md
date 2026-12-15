@@ -99,3 +99,49 @@ The candidate is a development branch. The preservation check compares the entir
 The [second hosted run](https://github.com/timianmalloo/ai-de/actions/runs/49629060476) ran the application and Windows Core tests in one PowerShell step. The application verifier returned failure. The successful Core verifier supplied the final process status. The first hosted run had the same masking. A local synthetic failure followed by success returned 0.
 
 Reassign the workflow after B closes. Preserve the two exact commands and their filters. Run Core after App succeeds or fails, but never after cancellation or when App was skipped. Keep the upload independent. Exercise all four combinations locally. No hosted acceptance is implied without another run. The existing Windows UI observations stay unresolved.
+
+## Hosted results and verification limits
+
+[Run 49623371804](https://github.com/timianmalloo/ai-de/actions/runs/49623371804) exercised e06bf73c. [Run 49629060476](https://github.com/timianmalloo/ai-de/actions/runs/49629060476) exercised 872128c5. Both had a failing overall conclusion. The Windows job showed success on both, but both sets of downloaded application results contain failures. The case files and verifier logs are the evidence.
+
+| Surface | First run | Second run |
+|---|---|---|
+| Portable Core | 2939 cases, nine failures | 2931 passed, zero skips |
+| Windows Core | 179 passed, four skipped | 188 passed, four skipped |
+| Windows App | 1272 passed, five failed, two skipped | 1274 passed, three failed, two skipped |
+| Edge focus self-test and offline journey | Passed | Passed |
+| Linux goal-state gate | Failed | Passed |
+| Workbench v2 negative control | Missing Playwright | Passed |
+| UI threshold self-test | Failed | Passed. Full scan still found 43 Major colors in src/AiDe.App/Web. |
+| Historical capture | Failed | 77 skill receipts lack signals or attributable proof |
+| Preservation | Could not resolve local main | Compared to remote main and correctly reported a changed workflow tree |
+
+All nine cases that failed on Linux in the first run appeared exactly once as passing cases in the Windows results for the second run. None remained in the portable results. The new WindowsTestLaneTests guard passed on Linux. The four skipped hosted Core checks cover initialization of the Copilot, Gemini, Codex and Grok engines. The two skipped App checks cover the knowledge overlay and a live Claude Code Stop.
+
+### Why a successful Windows job was insufficient
+
+The second run had two 60-second STA timeout messages in TheWriterKeepsItsRoomTests. The layout case in TheThreadMeasureMovesWithTheNotebookTests failed on both hosted runs at 1440 by 900 with the five-turn fixture. Zero of two turns reached the required half-visible threshold. The three exact cases passed in a seven-case targeted local run. Neither that result nor the green local full suite explains the hosted failure. No App source, App tests, assertion or timeout was changed.
+
+The final CI correction in c5338497 gives the application and Windows Core verifiers separate steps. Core runs when the application step either passed or failed and the workflow was not cancelled. The commands, selectors and result upload remained identical. A PowerShell test with synthetic child exit codes reproduced success for a failing App followed by passing Core on the prior YAML. The corrected structure produced pass only for 0/0 and failure for 0/1, 1/0 and 1/1. This is local verification. Neither hosted run exercised that final split.
+
+### Continuation cost accounting
+
+Measured from local session usage counters for the continuation through 20:16 UTC on 2026-12-15. Cached input is included in total tokens. This table replaces the interim counts for the same seats, so do not add those tables together. The primary session covers shared integration, Windows tests, hosted supervision, documentation and packaging. No per-wave split of this seat is recorded. Final closeout work after the cutoff is excluded.
+
+| Seat or task | Model | Calls | Tokens | Cached input | Output |
+|---|---|---|---|---|---|
+| Integration and W5 | GPT-6.3 Astra | 226 | 55100642 | 54910063 | 55680 |
+| Owner | GPT-6.3 Astra xhigh | 38 | 4565563 | 4473232 | 11148 |
+| Coordinator | GPT-6.2 Sol high | 7 | 705049 | 603704 | 6924 |
+| W0 browser | GPT-6 Luna high | 36 | 2292051 | 2197659 | 19513 |
+| W2 entries | GPT-6.2 Sol high | 16 | 1317117 | 1206581 | 20897 |
+| W1, W3 and W4 console | GPT-6.1 Sol high | 34 | 3592758 | 3449702 | 30864 |
+| W0 goal controls | GPT-6.2 Sol high | 28 | 2105103 | 1998636 | 20163 |
+| W0 prerequisites | GPT-6.1 Sol high | 29 | 2483110 | 2361122 | 20074 |
+| W0 test routing | GPT-6 Luna high | 25 | 1644956 | 1543264 | 19003 |
+| W0 verdict correction | GPT-6.1 Sol high | 15 | 753343 | 715036 | 4125 |
+| Total | All sessions | 454 | 74559692 | 73458999 | 208391 |
+
+| Completed | Remaining | Best next action |
+|---|---|---|
+| Rust development CLI, local package checks, hosted portable repair, Windows test routing and independent verdict controls | Legacy application failures, repository gates and formal qualification | Validate the [development CLI](../../docs/coordination/rust-cli-entries.md#validate-on-windows) separately from any release decision |

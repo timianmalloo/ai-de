@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-15T19:34:19Z",
+  "generated": "2026-12-15T20:26:18Z",
   "audit": [
     {
       "actor": null,
@@ -29466,6 +29466,80 @@ window.AUDIT_DATA = {
       },
       "started_at": "2026-12-15T19:23:10Z",
       "duration_seconds": 668.0
+    },
+    {
+      "id": "al-01M9XNMKDWGJJM76QHBCGJ75AG",
+      "shortname": "ci-independent-verdict",
+      "datetime": "2026-12-15T20:17:25Z",
+      "session": "ci-verdict",
+      "prompt": "keep going",
+      "summary": "Reproduced PowerShell masking with original commands. Four local verdict pairs verified. No third hosted execution or production release.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/rust-hosted-validation.md",
+        "docs/proof/rust-cli-entries.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Preserve Windows App failures when Core also runs",
+      "done_when": "Both eligible steps run, either nonzero fails, commands unchanged and review evidence recorded",
+      "tier": "T1",
+      "fan_out": 1,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-15T20:13:15Z",
+      "duration_seconds": 250.0,
+      "agent_runs": [
+        {
+          "agent": "verdict",
+          "started_at": "2026-12-15T20:13:46Z",
+          "ended_at": "2026-12-15T20:15:46Z",
+          "duration_seconds": 120.0,
+          "calls": 15,
+          "budget_calls": 20,
+          "over_budget": false
+        }
+      ],
+      "parallelism": {
+        "agent_seconds": 120.0,
+        "span_seconds": 120.0,
+        "speedup": 1.0,
+        "peak_concurrency": 1
+      }
+    },
+    {
+      "id": "al-01M9XP4TP736KRBM666E1AJGT9",
+      "shortname": "join-rust-win-verdict",
+      "datetime": "2026-12-15T20:26:17Z",
+      "session": "rust-coord",
+      "prompt": "the join of rust-win-verdict into feature/rust-cli-validation",
+      "summary": "Verified all four PowerShell result pairs against unchanged test commands. recount_seconds=621 (docs_only=False).",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Join the Rust CLI validation stack",
+      "done_when": "Integrated recount, verify gates and release build pass",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-15T20:15:54Z",
+      "duration_seconds": 623.0
     }
   ],
   "changes": [

@@ -1,0 +1,4 @@
+{"agent": "rust-coord", "at": 1797365614.0725725, "kind": "session-start", "path": "-", "seq": 1, "session": "win-verdict", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-win-verdict"}
+{"agent": "win-verdict", "at": 1797365667.408235, "kind": "claim", "path": ".github/workflows/build.yml", "seq": 2, "session": "win-verdict", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "win-verdict", "at": 1797365740.7077532, "kind": "release", "path": ".github/workflows/build.yml", "seq": 3, "session": "win-verdict", "wi": "WI-0"}
+{"agent": "win-verdict", "at": 1797365793.3773415, "kind": "session-end", "path": "-", "seq": 4, "session": "win-verdict", "wi": "WI-0", "worktree": "ai-de-rust-win-verdict"}

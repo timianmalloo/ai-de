@@ -42,3 +42,5 @@ pwsh -File rust/packaging/validate-cli.ps1
 | aide-cli-windows-dev.zip | 224591 | 63F30E87120FACED10238BD8CF125386BBDCBB5BCA92D25543A7EF88346139E8 |
 
 The [hosted Build run](https://github.com/timianmalloo/ai-de/actions/runs/49623371804) targets the source commit above. Its browser fixture is separate from the Rust tests run locally. No signed publisher, admitted guest, legacy writer transition or G0–G3 acceptance is established.
+
+The [hosted result ledger](../../docs/coordination/rust-hosted-validation.md#hosted-results-and-verification-limits) includes the rerouted tests and the application failures hidden by the first two Windows job summaries. The final workflow correction has local evidence only.
