@@ -206,6 +206,7 @@ public sealed class NotebookOperationsTests : IDisposable
 
     [Fact]
     [SupportedOSPlatform("windows")]
+    [Trait("Platform", "Windows")]
     public async Task TheThreeOperations_RoundTripOverThePipe()
     {
         var pipe = "aide-nb-" + Guid.NewGuid().ToString("N");

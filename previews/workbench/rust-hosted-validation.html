@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Hosted Validation</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from rust-hosted-validation.md</div><h2>Layer state</h2>
+<table><thead><tr><th>check</th><th>result</th><th>meaning</th></tr></thead><tbody><tr><td>Baseline</td><td><a href="https://github.com/timianmalloo/ai-de/actions/runs/49623371804">Build 49623371804</a>, e06bf73c</td><td>Both prompt-shell checks passed. Nine Linux test failures and five control failures require separate diagnosis.</td></tr><tr><td>doctor</td><td>primary with 12 registry patterns, effective drivers, epoch 9 rust-coord</td><td>Install once in primary, read back in each linked tree. Retain historical untyped request warnings.</td></tr><tr><td>Harness</td><td>Codex observed-only, doorbells not recorded</td><td>Require direct receipts and compare actual diffs. Decisions to rust-next-owner, formal rulings in docs/notes/rulings.md.</td></tr></tbody></table>
+<h2>Artifact classes</h2>
+<table><thead><tr><th>path / pattern</th><th>class</th><th>mechanism</th><th>coordination needed</th></tr></thead><tbody><tr><td>Audit and coordination log JSONL</td><td>register</td><td>append via pack, never replace past rows</td><td>none</td></tr><tr><td>Audit viewer and docs graph</td><td>derived</td><td>regenerate</td><td>none</td></tr><tr><td>Plan, HTML, scripts, tests and workflow</td><td>authored</td><td>primary owns plan, other files assigned below</td><td>one writer each</td></tr></tbody></table>
+<h2>Tracks</h2>
+<table><thead><tr><th>track</th><th>owns (authored)</th><th>depends on</th><th>tier</th><th>fan-out cap</th><th>budget</th><th>exit evidence</th><th>harness</th></tr></thead><tbody><tr><td>A audit</td><td>docs/ai-forward-pack/scripts/{audit-log,prompt-log}.py, tools/test-pack-deviations.py</td><td>none</td><td>T2</td><td>0</td><td>48 calls / 42k output tokens / 25 min</td><td>Strict matching append-only prompt correction and forward goal capture, negative and positive tests</td><td>GPT-6.2 Sol high</td></tr><tr><td>B workflow</td><td>.github/workflows/build.yml</td><td>none</td><td>T2</td><td>0</td><td>40 calls / 35k output tokens / 20 min</td><td>Reproduce detector prerequisites, exercise controls, use explicit policy ref, retain genuine workflow drift</td><td>GPT-6.1 Sol high</td></tr><tr><td>C routing</td><td>tests/AiDe.Core.Tests/Attempts/AttemptWithdrawTests.cs, Checklist/ChecklistOperationsTests.cs, ConsoleHostCensusTests.cs, Notebooks/NotebookOperationsTests.cs, WindowsTestLaneTests.cs under that project and tools/expected-test-counts.json</td><td>none</td><td>T2</td><td>0</td><td>36 calls / 30k output tokens / 20 min</td><td>Nine identified Windows tests executed, all retained, new guard proven by mutation, 2931 portable + 192 Windows = 3123</td><td>GPT-6 Luna high</td></tr></tbody></table>
+<h2>Serial spine</h2>
+<table><thead><tr><th>item</th><th>why it cannot be parallel</th><th>who owns it</th></tr></thead><tbody><tr><td>First conductor completes</td><td>One checkout and test host</td><td>Primary</td></tr><tr><td>Audit receipts</td><td>Requires verified meaning of correction logic</td><td>Primary after A</td></tr><tr><td>Combined verification</td><td>Observations must identify the same source</td><td>Primary, one further hosted dispatch</td></tr></tbody></table>
+<h2>Seams</h2>
+<table><thead><tr><th>from -&gt; to</th><th>the request</th><th>resolved by</th></tr></thead><tbody><tr><td>A -&gt; primary</td><td>Keep original log prefix and exact prompt identity, session, kind, ID and position. Every invalid superseder must leave a finding.</td><td>Pack regression tests, original bytes and selfcheck</td></tr><tr><td>B -&gt; C</td><td>Keep split expressions unchanged. Test classification owns membership.</td><td>Actual test names and inventory</td></tr><tr><td>B -&gt; primary</td><td>Compare the workflow tree with remote main. Never compare the branch against itself.</td><td>Report actual drift separately</td></tr></tbody></table>
+<h2>Struck tracks</h2>
+<table><thead><tr><th>track</th><th>why it was not worth its multiplier</th></tr></thead><tbody><tr><td>Mass historical backfill</td><td>Missing signals cannot establish that prior verification occurred or was absent. Require contemporary evidence for any correction.</td></tr><tr><td>New release pipeline</td><td>Cannot replace production authority.</td></tr></tbody></table>
+<h2>Order of operations</h2>
+<table><thead><tr><th>#</th><th>action</th><th>cost</th><th>why now</th></tr></thead><tbody><tr><td>1</td><td>Retain rust-coord epoch 9, isolate plan on the tested commit</td><td>one tree</td><td>Earlier join still owns the primary</td></tr><tr><td>2</td><td>Run three independent workers</td><td>width three</td><td>Separate pack, CI and test projects</td></tr><tr><td>3</td><td>Stack changes and rerun the conductor</td><td>one local recount</td><td>Confirm no lost cases</td></tr><tr><td>4</td><td>Push development source and dispatch Build once</td><td>one hosted run</td><td>Compare exact SHAs and results</td></tr></tbody></table>
+<p>The prior orchestration estimate is 15×. Control fixtures, test builds and workflow investigations need isolation. Each track hands off at 400k context or its row deadline. Retry transient failures once, escalate persistent blockers to the Owner. No changes to product authority, skip sets, gate thresholds, protection settings or frozen oracles. Exit when all receipts are checked or the outstanding controls are named.</p></main></body></html>
