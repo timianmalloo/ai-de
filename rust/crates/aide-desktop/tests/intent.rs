@@ -323,7 +323,9 @@ fn reopened_context_receipt_keeps_comparison_disclosure_boundary() {
     ));
     contains(&out, "Included files: 1");
     contains(&out, "Comparison 3. Provider qualification: unestablished.");
-    contains(&out, "Attempt evidence currentness: current.");
+    contains(&out, "Preparation currentness: current.");
+    contains(&out, "No dispatch attempt recorded.");
+    assert!(!out.contains("Attempt evidence currentness:"), "{out}");
     assert!(!err.contains("INTENT_"), "{err}");
     assert!(!workspace.join("left-sent").exists() && !workspace.join("right-sent").exists());
 

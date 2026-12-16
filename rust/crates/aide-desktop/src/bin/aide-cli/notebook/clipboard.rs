@@ -19,16 +19,20 @@ fn decode(units: &[u16]) -> io::Result<String> {
 #[cfg(windows)]
 pub(super) fn read() -> io::Result<String> {
     use std::io::IsTerminal;
-    use windows_sys::Win32::System::{
-        DataExchange::{CloseClipboard, GetClipboardData, OpenClipboard},
-        Memory::{GlobalLock, GlobalSize, GlobalUnlock},
-        Ole::CF_UNICODETEXT,
-    };
     if !io::stdin().is_terminal() || !io::stdout().is_terminal() {
         return Err(input_error(
             "NOTEBOOK_INTERACTIVE_REQUIRED: paste needs an interactive terminal",
         ));
     }
+    read_native()
+}
+
+#[cfg(windows)]
+fn read_native() -> io::Result<String> {
+    use windows_sys::Win32::System::{
+        DataExchange::{CloseClipboard, GetClipboardData, OpenClipboard},
+        Ole::CF_UNICODETEXT,
+    };
     let unavailable =
         || input_error("NOTEBOOK_PASTE: Unicode text unavailable. Original retained.");
     struct Clipboard;
@@ -51,6 +55,19 @@ pub(super) fn read() -> io::Result<String> {
         if handle.is_null() {
             return Err(unavailable());
         }
+        read_handle(handle)
+    }
+}
+
+/// Safety: caller keeps the HGLOBAL alive and excludes competing writes.
+#[cfg(windows)]
+unsafe fn read_handle(handle: windows_sys::Win32::Foundation::HGLOBAL) -> io::Result<String> {
+    use windows_sys::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
+    let unavailable =
+        || input_error("NOTEBOOK_PASTE: Unicode text unavailable. Original retained.");
+    // SAFETY: the caller guarantees handle lifetime. The length comes from
+    // GlobalSize and the locked storage remains pinned until copying ends.
+    unsafe {
         let bytes = GlobalSize(handle);
         if bytes < 2 || bytes > 2 * (super::MAX_BODY_BYTES + 1) {
             return Err(super::body_limit());
@@ -88,4 +105,30 @@ fn preserves_multiline_unicode_without_executing_or_converting_commands() {
         )
         .is_err()
     );
+}
+
+#[test]
+#[cfg(windows)]
+fn windows_text_handle_is_read_without_mutation() {
+    use windows_sys::Win32::{
+        Foundation::GlobalFree,
+        System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock},
+    };
+    let text = "Synthetic Δ雪🙂\r\nquit";
+    let value = text.encode_utf16().chain([0]).collect::<Vec<_>>();
+    // SAFETY: the fixture owns this movable HGLOBAL until both reads complete.
+    // No access to the user's clipboard or active window station.
+    unsafe {
+        let handle = GlobalAlloc(GMEM_MOVEABLE, value.len() * 2);
+        assert!(!handle.is_null());
+        let data = GlobalLock(handle).cast::<u16>();
+        assert!(!data.is_null());
+        std::ptr::copy_nonoverlapping(value.as_ptr(), data, value.len());
+        GlobalUnlock(handle);
+        let first = read_handle(handle);
+        let second = read_handle(handle);
+        assert!(GlobalFree(handle).is_null());
+        assert_eq!(first.unwrap(), text);
+        assert_eq!(second.unwrap(), text);
+    }
 }

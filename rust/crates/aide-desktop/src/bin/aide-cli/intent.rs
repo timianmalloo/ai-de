@@ -339,7 +339,44 @@ fn checklist(
     let mut receipt = Vec::new();
     comparison.handle(&format!("history {id}"), &mut receipt)?;
     if receipt.starts_with(format!("Comparison {id}. ").as_bytes()) {
-        writeln!(out, "Attempt evidence currentness: {evidence_state}.")?;
+        writeln!(out, "Preparation currentness: {evidence_state}.")?;
+        // The history reader has authorized the selection and validated its
+        // transition order. An intent alone still has an unknown outcome.
+        let mut attempted = false;
+        let mut observed = false;
+        let mut matched = false;
+        for (_, fact) in facts
+            .iter()
+            .filter(|(_, f)| f["preview"].as_u64() == Some(id))
+        {
+            match fact["kind"].as_str() {
+                Some("intent") => attempted = true,
+                Some("observed") => {
+                    observed = true;
+                    let receipt = &fact["receipt"];
+                    matched |= receipt["outcome"] == "completed"
+                        && receipt["input_digest"] == "matches"
+                        && receipt["model"] == "matches";
+                }
+                _ => {}
+            }
+        }
+        if !attempted {
+            writeln!(out, "No dispatch attempt recorded.")?;
+        } else if !observed {
+            writeln!(out, "Dispatch intent recorded. No observed result.")?;
+        } else if matched {
+            writeln!(out, "Attempt evidence currentness: {evidence_state}.")?;
+            writeln!(
+                out,
+                "At least one route reported matching input and model. See individual outcomes below."
+            )?;
+        } else {
+            writeln!(
+                out,
+                "Attempt observed. No matching completed route established."
+            )?;
+        }
     }
     out.write_all(&receipt)
 }
@@ -355,9 +392,6 @@ fn evidence(
     let mut attempted = BTreeSet::new();
     let mut fallback = None;
     for (seq, fact) in facts.iter().rev() {
-        if requested.is_some_and(|id| id != *seq) {
-            continue;
-        }
         match fact["kind"].as_str() {
             Some("intent") => {
                 if let Some(preview) = fact["preview"].as_u64() {
@@ -365,6 +399,9 @@ fn evidence(
                 }
             }
             Some("prepared_revision" | "related") if fact["version"] == 3 => {
+                if requested.is_some_and(|id| id != *seq) {
+                    continue;
+                }
                 let (owner, source) = if fact["kind"] == "prepared_revision" {
                     (&fact["entry"], &fact["revision"])
                 } else {
