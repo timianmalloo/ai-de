@@ -405,7 +405,7 @@ pub(super) fn xml(
     syntax_left: &mut usize,
     limit: usize,
 ) -> Result<(super::Facts, usize), &'static str> {
-    use quick_xml::{events::Event, Reader};
+    use quick_xml::{Reader, events::Event};
     let mut reader = Reader::from_reader(bytes);
     let mut facts = super::Facts::default();
     let mut owner = None;
