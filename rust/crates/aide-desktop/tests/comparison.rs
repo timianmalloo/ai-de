@@ -671,3 +671,44 @@ fn a_blocked_receiver_reaches_the_wall_clock_deadline() {
     }
     assert!(fixture.root.join("blocked.ready").exists() && !fixture.seen("beta"));
 }
+
+#[test]
+fn receiver_numeric_a() {
+    if fixture_only() {
+        receiver("a", Some("model-a"));
+        eprintln!(
+            "AIDE_OLLAMA_OUTPUT {}",
+            serde_json::json!({"response":" 42"})
+        );
+    }
+}
+
+#[test]
+fn receiver_numeric_b() {
+    if fixture_only() {
+        receiver("b", Some("model-b"));
+        eprintln!(
+            "AIDE_OLLAMA_OUTPUT {}",
+            serde_json::json!({"response":" 720."})
+        );
+    }
+}
+
+#[test]
+fn completed_receivers_can_disagree_without_authorizing_either_answer() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_numeric_a", "receiver_numeric_b");
+    call(&mut compare, "draft answer the question");
+    call(&mut compare, "preview alpha beta");
+    for route in ["alpha", "beta"] {
+        call(&mut compare, &format!("grant 1 {route}"));
+        contains(&call(&mut compare, &format!("run 1 {route}")), "Started");
+    }
+    let answer = status(&mut compare, "Preview 1 completed");
+    contains(&answer, "Conflicting integer answers");
+    contains(&answer, "alpha reported: 42");
+    contains(&answer, "beta reported: 720.");
+    fs::write(fixture.root.join("store.lock"), b"private").unwrap();
+    let hidden = call(&mut compare, "status 1");
+    assert!(!hidden.contains("reported:") && !hidden.contains("Conflicting integer answers"));
+}

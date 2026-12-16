@@ -787,6 +787,43 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             writeln!(out, "{reason} Preview again to send.")?;
         }
         if detail {
+            let answers = preview.routes.each_ref().map(|route| {
+                if let Attempt::Finished(receipt) = &route.attempt
+                    && receipt.state(&route.binding.model) == "completed"
+                {
+                    return receipt.reported_answer();
+                }
+                None
+            });
+            for (route, answer) in preview.routes.iter().zip(&answers) {
+                if let Some(text) = answer {
+                    writeln!(
+                        out,
+                        "{} reported: {}",
+                        route.binding.name,
+                        text.trim().escape_default()
+                    )?;
+                }
+            }
+            if let [Some(left), Some(right)] = &answers {
+                let integer = |text: &str| {
+                    let value = text.trim();
+                    value
+                        .strip_suffix('.')
+                        .unwrap_or(value)
+                        .parse::<i128>()
+                        .ok()
+                };
+                let assessment = match (integer(left), integer(right)) {
+                    (Some(a), Some(b)) if a != b => "Conflicting integer answers",
+                    _ if left.trim() == right.trim() => "Identical response text",
+                    _ => "Different response text",
+                };
+                writeln!(
+                    out,
+                    "{assessment}. Neither answer has been independently verified."
+                )?;
+            }
             writeln!(
                 out,
                 "Exact UTF-8 stdin: {:?}",
@@ -1625,6 +1662,23 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
         }
 
         impl Receipt {
+            pub(super) fn reported_answer(&self) -> Option<String> {
+                let mut records = self
+                    .evidence
+                    .stderr
+                    .as_ref()?
+                    .bytes
+                    .split(|b| *b == b'\n')
+                    .filter_map(|line| line.strip_prefix(b"AIDE_OLLAMA_OUTPUT "));
+                #[derive(serde::Deserialize)]
+                #[serde(deny_unknown_fields)]
+                struct Response {
+                    response: String,
+                }
+                let answer = serde_json::from_slice::<Response>(records.next()?).ok()?;
+                records.next().is_none().then_some(answer.response)
+            }
+
             pub(super) fn context_was_refused(&self) -> bool {
                 self.evidence
                     .transfer
