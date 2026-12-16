@@ -44,7 +44,7 @@ in the workspace and returns here on exit.\n\
 Commands: help, shell, terminal help, retention help, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
           draft <COMMAND>, preview, run, status, stop, changes, note <TEXT>,\n\
           restore, review, workspace, quit\n\
-Views: view list|source|review|factory|back|save. Use . ARGS in a selected tool.\n\
+Views: view help for keyboard layout controls. Use . ARGS in a selected tool.\n\
 Services: profiles help, coord help, mcp help, daemon help. These clients only read from attached services.\n\
 Live updates: watch status|restart. Notices appear at the next command boundary.\n\
               understand refresh captures a new snapshot without changing older IDs.\n\
@@ -257,7 +257,12 @@ fn run_workbench(
         None => entries_dir.is_some(),
     };
     let mut review = evidence_dir.map(|dir| review_artifacts::Review::open(workspace, dir));
-    let mut views = views::Views::new(workspace, matches!(review, Some(Ok(_))), &store);
+    let mut views = views::Views::new(
+        workspace,
+        matches!(review, Some(Ok(_))),
+        entries.is_some(),
+        &store,
+    );
 
     println!("AI-DE local workbench — {}", workspace.display());
     println!("Data: {} | type `help` for commands", data_dir.display());
@@ -300,6 +305,12 @@ fn run_workbench(
             continue;
         }
         let (verb, rest) = split_once_word(line);
+        let from_view = verb == ".";
+        let verb = if from_view && views.current() == views::View::Notebook {
+            "notebook"
+        } else {
+            verb
+        };
         // No worker thread writes to the terminal or executes a draft. Poll
         // before handling the next command so stale approvals cannot cross it.
         if monitor.is_none() {
@@ -426,7 +437,7 @@ fn run_workbench(
                             }
                             result
                         },
-                        &mut io::stdout(),
+                        &mut views.output(from_view && views::notebook_read(rest)),
                     ) {
                         notebook.discard_preview();
                     }
@@ -473,15 +484,50 @@ fn run_workbench(
                     );
                 }
             }
-            "." => match views.current() {
-                views::View::Factory => println!("Select a tool with view source or view review."),
-                views::View::Source => render_tool("Understand", |out| inspector.handle(rest, out)),
-                views::View::Review => {
-                    if let Some(Ok(reader)) = &mut review {
-                        render_tool("Review", |out| reader.handle(rest, out));
+            "." => {
+                let Some(args) = views.scoped_args(rest) else {
+                    continue;
+                };
+                let mut output = views.output(true);
+                match views.current() {
+                    views::View::Source => {
+                        render_tool_to(
+                            "Understand",
+                            |out| inspector.handle(&args, out),
+                            &mut output,
+                        );
                     }
+                    views::View::Review => {
+                        if let Some(Ok(reader)) = &mut review {
+                            render_tool_to("Review", |out| reader.handle(&args, out), &mut output);
+                        }
+                    }
+                    views::View::Execution => {
+                        if !render_tool_to(
+                            "Compare",
+                            |out| comparison.handle(&args, out),
+                            &mut output,
+                        ) {
+                            comparison.disclosure_failed();
+                        }
+                    }
+                    views::View::Checklist => {
+                        render_tool_to(
+                            "Checklist",
+                            |out| {
+                                views::checklist(
+                                    entries.as_ref(),
+                                    navigation.last().copied(),
+                                    &args,
+                                    out,
+                                )
+                            },
+                            &mut output,
+                        );
+                    }
+                    views::View::Factory | views::View::Notebook => {}
                 }
-            },
+            }
             "profiles" => render_tool("Profiles", |out| profiles.handle(rest, out)),
             "coord" => render_tool("Coordination", |out| collaboration.handle(rest, out)),
             "retention" => render_tool("Retention", |out| {
