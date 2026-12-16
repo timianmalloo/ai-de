@@ -1,4 +1,5 @@
 use super::native::{Output, Probe};
+use super::status::deferred_probe;
 use super::{Family, NATIVE_DISCLOSURE};
 
 pub(super) struct StatusCommand {
@@ -46,7 +47,12 @@ impl StatusCommand {
             Ok(output) => (self.parse)(&output).receipt(),
             Err(code) => (
                 code,
-                format!("Native sign-in: Not recorded ({code})\nAuth method: Not recorded"),
+                match deferred_probe(code) {
+                    Some(state) => format!("Native sign-in: {state}\nAuth method: Not checked"),
+                    None => {
+                        format!("Native sign-in: Not recorded ({code})\nAuth method: Not recorded")
+                    }
+                },
             ),
         };
         (

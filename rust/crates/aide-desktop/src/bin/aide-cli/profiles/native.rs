@@ -2,9 +2,10 @@ use super::{Family, status::version_token};
 use crate::clients::process::{PinnedFile, bounded};
 use aide_desktop::scan_scope::{hold_directory, windows_open};
 use sha2::{Digest, Sha256};
+use std::cell::RefCell;
 use std::ffi::{OsString, c_void};
 use std::fs::{self, File};
-use std::io::{self, Read, Seek, SeekFrom};
+use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::os::windows::{
     ffi::OsStringExt,
     io::{AsRawHandle, FromRawHandle, OwnedHandle},
@@ -13,10 +14,14 @@ use std::os::windows::{
 use std::path::{Component, Path, PathBuf, Prefix};
 use std::process::{Child, Command, Stdio};
 use std::ptr::{null, null_mut};
-use std::sync::mpsc;
+use std::sync::{Arc, mpsc};
+use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 use windows_sys::Win32::{
-    Foundation::{ERROR_NO_MORE_FILES, HANDLE, INVALID_HANDLE_VALUE, WAIT_OBJECT_0},
+    Foundation::{
+        ERROR_NO_MORE_FILES, HANDLE, INVALID_HANDLE_VALUE, WAIT_ABANDONED, WAIT_OBJECT_0,
+        WAIT_TIMEOUT,
+    },
     Storage::FileSystem::{BY_HANDLE_FILE_INFORMATION, GetDriveTypeW, GetFileInformationByHandle},
     System::{
         JobObjects::{
@@ -25,8 +30,9 @@ use windows_sys::Win32::{
             JobObjectExtendedLimitInformation, SetInformationJobObject,
         },
         Threading::{
-            CREATE_NO_WINDOW, CREATE_SUSPENDED, OpenThread, QueryFullProcessImageNameW,
-            ResumeThread, THREAD_SUSPEND_RESUME, WaitForSingleObject,
+            CREATE_NO_WINDOW, CREATE_SUSPENDED, CreateMutexW, INFINITE, OpenThread,
+            QueryFullProcessImageNameW, ReleaseMutex, ResumeThread, THREAD_SUSPEND_RESUME,
+            WaitForSingleObject,
         },
     },
 };
@@ -38,12 +44,14 @@ const ROAMING: GUID = GUID::from_u128(0x3eb685db_65f9_4cf6_a03a_e3ef65729f3d);
 const SYSTEM: GUID = GUID::from_u128(0x1ac14e77_02e7_4e5d_b744_2eb1ae5198b7);
 const PROBE_TIMEOUT: Duration = Duration::from_secs(4);
 const STREAM_LIMIT: usize = 8 * 1024;
+const PROBE_MUTEX: &str = "Global\\AiDe.NativeProfiles.Probe";
 
 pub(super) struct Host {
     profile: Option<PathBuf>,
     local: Option<PathBuf>,
     roaming: Option<PathBuf>,
     system: Option<PathBuf>,
+    runner: ProbeRunner,
 }
 
 #[derive(Default)]
@@ -69,7 +77,7 @@ impl Candidate {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Probe {
     Version,
     CodexCachedSignIn,
@@ -90,6 +98,7 @@ impl Host {
             local: folder(&LOCAL),
             roaming: folder(&ROAMING),
             system: folder(&SYSTEM),
+            runner: ProbeRunner::default(),
         }
     }
 
@@ -191,7 +200,7 @@ impl Host {
         Ok(candidate)
     }
 
-    pub(super) fn open(&self, candidate: &Candidate) -> Result<Executable, &'static str> {
+    pub(super) fn open(&self, candidate: &Candidate) -> Result<Arc<Executable>, &'static str> {
         let executable =
             Executable::open(&candidate.path).map_err(|_| "PROFILE_CANDIDATE_CHANGED")?;
         let digest = executable
@@ -200,17 +209,18 @@ impl Host {
         if executable.identity != candidate.identity || candidate.digest != Some(digest) {
             return Err("PROFILE_CANDIDATE_CHANGED");
         }
-        Ok(executable)
+        Ok(Arc::new(executable))
     }
 
     pub(super) fn run(
         &self,
-        executable: &Executable,
+        executable: &Arc<Executable>,
         probe: Probe,
     ) -> Result<Output, &'static str> {
         let system = self.system.as_deref().ok_or("PROFILE_PROBE_UNAVAILABLE")?;
         let windows = system.parent().ok_or("PROFILE_PROBE_UNAVAILABLE")?;
-        let _cwd = pin_install_directory(system).map_err(|_| "PROFILE_PROBE_UNAVAILABLE")?;
+        let mut directories =
+            pin_install_directory(system).map_err(|_| "PROFILE_PROBE_UNAVAILABLE")?;
         let mut command = Command::new(&executable.path);
         command
             .env_clear()
@@ -224,7 +234,6 @@ impl Host {
                 .env("DISABLE_TELEMETRY", "1")
                 .env("DO_NOT_TRACK", "1");
         }
-        let _native_home;
         match probe {
             Probe::Version => {
                 command.arg("--version");
@@ -235,8 +244,9 @@ impl Host {
                     .as_deref()
                     .ok_or("PROFILE_NATIVE_HOME_UNAVAILABLE")?;
                 let home = profile.join(".codex");
-                _native_home =
-                    pin_install_directory(&home).map_err(|_| "PROFILE_NATIVE_HOME_UNAVAILABLE")?;
+                directories.extend(
+                    pin_install_directory(&home).map_err(|_| "PROFILE_NATIVE_HOME_UNAVAILABLE")?,
+                );
                 // Bind only the selected default home. The native status command
                 // owns its sign-in storage and returns evidence, not credentials.
                 command
@@ -255,14 +265,20 @@ impl Host {
                 } else {
                     (".claude", ["auth", "status"])
                 };
-                _native_home = pin_install_directory(&profile.join(directory))
-                    .map_err(|_| "PROFILE_NATIVE_HOME_UNAVAILABLE")?;
+                directories.extend(
+                    pin_install_directory(&profile.join(directory))
+                        .map_err(|_| "PROFILE_NATIVE_HOME_UNAVAILABLE")?,
+                );
                 // Native defaults resolve through Windows. No provider variables,
                 // custom homes, proxies or config flags are set for this probe.
                 command.args(args);
             }
         }
-        run(command, executable, PROBE_TIMEOUT)
+        let executable = Arc::clone(executable);
+        self.runner.run(probe, PROBE_TIMEOUT, move |deadline| {
+            let _directories = directories;
+            run(command, executable, deadline)
+        })
     }
 }
 
@@ -376,85 +392,209 @@ impl Executable {
     }
 }
 
+#[derive(Default)]
+struct ProbeRunner {
+    worker: RefCell<Option<JoinHandle<()>>>,
+    #[cfg(test)]
+    submissions: std::cell::Cell<usize>,
+}
+
+impl ProbeRunner {
+    fn run(
+        &self,
+        probe: Probe,
+        timeout: Duration,
+        inspect: impl FnOnce(Instant) -> Result<Output, &'static str> + Send + 'static,
+    ) -> Result<Output, &'static str> {
+        let started = Instant::now();
+        let result = self.inspect(started + timeout, inspect);
+        let (outcome, code, exit_code) = match &result {
+            Ok(output) => ("observed", "OK", output.exit),
+            Err(code @ "PROFILE_PROBE_TIMEOUT") => ("timeout", *code, None),
+            Err(code @ "PROFILE_PROBE_BUSY") => ("busy", *code, None),
+            Err(code) => ("refused", *code, None),
+        };
+        let _ = writeln!(
+            io::stderr().lock(),
+            "{}",
+            serde_json::json!({
+                "event": "native_profiles.probe",
+                "probe": format!("{probe:?}"),
+                "probe.outcome": outcome,
+                "code": code,
+                "duration_ms": started.elapsed().as_millis(),
+                "exit_code": exit_code,
+            })
+        );
+        result
+    }
+
+    fn inspect(
+        &self,
+        deadline: Instant,
+        probe: impl FnOnce(Instant) -> Result<Output, &'static str> + Send + 'static,
+    ) -> Result<Output, &'static str> {
+        #[cfg(test)]
+        self.submissions.set(self.submissions.get() + 1);
+        let mut worker = self.worker.borrow_mut();
+        if worker.as_ref().is_some_and(|worker| !worker.is_finished()) {
+            return Err("PROFILE_PROBE_BUSY");
+        }
+        let (send, receive) = mpsc::channel();
+        *worker = Some(
+            thread::Builder::new()
+                .spawn(move || {
+                    let result =
+                        ProbeSlot::take(&ProbeSlot::name()).and_then(|_slot| probe(deadline));
+                    let _ = send.send(result);
+                })
+                .map_err(|_| "PROFILE_PROBE_UNAVAILABLE")?,
+        );
+        match receive.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
+            Ok(result) => {
+                // The worker has already reaped the process and released its slot.
+                worker.take();
+                result
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => Err("PROFILE_PROBE_TIMEOUT"),
+            Err(mpsc::RecvTimeoutError::Disconnected) => Err("PROFILE_PROBE_IO"),
+        }
+    }
+}
+
+impl Drop for ProbeRunner {
+    fn drop(&mut self) {
+        // A normal CLI exit waits without a deadline. Forced termination or
+        // OS shutdown can still close the job while the probe is running.
+        if let Some(worker) = self.worker.get_mut().take() {
+            let _ = worker.join();
+        }
+    }
+}
+
+/// A nonblocking slot shared by profile probes across Windows sessions.
+/// The same worker thread acquires it and releases it after containment ends.
+struct ProbeSlot(OwnedHandle);
+
+impl ProbeSlot {
+    fn name() -> String {
+        if cfg!(test) {
+            format!("{PROBE_MUTEX}.Test.{}", std::process::id())
+        } else {
+            PROBE_MUTEX.to_owned()
+        }
+    }
+
+    fn take(name: &str) -> Result<Self, &'static str> {
+        let name: Vec<u16> = name.encode_utf16().chain([0]).collect();
+        // SAFETY: default security creates a non-inheritable mutex handle.
+        let mutex = owned(unsafe { CreateMutexW(null(), 0, name.as_ptr()) })
+            .map_err(|_| "PROFILE_PROBE_UNAVAILABLE")?;
+        // SAFETY: the mutex handle is valid and the acquisition never waits.
+        match unsafe { WaitForSingleObject(mutex.as_raw_handle(), 0) } {
+            WAIT_OBJECT_0 => Ok(Self(mutex)),
+            WAIT_TIMEOUT => Err("PROFILE_PROBE_BUSY"),
+            WAIT_ABANDONED => {
+                drop(Self(mutex));
+                Err("PROFILE_PROBE_UNAVAILABLE")
+            }
+            _ => Err("PROFILE_PROBE_UNAVAILABLE"),
+        }
+    }
+}
+
+impl Drop for ProbeSlot {
+    fn drop(&mut self) {
+        // SAFETY: this worker acquired the mutex before constructing the slot.
+        unsafe { ReleaseMutex(self.0.as_raw_handle()) };
+    }
+}
+
 fn run(
     mut command: Command,
-    executable: &Executable,
-    timeout: Duration,
+    executable: Arc<Executable>,
+    deadline: Instant,
 ) -> Result<Output, &'static str> {
-    let deadline = Instant::now() + timeout;
-    let mut running = start(&mut command, executable).map_err(|_| "PROFILE_PROBE_UNAVAILABLE")?;
-    let (send, receive) = mpsc::channel();
-    let stdout = running.child.stdout.take().ok_or("PROFILE_PROBE_IO")?;
-    let stderr = running.child.stderr.take().ok_or("PROFILE_PROBE_IO")?;
-    let stdout_send = send.clone();
-    let stdout_reader = std::thread::Builder::new()
-        .spawn(move || {
-            let _ = stdout_send.send((0, bounded(stdout, STREAM_LIMIT)));
-        })
-        .map_err(|_| "PROFILE_PROBE_IO")?;
-    let stderr_reader = std::thread::Builder::new()
-        .spawn(move || {
-            let _ = send.send((1, bounded(stderr, STREAM_LIMIT)));
-        })
-        .map_err(|_| "PROFILE_PROBE_IO")?;
-    let mut buffers = [Vec::new(), Vec::new()];
-    for _ in 0..2 {
-        let remaining = deadline
-            .checked_duration_since(Instant::now())
-            .ok_or("PROFILE_PROBE_TIMEOUT")?;
-        let (stream, bytes) = receive
-            .recv_timeout(remaining)
-            .map_err(|error| match error {
-                mpsc::RecvTimeoutError::Timeout => "PROFILE_PROBE_TIMEOUT",
-                mpsc::RecvTimeoutError::Disconnected => "PROFILE_PROBE_IO",
-            })?;
-        buffers[stream] = bytes.map_err(|code| match code {
-            "OUTPUT_LIMIT" => "PROFILE_PROBE_OUTPUT_LIMIT",
-            _ => "PROFILE_PROBE_IO",
-        })?;
+    if Instant::now() >= deadline {
+        return Err("PROFILE_PROBE_TIMEOUT");
     }
-    let remaining = deadline.saturating_duration_since(Instant::now());
-    // SAFETY: child is owned and the timeout is bounded by the probe budget.
-    let wait =
-        unsafe { WaitForSingleObject(running.child.as_raw_handle(), remaining.as_millis() as u32) };
-    let exit = match wait {
-        WAIT_OBJECT_0 => running
-            .child
-            .try_wait()
-            .map_err(|_| "PROFILE_PROBE_IO")?
-            .ok_or("PROFILE_PROBE_IO")?
-            .code(),
-        windows_sys::Win32::Foundation::WAIT_TIMEOUT => return Err("PROFILE_PROBE_TIMEOUT"),
-        _ => return Err("PROFILE_PROBE_IO"),
-    };
-    let _ = stdout_reader.join();
-    let _ = stderr_reader.join();
-    let [stdout, stderr] = buffers;
+    let (mut running, initial_thread) =
+        start(&mut command, &executable).map_err(|_| "PROFILE_PROBE_UNAVAILABLE")?;
+    let stdout = read_stream(running.child.stdout.take().ok_or("PROFILE_PROBE_IO")?)?;
+    let stderr = read_stream(running.child.stderr.take().ok_or("PROFILE_PROBE_IO")?)?;
+    if Instant::now() >= deadline {
+        return Err("PROFILE_PROBE_TIMEOUT");
+    }
+    // SAFETY: this is the one suspended initial thread of the validated child.
+    let count = unsafe { ResumeThread(initial_thread.as_raw_handle()) };
+    running.resumed = count <= 1;
+    if count != 1 {
+        return Err("PROFILE_PROBE_UNAVAILABLE");
+    }
+    drop(executable);
+    running.wait_for_exit();
+    let exit = running
+        .child
+        .try_wait()
+        .map_err(|_| "PROFILE_PROBE_IO")?
+        .ok_or("PROFILE_PROBE_IO")?
+        .code();
     Ok(Output {
         exit,
-        stdout,
-        stderr,
+        stdout: stdout.join().map_err(|_| "PROFILE_PROBE_IO")??,
+        stderr: stderr.join().map_err(|_| "PROFILE_PROBE_IO")??,
     })
+}
+
+fn read_stream(
+    mut stream: impl Read + Send + 'static,
+) -> Result<JoinHandle<Result<Vec<u8>, &'static str>>, &'static str> {
+    thread::Builder::new()
+        .spawn(move || match bounded(&mut stream, STREAM_LIMIT) {
+            Ok(bytes) => Ok(bytes),
+            Err("OUTPUT_LIMIT") => {
+                // Keep draining so a verbose update can still finish by itself.
+                let _ = io::copy(&mut stream, &mut io::sink());
+                Err("PROFILE_PROBE_OUTPUT_LIMIT")
+            }
+            Err(_) => Err("PROFILE_PROBE_IO"),
+        })
+        .map_err(|_| "PROFILE_PROBE_IO")
 }
 
 struct Running {
     child: Child,
     job: Option<OwnedHandle>,
+    resumed: bool,
+}
+
+impl Running {
+    fn wait_for_exit(&self) {
+        // SAFETY: the owned process handle remains open throughout the wait.
+        while unsafe { WaitForSingleObject(self.child.as_raw_handle(), INFINITE) } != WAIT_OBJECT_0
+        {
+            // On an unexpected OS wait error, keep containment and retry.
+            thread::sleep(Duration::from_millis(100));
+        }
+    }
 }
 
 impl Drop for Running {
     fn drop(&mut self) {
+        if self.resumed {
+            self.wait_for_exit();
+            return;
+        }
         if self.job.is_none() {
             let _ = self.child.kill();
         }
         drop(self.job.take());
-        // SAFETY: the child handle remains open. Do not extend the deadline
-        // indefinitely if the OS has yet to complete termination.
+        // SAFETY: the suspended child's handle remains open during cleanup.
         unsafe { WaitForSingleObject(self.child.as_raw_handle(), 500) };
     }
 }
 
-fn start(command: &mut Command, executable: &Executable) -> io::Result<Running> {
+fn start(command: &mut Command, executable: &Executable) -> io::Result<(Running, OwnedHandle)> {
     // SAFETY: a private unnamed job with default security attributes.
     let job = owned(unsafe { CreateJobObjectW(null(), null()) })?;
     let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
@@ -478,6 +618,7 @@ fn start(command: &mut Command, executable: &Executable) -> io::Result<Running> 
             .stderr(Stdio::piped())
             .spawn()?,
         job: None,
+        resumed: false,
     };
     // SAFETY: both handles are open. The suspended child cannot start a process
     // before the job is attached. The active-process bound excludes descendants.
@@ -489,12 +630,7 @@ fn start(command: &mut Command, executable: &Executable) -> io::Result<Running> 
         return Err(io::Error::other("unexpected process image"));
     }
     let thread = primary_thread(running.child.id())?;
-    // SAFETY: this is the one suspended initial thread in our private child.
-    match unsafe { ResumeThread(thread.as_raw_handle()) } {
-        1 => Ok(running),
-        u32::MAX => Err(io::Error::last_os_error()),
-        _ => Err(io::Error::other("unexpected suspension count")),
-    }
+    Ok((running, thread))
 }
 
 fn image(child: &Child) -> io::Result<PathBuf> {
