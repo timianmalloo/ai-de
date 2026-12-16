@@ -1,3 +1,5 @@
+#[path = "../src/bin/aide-cli/monitor.rs"]
+mod monitor;
 #[path = "../src/bin/aide-cli/source_inspector.rs"]
 mod source_inspector;
 
@@ -5,8 +7,8 @@ use source_inspector::Inspector;
 use std::{
     fs,
     path::{Path, PathBuf},
-    process,
-    time::{SystemTime, UNIX_EPOCH},
+    process, thread,
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 struct Root(PathBuf);
@@ -415,13 +417,15 @@ fn cached_edges_graph_and_source_require_live_public_ancestors() {
     #[cfg(unix)]
     std::os::unix::fs::symlink(&moved, &path).unwrap();
     #[cfg(windows)]
-    assert!(process::Command::new("cmd.exe")
-        .args(["/C", "mklink", "/J"])
-        .arg(&path)
-        .arg(&moved)
-        .status()
-        .unwrap()
-        .success());
+    assert!(
+        process::Command::new("cmd.exe")
+            .args(["/C", "mklink", "/J"])
+            .arg(&path)
+            .arg(&moved)
+            .status()
+            .unwrap()
+            .success()
+    );
     check(&mut inspector);
     assert!(call(&mut inspector, "inspect pkg/src/lib.rs").starts_with("Refused"));
 }
@@ -611,4 +615,143 @@ fn filtered_views_keep_capture_totals_and_list_only_local_omissions() {
         fs::remove_file(root.0.join("src/other/store.lock")).unwrap();
         assert_eq!(call(&mut inspector, &command), output);
     }
+}
+
+#[test]
+fn refresh_recaptures_latest_scope_without_rewriting_the_old_snapshot() {
+    let root = Root::new();
+    root.put(
+        "src/lib.rs",
+        "fn run() { self::work(); }\nfn work() { let before_edit = 1; }",
+    );
+    root.put("other/lib.rs", "fn outside_scope() {}");
+    let mut inspector = Inspector::new(&root.0);
+    let first = call(&mut inspector, "inspect src");
+    let old = snapshot(&first);
+    let edge = relationship(&first, "lib.rs:1-", "lib.rs:2-");
+    root.put(
+        "src/lib.rs",
+        "fn run() { self::work(); }\nfn work() { let after_edit = 1; }",
+    );
+    let second = call(&mut inspector, "refresh");
+    assert_ne!(snapshot(&second), old);
+    assert!(
+        second.contains("Scope: src") && !second.contains("other"),
+        "{second}"
+    );
+    assert!(call(&mut inspector, &format!("source latest {edge}")).contains("after_edit"));
+    assert!(call(&mut inspector, &format!("source {old} {edge}")).contains("before_edit"));
+}
+
+#[test]
+fn native_notice_stales_affected_captures_and_retains_only_authorized_history() {
+    let root = Root::new();
+    let source = "fn run() { self::work(); }\nfn work() { let before_edit = 1; }";
+    root.put("src/lib.rs", source);
+    root.put("other/lib.rs", source);
+    let mut monitor = monitor::Monitor::start(&root.0).unwrap();
+    let mut inspector = Inspector::new(&root.0);
+    let unaffected = call(&mut inspector, "inspect other");
+    let first = call(&mut inspector, "inspect src");
+    let old = snapshot(&first);
+    let edge = relationship(&first, "lib.rs:1-", "lib.rs:2-");
+    let historic = format!("source {old} {edge}");
+
+    root.put("src/lib.rs", &source.replace("before_edit", "after_edit"));
+    let started = Instant::now();
+    loop {
+        if let Some(notice) = monitor.poll() {
+            assert!(!notice.stale(), "{}", notice.summary());
+            inspector.invalidate(&notice);
+            if notice.affected(Path::new("src/lib.rs")) {
+                println!("Inspector edit receipt after {:?}", started.elapsed());
+                break;
+            }
+        }
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "edit not observed"
+        );
+        thread::sleep(Duration::from_millis(10));
+    }
+    for command in [
+        "edges latest",
+        "graph latest",
+        &format!("source latest {edge}"),
+    ] {
+        let output = call(&mut inspector, command);
+        assert!(
+            output.starts_with("Stale:") && !output.contains("Snapshot:"),
+            "{output}"
+        );
+    }
+    assert_eq!(
+        call(&mut inspector, &format!("edges {}", snapshot(&unaffected))),
+        unaffected
+    );
+    let retained = call(&mut inspector, &historic);
+    assert!(retained.contains("Stale snapshot") && retained.contains("before_edit"));
+    assert!(!retained.contains("after_edit"));
+
+    let refreshed = call(&mut inspector, "refresh");
+    assert_ne!(snapshot(&refreshed), old);
+    assert!(call(&mut inspector, &format!("source latest {edge}")).contains("after_edit"));
+    assert_eq!(retained, call(&mut inspector, &historic));
+    inspector.mark_stale();
+    assert!(call(&mut inspector, "edges latest").starts_with("Stale:"));
+    assert!(
+        call(&mut inspector, &format!("edges {}", snapshot(&unaffected)))
+            .contains("Stale snapshot")
+    );
+
+    root.put("src/store.lock", "");
+    for command in [
+        historic.as_str(),
+        "source latest e1",
+        "edges latest",
+        "graph latest",
+        "refresh",
+    ] {
+        let output = call(&mut inspector, command);
+        assert!(
+            output.starts_with("Refused")
+                && !output.contains("before_edit")
+                && !output.contains("after_edit")
+                && !output.contains("Snapshot:"),
+            "{output}"
+        );
+    }
+    fs::remove_file(root.0.join("src/store.lock")).unwrap();
+    fs::remove_file(root.0.join("src/lib.rs")).unwrap();
+    assert!(call(&mut inspector, &historic).starts_with("Refused"));
+    let empty = call(&mut inspector, "refresh");
+    assert!(empty.contains("0 parsed / 0 captured files"), "{empty}");
+    assert_ne!(snapshot(&empty), old);
+}
+
+#[test]
+fn generated_and_git_paths_cannot_bypass_the_watch_scope() {
+    let root = Root::new();
+    let body = "fn run() { self::work(); }\nfn work() { let private_bytes = 1; }";
+    root.put("pkg/bin/tool.rs", body);
+    root.put("pkg/obj/tool.rs", body);
+    root.put(".git", "gitdir: private_bytes");
+    let mut inspector = Inspector::new(&root.0);
+    let public = call(&mut inspector, "inspect pkg");
+    let edge = relationship(&public, "bin/tool.rs:1-", "bin/tool.rs:2-");
+    root.put("pkg/Project.csproj", "<Project/>");
+
+    for command in [
+        "inspect pkg/bin/tool.rs",
+        "inspect pkg/obj/tool.rs",
+        "inspect .git",
+        &format!("source {} {edge}", snapshot(&public)),
+    ] {
+        let output = call(&mut inspector, command);
+        assert!(
+            output.starts_with("Refused") && !output.contains("private_bytes"),
+            "{output}"
+        );
+    }
+    assert!(!call(&mut inspector, "private_bytes").contains("gitdir:"));
 }

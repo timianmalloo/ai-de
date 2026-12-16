@@ -1,3 +1,4 @@
+use crate::monitor::{Notice, excluded_scope_directory};
 use aide_desktop::scan_scope::{excluded_directory, has_dotnet_project, hold_directory};
 use sha2::{Digest, Sha256};
 use std::{
@@ -27,7 +28,7 @@ const MAX_NODES: usize = 750_000;
 // The full src fixture emits about 36,250 facts. Keep a fixed ceiling
 // above that census while retaining the separate node and time bounds.
 const MAX_FACTS: usize = 40_000;
-const HELP: &str = "understand: inspect [PATH] | edges SNAPSHOT [PATH] | graph SNAPSHOT [PATH] | source SNAPSHOT EDGE | help\nText search: understand TEXT [PATH]\n";
+const HELP: &str = "understand: inspect [PATH] | refresh | edges SNAPSHOT [PATH] | graph SNAPSHOT [PATH] | source SNAPSHOT EDGE | help\nText search: understand TEXT [PATH]\n";
 
 pub struct Inspector {
     root: PathBuf,
@@ -38,6 +39,7 @@ pub struct Inspector {
 struct Snapshot {
     id: String,
     scope: PathBuf,
+    stale: bool,
     inputs: Inputs,
     parsed: usize,
     unbound: usize,
@@ -181,11 +183,26 @@ impl Inspector {
         }
     }
 
+    pub fn invalidate(&mut self, notice: &Notice) {
+        for snapshot in &mut self.snapshots {
+            snapshot.stale |= notice.affected(&snapshot.scope);
+        }
+    }
+
+    /// Mark cached captures stale if monitoring restarts or misses changes.
+    pub fn mark_stale(&mut self) {
+        for snapshot in &mut self.snapshots {
+            snapshot.stale = true;
+        }
+    }
+
     pub fn handle(&mut self, args: &str, out: &mut dyn Write) -> io::Result<()> {
         let (verb, rest) = split_word(args);
         match verb {
             "" | "help" | "-h" | "--help" => out.write_all(HELP.as_bytes()),
             "inspect" => self.inspect(rest, out),
+            "refresh" if rest.is_empty() => self.refresh(out),
+            "refresh" => writeln!(out, "Usage: understand refresh"),
             "edges" | "graph" => {
                 let (id, path) = split_word(rest);
                 let snapshot = match self.get(id) {
@@ -222,7 +239,8 @@ impl Inspector {
     }
 
     fn get(&self, id: &str) -> Result<&Snapshot, &'static str> {
-        let snapshot = if matches!(id, "" | "latest") {
+        let latest = matches!(id, "" | "latest");
+        let snapshot = if latest {
             self.snapshots.back()
         } else {
             self.snapshots.iter().find(|snapshot| snapshot.id == id)
@@ -231,6 +249,11 @@ impl Inspector {
         // A filtered edge can disclose a target outside the filter. The
         // snapshot header and omission census also describe the entire scope.
         Scanner::new(&self.root).authorize(&snapshot.scope, &snapshot.inputs)?;
+        if latest && snapshot.stale {
+            return Err(
+                "Stale: run understand refresh, or use the explicit snapshot ID for history",
+            );
+        }
         Ok(snapshot)
     }
 
@@ -255,7 +278,30 @@ impl Inspector {
         let Some((scope, inputs)) = self.load(path, out)? else {
             return Ok(());
         };
+        self.retain(scope, inputs, out)
+    }
+
+    fn refresh(&mut self, out: &mut dyn Write) -> io::Result<()> {
+        let Some(previous) = self.snapshots.back_mut() else {
+            return writeln!(
+                out,
+                "Unavailable: no capture to refresh; run understand inspect"
+            );
+        };
+        previous.stale = true;
+        let scope = previous.scope.clone();
+        match Scanner::new(&self.root).scan(&scope) {
+            Ok(inputs) => self.retain(scope, inputs, out),
+            Err(reason) => writeln!(out, "Refused: {reason}"),
+        }
+    }
+
+    fn retain(&mut self, scope: PathBuf, inputs: Inputs, out: &mut dyn Write) -> io::Result<()> {
         let snapshot = Snapshot::capture(scope, inputs);
+        match Scanner::new(&self.root).authorize(&snapshot.scope, &snapshot.inputs) {
+            Ok(()) => {}
+            Err(message) => return writeln!(out, "{message}"),
+        }
         if let Some(position) = self.snapshots.iter().position(|old| old.id == snapshot.id) {
             self.snapshots.remove(position);
         }
@@ -263,10 +309,7 @@ impl Inspector {
             self.snapshots.pop_front();
         }
         self.snapshots.push_back(snapshot);
-        let snapshot = match self.get("latest") {
-            Ok(snapshot) => snapshot,
-            Err(message) => return writeln!(out, "{message}"),
-        };
+        let snapshot = self.snapshots.back().expect("just retained this capture");
         snapshot.render(&snapshot.scope, false, out)
     }
 
@@ -326,7 +369,11 @@ impl Snapshot {
             "Snapshot: {} Scope: {}",
             self.id,
             display_path(&self.scope)
-        )
+        )?;
+        if self.stale {
+            writeln!(out, "Stale snapshot; showing retained history.")?;
+        }
+        Ok(())
     }
 
     fn render(&self, filter: &Path, graph: bool, out: &mut dyn Write) -> io::Result<()> {
@@ -483,6 +530,7 @@ impl<'a> Scanner<'a> {
 
     fn scan(mut self, scope: &Path) -> Result<Inputs, &'static str> {
         let meta = self.validate(scope)?;
+        self.validate_selected_scope(scope, &meta)?;
         self.visit(scope, meta, 0);
         self.inputs.files.sort_by(|a, b| a.path.cmp(&b.path));
         self.inputs.omissions.sort();
@@ -491,7 +539,9 @@ impl<'a> Scanner<'a> {
 
     fn authorize(&self, scope: &Path, inputs: &Inputs) -> Result<(), &'static str> {
         const REFUSED: &str = "Refused: captured scope is no longer available for disclosure";
-        self.validate(scope).map_err(|_| REFUSED)?;
+        let meta = self.validate(scope).map_err(|_| REFUSED)?;
+        self.validate_selected_scope(scope, &meta)
+            .map_err(|_| REFUSED)?;
         let root = std::path::absolute(self.root).map_err(|_| REFUSED)?;
         let mut checked = BTreeSet::new();
         // On Windows keep validated directories open until authorization ends
@@ -518,6 +568,9 @@ impl<'a> Scanner<'a> {
         };
         for dir in &inputs.directories {
             authorize_directory(&root.join(dir))?;
+            if self.excluded_scope_entry(dir).map_err(|_| REFUSED)? {
+                return Err(REFUSED);
+            }
         }
         // Reopen for permission only. Never substitute current bytes for a
         // captured span or invalidate an authorized snapshot on a dirty edit.
@@ -528,6 +581,34 @@ impl<'a> Scanner<'a> {
             open_source(&path, meta).map_err(|_| REFUSED)?;
         }
         Ok(())
+    }
+
+    fn validate_selected_scope(
+        &self,
+        scope: &Path,
+        meta: &fs::Metadata,
+    ) -> Result<(), &'static str> {
+        if scope
+            .file_name()
+            .is_some_and(|name| name.eq_ignore_ascii_case(".git"))
+        {
+            return Err("excluded entry");
+        }
+        let ancestors = scope.ancestors().skip(usize::from(!meta.is_dir()));
+        for dir in ancestors {
+            if self.excluded_scope_entry(dir)? {
+                return Err("excluded directory");
+            }
+        }
+        Ok(())
+    }
+
+    fn excluded_scope_entry(&self, dir: &Path) -> Result<bool, &'static str> {
+        match (dir.parent(), dir.file_name()) {
+            (Some(parent), Some(name)) => excluded_scope_directory(&self.root.join(parent), name)
+                .map_err(|_| "unreadable directory scope"),
+            _ => Ok(false),
+        }
     }
 
     fn validate(&self, path: &Path) -> Result<fs::Metadata, &'static str> {
@@ -602,6 +683,10 @@ impl<'a> Scanner<'a> {
         for entry in children {
             let name = entry.file_name();
             let child = path.join(&name);
+            if name.eq_ignore_ascii_case(".git") {
+                self.inputs.omit(&child, "excluded-directory");
+                continue;
+            }
             if child.as_os_str().len() > MAX_PATH {
                 self.inputs.omit(&child, "path-limit");
                 continue;
@@ -918,6 +1003,7 @@ impl Snapshot {
         Self {
             id,
             scope,
+            stale: false,
             inputs,
             parsed,
             unbound,
