@@ -1,0 +1,20 @@
+{"agent": "waves-lead", "at": 1797384905.1283987, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-policy", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-policy"}
+{"agent": "waves-policy", "at": 1797385128.6488466, "kind": "claim", "path": "rust/crates/aide-desktop/tests/review_artifacts.rs", "seq": 2, "session": "waves-policy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385128.839613, "kind": "claim", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 3, "session": "waves-policy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385129.030644, "kind": "claim", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "seq": 4, "session": "waves-policy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385186.4182763, "kind": "release", "path": "rust/crates/aide-desktop/tests/review_artifacts.rs", "seq": 5, "session": "waves-policy", "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385186.4997928, "kind": "release", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 6, "session": "waves-policy", "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385186.5789988, "kind": "release", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "seq": 7, "session": "waves-policy", "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385234.8422728, "kind": "claim", "path": "rust/crates/aide-desktop/tests/review_artifacts.rs", "seq": 8, "session": "waves-policy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385247.8036234, "kind": "release", "path": "rust/crates/aide-desktop/tests/review_artifacts.rs", "seq": 9, "session": "waves-policy", "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385260.6672978, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "seq": 10, "session": "waves-policy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385319.3644288, "kind": "claim", "path": "rust/crates/aide-desktop/tests/review_artifacts.rs", "seq": 11, "session": "waves-policy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385360.6019192, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "seq": 12, "session": "waves-policy", "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385360.6773567, "kind": "release", "path": "rust/crates/aide-desktop/tests/review_artifacts.rs", "seq": 13, "session": "waves-policy", "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385360.7538815, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 14, "session": "waves-policy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385360.9400084, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector.rs", "seq": 15, "session": "waves-policy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385475.8581212, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector.rs", "seq": 16, "session": "waves-policy", "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385475.936303, "kind": "claim", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 17, "session": "waves-policy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385494.6076298, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 18, "session": "waves-policy", "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385494.6906424, "kind": "release", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 19, "session": "waves-policy", "wi": "WI-0"}
+{"agent": "waves-policy", "at": 1797385712.1023433, "kind": "session-end", "path": "-", "seq": 20, "session": "waves-policy", "wi": "WI-0", "worktree": "ai-de-waves-policy"}

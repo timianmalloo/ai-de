@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T01:11:21Z",
+  "generated": "2026-12-16T02:06:34Z",
   "audit": [
     {
       "actor": null,
@@ -29587,6 +29587,98 @@ window.AUDIT_DATA = {
       },
       "started_at": "2026-12-16T01:07:12Z",
       "duration_seconds": 249.0
+    },
+    {
+      "id": "al-01M9Y9HMKP0M0EXMEGW184E8JV",
+      "shortname": "waves-product-series",
+      "datetime": "2026-12-16T02:05:19Z",
+      "session": "waves-series",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "First product stack, 240 passing all-target cases, separate TRX check and 30 terminal journeys. Development checkpoint with remaining work.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-windows-workbench.md",
+        "docs/coordination/cli-completion.md"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Complete the Rust Windows workbench",
+      "done_when": "All F1-F9 and inherited gate obligations have verified receipts",
+      "tier": "T2",
+      "fan_out": 3,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": false
+      },
+      "started_at": "2026-12-16T01:11:22Z",
+      "duration_seconds": 3237.0,
+      "agent_runs": [
+        {
+          "agent": "source-rescue",
+          "started_at": "2026-12-16T01:20:54Z",
+          "ended_at": "2026-12-16T01:32:08Z",
+          "duration_seconds": 674.0,
+          "calls": 27,
+          "budget_calls": 55,
+          "over_budget": false
+        },
+        {
+          "agent": "review",
+          "started_at": "2026-12-16T01:11:48Z",
+          "ended_at": "2026-12-16T01:25:37Z",
+          "duration_seconds": 829.0,
+          "calls": 36,
+          "budget_calls": 55,
+          "over_budget": false
+        },
+        {
+          "agent": "compare",
+          "started_at": "2026-12-16T01:11:48Z",
+          "ended_at": "2026-12-16T01:30:20Z",
+          "duration_seconds": 1112.0,
+          "calls": 40,
+          "budget_calls": 60,
+          "over_budget": false
+        }
+      ],
+      "parallelism": {
+        "agent_seconds": 2615.0,
+        "span_seconds": 1220.0,
+        "speedup": 2.14,
+        "peak_concurrency": 3
+      }
+    },
+    {
+      "id": "al-01M9Y9KWAYPSSC11FGFAYFAJTT",
+      "shortname": "join-product",
+      "datetime": "2026-12-16T02:06:33Z",
+      "session": "waves-lead",
+      "prompt": "the join of waves-mcp into feature/rust-cli-validation",
+      "summary": "Integrate the native Windows shell, typed navigation, review, comparison, MCP and recovery recount_seconds=624 (docs_only=False).",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Deliver the integrated Rust CLI++ experience across W0-W5",
+      "done_when": "Workspace, product and reference tests verified against the exact merged checkout",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T01:56:07Z",
+      "duration_seconds": 626.0
     }
   ],
   "changes": [

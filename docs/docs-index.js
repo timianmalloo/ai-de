@@ -20542,6 +20542,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "a92734fa7845b6e7ad4a33a691fe588436959f29a8ab7340d01343356a9def94"
     },
     {
+      "id": "proof-cli-windows-workbench",
+      "path": "docs/proof/cli-windows-workbench.md",
+      "title": "Windows Rust workbench validation",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Observations from the real Windows terminal, code and evidence readers, two on-device models, local tools and isolated data recovery.",
+      "tags": [
+        "rust",
+        "workbench",
+        "windows"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-completion",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "dab3179b63f86204f780486f5c24c8dabec24a6cd3562643d555e9d9471336c8"
+    },
+    {
       "id": "proof-coding-recut-left-dock",
       "path": "docs/proof/coding-recut-left-dock.md",
       "title": "Proof Pack: SH-4.2 — Coding's re-cut and the left dock",
@@ -27509,5 +27538,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "db5c7a49e74041f2683f8c3964d8c05f8fad2851ddb3f7a0d9293ca30e626979"
+  "graphSha256": "c26b1448c2e40759f9e7c470a736bf37878066505d6480c11b0576a6cda2c829"
 };

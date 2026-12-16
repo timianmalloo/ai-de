@@ -1,0 +1,4 @@
+{"agent": "waves-history", "at": 1797386498.7499084, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-attempts", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-attempts"}
+{"agent": "waves-attempts", "at": 1797386566.7451544, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 2, "session": "waves-attempts", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797386566.9441638, "kind": "claim", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 3, "session": "waves-attempts", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797386611.4447596, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison/journal.rs", "seq": 4, "session": "waves-attempts", "ttl": 300.0, "wi": "WI-0"}

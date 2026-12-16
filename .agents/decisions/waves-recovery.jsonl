@@ -1,0 +1,7 @@
+{"agent": "waves-recovery", "at": 1797385631.635384, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-recover/main.rs", "session": "waves-recovery", "wi": ""}
+{"agent": "waves-recovery", "at": 1797385631.7708206, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/recovery.rs", "session": "waves-recovery", "wi": ""}
+{"agent": "waves-recovery", "at": 1797385743.6109133, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-recover/main.rs", "session": "waves-recovery", "wi": ""}
+{"agent": "waves-recovery", "at": 1797385743.6589136, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-recover/paths.rs", "session": "waves-recovery", "wi": ""}
+{"agent": "waves-recovery", "at": 1797385743.711513, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-recover/schema.rs", "session": "waves-recovery", "wi": ""}
+{"agent": "waves-recovery", "at": 1797385743.7575135, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-recover/store.rs", "session": "waves-recovery", "wi": ""}
+{"agent": "waves-recovery", "at": 1797385743.809028, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/recovery.rs", "session": "waves-recovery", "wi": ""}

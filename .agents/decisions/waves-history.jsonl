@@ -1,0 +1,8 @@
+{"agent": "waves-history", "at": 1797386498.0476563, "code": null, "kind": "allowed", "path": "docs/audit/audit-data.js", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797386498.1067867, "code": null, "kind": "allowed", "path": "docs/audit/audit-log.jsonl", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797386498.1712937, "code": null, "kind": "allowed", "path": "docs/coordination/cli-activity.md", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797386498.229811, "code": null, "kind": "allowed", "path": "docs/docs-index.js", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797386498.3018088, "code": null, "kind": "allowed", "path": "previews/workbench/cli-activity.html", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797386498.3713267, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/entries.rs", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797386498.4478393, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/history.rs", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797386498.5118406, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/lib.rs", "session": "waves-history", "wi": ""}

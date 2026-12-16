@@ -1,0 +1,14 @@
+{"agent": "waves-warm", "at": 1797385141.3232443, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-warm", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-local"}
+{"agent": "waves-warm", "at": 1797385158.9060004, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "seq": 2, "session": "waves-warm", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385159.0977514, "kind": "claim", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "seq": 3, "session": "waves-warm", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385212.8551598, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "seq": 4, "session": "waves-warm", "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385212.933078, "kind": "release", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "seq": 5, "session": "waves-warm", "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385830.716035, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "seq": 6, "session": "waves-warm", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385830.9139457, "kind": "claim", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "seq": 7, "session": "waves-warm", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385831.1114793, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 8, "session": "waves-warm", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385831.315636, "kind": "claim", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 9, "session": "waves-warm", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385881.57732, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "seq": 10, "session": "waves-warm", "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385881.6588442, "kind": "release", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "seq": 11, "session": "waves-warm", "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385881.7398548, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 12, "session": "waves-warm", "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797385881.824377, "kind": "release", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 13, "session": "waves-warm", "wi": "WI-0"}
+{"agent": "waves-warm", "at": 1797386640.033023, "kind": "session-end", "path": "-", "seq": 14, "session": "waves-warm", "wi": "WI-0", "worktree": "ai-de-waves-local"}

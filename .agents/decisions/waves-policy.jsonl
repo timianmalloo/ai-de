@@ -1,0 +1,6 @@
+{"agent": "waves-policy", "at": 1797385527.4121103, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "session": "waves-policy", "wi": ""}
+{"agent": "waves-policy", "at": 1797385527.4596825, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "session": "waves-policy", "wi": ""}
+{"agent": "waves-policy", "at": 1797385527.5088098, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector.rs", "session": "waves-policy", "wi": ""}
+{"agent": "waves-policy", "at": 1797385527.5554228, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/comparison.rs", "session": "waves-policy", "wi": ""}
+{"agent": "waves-policy", "at": 1797385527.6045995, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/review_artifacts.rs", "session": "waves-policy", "wi": ""}
+{"agent": "waves-policy", "at": 1797385527.6512365, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "session": "waves-policy", "wi": ""}

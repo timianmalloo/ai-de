@@ -1,0 +1,11 @@
+{"agent": "waves-lead", "at": 1797383481.9311562, "code": null, "kind": "allowed", "path": ".agents/log/waves-lead.jsonl", "session": "waves-lead", "wi": ""}
+{"agent": "waves-lead", "at": 1797383481.9787357, "code": null, "kind": "allowed", "path": ".agents/regen-owed.txt", "session": "waves-lead", "wi": ""}
+{"agent": "waves-lead", "at": 1797383482.0257523, "code": null, "kind": "allowed", "path": "docs/audit/audit-data.js", "session": "waves-lead", "wi": ""}
+{"agent": "waves-lead", "at": 1797383482.070516, "code": null, "kind": "allowed", "path": "docs/audit/audit-log.jsonl", "session": "waves-lead", "wi": ""}
+{"agent": "waves-lead", "at": 1797383482.1186757, "code": null, "kind": "allowed", "path": "docs/coordination/cli-completion.md", "session": "waves-lead", "wi": ""}
+{"agent": "waves-lead", "at": 1797383482.1641848, "code": null, "kind": "allowed", "path": "docs/docs-index.js", "session": "waves-lead", "wi": ""}
+{"agent": "waves-lead", "at": 1797383482.2111847, "code": null, "kind": "allowed", "path": "previews/workbench/cli-completion.html", "session": "waves-lead", "wi": ""}
+{"agent": "waves-lead", "at": 1797383482.2556949, "code": null, "kind": "allowed", "path": "rust/Cargo.lock", "session": "waves-lead", "wi": ""}
+{"agent": "waves-lead", "at": 1797383482.3056948, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/Cargo.toml", "session": "waves-lead", "wi": ""}
+{"agent": "waves-lead", "at": 1797384425.672067, "code": null, "kind": "allowed", "path": "rust/Cargo.lock", "session": "waves-lead", "wi": ""}
+{"agent": "waves-lead", "at": 1797384425.7265782, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/Cargo.toml", "session": "waves-lead", "wi": ""}
