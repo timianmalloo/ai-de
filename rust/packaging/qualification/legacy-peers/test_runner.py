@@ -12,6 +12,7 @@ class Boundaries(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner.test_pipe(value)
         self.assertEqual('aide-legacy-qa-abc123', runner.test_pipe('aide-legacy-qa-abc123'))
+        self.assertRegex(runner.root_name('peers'), r'^aide-recovery-peers-[a-f0-9]{32}$')
 
 
 if __name__ == '__main__':

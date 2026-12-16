@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
-import tempfile
+from runner import disposable_root
 
 
 def main():
@@ -14,7 +14,7 @@ def main():
     args = parser.parse_args()
     peer = args.peer.resolve(strict=True)
     recover = args.recover.resolve(strict=True)
-    root = Path(tempfile.mkdtemp(prefix='aide-recovery-cross-')).resolve()
+    root = disposable_root('cross')
     (root / 'peer-owned').touch()
     print(root, flush=True)
     seeded = subprocess.check_output(['dotnet', str(peer), 'seed', 'aide-legacy-qa-seed', str(root)], text=True, timeout=30)
@@ -38,7 +38,7 @@ def main():
     state = invoke('read')
     invoke('rollback', state['token'])
     # Each original reader gets a separate closed copy; never opens recovery.db itself.
-    copy = Path(tempfile.mkdtemp(prefix='aide-recovery-reader-')).resolve()
+    copy = disposable_root('reader')
     (copy / 'peer-owned').touch()
     shutil.copyfile(root / 'recovery.db', copy / 'legacy.db')
     readback = subprocess.check_output(['dotnet', str(peer), 'read-copy', 'aide-legacy-qa-read', str(copy)], text=True, timeout=30)

@@ -29,10 +29,10 @@ Run from the assigned checkout with installed .NET 10.0.303. The script uses `gi
 ```powershell
 python rust/packaging/qualification/legacy-peers/test_runner.py
 python rust/packaging/qualification/legacy-peers/runner.py
-python rust/packaging/qualification/legacy-peers/runner.py --rust-daemon ABSOLUTE_TRUSTED_AIDE_DAEMON_EXE
+python rust/packaging/qualification/legacy-peers/runner.py --rust-daemon ABSOLUTE_TRUSTED_AIDE_DAEMON_EXE --rust-recover ABSOLUTE_TRUSTED_AIDE_RECOVER_EXE
 ```
 
-The optional mixed matrix starts C# first and calls `legacy-client MAJOR PIPE_NAME SERVER_PID WORKSPACE_PATH OPERATION [JSON_PAYLOAD]`; it then starts `legacy-serve ROOT WORKSPACE_PATH ENDPOINT` and invokes the original C# client. ENDPOINT excludes the `aide-legacy-qa-` prefix. The private root is created directly under system temp. The exact PID is checked on the actual original C# client connection before opening. Original ACLs and endpoint authorization remain in force. Each suite opens once and invokes ping, epoch and describe sequentially. Responses must report `ok: true`; a successful open alone never passes the suite. V3 also characterizes absent notebook and attempt reads. V2 has no invented notebook or attempt operation. Full mutation and operation parity is not claimed.
+The optional mixed matrix first seeds and imports a closed original schema-2 fixture to admit recovery.db. It starts C# first and calls `legacy-client MAJOR PIPE_NAME SERVER_PID WORKSPACE_PATH OPERATION [JSON_PAYLOAD]`; it then starts `legacy-serve ROOT WORKSPACE_PATH ENDPOINT` and invokes the original C# client. ENDPOINT excludes the `aide-legacy-qa-` prefix. Rust readiness accepts its observed JSON PID/versions receipt; C# emits ready/PID. The private root is created directly under system temp. The exact PID is checked on the actual original C# client connection before opening. Original ACLs and endpoint authorization remain in force. Each suite opens once and invokes ping, epoch and describe sequentially. Responses must report `ok: true`; a successful open alone never passes the suite. V3 also characterizes absent notebook and attempt reads. V2 has no invented notebook or attempt operation. Full mutation and operation parity is not claimed.
 
 Manual launcher grammar (all arguments are separate process arguments):
 
@@ -57,14 +57,16 @@ Actual receipts, 2026-12-16 UTC (Verified):
 | Check | Result | Temporary output basename |
 |---|---|---|
 | Admission test red before implementation | FileNotFoundError, then 1 test passed | tool transcript |
-| Original v2/v3 builds and three sequential reads each | 0 build warnings/errors; all six reads ok | aide-recovery-peers-bezh72z6 |
+| Original v2/v3 builds and three sequential reads each | 0 build warnings/errors; all six reads ok | aide-recovery-peers-cc20ff1ed5694fedaf1c8680b876a5eb |
 | Exact server PID mismatch | Both majors refused PID 0 | wrong-pid-v2.json / wrong-pid-v3.json |
 | V3 absent notebook / attempt | Explicit null revision / receipt | same-v3-notebook.revision.latest.json / same-v3-attempt.read.json |
 | Real offline Cargo daemon suite | 10 passed, 0 failed; 5.39 s test runtime | tool transcript |
-| Original C# → Rust copy → original C# | Revision 2, parent 1, expected body retained after rollback | aide-recovery-cross-oyx4cpyr |
+| Original C# → Rust copy → original C# | Revision 2, parent 1, expected body retained after rollback | aide-recovery-cross-0cd8e718a4ee47d5a209266f62d1e2c5 |
 
 Committed assembly hashes and same-major responses are sibling JSON files. Temporary directories are directly under the current user's system temp; use these basenames to locate full compiler, server, PID and payload receipts. Command examples use placeholders to avoid committing private paths or tokens.
 
 Gaps (Flagged): mixed IPC was not executed because legacy adapter commands were absent during qualification. Run the supplied optional matrix against the integrated Rust binary. V3 mixed notebook/attempt reads need separate integration calls with the documented client grammar. Schema-1 recovery is not claimed; schema-2 recovery is independent of wire-2 IPC. Live authority, release, signing, production cutover and full operation support are out of scope. Independent Test Architect/security review remains for primary; this author does not clear those vetoes. No docs/proof artifact was authored outside the assigned path; primary must link these receipts into its integration Proof Pack and capture episode evidence. Doctor exited 1: two derived artifacts owed, 859 historical untyped requests, no lease overlap; derived regeneration is primary-owned.
 
 Plan versus actual: both pinned peer builds and same-major suites completed; cross-store readback also completed without waiting on other actors. Mixed IPC remains deferred at the adapter seam. The exact-connection PID check replaced a separate preflight probe to remove a replacement race before handshake. Its control is the real wrong-PID refusal in both original clients. Registry/lesson changes remain primary-owned; this report carries that class/control for integration.
+
+Correction, class → sweep → derive → prevent: generic temporary-name generators may emit characters forbidden by a downstream admission grammar. An actual rerun failed on an underscore-bearing suffix before launching a peer. The sweep found both runner and cross-store roots used that generator. Both now construct exclusive directories with hexadecimal UUID suffixes, and the boundary check asserts the root-name grammar. The final same-major and cross-store runs above exercised the corrected constructors. Primary must record this class in its lesson register; this track does not own that register. The first attempted offline Cargo command targeted absent `legacy_ipc` and exited 1; the existing daemon target was then run without masking the failure. It does not substitute for mixed IPC verification.

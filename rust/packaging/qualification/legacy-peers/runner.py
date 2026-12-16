@@ -8,11 +8,22 @@ import subprocess
 import tempfile
 import time
 import zipfile
+import uuid
 
 PINS = {2: 'f137c20e8b0840ead702005b0ebbf6f258f7f779',
         3: 'beae78d18daa6632374106b8905bb4ec1575963e'}
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
+
+
+def root_name(label):
+    return 'aide-recovery-' + label + '-' + uuid.uuid4().hex
+
+
+def disposable_root(label):
+    root = Path(tempfile.gettempdir()).resolve() / root_name(label)
+    root.mkdir()
+    return root
 
 
 def test_pipe(name):
@@ -59,7 +70,7 @@ def serve(command, output):
         if lines:
             try:
                 ready = json.loads(lines[0])
-                if ready.get('ready'):
+                if isinstance(ready.get('pid'), int) and (ready.get('ready') or ready.get('versions') == [2, 3]):
                     return process, log, ready['pid']
             except (ValueError, KeyError):
                 pass
@@ -75,14 +86,27 @@ def serve(command, output):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--rust-daemon', type=Path)
+    parser.add_argument('--rust-recover', type=Path)
     args = parser.parse_args()
-    root = Path(tempfile.mkdtemp(prefix='aide-recovery-peers-')).resolve()
+    if args.rust_daemon and not args.rust_recover:
+        parser.error('--rust-daemon requires --rust-recover to admit a synthetic recovery copy')
+    root = disposable_root('peers')
     (root / 'peer-owned').touch()
     (root / 'workspace').mkdir()
     print(root, flush=True)
     receipts = []
+    binaries = {major: build(root, major) for major in PINS}
+    if args.rust_daemon:
+        run(['dotnet', str(binaries[3]), 'seed', 'aide-legacy-qa-seed', str(root)], root / 'fixture.json')
+        imported = subprocess.run([str(args.rust_recover.resolve()), 'import', str(root), str(root / 'workspace')],
+                                  capture_output=True, text=True, timeout=30)
+        if imported.returncode:
+            raise RuntimeError(f'recovery admission failed: exit {imported.returncode}')
+        state = json.loads(imported.stdout)
+        state.pop('token', None)
+        (root / 'recovery-admission.json').write_text(json.dumps(state, indent=2))
     for major in PINS:
-        binary = build(root, major)
+        binary = binaries[major]
         data = root / f'aide-recovery-v{major}'
         data.mkdir()
         (data / 'peer-owned').touch()
