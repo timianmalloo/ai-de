@@ -263,6 +263,17 @@ impl Notebook {
         Some((active.owner, active.parent?))
     }
 
+    pub fn discard_preview(&mut self) {
+        if let Some(active) = &mut self.active {
+            active.editor.discard_preview();
+        }
+    }
+
+    pub fn current(entries: &EntryStore, owner: u64, revision: u64) -> bool {
+        Revisions::read(entries, entries.history().as_ref())
+            .is_ok_and(|rows| rows.head(owner) == Some(revision))
+    }
+
     fn select(
         &mut self,
         entries: &EntryStore,

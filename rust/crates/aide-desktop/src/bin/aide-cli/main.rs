@@ -384,17 +384,25 @@ fn run_workbench(
                         eprintln!("Notebook: {}", escape_terminal_controls(&error.to_string()))
                     }
                 },
-                Some(store) => render_tool("Notebook", |out| {
-                    let before = notebook.prepared_origin();
-                    let result = notebook.handle(store, rest, out);
-                    if let Some(origin) = before
-                        && notebook.prepared_origin() != before
-                        && !matches!(split_once_word(rest).0, "open" | "resume")
-                    {
-                        comparison.invalidate_revision(origin);
+                Some(store) => {
+                    if !render_tool_to(
+                        "Notebook",
+                        |out| {
+                            let before = notebook.prepared_origin();
+                            let result = notebook.handle(store, rest, out);
+                            if let Some(origin) = before
+                                && notebook.prepared_origin() != before
+                                && split_once_word(rest).0 != "open"
+                            {
+                                comparison.invalidate_revision(origin);
+                            }
+                            result
+                        },
+                        &mut io::stdout(),
+                    ) {
+                        notebook.discard_preview();
                     }
-                    result
-                }),
+                }
             },
             "disposition" => match &entries {
                 None => {
@@ -517,6 +525,13 @@ fn run_workbench(
                 });
             }
             "compare" => {
+                if matches!(split_once_word(rest).0, "grant" | "run") {
+                    comparison.revalidate_origins(|entry, rev| {
+                        entries
+                            .as_ref()
+                            .is_some_and(|s| notebook::Notebook::current(s, entry, rev))
+                    });
+                }
                 if !render_tool_to(
                     "Compare",
                     |out| comparison.handle(rest, out),

@@ -89,7 +89,22 @@ fn a_comparison_remembers_its_saved_origin_without_carrying_authority() {
     );
     let (out, err) = root.session("work open 7\ncompare history 3\nquit\n");
     assert!(
-        out.contains("Origin entry 7 revision 2") && out.contains("Attempt 3. Bound to revision 2"),
+        out.contains("Origin entry 7 revision 2")
+            && out.contains("Comparison 3. Bound to revision 2"),
+        "{out} {err}"
+    );
+}
+
+#[test]
+#[cfg(windows)]
+fn resumed_scratch_supersedes_saved_send_permission() {
+    let root = Scratch::new();
+    let (out,err)=root.session("work new 7 goal | proof\nwork open 7\nnotebook new 7\nnotebook line saved\nnotebook save\nnotebook line draft\nnotebook open 7 2\nnotebook prepare\ncompare bind one a cmd.exe /d /c mkdir sent\ncompare bind two b cmd.exe /d /c mkdir other\ncompare preview\ncompare grant 3 one\nnotebook resume 1\nnotebook save\ncompare run 3 one\nquit\n");
+    assert!(
+        out.contains("Saved revision 4")
+            && out.contains("Granted preview 3")
+            && !out.contains("Started preview")
+            && !root.0.join("workspace/sent").exists(),
         "{out} {err}"
     );
 }

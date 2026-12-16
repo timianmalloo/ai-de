@@ -15,6 +15,7 @@ pub(super) const REFERENCE: &str = "AIDE-STORE-REFERENCE-VIOLATION";
 pub(super) const CONFLICT: &str = "LEGACY_COMMAND_CONFLICT";
 pub(super) const WRITE_FAILED: &str = "LEGACY_WRITE_FAILED";
 const OWNER_REQUIRED: &str = "RECOVERY_OWNER_REQUIRED";
+const OPEN_KIND: &str = "aide.daemon.legacy.notebook.open/3";
 const SAVE_KIND: &str = "aide.daemon.legacy.notebook.revision.save/3";
 
 #[derive(Deserialize)]
@@ -125,7 +126,19 @@ impl Candidate {
                 return Err(STALE);
             }
             match &operation {
-                Mutation::Open(input) => lookup_notebook(db, &input.notebook_id),
+                Mutation::Open(input) => {
+                    if let Some(prior) =
+                        read_receipt(db, workspace, &self.principal, OPEN_KIND, command_id)?
+                    {
+                        if prior != input.fingerprint(epoch)? {
+                            return Err(CONFLICT);
+                        }
+                        return lookup_notebook(db, &input.notebook_id)?
+                            .map(Some)
+                            .ok_or(WRITE_FAILED);
+                    }
+                    lookup_notebook(db, &input.notebook_id)
+                }
                 Mutation::Save(input) => {
                     replay(db, workspace, &self.principal, command_id, epoch, input)
                 }
@@ -145,7 +158,20 @@ impl Candidate {
                     return Err(STALE);
                 }
                 match operation {
-                    Mutation::Open(input) => open(db, state.ingress_sequence, input),
+                    Mutation::Open(input) => {
+                        let fingerprint = input.fingerprint(epoch)?;
+                        let (result, sequence) = open(db, state.ingress_sequence, input)?;
+                        insert_receipt(
+                            db,
+                            workspace,
+                            &self.principal,
+                            OPEN_KIND,
+                            command_id,
+                            &fingerprint,
+                            sequence,
+                        )?;
+                        Ok((result, true))
+                    }
                     Mutation::Save(input) => {
                         save(db, state, workspace, &self.principal, command_id, input)
                     }
@@ -177,7 +203,7 @@ fn lookup_notebook(db: &Connection, notebook: &str) -> Result<Option<Value>> {
     Ok(existing.map(|journey| json!({"notebookId": notebook, "journeyId": journey})))
 }
 
-fn open(db: &Connection, base: i64, input: OpenNotebook) -> Result<(Value, bool)> {
+fn open(db: &Connection, base: i64, input: OpenNotebook) -> Result<(Value, i64)> {
     let notebook = input.notebook_id;
     let journey = format!("journey-{notebook}");
     let exists: bool = db
@@ -203,7 +229,10 @@ fn open(db: &Connection, base: i64, input: OpenNotebook) -> Result<(Value, bool)
          VALUES (?1, 1, ?2, 0, strftime('%Y-%m-%dT%H:%M:%f0000+00:00','now'), ?3)",
         params![notebook, journey, sequence],
     ).map_err(|_| WRITE_FAILED)?;
-    Ok((json!({"notebookId": notebook, "journeyId": journey}), true))
+    Ok((
+        json!({"notebookId": notebook, "journeyId": journey}),
+        sequence,
+    ))
 }
 
 fn save(
@@ -264,13 +293,9 @@ fn save(
         revision: revision.revision_no,
     })
     .map_err(|_| WRITE_FAILED)?;
-    let sequence = store::advance_ingress(db, sequence)?;
-    db.execute(
-        "INSERT INTO command_receipt_fact
-         (workspace_id, caller_principal, command_type, command_id, outcome, error_code, recorded_at, ingress_seq)
-         VALUES (?1, ?2, ?3, ?4, ?5, NULL, strftime('%Y-%m-%dT%H:%M:%f0000+00:00','now'), ?6)",
-        params![workspace, principal, SAVE_KIND, command_id, outcome, sequence],
-    ).map_err(|_| WRITE_FAILED)?;
+    insert_receipt(
+        db, workspace, principal, SAVE_KIND, command_id, &outcome, sequence,
+    )?;
     Ok((save_result(revision)?, true))
 }
 
@@ -291,23 +316,10 @@ fn replay(
     epoch: i64,
     input: &SaveRevision,
 ) -> Result<Option<Value>> {
-    let saved = db
-        .query_row(
-            "SELECT CASE WHEN r.ingress_seq > o.base_ingress AND r.error_code IS NULL
-                     AND length(CAST(r.outcome AS BLOB)) <= 4096 THEN r.outcome END
-         FROM command_receipt_fact r CROSS JOIN recovery_origin o
-         WHERE o.id=1 AND r.workspace_id=?1 AND r.caller_principal=?2
-           AND r.command_type=?3 AND r.command_id=?4",
-            params![workspace, principal, SAVE_KIND, command_id],
-            |row| row.get::<_, Option<String>>(0),
-        )
-        .optional()
-        .map_err(|_| WRITE_FAILED)?;
-    let Some(encoded) = saved else {
+    let Some(encoded) = read_receipt(db, workspace, principal, SAVE_KIND, command_id)? else {
         return Ok(None);
     };
-    let previous: Receipt =
-        serde_json::from_str(&encoded.ok_or(WRITE_FAILED)?).map_err(|_| WRITE_FAILED)?;
+    let previous: Receipt = serde_json::from_str(&encoded).map_err(|_| WRITE_FAILED)?;
     let body_sha = format!("{:x}", Sha256::digest(&input.body));
     if previous.fingerprint != input.fingerprint(epoch, &body_sha)? {
         return Err(CONFLICT);
@@ -349,4 +361,53 @@ fn save_result(head: Head) -> Result<Value> {
         return Err(WRITE_FAILED);
     }
     serde_json::to_value(head).map_err(|_| WRITE_FAILED)
+}
+
+impl OpenNotebook {
+    fn fingerprint(&self, epoch: i64) -> Result<String> {
+        let bytes = serde_json::to_vec(&(epoch, &self.notebook_id, &self.journey_title))
+            .map_err(|_| WRITE_FAILED)?;
+        Ok(format!("{:x}", Sha256::digest(bytes)))
+    }
+}
+
+fn insert_receipt(
+    db: &Connection,
+    workspace: &str,
+    principal: &str,
+    kind: &str,
+    command_id: &str,
+    outcome: &str,
+    sequence: i64,
+) -> Result<()> {
+    let sequence = store::advance_ingress(db, sequence)?;
+    db.execute(
+        "INSERT INTO command_receipt_fact
+         (workspace_id, caller_principal, command_type, command_id, outcome, error_code, recorded_at, ingress_seq)
+         VALUES (?1, ?2, ?3, ?4, ?5, NULL, strftime('%Y-%m-%dT%H:%M:%f0000+00:00','now'), ?6)",
+        params![workspace, principal, kind, command_id, outcome, sequence],
+    ).map_err(|_| WRITE_FAILED)?;
+    Ok(())
+}
+
+fn read_receipt(
+    db: &Connection,
+    workspace: &str,
+    principal: &str,
+    kind: &str,
+    command_id: &str,
+) -> Result<Option<String>> {
+    let saved = db
+        .query_row(
+            "SELECT CASE WHEN r.ingress_seq > o.base_ingress AND r.error_code IS NULL
+                     AND length(CAST(r.outcome AS BLOB)) <= 4096 THEN r.outcome END
+         FROM command_receipt_fact r CROSS JOIN recovery_origin o
+         WHERE o.id=1 AND r.workspace_id=?1 AND r.caller_principal=?2
+           AND r.command_type=?3 AND r.command_id=?4",
+            params![workspace, principal, kind, command_id],
+            |row| row.get::<_, Option<String>>(0),
+        )
+        .optional()
+        .map_err(|_| WRITE_FAILED)?;
+    saved.map(|row| row.ok_or(WRITE_FAILED)).transpose()
 }

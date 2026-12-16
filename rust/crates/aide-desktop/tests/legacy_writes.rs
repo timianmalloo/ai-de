@@ -398,12 +398,21 @@ fn v3_writes_round_trip_and_retry_after_restart() {
         json!({"notebookId":"legacy","journeyId":null}),
     );
     assert_eq!(fixture.bytes(), before);
-    let opened = payload(peer.invoke(op, "open", notebook));
+    let opened = payload(peer.invoke(op, "open", notebook.clone()));
     assert_eq!(
         opened,
         json!({"notebookId":"fixture-notebook","journeyId":"journey-fixture-notebook"})
     );
     let after_open = fixture.bytes();
+    refused(
+        peer.invoke(
+            op,
+            "open",
+            json!({"notebookId":"different","journeyTitle":"Surprise"}),
+        ),
+        "LEGACY_COMMAND_CONFLICT",
+    );
+    assert_eq!(after_open, fixture.bytes());
     assert_eq!(
         payload(peer.invoke(
             op,
@@ -431,6 +440,16 @@ fn v3_writes_round_trip_and_retry_after_restart() {
         .share_mode(FILE_SHARE_READ)
         .open(&pending)
         .unwrap();
+    assert_eq!(payload(peer.invoke(op, "open", notebook.clone())), opened);
+    refused(
+        peer.invoke(
+            op,
+            "interrupted",
+            json!({"notebookId":"interrupted","journeyTitle":"New"}),
+        ),
+        "LEGACY_WRITE_FAILED",
+    );
+    assert_eq!(after_save, fixture.bytes());
     assert_eq!(payload(peer.save("save-1", body, None)), first);
     assert_eq!(fixture.bytes(), after_save);
     assert_eq!(fs::read(&pending).unwrap(), b"unpublished");
@@ -468,6 +487,7 @@ fn v3_writes_round_trip_and_retry_after_restart() {
     let saved = fixture.bytes();
     let server = fixture.start("legacy-write-serve", "aide-legacy-write-qa-");
     let mut peer = Peer::open(&server, &fixture);
+    assert_eq!(payload(peer.invoke(op, "open", notebook.clone())), opened);
     let mut bad = peer.request(
         "notebook.revision.save",
         "wrong-connection",
@@ -505,7 +525,7 @@ fn v3_writes_round_trip_and_retry_after_restart() {
     ).unwrap();
     assert_eq!(
         facts,
-        (1, 1, 2, "Original title".into(), 3, body.into(), 10)
+        (1, 1, 2, "Original title".into(), 3, body.into(), 11)
     );
     fixture.unchanged_source();
 }

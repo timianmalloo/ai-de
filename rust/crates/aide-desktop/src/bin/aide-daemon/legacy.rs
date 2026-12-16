@@ -116,7 +116,7 @@ impl Response {
             MALFORMED => "invalid envelope, payload or unknown operation",
             writes::COLLISION => "the notebook derivation collides with an existing journey",
             writes::REFERENCE => "the notebook or current parent is required",
-            writes::CONFLICT => "the command ID already names a different save",
+            writes::CONFLICT => "the command ID already names a different mutation",
             writes::WRITE_FAILED => "the recovery write could not be completed",
             _ => "the read could not be completed",
         };

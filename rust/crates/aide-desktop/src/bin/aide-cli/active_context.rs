@@ -207,11 +207,11 @@ impl ActiveContext {
                     match attempt_available(entries, a, work, rev)? {
                         Some(Association::Bound) => writeln!(
                             out,
-                            "Attempt {a}. Bound to revision {rev}. See compare status {a} or review runs {a}."
+                            "Comparison {a}. Bound to revision {rev}. Preparation alone does not establish dispatch. See compare status {a} or review runs {a}."
                         )?,
                         Some(Association::Operator) => writeln!(
                             out,
-                            "Attempt {a}. Operator association only. Originating revision unverified."
+                            "Comparison {a}. Operator association only. Originating revision unverified."
                         )?,
                         None => writeln!(out, "Attempt withheld: disclosure unavailable.")?,
                     }
@@ -395,7 +395,7 @@ mod tests {
                 .unwrap();
             let text = String::from_utf8_lossy(&output);
             assert!(text.contains("Attempt withheld"), "{text}");
-            assert!(!text.contains("Attempt 4"));
+            assert!(!text.contains("Comparison 4"));
             fs::remove_file(workspace.join("store.lock")).unwrap();
         } else if mode == "reopen" {
             context
@@ -405,7 +405,7 @@ mod tests {
             for expected in [
                 "work 7, revision 3",
                 "Baseline b1",
-                "Attempt 4",
+                "Comparison 4",
                 "Grants are not restored",
             ] {
                 assert!(text.contains(expected), "{text}");
@@ -432,7 +432,7 @@ mod tests {
             assert!(text.contains("Baseline withheld"));
             assert!(text.contains("Attempt withheld"));
             assert!(!text.contains("Baseline b1"));
-            assert!(!text.contains("Attempt 4"));
+            assert!(!text.contains("Comparison 4"));
             assert!(
                 context
                     .handle(

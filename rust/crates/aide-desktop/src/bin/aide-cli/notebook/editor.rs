@@ -128,6 +128,10 @@ impl Editor {
         self.invalidate_document_view();
     }
 
+    pub(super) fn discard_preview(&mut self) {
+        self.preview = None;
+    }
+
     fn invalidate_document_view(&mut self) {
         self.preview = None;
         self.folds.clear();
