@@ -1,17 +1,13 @@
 use std::ffi::OsString;
 
-pub const EXIT_UNSUPPORTED_ARGUMENTS: u8 = 64;
-pub const EXIT_NATIVE_WORKBENCH_UNAVAILABLE: u8 = 70;
+#[cfg(windows)]
+#[path = "native_host/mod.rs"]
+mod native_host;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum StartupDecision {
     InvokeNativeWorkbench,
     RejectUnsupportedArguments,
-}
-
-#[derive(Debug, PartialEq, Eq)]
-pub enum NativeWorkbenchOutcome {
-    Unavailable,
 }
 
 pub fn decide_startup<I>(args: I) -> StartupDecision
@@ -25,6 +21,10 @@ where
     }
 }
 
-pub fn handoff_native_workbench() -> NativeWorkbenchOutcome {
-    NativeWorkbenchOutcome::Unavailable
+#[cfg(windows)]
+pub use native_host::run as handoff_native_workbench;
+
+#[cfg(not(windows))]
+pub fn handoff_native_workbench() -> Result<u8, &'static str> {
+    Err("NATIVE_WINDOWS_REQUIRED: Open aide-desktop from a Windows terminal.")
 }

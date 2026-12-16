@@ -1,0 +1,735 @@
+//! F2/F3: compare command boundary plus actual Windows receiver processes.
+#![cfg(windows)]
+
+#[path = "../src/bin/aide-cli/command_line.rs"]
+mod command_line;
+#[path = "../src/bin/aide-cli/comparison.rs"]
+mod comparison;
+
+use comparison::Comparison;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::fs;
+use std::io::{Read, Write, stdin, stdout};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread::sleep;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+struct Fixture {
+    root: PathBuf,
+    program: PathBuf,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "aide-compare-{}-{stamp}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&root).unwrap();
+        fs::write(root.join(".fixture"), "").unwrap();
+        let program = root.join("comparison receiver.exe");
+        fs::copy(std::env::current_exe().unwrap(), &program).unwrap();
+        Self { root, program }
+    }
+
+    fn bind(&self, compare: &mut Comparison, name: &str, model: &str, receiver: &str) -> String {
+        call(
+            compare,
+            &format!(
+                "bind {name} {model} '{}' --exact {receiver} --nocapture",
+                self.program.display(),
+            ),
+        )
+    }
+
+    fn comparison(&self, left: &str, right: &str) -> Comparison {
+        let mut compare = Comparison::new(&self.root);
+        contains(
+            &self.bind(&mut compare, "alpha", "model-a", left),
+            "Bound alpha",
+        );
+        contains(
+            &self.bind(&mut compare, "beta", "model-b", right),
+            "Bound beta",
+        );
+        compare
+    }
+
+    fn seen(&self, receiver: &str) -> bool {
+        self.root.join(format!("{receiver}.received")).exists()
+    }
+
+    fn bytes(&self, receiver: &str) -> Vec<u8> {
+        fs::read(self.root.join(format!("{receiver}.received"))).unwrap()
+    }
+}
+
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        // Each fixture has its own newly created root and owned processes are reaped first.
+        for _ in 0..25 {
+            if fs::remove_dir_all(&self.root).is_ok() || !self.root.exists() {
+                break;
+            }
+            sleep(Duration::from_millis(20));
+        }
+    }
+}
+
+fn call(compare: &mut Comparison, command: &str) -> String {
+    let mut out = Vec::new();
+    compare.handle(command, &mut out).unwrap();
+    String::from_utf8(out).unwrap()
+}
+
+fn contains(text: &str, expected: &str) {
+    assert!(text.contains(expected), "expected {expected:?} in {text:?}");
+}
+
+fn until(mut probe: impl FnMut() -> Option<String>) -> String {
+    let deadline = Instant::now() + Duration::from_secs(12);
+    loop {
+        if let Some(evidence) = probe() {
+            return evidence;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "timed out waiting for receiver evidence"
+        );
+        sleep(Duration::from_millis(15));
+    }
+}
+
+fn status(compare: &mut Comparison, phrase: &str) -> String {
+    let deadline = Instant::now() + Duration::from_secs(12);
+    loop {
+        let evidence = call(compare, "status 1");
+        if evidence.contains(phrase) {
+            return evidence;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "expected {phrase:?}; last status: {evidence}"
+        );
+        sleep(Duration::from_millis(15));
+    }
+}
+
+fn fixture_only() -> bool {
+    Path::new(".fixture").is_file()
+}
+
+fn receiver(name: &str, model: Option<&str>) {
+    if !fixture_only() {
+        return;
+    }
+    let mut bytes = Vec::new();
+    stdin().read_to_end(&mut bytes).unwrap();
+    fs::write(format!("{name}.received"), &bytes).unwrap();
+    if let Some(model) = model {
+        let line = serde_json::json!({
+            "model": model,
+            "input_sha256": format!("{:x}", Sha256::digest(&bytes)),
+        });
+        stdout()
+            .write_all(format!("AIDE_COMPARE_RECEIPT {line}\n").as_bytes())
+            .unwrap();
+    }
+}
+
+#[test]
+fn receiver_alpha() {
+    receiver("alpha", Some("model-a"));
+}
+
+#[test]
+fn receiver_beta() {
+    receiver("beta", Some("model-b"));
+}
+
+#[test]
+fn receiver_unknown() {
+    receiver("unknown", None);
+}
+
+#[test]
+fn receiver_mismatch() {
+    receiver("mismatch", Some("model-other"));
+}
+
+#[test]
+fn receiver_blocked() {
+    if fixture_only() {
+        fs::write("blocked.ready", "").unwrap();
+        // The parent's pipe fills because this process never reads stdin.
+        sleep(Duration::from_secs(60));
+    }
+}
+
+#[test]
+fn receiver_flood() {
+    if fixture_only() {
+        stdout().write_all(&vec![b'x'; 1024 * 1024]).ok();
+        sleep(Duration::from_secs(60));
+    }
+}
+
+#[test]
+fn receiver_native() {
+    if fixture_only() {
+        fs::write("native.ready", "").unwrap();
+        receiver("native", None);
+    }
+}
+
+struct Native(Child);
+
+impl Drop for Native {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+#[test]
+fn preview_is_inert_and_each_route_receives_identical_approved_bytes_once() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    fs::write(fixture.root.join("specimen.bin"), [0, 255, 13, 10]).unwrap();
+    call(&mut compare, "draft   first  ");
+    call(&mut compare, "append");
+    call(&mut compare, "append آخر");
+    call(&mut compare, "context specimen.bin");
+    let preview = call(&mut compare, "preview alpha beta");
+    contains(&preview, "Preview 1");
+    contains(&preview, "00ff0d0a");
+    contains(&preview, "Not sent");
+    contains(
+        &call(&mut compare, "run 1 alpha"),
+        "COMPARISON_GRANT_REQUIRED",
+    );
+    assert!(!fixture.seen("alpha") && !fixture.seen("beta"));
+    contains(&call(&mut compare, "grant 1 alpha"), "Granted");
+    contains(
+        &call(&mut compare, "run 1 beta"),
+        "COMPARISON_GRANT_REQUIRED",
+    );
+    contains(&call(&mut compare, "run 1 alpha"), "Started");
+    status(&mut compare, "alpha completed");
+    assert!(fixture.seen("alpha") && !fixture.seen("beta"));
+    contains(
+        &call(&mut compare, "run 1 alpha"),
+        "COMPARISON_ALREADY_ATTEMPTED",
+    );
+    call(&mut compare, "grant 1 beta");
+    contains(&call(&mut compare, "run 1 beta"), "Started");
+    let evidence = status(&mut compare, "beta completed");
+    contains(&evidence, "reported model=\"model-a\"");
+    contains(&evidence, "reported model=\"model-b\"");
+    contains(&evidence, "Provider qualification: unestablished.");
+    assert!(
+        evidence.lines().any(|line| {
+            line.contains("observed executable=") && line.contains("comparison receiver.exe")
+        }),
+        "{evidence}"
+    );
+    let bytes = fixture.bytes("alpha");
+    assert_eq!(fixture.bytes("beta"), bytes);
+    let message: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(message["draft"], "  first  \n\nآخر");
+    assert_eq!(message["context"][0]["path"], "specimen.bin");
+    assert_eq!(message["context"][0]["bytes_hex"], "00ff0d0a");
+    contains(&preview, &format!("{:x}", Sha256::digest(&bytes)));
+}
+
+#[test]
+fn dirty_edit_between_sends_preserves_the_first_result() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    let source = fixture.root.join("dirty.txt");
+    fs::write(&source, b"v1").unwrap();
+    git(&fixture.root, &["init", "-q", "--template="]);
+    git(&fixture.root, &["add", "--", "dirty.txt"]);
+    git(
+        &fixture.root,
+        &[
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "Initial fixture",
+        ],
+    );
+    let head = git(&fixture.root, &["rev-parse", "HEAD"]);
+    call(&mut compare, "draft read this");
+    call(&mut compare, "context dirty.txt");
+    call(&mut compare, "preview alpha beta");
+    call(&mut compare, "grant 1 alpha");
+    call(&mut compare, "grant 1 beta");
+    call(&mut compare, "run 1 alpha");
+    status(&mut compare, "alpha completed");
+    fs::write(&source, b"v2").unwrap();
+    assert_eq!(git(&fixture.root, &["rev-parse", "HEAD"]), head);
+    contains(&call(&mut compare, "run 1 beta"), "COMPARISON_STALE");
+    let evidence = call(&mut compare, "status 1");
+    contains(&evidence, "alpha completed");
+    contains(&evidence, "partial");
+    assert!(!fixture.seen("beta"));
+    fs::write(&source, b"v1").unwrap();
+    contains(&call(&mut compare, "run 1 beta"), "COMPARISON_STALE");
+    assert!(!fixture.seen("beta"));
+}
+
+#[test]
+fn same_bytes_with_a_replaced_identity_are_stale() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    let source = fixture.root.join("identity.txt");
+    fs::write(&source, b"same").unwrap();
+    call(&mut compare, "draft read this");
+    call(&mut compare, "context identity.txt");
+    call(&mut compare, "preview alpha beta");
+    call(&mut compare, "grant 1 alpha");
+    fs::rename(&source, fixture.root.join("previous.txt")).unwrap();
+    fs::write(&source, b"same").unwrap();
+    contains(&call(&mut compare, "run 1 alpha"), "COMPARISON_STALE");
+    assert!(!fixture.seen("alpha"));
+}
+
+#[test]
+fn revoke_expiry_and_binding_edit_are_enforced_without_a_send() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    call(&mut compare, "draft original");
+    call(&mut compare, "preview alpha beta");
+    call(&mut compare, "grant 1 alpha");
+    call(&mut compare, "grant 1 beta 1");
+    contains(&call(&mut compare, "revoke 1 alpha"), "Revoked");
+    contains(&call(&mut compare, "run 1 alpha"), "COMPARISON_REVOKED");
+    sleep(Duration::from_millis(1100));
+    contains(&call(&mut compare, "run 1 beta"), "COMPARISON_EXPIRED");
+    call(&mut compare, "preview alpha beta");
+    call(&mut compare, "grant 2 alpha");
+    fixture.bind(&mut compare, "beta", "model-b", "receiver_unknown");
+    contains(&call(&mut compare, "run 2 alpha"), "COMPARISON_STALE");
+    call(&mut compare, "preview alpha beta");
+    call(&mut compare, "grant 3 alpha");
+    call(&mut compare, "append edited");
+    contains(&call(&mut compare, "run 3 alpha"), "COMPARISON_STALE");
+    assert!(!fixture.seen("alpha") && !fixture.seen("beta") && !fixture.seen("unknown"));
+}
+
+#[test]
+fn reported_route_is_independent_and_an_uncertain_effect_cannot_retry() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_unknown", "receiver_mismatch");
+    call(&mut compare, "draft compare");
+    call(&mut compare, "preview alpha beta");
+    for name in ["alpha", "beta"] {
+        call(&mut compare, &format!("grant 1 {name}"));
+        call(&mut compare, &format!("run 1 {name}"));
+    }
+    status(&mut compare, "alpha unknown");
+    let evidence = status(&mut compare, "beta contradicted");
+    contains(&evidence, "requested model=\"model-a\"");
+    contains(&evidence, "reported model=unknown");
+    contains(&evidence, "reported model=\"model-other\"");
+    contains(
+        &call(&mut compare, "grant 1 alpha"),
+        "COMPARISON_ALREADY_ATTEMPTED",
+    );
+    contains(
+        &call(&mut compare, "run 1 alpha"),
+        "COMPARISON_ALREADY_ATTEMPTED",
+    );
+    assert_eq!(fixture.bytes("unknown"), fixture.bytes("mismatch"));
+}
+
+#[test]
+fn stop_interrupts_a_blocked_writer_and_leaves_the_sibling_and_native_child_alone() {
+    let fixture = Fixture::new();
+    let mut native = Native(
+        Command::new(&fixture.program)
+            .args(["--exact", "receiver_native", "--nocapture"])
+            .current_dir(&fixture.root)
+            .env_clear()
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap(),
+    );
+    let mut compare = fixture.comparison("receiver_blocked", "receiver_beta");
+    call(&mut compare, &format!("draft {}", "λ".repeat(50_000)));
+    call(&mut compare, "preview alpha beta");
+    call(&mut compare, "grant 1 alpha");
+    call(&mut compare, "grant 1 beta");
+    let start = Instant::now();
+    contains(&call(&mut compare, "run 1 alpha"), "Started");
+    assert!(
+        start.elapsed() < Duration::from_secs(5),
+        "run blocked on stdin"
+    );
+    until(|| {
+        (fixture.root.join("blocked.ready").is_file()
+            && fixture.root.join("native.ready").is_file())
+        .then(String::new)
+    });
+    contains(&call(&mut compare, "run 1 beta"), "Started");
+    contains(&call(&mut compare, "stop 1 alpha"), "Stop requested");
+    status(&mut compare, "alpha stopped");
+    status(&mut compare, "beta completed");
+    assert!(native.0.try_wait().unwrap().is_none());
+    native
+        .0
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"native still owns this")
+        .unwrap();
+    until(|| {
+        native
+            .0
+            .try_wait()
+            .unwrap()
+            .filter(|exit| exit.success())
+            .map(|_| String::new())
+    });
+    assert_eq!(fixture.bytes("native"), b"native still owns this");
+    assert_ne!(fixture.bytes("beta"), fixture.bytes("native"));
+}
+
+#[test]
+fn oversized_output_and_ineligible_routes_are_visible() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_flood", "receiver_beta");
+    call(&mut compare, "draft compare");
+    contains(
+        &call(&mut compare, "context ../private.txt"),
+        "COMPARISON_SCOPE",
+    );
+    contains(
+        &call(&mut compare, "preview alpha alpha"),
+        "COMPARISON_DUPLICATE",
+    );
+    contains(
+        &call(&mut compare, "preview alpha missing"),
+        "COMPARISON_UNBOUND",
+    );
+    contains(
+        &fixture.bind(&mut compare, "beta", "MODEL-A", "receiver_beta"),
+        "Bound beta",
+    );
+    contains(
+        &call(&mut compare, "preview alpha beta"),
+        "COMPARISON_DUPLICATE",
+    );
+    fixture.bind(&mut compare, "beta", "model-b", "receiver_beta");
+    call(&mut compare, "preview alpha beta");
+    call(&mut compare, "grant 1 alpha");
+    call(&mut compare, "run 1 alpha");
+    let evidence = status(&mut compare, "COMPARISON_OUTPUT_LIMIT");
+    contains(&evidence, "alpha unknown");
+    assert!(!fixture.seen("beta"));
+}
+
+fn git(root: &Path, args: &[&str]) -> Vec<u8> {
+    let output = Command::new("git.exe")
+        .current_dir(root)
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "NUL")
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    output.stdout
+}
+
+#[test]
+fn private_context_is_refused_at_selection_and_rechecked_before_send() {
+    let fixture = Fixture::new();
+    let workspace = fixture.root.join("workspace");
+    let private = workspace.join("private");
+    let nested = private.join("nested");
+    let public = workspace.join("public");
+    fs::create_dir_all(&nested).unwrap();
+    fs::create_dir(&public).unwrap();
+    fs::write(workspace.join(".fixture"), "").unwrap();
+    fs::write(nested.join("secret.txt"), "PRIVATE_FIXTURE_BYTES").unwrap();
+    fs::write(private.join("store.lock"), "").unwrap();
+    fs::write(public.join("source.txt"), "visible").unwrap();
+
+    let mut compare = Comparison::new(&workspace);
+    fixture.bind(&mut compare, "alpha", "model-a", "receiver_alpha");
+    fixture.bind(&mut compare, "beta", "model-b", "receiver_beta");
+    call(&mut compare, "draft compare");
+    contains(
+        &call(&mut compare, "context private/nested/secret.txt"),
+        "COMPARISON_SCOPE",
+    );
+    contains(
+        &call(&mut compare, "context private/store.lock"),
+        "COMPARISON_SCOPE",
+    );
+    contains(
+        &call(&mut compare, "context public/source.txt"),
+        "Selected 1",
+    );
+    fs::write(fixture.root.join("store.lock"), "").unwrap();
+    let refused_preview = call(&mut compare, "preview alpha beta");
+    contains(&refused_preview, "COMPARISON_SCOPE");
+    assert!(
+        !refused_preview.contains("PRIVATE_FIXTURE_BYTES")
+            && !refused_preview.contains("Exact UTF-8 stdin")
+    );
+    fs::remove_file(fixture.root.join("store.lock")).unwrap();
+    contains(&call(&mut compare, "preview alpha beta"), "Preview 1");
+    call(&mut compare, "grant 1 alpha");
+    fs::write(public.join("store.lock"), "").unwrap();
+    contains(&call(&mut compare, "run 1 alpha"), "COMPARISON_STALE");
+
+    // The receiver would run in the workspace, so check that recipient directly.
+    assert!(!workspace.join("alpha.received").exists());
+    assert!(!fixture.seen("alpha"));
+}
+
+fn assert_private_status(compare: &mut Comparison) {
+    for command in ["status 1", "status"] {
+        let output = call(compare, command);
+        contains(&output, "COMPARISON_SCOPE");
+        for secret in [
+            "Exact UTF-8 stdin",
+            "private-draft",
+            "cafe",
+            "stdout",
+            "stderr",
+            "reported model=",
+            "AIDE_COMPARE_RECEIPT",
+            "Input sha256=",
+            "requested model=",
+            "executable=",
+        ] {
+            assert!(!output.contains(secret), "{output}");
+        }
+    }
+}
+
+#[test]
+fn status_rechecks_context_before_and_after_receipt_without_erasing_history() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    let parent = fixture.root.join("nested");
+    fs::create_dir(&parent).unwrap();
+    let input = parent.join("data");
+    fs::write(&input, [0xca, 0xfe]).unwrap();
+    call(&mut compare, "draft private-draft");
+    call(&mut compare, "context nested/data");
+    contains(&call(&mut compare, "preview alpha beta"), "cafe");
+    let marker = parent.join("store.lock");
+    fs::write(&marker, "").unwrap();
+    assert_private_status(&mut compare);
+    fs::remove_file(&marker).unwrap();
+    call(&mut compare, "grant 1 alpha");
+    contains(&call(&mut compare, "run 1 alpha"), "Started");
+    let receipt = status(&mut compare, "alpha completed");
+    contains(&receipt, "AIDE_COMPARE_RECEIPT");
+    fs::write(&marker, "").unwrap();
+    assert_private_status(&mut compare);
+    fs::remove_file(&marker).unwrap();
+    fs::write(&input, "dirty").unwrap();
+    assert_eq!(call(&mut compare, "status 1"), receipt);
+    let moved = fixture.root.join("moved");
+    fs::rename(&parent, &moved).unwrap();
+    assert!(
+        std::process::Command::new("cmd.exe")
+            .args(["/C", "mklink", "/J"])
+            .arg(&parent)
+            .arg(&moved)
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert_private_status(&mut compare);
+}
+
+#[test]
+fn workspace_marker_alone_blocks_preview_and_retained_status() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    call(&mut compare, "draft private-draft");
+    contains(&call(&mut compare, "preview alpha beta"), "Preview 1");
+    fs::write(fixture.root.join("store.lock"), "").unwrap();
+    let preview = call(&mut compare, "preview alpha beta");
+    contains(&preview, "COMPARISON_SCOPE");
+    assert!(!preview.contains("private-draft"));
+    assert_private_status(&mut compare);
+}
+
+#[test]
+fn replaced_workspace_is_stale_even_with_no_attachments() {
+    let fixture = Fixture::new();
+    let workspace = fixture.root.join("workspace");
+    fs::create_dir(&workspace).unwrap();
+    let mut compare = Comparison::new(&workspace);
+    fixture.bind(&mut compare, "alpha", "model-a", "receiver_alpha");
+    fixture.bind(&mut compare, "beta", "model-b", "receiver_beta");
+    call(&mut compare, "draft compare");
+    contains(&call(&mut compare, "preview alpha beta"), "Preview 1");
+    call(&mut compare, "grant 1 alpha");
+    fs::rename(&workspace, fixture.root.join("old-workspace")).unwrap();
+    fs::create_dir(&workspace).unwrap();
+    fs::write(workspace.join(".fixture"), "").unwrap();
+    assert_private_status(&mut compare);
+    contains(&call(&mut compare, "run 1 alpha"), "COMPARISON_STALE");
+    assert!(!workspace.join("alpha.received").exists());
+}
+
+#[test]
+fn receiver_bad_digest() {
+    if fixture_only() {
+        receiver("bad-digest", None);
+        let line = format!(
+            "AIDE_COMPARE_RECEIPT {{\"model\":\"model-a\",\"input_sha256\":\"{}\"}}\n",
+            "0".repeat(64)
+        );
+        stdout().write_all(line.as_bytes()).unwrap();
+    }
+}
+
+#[test]
+fn reports_with_the_wrong_digest_do_not_qualify() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_bad_digest", "receiver_beta");
+    call(&mut compare, "draft compare");
+    call(&mut compare, "preview alpha beta");
+    call(&mut compare, "grant 1 alpha");
+    call(&mut compare, "run 1 alpha");
+    let evidence = status(&mut compare, "alpha contradicted");
+    contains(&evidence, "reported model=\"model-a\"");
+    assert!(fixture.seen("bad-digest"));
+}
+
+#[test]
+fn launch_failure_does_not_retry_or_dispatch_to_the_other_route() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    let invalid = fixture.root.join("invalid.exe");
+    fs::write(&invalid, b"not a Windows image").unwrap();
+    contains(
+        &call(
+            &mut compare,
+            &format!("bind alpha model-a '{}'", invalid.display()),
+        ),
+        "Bound alpha",
+    );
+    call(&mut compare, "draft compare");
+    call(&mut compare, "preview alpha beta");
+    call(&mut compare, "grant 1 alpha");
+    contains(&call(&mut compare, "run 1 alpha"), "COMPARISON_LAUNCH");
+    contains(
+        &call(&mut compare, "run 1 alpha"),
+        "COMPARISON_ALREADY_ATTEMPTED",
+    );
+    assert!(!fixture.seen("alpha") && !fixture.seen("beta"));
+}
+
+#[test]
+fn a_blocked_receiver_reaches_the_wall_clock_deadline() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_blocked", "receiver_beta");
+    call(&mut compare, "draft deadline");
+    call(&mut compare, "preview alpha beta");
+    call(&mut compare, "grant 1 alpha");
+    let start = Instant::now();
+    call(&mut compare, "run 1 alpha");
+    let deadline = start + Duration::from_secs(38);
+    loop {
+        let evidence = call(&mut compare, "status 1");
+        if evidence.contains("COMPARISON_TIMEOUT") {
+            contains(&evidence, "alpha unknown");
+            assert!(start.elapsed() >= Duration::from_secs(30));
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "deadline was not observed: {evidence}"
+        );
+        sleep(Duration::from_millis(50));
+    }
+    assert!(fixture.root.join("blocked.ready").exists() && !fixture.seen("beta"));
+}
+
+#[test]
+fn receiver_numeric_a() {
+    if fixture_only() {
+        receiver("a", Some("model-a"));
+        eprintln!(
+            "AIDE_OLLAMA_OUTPUT {}",
+            serde_json::json!({"response":" 42"})
+        );
+    }
+}
+
+#[test]
+fn receiver_numeric_b() {
+    if fixture_only() {
+        receiver("b", Some("model-b"));
+        eprintln!(
+            "AIDE_OLLAMA_OUTPUT {}",
+            serde_json::json!({"response":" 720."})
+        );
+    }
+}
+
+#[test]
+fn completed_receivers_can_disagree_without_authorizing_either_answer() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_numeric_a", "receiver_numeric_b");
+    call(&mut compare, "draft answer the question");
+    call(&mut compare, "preview alpha beta");
+    for route in ["alpha", "beta"] {
+        call(&mut compare, &format!("grant 1 {route}"));
+        contains(&call(&mut compare, &format!("run 1 {route}")), "Started");
+    }
+    let answer = status(&mut compare, "Preview 1 completed");
+    contains(&answer, "Conflicting integer answers");
+    contains(&answer, "alpha reported: 42");
+    contains(&answer, "beta reported: 720.");
+    fs::write(fixture.root.join("store.lock"), b"private").unwrap();
+    let hidden = call(&mut compare, "status 1");
+    assert!(!hidden.contains("reported:") && !hidden.contains("Conflicting integer answers"));
+}
+
+#[test]
+fn two_local_aliases_for_identical_weights_are_not_distinct_destinations() {
+    let fixture = Fixture::new();
+    let exe = fixture.root.join("aide-ollama.exe");
+    fs::copy(&fixture.program, &exe).unwrap();
+    let mut session = Comparison::new(&fixture.root);
+    for name in ["left", "right"] {
+        let command = format!(
+            "bind {name} {name} \"{}\" run {name} {}",
+            exe.display(),
+            "a".repeat(64)
+        );
+        contains(&call(&mut session, &command), "Bound");
+    }
+    call(&mut session, "draft check");
+    contains(
+        &call(&mut session, "preview left right"),
+        "COMPARISON_DUPLICATE",
+    );
+}

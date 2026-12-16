@@ -3,22 +3,22 @@ mod product_startup;
 use std::env;
 use std::process::ExitCode;
 
-use product_startup::{
-    EXIT_NATIVE_WORKBENCH_UNAVAILABLE, EXIT_UNSUPPORTED_ARGUMENTS, NativeWorkbenchOutcome,
-    StartupDecision, decide_startup, handoff_native_workbench,
-};
+use product_startup::{StartupDecision, decide_startup};
 
 fn main() -> ExitCode {
     match decide_startup(env::args_os().skip(1)) {
-        StartupDecision::InvokeNativeWorkbench => match handoff_native_workbench() {
-            NativeWorkbenchOutcome::Unavailable => {
-                eprintln!("aide-desktop: native workbench unavailable");
-                ExitCode::from(EXIT_NATIVE_WORKBENCH_UNAVAILABLE)
+        StartupDecision::InvokeNativeWorkbench => {
+            match product_startup::handoff_native_workbench() {
+                Ok(code) => ExitCode::from(code),
+                Err(error) => {
+                    eprintln!("aide-desktop: {error}");
+                    ExitCode::from(70)
+                }
             }
-        },
+        }
         StartupDecision::RejectUnsupportedArguments => {
-            eprintln!("aide-desktop: unsupported arguments");
-            ExitCode::from(EXIT_UNSUPPORTED_ARGUMENTS)
+            eprintln!("aide-desktop: unsupported arguments. Run aide-desktop with no arguments.");
+            ExitCode::from(64)
         }
     }
 }

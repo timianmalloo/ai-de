@@ -1,29 +1,53 @@
-use std::ffi::OsString;
+#![cfg(windows)]
 
-#[path = "../src/product_startup.rs"]
-mod product_startup;
+use std::fs;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use product_startup::{
-    EXIT_NATIVE_WORKBENCH_UNAVAILABLE, EXIT_UNSUPPORTED_ARGUMENTS, NativeWorkbenchOutcome,
-    StartupDecision, decide_startup, handoff_native_workbench,
-};
+struct Scratch(PathBuf);
 
-fn args(values: &[&str]) -> impl IntoIterator<Item = OsString> {
-    values.iter().map(OsString::from).collect::<Vec<_>>()
+impl Scratch {
+    fn new() -> Self {
+        let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+        let path = std::env::temp_dir().join(format!(
+            "aide-native-test-{}-{}",
+            std::process::id(),
+            stamp.as_nanos()
+        ));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
 }
 
 #[test]
-fn empty_args_request_native_workbench_handoff() {
-    assert_eq!(
-        decide_startup(std::iter::empty()),
-        StartupDecision::InvokeNativeWorkbench,
-        "the product root must route an unqualified invocation to the native-workbench handoff",
+fn redirected_startup_has_a_specific_refusal_and_never_starts_tools() {
+    let scratch = Scratch::new();
+    let result = Command::new(env!("CARGO_BIN_EXE_aide-desktop"))
+        .current_dir(&scratch.0)
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(result.status.code(), Some(70));
+    assert!(result.stdout.is_empty(), "{result:?}");
+    let diagnostic = String::from_utf8(result.stderr).unwrap();
+    assert!(
+        diagnostic.contains("NATIVE_CONSOLE_REQUIRED") && diagnostic.contains("Windows terminal"),
+        "{diagnostic}"
     );
+    assert_eq!(fs::read_dir(&scratch.0).unwrap().count(), 0);
 }
 
 #[test]
-fn unsupported_and_qualification_only_args_reject_without_handoff() {
-    for value in [
+fn desktop_flags_are_rejected_before_console_or_workbench_checks() {
+    let scratch = Scratch::new();
+    for flag in [
         "--draft",
         "--qualification",
         "--smoke",
@@ -31,25 +55,18 @@ fn unsupported_and_qualification_only_args_reject_without_handoff() {
         "--authority",
         "--authoritative",
         "--production",
+        "--workbench",
+        "--data",
+        "--entries",
+        "--evidence",
         "unknown",
     ] {
-        assert_eq!(
-            decide_startup(args(&[value])),
-            StartupDecision::RejectUnsupportedArguments,
-            "{value} must be refused before any handoff",
-        );
+        let result = Command::new(env!("CARGO_BIN_EXE_aide-desktop"))
+            .current_dir(&scratch.0)
+            .arg(flag)
+            .output()
+            .unwrap();
+        assert_eq!(result.status.code(), Some(64), "{flag}: {result:?}");
+        assert!(String::from_utf8_lossy(&result.stderr).contains("unsupported arguments"));
     }
-    assert_eq!(
-        decide_startup(args(&["--draft", "--smoke"])),
-        StartupDecision::RejectUnsupportedArguments,
-        "qualification combinations must be refused before any handoff",
-    );
-}
-
-#[test]
-fn native_workbench_boundary_reports_unavailable_with_distinct_non_success_outcome() {
-    assert_eq!(handoff_native_workbench(), NativeWorkbenchOutcome::Unavailable);
-    assert_ne!(EXIT_NATIVE_WORKBENCH_UNAVAILABLE, 0);
-    assert_ne!(EXIT_UNSUPPORTED_ARGUMENTS, 0);
-    assert_ne!(EXIT_NATIVE_WORKBENCH_UNAVAILABLE, EXIT_UNSUPPORTED_ARGUMENTS);
 }
