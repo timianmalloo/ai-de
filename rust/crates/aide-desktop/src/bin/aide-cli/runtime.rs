@@ -2,7 +2,7 @@
 use aide_desktop::scan_scope::windows_open;
 pub(super) use aide_desktop::scan_scope::{excluded_directory, has_dotnet_project};
 use aide_desktop::scan_scope::{hold_directory, is_link};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
 use std::hash::{DefaultHasher, Hasher};
 use std::io::{self, Read};
@@ -84,12 +84,13 @@ impl Watcher {
         // Make the binding independent of subsequent working-directory changes.
         // Do not canonicalize the selection, which would resolve links in its path.
         let root = std::path::absolute(root)?.components().collect::<PathBuf>();
-        let snapshot = scan(&root)?;
+        let snapshot = scan(&root)?.entries;
         Ok(Self { root, snapshot })
     }
 
     pub fn changes(&mut self) -> io::Result<Vec<PathBuf>> {
-        let next = scan(&self.root)?;
+        let scan = scan(&self.root)?;
+        let next = scan.entries;
         let mut changed: Vec<_> = self
             .snapshot
             .iter()
@@ -102,15 +103,9 @@ impl Watcher {
             )
             .collect();
         changed.sort_unstable();
-        for relative in &changed {
-            let path = self.root.join(relative);
-            let containing = if path.is_dir() {
-                &path
-            } else {
-                path.parent().unwrap_or(&self.root)
-            };
-            aide_desktop::scan_scope::require_public_directory(containing)?;
-        }
+        // Do not follow a newly introduced link to inspect deleted descendants.
+        // The pinned scan already distinguished private roots from removed paths.
+        changed.retain(|path| !path.ancestors().any(|p| scan.private.contains(p)));
         self.snapshot = next;
         Ok(changed)
     }
@@ -118,11 +113,12 @@ impl Watcher {
 
 struct Scan {
     entries: BTreeMap<PathBuf, Entry>,
+    private: BTreeSet<PathBuf>,
     entries_left: usize,
     bytes_left: u64,
 }
 
-fn scan(root: &Path) -> io::Result<BTreeMap<PathBuf, Entry>> {
+fn scan(root: &Path) -> io::Result<Scan> {
     aide_desktop::scan_scope::require_public_directory(root)?;
     let mut parents: Vec<_> = root.ancestors().skip(1).filter(|p| p.has_root()).collect();
     parents.reverse();
@@ -132,11 +128,12 @@ fn scan(root: &Path) -> io::Result<BTreeMap<PathBuf, Entry>> {
         .collect::<io::Result<Vec<_>>>()?;
     let mut scan = Scan {
         entries: BTreeMap::new(),
+        private: BTreeSet::new(),
         entries_left: MAX_ENTRIES,
         bytes_left: MAX_BYTES,
     };
     scan.walk(root, Path::new(""), 0)?;
-    Ok(scan.entries)
+    Ok(scan)
 }
 
 impl Scan {
@@ -146,6 +143,7 @@ impl Scan {
         }
         let _directory = hold_directory(path)?;
         if super::store::state_directory(path)? {
+            self.private.insert(relative.to_owned());
             return Ok(());
         }
         let entries = fs::read_dir(path)?
@@ -564,6 +562,18 @@ mod tests {
     }
 
     #[cfg(any(unix, windows))]
+    #[test]
+    fn marking_a_subtree_private_does_not_publish_its_former_file_names() {
+        let temp = TempDir::new();
+        let root = &temp.0;
+        fs::create_dir(root.join("journal")).unwrap();
+        fs::write(root.join("journal/hidden"), b"one").unwrap();
+        let mut watcher = Watcher::new(root).unwrap();
+        fs::write(root.join("journal/store.lock"), b"private").unwrap();
+        fs::write(root.join("public"), b"two").unwrap();
+        assert_eq!(watcher.changes().unwrap(), paths(&["public"]));
+    }
+
     #[test]
     fn watcher_does_not_cross_selected_scope_or_follow_directory_links() {
         let temp = TempDir::new();
