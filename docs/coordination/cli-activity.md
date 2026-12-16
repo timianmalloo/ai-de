@@ -75,3 +75,7 @@ Disposition::new() -> Self and Disposition::handle(&mut self, entries: &EntrySto
 | 3 | Test the combined program on copies, recheck permissions and integrate through conductor | one recount | Only an integrated result can close an exit |
 
 The previous 15× orchestration estimate favors three domain-sized workers. Retry transient faults once. Return a receipt to the Owner on a blocked dependency, unmet exit or budget. At 400k context hand off. Audit roots remain append-only. No full acceptance follows from storing a decision. Older clients may refuse stores once they contain new events. Keep a closed copy for rollback.
+
+## Verified outcome
+
+Notebook text, immutable ancestry and preparation crossed the shared writer. A comparison interrupted after intent reopens as unknown. Context-backed history remains withheld after restart if access cannot be re-established. Hold and Defer are confirmed in a real terminal, bound to an explicit work item and current evidence. Their reason and follow-up are stored as fingerprints. The [current proof](../../docs/proof/cli-delivery.md) and [track costs](../../docs/coordination/cli-completion.md) cover the joined checkout.

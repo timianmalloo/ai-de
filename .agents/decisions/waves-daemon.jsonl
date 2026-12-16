@@ -5,3 +5,15 @@
 {"agent": "waves-daemon", "at": 1797386763.5262709, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/records.rs", "session": "waves-daemon", "wi": ""}
 {"agent": "waves-daemon", "at": 1797386763.942074, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-recover/store.rs", "session": "waves-daemon", "wi": ""}
 {"agent": "waves-daemon", "at": 1797386764.1354735, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/daemon.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386883.0620658, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/main.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386883.2087948, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/pipe.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386883.353326, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/protocol.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386883.4968398, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/records.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386883.6388586, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-recover/store.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386883.7813742, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/daemon.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386890.688954, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/main.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386890.7444887, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/pipe.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386890.8034978, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/protocol.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386890.8590186, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/records.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386890.9185472, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-recover/store.rs", "session": "waves-daemon", "wi": ""}
+{"agent": "waves-daemon", "at": 1797386890.973546, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/daemon.rs", "session": "waves-daemon", "wi": ""}

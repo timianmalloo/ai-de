@@ -1,0 +1,5 @@
+{"agent": "waves-languages", "at": 1797387488.337376, "code": null, "kind": "allowed", "path": "rust/Cargo.lock", "session": "waves-languages", "wi": ""}
+{"agent": "waves-languages", "at": 1797387488.3903167, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/Cargo.toml", "session": "waves-languages", "wi": ""}
+{"agent": "waves-languages", "at": 1797387900.0843806, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector.rs", "session": "waves-languages", "wi": ""}
+{"agent": "waves-languages", "at": 1797387900.1408987, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector/retained.rs", "session": "waves-languages", "wi": ""}
+{"agent": "waves-languages", "at": 1797387900.2009048, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "session": "waves-languages", "wi": ""}

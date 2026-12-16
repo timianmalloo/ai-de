@@ -87,3 +87,45 @@ All three subcommands report errors without ending the session, and support help
 | 5 | Join via conductor, retest integrated binaries and publish development code | one complete recount per join | Separate local results from G0–G3 acceptance |
 
 A 15× planning estimate for orchestration favors large coherent tracks. Each named track has a deadline relative to dispatch, context ceiling 400k and zero nested fan-out. Retry a transient failure once. At budget, return current evidence to the Owner for a revised estimate. Reassign unresolved implementation until accepted or a precise external condition prevents progress. Keep unverified effects unknown. No new global scan guards are part of this plan.
+
+## Execution results
+
+See the [developer guide and receipts](../../docs/proof/cli-delivery.md) for the actual tested build. The original source worker returned incomplete tests and was replaced by Sol 6.2. The publisher task also required reassignment. Their costs are retained. Scope correction addressed build artifacts crowding out real code. Privacy checks now cover stored results and ancestors. No unverified approval was treated as authority.
+
+The table uses measured session deltas from 01:07 UTC through 03:06:38 UTC on 2026-12-16. Counts include cached input on every call. The primary session spans the full program, including shell and protocol validation. Later reporting and final checks are excluded. These counters do not estimate dollars. The Owner was Astra 6.3 xhigh. The available coordinator was Sol 6.2 high.
+
+| Task | Model | Tool calls | Tokens | Cached input | Output |
+|---|---|---:|---:|---:|---:|
+| Integration, tests and packaging | gpt-6.3-astra | 540 | 279930331 | 279394614 | 160858 |
+| Owner review | gpt-6.3-astra | 77 | 19056799 | 18642607 | 29207 |
+| Coordination | gpt-6.2-sol | 21 | 2230891 | 2008441 | 15171 |
+| Source first pass | gpt-6-luna | 34 | 2096378 | 2007968 | 11454 |
+| Source binding replacement | gpt-6.2-sol | 27 | 2037337 | 1935834 | 29622 |
+| Four evidence readers | gpt-6.1-sol | 36 | 3307172 | 3157573 | 33961 |
+| Governed route comparison | gpt-6.2-sol | 40 | 3469911 | 3328045 | 49998 |
+| Local inference adapter | gpt-6.2-sol | 43 | 4314586 | 4178915 | 23499 |
+| MCP service | gpt-6.1-sol | 22 | 1621683 | 1528397 | 16965 |
+| Recovery | gpt-6.2-sol | 54 | 5380623 | 5223369 | 43638 |
+| Disclosure and allocation controls | gpt-6.3-astra | 43 | 2514371 | 2424140 | 14387 |
+| Desktop | gpt-6.2-sol | 52 | 5289478 | 5125961 | 38409 |
+| MCP read-only correction | gpt-6.1-sol | 15 | 978180 | 888465 | 11501 |
+| Copy daemon | gpt-6.2-sol | 43 | 4821906 | 4610074 | 46082 |
+| Durable comparison | gpt-6.2-sol | 47 | 4067891 | 3938011 | 33392 |
+| Notebook | gpt-6.2-sol | 30 | 1786122 | 1709751 | 18489 |
+| Disposition | gpt-6.1-sol | 21 | 1562791 | 1457684 | 20940 |
+| Source scale | gpt-6.2-sol | 22 | 1706398 | 1604769 | 13701 |
+| Trusted tools | gpt-6.1-sol | 18 | 1243745 | 1172193 | 9989 |
+| Additional languages | gpt-6.1-sol | 24 | 1648940 | 1569513 | 14292 |
+| Rust opt-in | gpt-6.1-sol | 15 | 991702 | 903469 | 8822 |
+| Live observation | gpt-6.2-sol | 38 | 3509907 | 3377009 | 32689 |
+| Service clients | gpt-6.2-sol | 42 | 4098507 | 3960358 | 32445 |
+| Publisher first pass | gpt-6-luna | 7 | 239978 | 201282 | 1459 |
+| Package verifier | gpt-6.2-sol | 24 | 1575722 | 1491176 | 19860 |
+| Rust helper and side console | gpt-6.2-sol | 38 | 3416418 | 3285004 | 34734 |
+| Total | All sessions | — | 362897767 | 359124622 | 765564 |
+
+The local adapter used 43 calls against an initial 40 to check the installed server and reject remote aliases. The first source and publisher assignments returned without committed delivery. The replacement sessions owned the original paths exclusively. All code was brought to the named checkout.
+
+| Completed | Remaining | Best next action |
+|---|---|---|
+| Local release, real terminal, live workspace tools, authority checks and portable rollback | External release and authority decisions and unresolved parity obligations | Keep testing against the exact signed candidate when it exists |

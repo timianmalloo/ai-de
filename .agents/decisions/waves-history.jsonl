@@ -6,3 +6,7 @@
 {"agent": "waves-history", "at": 1797386498.3713267, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/entries.rs", "session": "waves-history", "wi": ""}
 {"agent": "waves-history", "at": 1797386498.4478393, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/history.rs", "session": "waves-history", "wi": ""}
 {"agent": "waves-history", "at": 1797386498.5118406, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/lib.rs", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797387966.0185518, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797387966.0671113, "code": null, "kind": "allowed", "path": "rust/packaging/Install-WorkbenchDevelopment.ps1", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797387966.117111, "code": null, "kind": "allowed", "path": "rust/packaging/New-WorkbenchPackage.ps1", "session": "waves-history", "wi": ""}
+{"agent": "waves-history", "at": 1797387966.1636207, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/Test-Portable.ps1", "session": "waves-history", "wi": ""}

@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T02:06:34Z",
+  "generated": "2026-12-16T03:11:42Z",
   "audit": [
     {
       "actor": null,
@@ -29679,6 +29679,91 @@ window.AUDIT_DATA = {
       },
       "started_at": "2026-12-16T01:56:07Z",
       "duration_seconds": 626.0
+    },
+    {
+      "id": "al-01M9Y9AVDN2RR1R4SRRCTDRP0W",
+      "shortname": "cli-activity-plan",
+      "datetime": "2026-12-16T02:01:37Z",
+      "session": "waves-history",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Frozen history API. Nine entry tests passed with additional interleaving and writer exclusion coverage.",
+      "kind": "skill",
+      "skill": "prepare-for-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-activity.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Durable authoring, decisions and receipts",
+      "done_when": "One tested ordered writer, immutable facts and distinct exits",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T01:58:46Z",
+      "duration_seconds": 171.0
+    },
+    {
+      "id": "al-01M9YAY6X2J36WGAYXGJ16BR3W",
+      "shortname": "live-workspace-plan",
+      "datetime": "2026-12-16T02:29:40Z",
+      "session": "waves-live",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Bounded real execution paths. IDE defaults must not resolve personal Rust tools before opt-in.",
+      "kind": "skill",
+      "skill": "prepare-for-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-live.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Enable live updates, CLI clients and explicit Rust opt-in",
+      "done_when": "Contracts and tests assigned across independent process families",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T02:27:54Z",
+      "duration_seconds": 106.0
+    },
+    {
+      "id": "al-01M9YDB4P598P1E7M0DZ406ZTR",
+      "shortname": "join-activity",
+      "datetime": "2026-12-16T03:11:41Z",
+      "session": "waves-lead",
+      "prompt": "the join of waves-publisher into feature/rust-cli-validation",
+      "summary": "Deliver Rust workspace activity, live tools, native opt-in, command IPC and offline package controls recount_seconds=631 (docs_only=False).",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Deliver the integrated Rust CLI++ experience across W0-W5",
+      "done_when": "Workspace, product and reference tests verified against the exact merged checkout",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T03:01:08Z",
+      "duration_seconds": 633.0
     }
   ],
   "changes": [

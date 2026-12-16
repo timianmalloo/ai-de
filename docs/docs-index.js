@@ -19694,6 +19694,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "4ca22685db704bea072312d2a683d8e771a5c5ce2757822e8527e25b9087ab78"
     },
     {
+      "id": "coordination-cli-activity",
+      "path": "docs/coordination/cli-activity.md",
+      "title": "Rust authoring, review and execution history",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Compose immutable authoring, human dispositions and execution observations through the existing workspace-bound writer.",
+      "tags": [
+        "coordination",
+        "rust",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-completion",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "10ecf7fe82bf248b4ef9ca1f00396c7da9c5b7f9a509ec57c9bfefa0d8887464"
+    },
+    {
       "id": "coordination-cli-completion",
       "path": "docs/coordination/cli-completion.md",
       "title": "Rust CLI++ completion and acceptance ledger",
@@ -19720,7 +19749,36 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "4d26e1215d4085bedfe0e6379c72568b62dc387550764381f304269bcfbb6919"
+      "sourceSha256": "105109bbf0ab5b79d2c17d9bd7e1c8e3bbc89b092c6bc1e713cd5ddc0589045c"
+    },
+    {
+      "id": "coordination-cli-live",
+      "path": "docs/coordination/cli-live.md",
+      "title": "Native tools and live workspace observation",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retain a working native shell while making workspace changes, real board queries and copy-backed notebook reads available.",
+      "tags": [
+        "rust",
+        "coordination",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-activity",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "b32d10d41084502e1567e25f217c4f1adede27af9634c2cb43db00fbf017d549"
     },
     {
       "id": "coordination-rust-cli-entries",
@@ -20540,6 +20598,44 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "a92734fa7845b6e7ad4a33a691fe588436959f29a8ab7340d01343356a9def94"
+    },
+    {
+      "id": "proof-cli-delivery",
+      "path": "docs/proof/cli-delivery.md",
+      "title": "Rust CLI++ Windows developer guide and acceptance results",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Launch and test the native terminal, work history, source and evidence views, on-device comparison and offline development installer.",
+      "tags": [
+        "rust",
+        "workbench",
+        "windows",
+        "cli"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "coordination-cli-live",
+          "rel": "relates-to"
+        },
+        {
+          "to": "coordination-cli-activity",
+          "rel": "relates-to"
+        },
+        {
+          "to": "proof-cli-windows-workbench",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "77d60e47ebdd436c070de2649ba82783954bf7519fa1feab4d4e3f781b112fba"
     },
     {
       "id": "proof-cli-windows-workbench",
@@ -27538,5 +27634,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "c26b1448c2e40759f9e7c470a736bf37878066505d6480c11b0576a6cda2c829"
+  "graphSha256": "260057c3c5f1b5881b074e57def3252fad957922b07632d6b91e6f83ba1ef507"
 };

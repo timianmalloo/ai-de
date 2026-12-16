@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cli Delivery</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from cli-delivery.md</div><h1>Start in your working directory</h1>
+<p>The developer package is a Windows x64 build. Keep all six executables together. From the checkout, launch the desktop from an interactive Windows terminal with PowerShell 7 installed under Program Files.</p>
+<pre><code class="language-powershell">.\rust\target\release\aide-desktop.exe</code></pre>
+<p>PowerShell owns the first input. Use <strong>Alt+F12</strong> when available to enter Tools without submitting your current line. <code>quit</code> returns to the original line and cursor. The explicit fallback is <code>aide</code>. To keep working in the shell while Tools runs, type <code>aide-tools --side</code>. For a developer shell, machine-wide Git, Node and .NET are available when the validated installs exist. <code>aide-dev</code> opts into discovery of your Rust toolchain for this session only. The isolated shell does not inherit personal profiles or Cargo credentials. Tools and comparison keep their own restricted environments.</p>
+<p>For persistence, choose two separate directories outside your checkout. The paths below are examples. Do not use your legacy database, a credential folder or an overlapping pair. Use only trusted local directories. The evidence root should contain reports you want to read.</p>
+<pre><code class="language-powershell">aide --data D:\Demo\notes --entries D:\Demo\work --evidence D:\Demo\reports</code></pre>
+<p>An equivalent direct entry point is <code>aide-cli.exe --workbench</code> with the same optional flags. Keep a closed backup before opening a prior development store. Older clients can refuse the newer event types. There is no silent data conversion.</p>
+<h2>Try a complete local journey</h2>
+<p>Use fresh IDs in an empty history. The numbers in this example assume no previous events. A saved revision or preview returns the actual sequence to use, which can differ in a populated store.</p>
+<pre><code class="language-text">work new 1 Trace startup | Prove the selected source
+work open 1
+notebook new 1
+notebook line Investigate the reader.
+notebook line Report the first unsupported case.
+notebook save
+notebook show
+notebook prepare
+investigate new 3 Why was a relationship omitted?
+investigate open 3
+back
+view source
+. inspect src/AiDe.Core/Sessions
+. edges latest
+. graph latest
+view back
+watch status</code></pre>
+<p>Use <code>understand source latest EDGE</code> with a returned edge. Explicit IDs pin an earlier capture. After an edit, the workbench drains notifications at the next command boundary. Use <code>understand refresh</code> to recapture. Notifications never send a prompt. The manual <code>changes</code> command is an independent comparison against the last good scan. Unsupported bindings are reported as omissions.</p>
+<p>Notebook save and prepare are distinct actions. Save records a version with its owner, parent and digest. Prepare copies the selected body into a draft. Neither command grants permission to run. Open an exact version using <code>notebook open 1 2</code>. Use <code>notebook branch</code> to fork a past revision explicitly.</p>
+<h3>Compare on-device models</h3>
+<p>Run <code>compare local</code> to see available Ollama models. The installed validation machine had the following pair. No model download is performed. During a cold start load each model separately using <code>compare warm MODEL</code>, then check <code>status</code> until the child exits successfully. Replace PREVIEW with the number printed by preview.</p>
+<pre><code class="language-text">compare local code qwen2.5-coder:7b
+compare local general llama3.2:3b
+compare draft Return the uppercase version of the word workbench.
+compare preview code general
+compare grant PREVIEW code
+compare run PREVIEW code
+compare grant PREVIEW general
+compare run PREVIEW general
+compare status PREVIEW
+review runs PREVIEW</code></pre>
+<p>Inspect the preview before each grant. Only attach a file deliberately with <code>compare context PATH</code>. An attempt can be stopped by <code>compare stop PREVIEW ROUTE</code>. Revoking an unused grant does not undo a delivered effect. An interrupted delivery can remain unknown. After restart, context-free history retains measurements and match indicators. No grant or executable process is restored. History involving attachments is withheld when their access cannot be rechecked. Raw content and model identifiers are not stored in the attempt journal.</p>
+<h3>Review and decisions</h3>
+<p>Use <code>review evidence trx FILE</code> for an explicitly selected TRX. Append the case ID for its attempts and assertion. For versioned evidence use <code>review evidence help</code> to inspect the manifest contract. Select tests, coverage, evals and proofs independently. Acknowledgments and model output do not establish verification. The following preview requires a current manifest named b1.json and Work 1.</p>
+<pre><code class="language-text">disposition preview 1 b1 HOLD missing test | collect report
+disposition cancel
+disposition list 1</code></pre>
+<p>Only use <code>disposition confirm</code> when you intend to record the decision. Confirmation requires an interactive Windows terminal and a current basis. Hold and Defer retain scoped actor and reason fingerprints. Neither resolves missing mandatory proof. Keep credentials out of all inputs.</p>
+<h3>Services and recovery</h3>
+<ul><li><code>mcp tools</code> reads the five-tool inventory. Use <code>mcp help</code> for attachment to an explicitly initialized isolated MCP store. The CLI adapter is read-only. Standalone write mode requires separate explicit authority.</li><li><code>daemon help</code> describes the authenticated endpoint, status, exact notebook and receipt readbacks. The daemon operates on a disposable recovery copy. Its command receipt and revision share one transaction.</li><li>Use <code>aide-recover.exe --help</code> and <code>aide-daemon.exe --help</code> for supported commands. The copy workflow accepts closed synthetic v2 stores under a private temporary root. It protects the original and fences writes after rollback. Never treat the recovery token as authentication.</li></ul>
+<h2>Windows evidence</h2>
+<p>Candidate <code>09bf374e28e4f94b40b9478199e18baf1010070b</code> has Rust tree <code>593221857b712200226c9d8143330d06c6df83ad</code>. The all-target offline suite passed 317 cases. Three OS-process helpers ran through parent tests. A fourth opt-in test, the dated 3,123-case Core receipt, passed separately. No write, selection or approval was inferred from a displayed label.</p>
+<table><thead><tr><th>Surface</th><th>Observation</th></tr></thead><tbody><tr><td>Terminal</td><td>30 new ConPTY processes all echoed the first character, accepted backspace, evaluated Unicode, observed a resize, opened Source, edited a multiline draft and preserved the unfinished native line and interior caret.</td></tr><tr><td>Source</td><td>350 of 375 files parsed, 2,401 calls bound, 14,085 unbound and 27 reported omissions on an isolated export of src. The selected C# reference resolved to the same declaration across graph, list and recapture. Python, Rust, C#, TypeScript/TSX and XAML are scoped extractors. A NUL in the legacy C# input remains a syntax omission.</td></tr><tr><td>Comparison</td><td>Two distinct models on the local Ollama service processed exactly 89 bytes apiece on the activity build. The receiver reports matched input and weight digests. The observed process durations were 349 ms and 731 ms. Reopening recorded both completions and rejected use of the old preview. Both model responses included WORKBENCH but differed in formatting and extra text.</td></tr><tr><td>Authority</td><td>A real terminal recorded a Hold on a disposable item. Another process reopened it with acceptance blocked. Piped confirmation refused. A change in a protected ancestor blocked Files, search, snapshot reads, changes and MCP attachment.</td></tr><tr><td>Recovery</td><td>Command.get and retry returned the original receipt after interruption. Offline rollback retained candidate-era notebook revisions. Daemon requests from the wrong workspace, process or epoch were refused. Genuine foreign-account and remote-host verification remain open.</td></tr><tr><td>Packaging</td><td>Built and unpacked six executables and verified XML, aliases, payload and hash. A fresh portable installation completed the shell and Tools journey and was then removed. Another run proved upgrade, rollback, modified-file refusal, locked-file preservation and rejection of occupied directories.</td></tr></tbody></table>
+<h3>Timings</h3>
+<p>The terminal and source tests each used 30 observations on Windows. The terminal ran in ConPTY starting at 120 by 30 cells, then resized to 92 by 33. The OS cache was not controlled. Source used an export of the exact committed src directory. An earlier live-checkout measurement was withheld because the snapshot did not stay constant during the build.</p>
+<table><thead><tr><th>Measurement</th><th>p50</th><th>p95</th></tr></thead><tbody><tr><td>Native PowerShell prompt, ms</td><td>429.11</td><td>458.37</td></tr><tr><td>First character echo, ms</td><td>9.60</td><td>11.44</td></tr><tr><td>Source tool selection, ms</td><td>6.33</td><td>7.69</td></tr><tr><td>Total private bytes of host and children</td><td>48,529,408</td><td>49,049,600</td></tr><tr><td>Initial source handler, ms</td><td>804.61</td><td>886.57</td></tr><tr><td>Source recapture handler, ms</td><td>800.28</td><td>855.75</td></tr><tr><td>Source filter handler, ms</td><td>14.95</td><td>17.41</td></tr><tr><td>Graph handler, ms</td><td>14.76</td><td>17.90</td></tr><tr><td>100k draft replacement handler, ms</td><td>0.045</td><td>0.064</td></tr><tr><td>Append after 100k characters, ms</td><td>0.051</td><td>0.082</td></tr></tbody></table>
+<p>Handler durations exclude startup, console paint and input transport. These controls do not prove interactive editing latency on every host, native IME composition or a clean-machine release.</p>
+<h3>Reproduce</h3>
+<pre><code class="language-powershell">cargo fetch --locked --manifest-path rust/Cargo.toml
+cargo test --offline --locked --workspace --all-targets --manifest-path rust/Cargo.toml
+$receipt = &amp; .\rust\packaging\New-WorkbenchPackage.ps1 -Development
+$receipt | Format-List
+$pin = Join-Path (Split-Path $receipt.Package) &#x27;receipt.json&#x27;
+.\rust\packaging\qualification\Test-Publisher.ps1 -DevelopmentReceipt $pin</code></pre>
+<p>The development MSIX was 6,068,923 bytes, SHA-256 <code>5361F0B78D809F73C37D6B662E9CD47A8385C40D1F021241255EE276E425D576</code>. The corresponding portable ZIP has SHA-256 <code>35EB41796185CD7FF5AE9D5CB0DCC8F7638205099C174D0910D24A624DDEBA87</code>. These hashes identify the local build only. The publisher verifier rejects it for production. An approved publisher identity, trusted signature, clean offline installation, user-authorized workspace cutover and broader release decision remain outstanding.</p></main></body></html>

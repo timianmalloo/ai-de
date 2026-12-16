@@ -71,3 +71,7 @@ All new CLI modules live in rust/crates/aide-desktop/src/bin/aide-cli. Tests und
 | 3 | Join and verify end to end | One recount | Consumer consistency |
 
 Each worker has the row deadline from assignment. Allow one transient retry and a 400k context ceiling. Hand back an unresolved issue to the Owner. The 15× orchestration prior favors one worker per independent process family. Keep production transfer and publisher approval separate.
+
+## Verified outcome
+
+Leadership was reclaimed under epoch 13 for the combined join. The live reader, service clients, native Rust helper and offline package checks were integrated. The Windows shell supports an explicitly opened independent side console and retains the default inline route. Unavailable subscriptions report their true status. A marker added after startup suppresses content and client disclosure. The [current proof](../../docs/proof/cli-delivery.md) and [track costs](../../docs/coordination/cli-completion.md) retain the observations.

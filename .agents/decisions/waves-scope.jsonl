@@ -1,0 +1,5 @@
+{"agent": "waves-scope", "at": 1797387423.1320856, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "session": "waves-scope", "wi": ""}
+{"agent": "waves-scope", "at": 1797387423.1805952, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector.rs", "session": "waves-scope", "wi": ""}
+{"agent": "waves-scope", "at": 1797387423.2305949, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/lib.rs", "session": "waves-scope", "wi": ""}
+{"agent": "waves-scope", "at": 1797387423.2791078, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/scan_scope.rs", "session": "waves-scope", "wi": ""}
+{"agent": "waves-scope", "at": 1797387423.3299356, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "session": "waves-scope", "wi": ""}
