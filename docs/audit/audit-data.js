@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-15T20:26:18Z",
+  "generated": "2026-12-16T01:11:21Z",
   "audit": [
     {
       "actor": null,
@@ -29540,6 +29540,53 @@ window.AUDIT_DATA = {
       },
       "started_at": "2026-12-15T20:15:54Z",
       "duration_seconds": 623.0
+    },
+    {
+      "id": "al-01M9Y69DVHCF5ZBDGQK6ZM047T",
+      "shortname": "keep going until there is no more remaining in each wave, i dont know wh…",
+      "datetime": "2026-12-16T01:08:25Z",
+      "session": "prompt-log",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "prompt logged for reuse",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "goal": "Finish all remaining Rust CLI++ waves",
+      "done_when": "Every W0-W5 criterion evidenced, integrated and pushed",
+      "tier": "T2"
+    },
+    {
+      "id": "al-01M9Y6ET1VA8J7306JAPPW09ZT",
+      "shortname": "waves-completion-plan",
+      "datetime": "2026-12-16T01:11:21Z",
+      "session": "complete-waves",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Plan covers Six Rust tracks with independent gate criteria, primary integrations and qualification boundaries.",
+      "kind": "skill",
+      "skill": "prepare-for-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-completion.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Complete the Rust CLI++ experience W0-W5",
+      "done_when": "Contract, ownership, proof and remaining gate dependencies identified",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T01:07:12Z",
+      "duration_seconds": 249.0
     }
   ],
   "changes": [

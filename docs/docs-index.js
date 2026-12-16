@@ -19694,6 +19694,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "4ca22685db704bea072312d2a683d8e771a5c5ce2757822e8527e25b9087ab78"
     },
     {
+      "id": "coordination-cli-completion",
+      "path": "docs/coordination/cli-completion.md",
+      "title": "Rust CLI++ completion and acceptance ledger",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Complete the product workflows on Windows and isolate qualification claims that need an external authority.",
+      "tags": [
+        "rust",
+        "coordination",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-cli-entries",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "4d26e1215d4085bedfe0e6379c72568b62dc387550764381f304269bcfbb6919"
+    },
+    {
       "id": "coordination-rust-cli-entries",
       "path": "docs/coordination/rust-cli-entries.md",
       "title": "Rust CLI++ work, investigations and direct execution",
@@ -27480,5 +27509,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "402c20a48df6a7df66d8b077fe10cfba60b4af1802256fee58ff5f8d9ba90e2e"
+  "graphSha256": "db5c7a49e74041f2683f8c3964d8c05f8fad2851ddb3f7a0d9293ca30e626979"
 };
