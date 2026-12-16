@@ -494,6 +494,16 @@ History with attached context requires the original live preview to check visibi
             Ok("Draft updated.")
         }
 
+        pub fn invalidate_context(&mut self, affected: impl Fn(&Path) -> bool) {
+            for preview in &mut self.previews {
+                if preview.attachments.iter().any(|file| affected(&file.path)) {
+                    preview
+                        .stale
+                        .get_or_insert("Workspace update affected the prepared context.");
+                }
+            }
+        }
+
         fn invalidate(&mut self, reason: &'static str) {
             for preview in &mut self.previews {
                 preview.stale.get_or_insert(reason);
@@ -2264,6 +2274,8 @@ impl Comparison {
     pub fn sync_history(&mut self) -> std::io::Result<()> {
         Ok(())
     }
+
+    pub fn invalidate_context(&mut self, _: impl Fn(&std::path::Path) -> bool) {}
 
     pub fn handle(&mut self, _: &str, out: &mut dyn std::io::Write) -> std::io::Result<()> {
         writeln!(

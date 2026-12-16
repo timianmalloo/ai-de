@@ -1,8 +1,10 @@
+mod clients;
 mod command_line;
 mod comparison;
 mod disposition;
 mod entries;
 mod local_models;
+mod monitor;
 mod notebook;
 mod review_artifacts;
 mod runtime;
@@ -36,6 +38,9 @@ Commands: help, shell, files [PATH], search <TEXT> [PATH], understand <TEXT> [PA
           draft <COMMAND>, preview, run, status, stop, changes, note <TEXT>,\n\
           restore, review, workspace, quit\n\
 Views: view list|source|review|factory|back|save. Use . ARGS in a selected tool.\n\
+Services: mcp help, daemon help. These clients only read from attached services.\n\
+Live updates: watch status|restart. Notices appear at the next command boundary.\n\
+              understand refresh captures a new snapshot without changing older IDs.\n\
 Source: understand inspect [PATH], understand edges latest, understand graph latest,\n\
         understand source latest EDGE. Use search for literal text.\n\
 Review: choose --evidence DIR, then review evidence help or review evidence trx FILE.\n\
@@ -211,6 +216,9 @@ fn run_workbench(
         None => None,
     };
     let mut store = Store::open(data_dir)?;
+    let mut monitor = start_monitor(workspace);
+    let mut clients = clients::Clients::new(workspace);
+    let mut last_notice = None;
     let mut watcher = match Watcher::new(workspace) {
         Ok(watcher) => Some(watcher),
         Err(error) => {
@@ -284,9 +292,49 @@ fn run_workbench(
             continue;
         }
         let (verb, rest) = split_once_word(line);
+        // No worker thread writes to the terminal or executes a draft. Poll
+        // before handling the next command so stale approvals cannot cross it.
+        if monitor.is_none() {
+            inspector.mark_stale();
+        }
+        if let Some(notice) = monitor.as_mut().and_then(|monitor| monitor.poll()) {
+            inspector.invalidate(&notice);
+            comparison.invalidate_context(|file| notice.stale() || notice.affected(file));
+            let summary = escape_terminal_controls(&notice.summary());
+            println!("Workspace update: {summary}");
+            last_notice = Some(summary);
+        }
         match verb {
             "help" => print!("{HELP}"),
             "workspace" => println!("{}", workspace.display()),
+            "mcp" | "daemon" => render_tool(verb, |out| clients.handle(verb, rest, out)),
+            "watch" => match rest.trim() {
+                "" | "status" => {
+                    println!(
+                        "Monitor: {}",
+                        if monitor.is_some() {
+                            "running"
+                        } else {
+                            "unavailable"
+                        }
+                    );
+                    if let Some(last) = &last_notice {
+                        println!("Last notice: {last}");
+                    }
+                }
+                "restart" => {
+                    if let Some(new) = start_monitor(workspace) {
+                        monitor = Some(new);
+                        inspector.mark_stale();
+                        comparison.invalidate_context(|_| true);
+                        last_notice = None;
+                        println!(
+                            "Monitor restarted. Refresh retained views and prepare file-based comparisons again."
+                        );
+                    }
+                }
+                _ => println!("Usage: watch status|restart"),
+            },
             "notebook" => match &entries {
                 None => {
                     println!("Notebook unavailable. Open a workspace history with --entries DIR.")
@@ -426,7 +474,7 @@ fn run_workbench(
             "understand"
                 if matches!(
                     split_once_word(rest).0,
-                    "inspect" | "edges" | "graph" | "source" | "help"
+                    "inspect" | "edges" | "graph" | "source" | "refresh" | "help"
                 ) =>
             {
                 render_tool("Understand", |out| inspector.handle(rest, out));
@@ -935,6 +983,19 @@ fn entry_command(
             "Entry command refused: {}",
             escape_terminal_controls(&error)
         );
+    }
+}
+
+fn start_monitor(root: &Path) -> Option<monitor::Monitor> {
+    match monitor::Monitor::start(root) {
+        Ok(monitor) => Some(monitor),
+        Err(error) => {
+            eprintln!(
+                "Live updates unavailable: {}. Check changes manually or use watch restart.",
+                escape_terminal_controls(&error.to_string())
+            );
+            None
+        }
     }
 }
 

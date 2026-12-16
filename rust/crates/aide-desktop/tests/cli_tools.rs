@@ -72,6 +72,49 @@ fn evidence_reads_require_an_explicit_directory() {
 }
 
 #[test]
+fn tool_navigation_cannot_mutate_an_unattached_service() {
+    let workspace = Workspace::new("service-commands");
+    let result = workspace.visit(
+        &[],
+        "draft echo safe\nwatch status\nmcp tools\ndaemon help\nmcp detach\ndaemon detach\npreview\nquit\n",
+    );
+    assert!(result.contains("Monitor: running"), "{result}");
+    assert!(
+        result.contains("aide_whoami") && result.contains("aide_board_read"),
+        "{result}"
+    );
+    assert!(
+        result.contains("daemon attach") && result.contains("echo safe"),
+        "{result}"
+    );
+    assert!(!result.contains("Unknown command") && !workspace.0.join("local-mcp.sqlite").exists());
+}
+
+#[test]
+fn notebook_preparation_is_explicit_and_preserves_effective_bytes() {
+    let workspace = Workspace::new("notebook-preparation");
+    let flags = ["--entries", "entries"];
+    let result = workspace.visit(
+        &flags,
+        "investigate new 5 Inspect\nnotebook new 5\nnotebook line   before  \nnotebook line 第二\nnotebook save\nnotebook prepare\ncompare status\nquit\n",
+    );
+    assert!(
+        result.contains("Saved revision 2") && result.contains("Draft updated."),
+        "{result}"
+    );
+    assert!(
+        !result.contains("Started preview") && !result.contains("Granted "),
+        "{result}"
+    );
+    let restored = workspace.visit(
+        &flags,
+        "notebook open 5 2\nnotebook show\ncompare status\nquit\n",
+    );
+    assert!(restored.contains("  before  \n第二"), "{restored}");
+    assert!(!restored.contains("Started preview") && !restored.contains("Granted "));
+}
+
+#[test]
 fn active_private_state_is_neither_search_input_nor_a_watcher_failure() {
     let workspace = Workspace::new("private");
     fs::write(workspace.0.join("public.rs"), "fn marker() {}").unwrap();
