@@ -530,6 +530,15 @@ fn run_workbench(
             }
             "draft" => {
                 match command_line::parse(rest) {
+                    Ok(argv)
+                        if aide_core::privacy::contains_sensitive(rest.as_bytes())
+                            || aide_core::privacy::contains_sensitive(
+                                argv.join(" ").as_bytes(),
+                            ) =>
+                    {
+                        draft = None;
+                        println!("Draft refused: sensitive arguments. Previous draft cleared.");
+                    }
                     Ok(_) => {
                         draft = Some(rest.to_owned());
                         println!(
@@ -577,7 +586,7 @@ fn run_workbench(
                     .args(&argv[1..])
                     .current_dir(workspace)
                     .stdin(Stdio::null());
-                match Job::spawn(&mut command) {
+                match Job::spawn_protected(&mut command) {
                     Ok(started) => {
                         job = Some(ActiveJob {
                             process: started,
@@ -1037,7 +1046,8 @@ fn render_tool(name: &str, run: impl FnOnce(&mut dyn Write) -> io::Result<()>) {
     let started = std::time::Instant::now();
     let mut bytes = Vec::new();
     let result = run(&mut bytes);
-    for line in String::from_utf8_lossy(&bytes).lines() {
+    let decoded = std::str::from_utf8(&bytes).unwrap_or(aide_core::privacy::MARKER);
+    for line in aide_core::privacy::safe_text(decoded).lines() {
         println!("{}", escape_terminal_controls(line));
     }
     eprintln!(
@@ -1236,7 +1246,8 @@ fn search_source(root: &Path, query: &str) -> io::Result<(Vec<SourceMatch>, bool
 }
 
 fn escape_terminal_controls(text: &str) -> String {
-    text.chars()
+    aide_core::privacy::safe_text(text)
+        .chars()
         .flat_map(|ch| {
             if ch.is_control() {
                 ch.escape_default().collect::<Vec<_>>()
@@ -1281,7 +1292,11 @@ fn print_notes(records: &[(String, String)]) {
         return;
     }
     for (id, text) in notes {
-        println!("{id}: {text}");
+        println!(
+            "{}: {}",
+            escape_terminal_controls(id),
+            escape_terminal_controls(text)
+        );
     }
 }
 
@@ -1293,6 +1308,13 @@ fn unique_stamp() -> u128 {
 }
 
 fn redact_secrets(text: &str) -> String {
+    let fallback = aide_core::privacy::MARKER;
+    if text.len() > 128 * 1024 {
+        return fallback.into();
+    }
+    if text.contains(['"', '\'']) && aide_core::privacy::contains_sensitive(text.as_bytes()) {
+        return fallback.into();
+    }
     let mut output = Vec::new();
     let words: Vec<_> = text.split_whitespace().collect();
     let mut index = 0;
@@ -1340,7 +1362,14 @@ fn redact_secrets(text: &str) -> String {
         output.push(word.to_owned());
         index += 1;
     }
-    output.join(" ")
+    let Ok((display, _)) = aide_core::privacy::redact_v1(&output.join(" ")) else {
+        return fallback.into();
+    };
+    if aide_core::privacy::contains_sensitive(display.as_bytes()) {
+        fallback.into()
+    } else {
+        display
+    }
 }
 
 fn is_secret_key(key: &str) -> bool {

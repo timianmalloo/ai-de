@@ -97,10 +97,9 @@ fn discover() -> io::Result<(PathBuf, Catalog)> {
     }
     let result = adapter(&exe).arg("list").output()?;
     if !result.status.success() {
-        return Err(io::Error::other(format!(
-            "Cannot list local models. Check Ollama. {}",
-            String::from_utf8_lossy(&result.stderr).trim()
-        )));
+        return Err(io::Error::other(
+            "Cannot list local models. Check the local Ollama service.",
+        ));
     }
     let catalog: Catalog = serde_json::from_slice(&result.stdout)?;
     Ok((exe, catalog))

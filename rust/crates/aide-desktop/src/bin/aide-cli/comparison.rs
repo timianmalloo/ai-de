@@ -483,10 +483,20 @@ History with attached context requires the original live preview to check visibi
             };
             let prior_len = append_to.map_or(0, |draft| draft.len() + 1);
             if prior_len.saturating_add(text.len()) > DRAFT_LIMIT {
+                self.draft = None;
+                self.invalidate("Draft refused.");
                 return Err(refuse("COMPARISON_LIMIT", "Draft exceeds 128 KiB."));
             }
             let next =
                 append_to.map_or_else(|| text.to_owned(), |draft| format!("{draft}\n{text}"));
+            if aide_core::privacy::contains_sensitive(next.as_bytes()) {
+                self.draft = None;
+                self.invalidate("Draft refused.");
+                return Err(refuse(
+                    "COMPARISON_SENSITIVE",
+                    "Remove sensitive text and prepare again.",
+                ));
+            }
             if self.draft.as_ref() != Some(&next) {
                 self.draft = Some(next);
                 self.invalidate("Draft changed.");
@@ -511,6 +521,29 @@ History with attached context requires the original live preview to check visibi
         }
 
         fn context(&mut self, path: &str) -> Result<()> {
+            if aide_core::privacy::contains_sensitive(path.as_bytes())
+                || Path::new(path).components().any(|part| {
+                    let name = part.as_os_str().to_string_lossy().to_ascii_lowercase();
+                    matches!(
+                        name.as_str(),
+                        ".env"
+                            | ".ssh"
+                            | ".aws"
+                            | ".npmrc"
+                            | ".git-credentials"
+                            | "credentials.json"
+                            | "auth.json"
+                    ) || name.starts_with(".env.")
+                        || name.ends_with(".pfx")
+                        || name.ends_with(".pem")
+                })
+            {
+                self.invalidate("Sensitive context refused.");
+                return Err(refuse(
+                    "COMPARISON_SENSITIVE",
+                    "Choose a public context file.",
+                ));
+            }
             if path == "--clear" {
                 if !self.selected.is_empty() {
                     self.selected.clear();
@@ -544,6 +577,16 @@ History with attached context requires the original live preview to check visibi
         }
 
         fn bind(&mut self, name: &str, model: &str, program: &str, args: &[&str]) -> Result<()> {
+            if [name, model, program, &args.join(" ")]
+                .iter()
+                .any(|value| aide_core::privacy::contains_sensitive(value.as_bytes()))
+            {
+                self.invalidate("Sensitive binding refused.");
+                return Err(refuse(
+                    "COMPARISON_SENSITIVE",
+                    "Credentials cannot be route arguments.",
+                ));
+            }
             if name.is_empty()
                 || name.len() > 48
                 || !name
@@ -1121,6 +1164,12 @@ History with attached context requires the original live preview to check visibi
         file.take(remaining as u64 + 1).read_to_end(&mut bytes)?;
         if bytes.len() > remaining {
             return Err(io::Error::other("context exceeds 128 KiB total"));
+        }
+        if aide_core::privacy::contains_sensitive(&bytes) {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "sensitive context refused",
+            ));
         }
         Ok((id, bytes))
     }
@@ -1810,11 +1859,21 @@ History with attached context requires the original live preview to check visibi
             let mut bytes = Vec::new();
             let result = stream.take(STREAM_LIMIT as u64 + 1).read_to_end(&mut bytes);
             let problem = if bytes.len() > STREAM_LIMIT {
-                bytes.truncate(STREAM_LIMIT);
                 Some("COMPARISON_OUTPUT_LIMIT")
             } else {
                 result.err().map(|_| "COMPARISON_OUTPUT_IO")
             };
+            // Never retain a prefix of a truncated credential or lossy text
+            // that can expose a reversible encoding of a protected field.
+            if problem.is_some()
+                || std::str::from_utf8(&bytes).is_err()
+                || aide_core::privacy::contains_sensitive(&bytes)
+            {
+                return Capture {
+                    bytes: aide_core::privacy::MARKER.as_bytes().to_vec(),
+                    problem: problem.or(Some("COMPARISON_OUTPUT_PROTECTED")),
+                };
+            }
             Capture { bytes, problem }
         }
 

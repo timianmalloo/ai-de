@@ -7,29 +7,117 @@ use std::fs::{self, File};
 use std::hash::{DefaultHasher, Hasher};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitStatus};
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::sync::mpsc::{self, Receiver};
+use std::time::Duration;
 use std::time::SystemTime;
 
 /// Owns one direct local child. Configure inherited or caller-owned stdio on the command.
 /// Launch the worker itself when Stop must end its work; descendants are outside this handle.
 pub struct Job {
     child: Child,
+    output: Vec<(&'static str, Receiver<()>)>,
+}
+
+fn protected_capture(mut stream: impl Read) -> String {
+    const LIMIT: u64 = 1024 * 1024;
+    let mut bytes = Vec::new();
+    if stream
+        .by_ref()
+        .take(LIMIT + 1)
+        .read_to_end(&mut bytes)
+        .is_err()
+        || bytes.len() > LIMIT as usize
+        || aide_core::privacy::contains_sensitive(&bytes)
+    {
+        return aide_core::privacy::MARKER.into();
+    }
+    String::from_utf8(bytes).unwrap_or_else(|_| aide_core::privacy::MARKER.into())
+}
+
+fn reader(name: &'static str, stream: impl Read + Send + 'static) -> io::Result<Receiver<()>> {
+    let (sender, receiver) = mpsc::sync_channel(1);
+    std::thread::Builder::new()
+        .name("aide-output".into())
+        .spawn(move || {
+            let text = protected_capture(stream);
+            // Display on EOF even while the command loop is waiting for input.
+            // Only complete, scanned frames reach the user's terminal.
+            for line in text.lines() {
+                println!("{name}: {}", line.escape_debug());
+            }
+            let _ = sender.send(());
+        })?;
+    Ok(receiver)
 }
 
 impl Job {
     pub fn spawn(command: &mut Command) -> io::Result<Self> {
         Ok(Self {
             child: command.spawn()?,
+            output: Vec::new(),
         })
+    }
+
+    /// Run a direct workbench command without inheriting provider credentials.
+    /// The native interactive shell remains a separate input and output owner.
+    pub fn spawn_protected(command: &mut Command) -> io::Result<Self> {
+        command
+            .env_clear()
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        for key in [
+            "SystemRoot",
+            "WINDIR",
+            "COMSPEC",
+            "PATH",
+            "PATHEXT",
+            "TEMP",
+            "TMP",
+            "LANG",
+            "SystemDrive",
+        ] {
+            if let Some(value) = std::env::var_os(key) {
+                command.env(key, value);
+            }
+        }
+        let mut job = Self::spawn(command)?;
+        let stdout = job
+            .child
+            .stdout
+            .take()
+            .ok_or_else(|| io::Error::other("missing stdout"))?;
+        let stderr = job
+            .child
+            .stderr
+            .take()
+            .ok_or_else(|| io::Error::other("missing stderr"))?;
+        job.output.push(("stdout", reader("stdout", stdout)?));
+        job.output.push(("stderr", reader("stderr", stderr)?));
+        Ok(job)
+    }
+
+    fn finish_output(&mut self) {
+        for (name, pipe) in self.output.drain(..) {
+            if pipe.recv_timeout(Duration::from_millis(500)).is_err() {
+                eprintln!("{name} incomplete: stream did not close with the direct child.");
+            }
+        }
     }
 
     pub fn poll(&mut self) -> io::Result<Option<ExitStatus>> {
         // Child retains the status after try_wait or wait has observed exit.
-        self.child.try_wait()
+        let status = self.child.try_wait()?;
+        if status.is_some() {
+            self.finish_output();
+        }
+        Ok(status)
     }
 
     pub fn stop(&mut self) -> io::Result<ExitStatus> {
-        self.stop_with(Child::kill, Child::wait)
+        let status = self.stop_with(Child::kill, Child::wait)?;
+        self.finish_output();
+        Ok(status)
     }
 
     fn stop_with(
@@ -262,6 +350,20 @@ fn changed_during_scan(path: &Path) -> io::Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn protected_stream_refuses_partial_and_split_sensitive_output() {
+        use aide_core::privacy::MARKER;
+        assert_eq!(protected_capture(&b"ok"[..]), "ok");
+        assert_eq!(protected_capture(&[0xff, 0x80][..]), MARKER);
+        assert_eq!(protected_capture(&vec![b'x'; 1_048_577][..]), MARKER);
+        let split = (&b"before aide-sentinel-"[..]).chain(&b"credential-v1 after"[..]);
+        assert_eq!(protected_capture(split), MARKER);
+        assert_eq!(
+            protected_capture(&br#"{"ok":"aide-sentinel-\u0063redential-v1"}"#[..]),
+            MARKER
+        );
+    }
     use std::process::Stdio;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::{Duration, Instant};

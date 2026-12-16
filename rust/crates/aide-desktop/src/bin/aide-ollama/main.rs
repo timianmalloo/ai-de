@@ -248,6 +248,9 @@ fn read_input(mut input: impl BufRead) -> Result<(String, String), &'static str>
     if payload.draft.len() > DRAFT_LIMIT || payload.context.len() > CONTEXT_COUNT {
         return Err("OLLAMA_INPUT_LIMIT");
     }
+    if aide_core::privacy::contains_sensitive(payload.draft.as_bytes()) {
+        return Err("OLLAMA_SENSITIVE");
+    }
     let input_sha256 = format!("{:x}", Sha256::digest(&line));
     if payload.context.is_empty() {
         if payload.draft.is_empty() {
@@ -276,6 +279,11 @@ fn read_input(mut input: impl BufRead) -> Result<(String, String), &'static str>
                 u8::from_str_radix(pair, 16).map_err(|_| "OLLAMA_INPUT")
             })
             .collect::<Result<Vec<_>, _>>()?;
+        if aide_core::privacy::contains_sensitive(&bytes)
+            || aide_core::privacy::contains_sensitive(file.path.as_bytes())
+        {
+            return Err("OLLAMA_SENSITIVE");
+        }
         let entry = match String::from_utf8(bytes) {
             Ok(text) => json!({"path": file.path, "text": text}),
             Err(_) => json!({"path": file.path, "bytes_hex": file.bytes_hex}),
@@ -391,7 +399,7 @@ fn run(
     // The comparison worker retains stderr separately. JSON escaping keeps model text on one line.
     let evidence = format!(
         "AIDE_OLLAMA_OUTPUT {}\nAIDE_OLLAMA_METRICS {}\n",
-        json!({"response": completion.response}),
+        json!({"response": aide_core::privacy::safe_text(&completion.response)}),
         json!({"prompt_eval_count": completion.prompt_eval_count, "eval_count": completion.eval_count,
             "total_duration_ns": completion.total_duration, "elapsed_ms": started.elapsed().as_millis()})
     );

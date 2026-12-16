@@ -344,14 +344,11 @@ fn validate_body(body: &str) -> io::Result<()> {
             .unwrap_or_default();
         super::is_secret_key(key)
     });
-    let bearer = lower
-        .split(|ch: char| ch.is_whitespace() || matches!(ch, ':' | '=' | '"' | '\''))
-        .any(|word| word == "bearer");
     let private_key = lower.lines().any(|line| {
         let line = line.trim();
         line.starts_with("-----begin ") && line.ends_with("private key-----")
     });
-    if assignment || bearer || private_key {
+    if assignment || aide_core::privacy::contains_sensitive(body.as_bytes()) || private_key {
         return Err(input_error(
             "NOTEBOOK_CREDENTIAL: recognizable credential input refused; discard the draft if needed",
         ));

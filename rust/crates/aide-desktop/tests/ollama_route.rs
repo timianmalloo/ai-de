@@ -422,3 +422,32 @@ fn warm_is_explicit_load_only_and_never_a_generation_receipt() {
             .is_err()
     );
 }
+
+#[test]
+fn protected_drafts_and_hex_attachments_never_reach_http() {
+    let sensitive = "aide-sentinel-credential-v1";
+    let hex = sensitive
+        .as_bytes()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<String>();
+    for input in [
+        json!({"draft":sensitive,"context":[]}),
+        json!({"draft":"inspect","context":[{"path":"note.md","bytes_hex":hex}]}),
+    ] {
+        let bytes = format!("{input}\n");
+        refuse(run(bytes.as_bytes(), &[]), "OLLAMA_SENSITIVE");
+    }
+}
+
+#[test]
+fn protected_model_response_is_not_retained_in_diagnostics() {
+    let mut replies = successful_replies();
+    let mut value = completion("llama3.2:3b:local");
+    value["response"] = json!("aide-sentinel-credential-v1");
+    replies[1].1 = ok(value);
+    let out = run(INPUT, &replies);
+    assert!(out.result.is_ok());
+    assert!(out.stderr.contains("[REDACTED]"));
+    assert!(!out.stderr.contains("aide-sentinel-credential-v1"));
+}
