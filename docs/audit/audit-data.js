@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T16:47:42Z",
+  "generated": "2026-12-16T16:51:07Z",
   "audit": [
     {
       "actor": null,
@@ -31564,6 +31564,26 @@ window.AUDIT_DATA = {
       "skill": "execute-with-coordination",
       "started_at": "2026-12-16T05:44:23Z",
       "summary": "Publish the final reference and portable delivery readbacks after full App, Core, both partitions and the unchanged test census met their floors recount_seconds=0 (docs_only=True).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-13T22:32:00Z",
+      "done_when": "Both public refs resolve to the reviewed snapshots; originals remain local.",
+      "fan_out": 0,
+      "goal": "Publish the active Rust port handoff and independent W0 reference.",
+      "id": "al-01M9RRHK97B73HN8TVH50JYR7V",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "commit and push all\nI will start in a different session and harness on another laptop where you can run interactively",
+      "session": "a8754c26-a3e4-4f2c-9d71-ace85bc1ffc6",
+      "shortname": "optimize-graph-rust-handoff-w0",
+      "skill": "optimize-graph",
+      "summary": "Prepared an isolated publication snapshot from reviewed Rust port inputs. Retained original commits and raw ledgers locally; no release gate or default branch was changed.",
       "tags": [],
       "tier": "T1",
       "tool": null
