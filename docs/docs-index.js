@@ -11077,7 +11077,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "98a3fd22118b9c98469c78199aa68492de747542611913ef2e0a436ec628326c"
+      "sourceSha256": "91e078d212df00a821fe713804a70b11ac842a72171cd17511ce54dfde948170"
     },
     {
       "id": "design-session-profiler",
@@ -19841,7 +19841,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "73af8c43ee1055731f13ae8613ec7ba9b8d33fef66672c140d3eb42f1a770292"
+      "sourceSha256": "2f882e16574dbaf69e3e2cee7804682984f3aeac78b18cdb2a35e133d822a8b7"
     },
     {
       "id": "coordination-rust-cli-entries",
@@ -20698,7 +20698,37 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "12764ba695157e1582b953d3592249f202941e0acee0dadd54469c0e8468e8bc"
+      "sourceSha256": "3d97b50fe730ded62b929128135532a986f249b0ea52f4b0686f4598c67587a6"
+    },
+    {
+      "id": "proof-cli-reference-readback",
+      "path": "docs/proof/cli-reference-readback.md",
+      "title": "Retained Windows reference results for the Rust port",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-15",
+      "reviewSuggested": [],
+      "summary": "Reconcile selected archival App and Core producer transcripts against the original source changes while preserving historical audit records.",
+      "tags": [
+        "rust",
+        "windows",
+        "reference",
+        "audit"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-qualification",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "3e9144859d23a8949179fb0601647307c05ffd4ccefa0a6a86541a18354359fc"
     },
     {
       "id": "proof-cli-windows-workbench",
@@ -27697,5 +27727,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "a879075d0095d2df750af27dfadf6417b94d65efab11588f07cf082541d717c2"
+  "graphSha256": "9bc765000354c2931dff910a4ff76fba88e52d298356e8cf0f5936fd4c36ef23"
 };

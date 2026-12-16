@@ -18,6 +18,27 @@ summary: >-
 
 Use the [operator guide](../../docs/proof/cli-delivery.md) to launch the workbench or reproduce the synthetic exercise. The [original census](../../docs/proof/rust-baseline-g0-census.md) remains dated. Its 114 rows are 90 functional criteria plus 12 nonfunctional, six UX and six UI requirements. The tests below are evidence for the listed behaviors. No row count, test result, or model statement grants a release.
 
+## Current Windows development handoff
+
+The build at `26a867a63ec0291f1bf6a2083276169bc501c2c9` contains the final runtime and packaging changes for this run. Later verification and documentation changes do not modify those executable inputs. All six executables were built for `x86_64-pc-windows-msvc` with the locked dependency graph. The Cargo override test supplied a conflicting 32-bit default. The ZIP and MSIX both selected the six x64 outputs reported by Cargo and matched the hashes of those files.
+
+| Delivery | Verification |
+|---|---|
+| Local ZIP | `AI-DE-Workbench-x64.zip` · 7,993,697 bytes · SHA-256 `70ACCF05CB966F8EE992234B40A4C365E571CEDE4588DB2AD8EEFB8EE5FBA66D` |
+| Unsigned development MSIX | SHA-256 `59A59DE43D55FBF1CBB31511D99BF23AE37B63ED41943CCD0350AB280D494537`. Native unpack and payload comparison passed. Production validation refused it. |
+| Rebuild | `pwsh -File rust/packaging/validate-cli.ps1` builds offline and prints the new archive path. The exercise runs without switches or with `-Validate`. It checks the saved notebook and assignment across process boundaries. |
+| Tests | 468 Rust tests passed with zero failures. The opt-in historical Core capture passed separately. The original application focus risk is detailed below. |
+| Wire behavior | The original C# peer saw supported versions 2 and 3 on the read listener and only 3 on the isolated mutation listener. The candidate preserved the original notebook title, bound open receipts to an immutable notebook version and rejected changed-payload reuse after restart. A new command for an existing notebook records its own receipt. Read-only mode stays closed to mutation. |
+| Live local comparison | Both installed models completed using identical 70-byte effective input. The isolated investigation reopened without its original directory. Earlier evidence and failures remain preserved. |
+
+For the extracted desktop, two batches of 30 fresh ConPTY processes yielded p95 readiness 431.00 ms, echo 10.26 ms and Tools focus 6.40 ms. Across 30 source visits, p95 was 889.05 ms for initial inspection, 875.21 ms for recapture and 16.75 ms for filtering. Insertion into a 100,000-character notebook took 5.07 ms p95 and save took 8.32 ms p95. The source census and digest matched the earlier isolated export. These are handler and process measurements on the same validation laptop, not human task timings.
+
+### Reference evidence recovery
+
+Of the original 77 missing-evidence findings, 24 now have [independently checked archival receipts](../../docs/proof/cli-reference-readback.md). Another nine have named, fresh measurements with unchanged source and controls. Each appended correction identifies the scope of its verification and is marked partial. The original 1,120 lines remained intact. The unchanged capture gate still identifies 44 entries. An unrecorded outcome is unknown. A missing reference or mixed transcript has not been classified as a pass.
+
+The initial App run for this update had one failure in `SessionDocumentPlacementTests.TheFactoryLanding_IsTheNotebookInTheCenter_ElseTheCentersEmptyCopy_EachWithAFocusTarget`. Focus did not land on the composer. Three isolated attempts and a full independent App rerun passed. The final counts were 1,275 App and 3,122 Core passes, plus four App and one Core skips. Both Core partitions passed with the named environment skip. The canonical no-drift verdict covered 4,402 cases. This is a separate risk from the earlier Open Log focus assertion.
+
 ## Execution and ownership
 
 The Owner is GPT-6.3 Astra at xhigh. GPT-6.2 Sol coordinated the work because the requested 6.3 Sol was unavailable. The primary owns integration and shared dispatch. Workers own separate source paths in separate checkouts. Concurrency is capped at three coding workers. The primary compares claims against observed process state. Historical registers are append-only. Canonical audit, derived views and release receipts are primary-owned.
@@ -61,7 +82,7 @@ Functional, fault and privacy controls cover NFR-01, 03 and 06–12 on the suppo
 * The full run on `41b8561b` returned 459 passes and no failures. Six ignored test entries are process helpers invoked by parent tests. The seventh, a pinned copy of the dated 3,123-case Core result, passed separately. The Owner cleared the subsequent profile and evidence-currentness corrections after 141 focused passes.
 * The earlier reference run reported 1,275 App passes and 3,122 Core passes. Four App cases and one Core case were marked NotExecuted in the individual TRX rows. The 2,931 portable and 192 nonportable Core tests partition the 3,123 cases and must not be added again.
 
-## Final integrated developer checks
+## Earlier integrated developer checks
 
 The exact Rust tree 677f11e4b80d8cbdeba8657025757218c60aa469 passed 466 all-target tests. Seven entries were ignored by the default invocation, six of them parent-driven helpers. The remaining dated capture passed separately. The final release build also passed the mixed matrix and the 70-byte dual-model exercise from beginning to end. The portable installation exercised native package unpack, hash and alias verification, upgrade, rollback, changed-payload refusal and removal. See the operator guide for the build identifiers, timings and launch procedure.
 
@@ -83,19 +104,19 @@ Across the final complete App and Core runs, 4,397 passed and five cases were sk
 
 | Evidence or decision | How to resolve it |
 |---|---|
-| Four inherited verification failures | Preserve the 77 historical omissions. Address text portability through the owning pack and preserve the byte-frozen oracle at 1374401d. Reconcile the deliberate workflow change through the integration policy. These failures are not counted as passed. |
+| Four inherited verification failures | Keep 44 unresolved historical omissions open. Ten editable text portability findings were removed. The three remaining text I/O and two subprocess findings are in the frozen verifier. Address text portability through the owning pack and preserve the byte-frozen oracle at 1374401d. Reconcile the deliberate workflow change through the integration policy. These failures are not counted as passed. |
 | External native and user qualification | Use separately approved accounts and model access. Record the actual route and permission behavior on supported versions. Exercise mixed DPI, IME, clipboard and all six matched tasks with representative operators. |
 | Release authorization | Validate the independently pinned publisher and signed artifact on a clean supported image. Rehearse both transfer directions and subsequent rollback before applying the named operator’s workspace decision. Keep production access closed until that decision. |
 
 ## Measured execution costs
 
-These deltas cover the continuation beginning 2026-12-16 01:07 UTC and ending at the last available counter (2026-12-16T05:03:36.114Z). This snapshot supersedes earlier snapshots for the same interval. A row is one agent session, including cache reads. Shared integration and Owner reviews stay separate. No currency or per-command estimates are inferred. Tasks with restarted workers retain the earlier spend.
+These deltas cover the continuation beginning 2026-12-16 01:07 UTC and ending at the last available counter (2026-12-16T05:38:49.071Z). This snapshot supersedes earlier snapshots for the same interval. A row is one agent session, including cache reads. Shared integration and Owner reviews stay separate. No currency or per-command estimates are inferred. Tasks with restarted workers retain the earlier spend.
 
 | Wave and task | Session | Model | Calls | Total tokens | Cached input | Output |
 |---|---|---|---:|---:|---:|---:|
-| W0–W5 integration and tests | primary | gpt-6.3-astra | 1272 | 517,790,667 | 516,571,883 | 336,396 |
-| Owner decisions and independent review | owner | gpt-6.3-astra | 194 | 92,975,444 | 92,150,423 | 76,580 |
-| Coordination and acceptance inventory | coord | gpt-6.2-sol | 43 | 7,819,686 | 7,086,184 | 36,883 |
+| W0–W5 integration and tests | primary | gpt-6.3-astra | 1465 | 607,893,396 | 606,513,622 | 383,873 |
+| Owner decisions and independent review | owner | gpt-6.3-astra | 232 | 105,825,106 | 104,868,411 | 92,869 |
+| Coordination and acceptance inventory | coord | gpt-6.2-sol | 53 | 11,202,273 | 10,159,678 | 45,945 |
 | W2 initial index investigation | oldsource | gpt-6-luna | 34 | 2,096,378 | 2,007,968 | 11,454 |
 | W2 scope and typed relationships | source | gpt-6.2-sol | 27 | 2,037,337 | 1,935,834 | 29,622 |
 | W4 review readers | review | gpt-6.1-sol | 36 | 3,307,172 | 3,157,573 | 33,961 |
@@ -138,4 +159,5 @@ These deltas cover the continuation beginning 2026-12-16 01:07 UTC and ending at
 | W3 governed work | intent | gpt-6.2-sol | 50 | 5,760,802 | 5,607,191 | 28,679 |
 | W4 assertion traces | assertions | gpt-6.1-sol | 21 | 1,385,681 | 1,317,524 | 10,766 |
 | W3 profile safety | statusfix | gpt-6.2-sol | 24 | 1,975,899 | 1,858,493 | 24,516 |
-| **Total** | | | 2,940 | 754,622,975 | 746,735,561 | 1,507,840 |
+| W2 existing-open replay and version refusal | wirefinal | gpt-6.2-sol | 52 | 5,507,191 | 5,359,105 | 31,033 |
+| **Total** | | | 3,233 | 866,465,144 | 857,827,887 | 1,611,701 |

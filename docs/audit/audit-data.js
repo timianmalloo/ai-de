@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T05:04:18Z",
+  "generated": "2026-12-16T05:44:26Z",
   "audit": [
     {
       "actor": null,
@@ -30331,6 +30331,908 @@ window.AUDIT_DATA = {
         "acceptance_met": true
       },
       "started_at": "2026-12-16T05:04:16Z",
+      "duration_seconds": 1.0
+    },
+    {
+      "id": "al-01M9YN789SC0PWQ7G4A3B3GXXH",
+      "shortname": "readback-01M58VJNVPBHZZQR4VZKW9XC8K",
+      "datetime": "2026-12-16T05:29:22Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M58VJNVPBHZZQR4VZKW9XC8K against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M58VJNVPBHZZQR4VZKW9XC8K at 79fc611023f9b181f6188c98619da5305b25d397. Verified the original source blob fa92ab08429df1fff30349a6ecec331445ce03ef and the co-committed receipt 6d4f4e9866527253a6048524a50195533ddabb68 at 5daac1165332e45b0bc221c2c60328ad524b81d4. Producer record at line 13 — al-01M58VJNVPBHZZQR4VZKW9XC8K wl-t12-census Core 5/5. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M58VJNVPBHZZQR4VZKW9XC8K",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M58VJNVPBHZZQR4VZKW9XC8K"
+    },
+    {
+      "id": "al-01M9YN78EPZFX0Y4SMMJSS805E",
+      "shortname": "readback-01M58YA8M9249H8F4BKATAT5HE",
+      "datetime": "2026-12-16T05:29:22Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M58YA8M9249H8F4BKATAT5HE against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M58YA8M9249H8F4BKATAT5HE at 038e38593564b1ad37bf49b2c07f5381bce471de. Verified the original source blob 6f860ecd8d548fe92482d36a8696ec0a4a3ff2fe and the co-committed receipt 80e2fca62c83ba77e2eec87ca220897fe262b7f2 at ba20965dd8c629b69af9d6254caab7f5210130af. Producer record at line 13 — al-01M58YA8M9249H8F4BKATAT5HE wl-t12-census Core 6/6. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M58YA8M9249H8F4BKATAT5HE",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M58YA8M9249H8F4BKATAT5HE"
+    },
+    {
+      "id": "al-01M9YN78KKAQ8HQXCR3G4CXQVQ",
+      "shortname": "readback-01M59CDMEPJDQHJPJRT0BRTTWG",
+      "datetime": "2026-12-16T05:29:22Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59CDMEPJDQHJPJRT0BRTTWG against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59CDMEPJDQHJPJRT0BRTTWG at 919a1762edf05b2f6c18c3f9de68206d9f4f08d1. Verified the original source blob 6fc3907acd2de15d355eb454f38e7ccd00b8c557 and the co-committed receipt 53ad6a8cbbba0364bba1da997a26e2b3ac63b982 at c1296bb744b4f0d8bdaaf80cc9480fb5edf2bcb1. Producer record at line 13 — al-01M59CDMEPJDQHJPJRT0BRTTWG wl-t14-nbops Core 2/2. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59CDMEPJDQHJPJRT0BRTTWG",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59CDMEPJDQHJPJRT0BRTTWG"
+    },
+    {
+      "id": "al-01M9YN78RFHT082PW09JAGYTDE",
+      "shortname": "readback-01M59CT3K9QDM2WRWF5REZ3Q7X",
+      "datetime": "2026-12-16T05:29:22Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59CT3K9QDM2WRWF5REZ3Q7X against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59CT3K9QDM2WRWF5REZ3Q7X at 69e75e4b71809e1759a82b4671a9aac406686153. Verified the original source blob 40bc4b8935d51a43b2217844b4f6943e8b1ccfa0 and the co-committed receipt 0ec373f464dcf96ffd739a864b4cfb40b9e0b90d at 541f7c318e0988d6339fe8febb9166c01ef9313f. Producer record at line 13 — al-01M59CT3K9QDM2WRWF5REZ3Q7X wl-t14b-nbops Core 5/5. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59CT3K9QDM2WRWF5REZ3Q7X",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59CT3K9QDM2WRWF5REZ3Q7X"
+    },
+    {
+      "id": "al-01M9YN78XBKHMVFY4AZ37CCMFZ",
+      "shortname": "readback-01M59AJ5R4NQ8QPG37VDF42JX4",
+      "datetime": "2026-12-16T05:29:23Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59AJ5R4NQ8QPG37VDF42JX4 against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59AJ5R4NQ8QPG37VDF42JX4 at 43896cf4474c47bbc78de98ee7fd17b445e43045. Verified the original source blob 5a49b107a39511c1625c4d37bd6591f7d71eb1c2 and the co-committed receipt 46f3257753ae43e1209c19305f84f110abf02edf at 3028aa161b53df6e8e8f9ac6c8396fa39e978d08. Producer record at line 14 — al-01M59AJ5R4NQ8QPG37VDF42JX4 wl-t7-grok Core 10/10. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59AJ5R4NQ8QPG37VDF42JX4",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59AJ5R4NQ8QPG37VDF42JX4"
+    },
+    {
+      "id": "al-01M9YN79268XS1FC4TGP2NZMNH",
+      "shortname": "readback-01M59AWQR58WSZWHCPFXCPRPF3",
+      "datetime": "2026-12-16T05:29:23Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59AWQR58WSZWHCPFXCPRPF3 against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59AWQR58WSZWHCPFXCPRPF3 at 5ce34537449bbe73b2ee50137f8fb06fd13ffe96. Verified the original source blob fdf3bbcf4c34f0aa7edb089a4ecbf9cf202c4ab5 and the co-committed receipt 6d1822a7548bb49f56558d22faffd6e9338c2ff5 at 976421c74af2cb530e206824fe7640c8a2257cfa. Producer record at line 13 — al-01M59AWQR58WSZWHCPFXCPRPF3 wl-t7b-redact Core 19/19. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59AWQR58WSZWHCPFXCPRPF3",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59AWQR58WSZWHCPFXCPRPF3"
+    },
+    {
+      "id": "al-01M9YN797337M06F5QGSE6YP4N",
+      "shortname": "readback-01M59DKRRG969HJD496GNQ09GW",
+      "datetime": "2026-12-16T05:29:23Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59DKRRG969HJD496GNQ09GW against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59DKRRG969HJD496GNQ09GW at 53d529cecc1611c5cdbba45631070b445469f688. Verified the original source blob 3b2b6b8bd03355f6df0e043d7e58229fadcb892d and the co-committed receipt d111dd89783ce81b9a83703f65e02367747a4a8b at cf3aef8f0fae2747459a5df491c7de069b04e83e. Producer record at line 5 — al-01M59DKRRG969HJD496GNQ09GW wl-t5-host Core 8/8. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59DKRRG969HJD496GNQ09GW",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59DKRRG969HJD496GNQ09GW"
+    },
+    {
+      "id": "al-01M9YN79C13MBKFS7DQ3RPVGCZ",
+      "shortname": "readback-01M59AQ4JQ4DBG00N0KY6GWFX5",
+      "datetime": "2026-12-16T05:29:23Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59AQ4JQ4DBG00N0KY6GWFX5 against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59AQ4JQ4DBG00N0KY6GWFX5 at 49f4f45718049fe506f0b74728bd03645fef02cb. Verified the original source blob 6c3267d90cd15502c65b48b10f4d2e71d65f6ca0 and the co-committed receipt 77dda0500e34e9b39ac893cf5f3a70365b57e715 at 23c185cab4aa15aee2c7e03d8ac094a74e79cb0b. Producer record at line 13 — al-01M59AQ4JQ4DBG00N0KY6GWFX5 wl-t6-folds Core 31/31. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59AQ4JQ4DBG00N0KY6GWFX5",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59AQ4JQ4DBG00N0KY6GWFX5"
+    },
+    {
+      "id": "al-01M9YN79GWKW9SMBCXZXMSSXRE",
+      "shortname": "readback-01M59FTWV72FGPCN1Z73MXHEWQ",
+      "datetime": "2026-12-16T05:29:23Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59FTWV72FGPCN1Z73MXHEWQ against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59FTWV72FGPCN1Z73MXHEWQ at eb5204434022c8ff4acecbb850cd5e2d504cdbb7. Verified the original source blob 4e9d924dfb6d883349bcd2412b72a9fca786e442 and the co-committed receipt 282d27f595ef8cddf69b331d03fb168830aced9b at 4a1b3bdedc45d13246136fb5a37a4e911d0628f1. Producer record at line 18 — al-01M59FTWV72FGPCN1Z73MXHEWQ wl-t8-bind App 4/4. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59FTWV72FGPCN1Z73MXHEWQ",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59FTWV72FGPCN1Z73MXHEWQ"
+    },
+    {
+      "id": "al-01M9YN79NRWF6WX7DAZEGDDVNP",
+      "shortname": "readback-01M59HBCMSVEQ814JPX35QKM0W",
+      "datetime": "2026-12-16T05:29:23Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59HBCMSVEQ814JPX35QKM0W against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59HBCMSVEQ814JPX35QKM0W at 8bb6db9cf0d1f51430122d58bb1ed15c58c5b83c. Verified the original source blob 4e971879784d7329eac9ed608bb0580fd841c727 and the co-committed receipt c5bbf1ec119724bbab05f3aaa3feaef2da581b57 at f5725d4a6bdd42742315a09df9d3a6ebc413826a. Producer record at line 18 — al-01M59HBCMSVEQ814JPX35QKM0W wl-t8-bind App 14/14. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59HBCMSVEQ814JPX35QKM0W",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59HBCMSVEQ814JPX35QKM0W"
+    },
+    {
+      "id": "al-01M9YN79TMY963838S0T6XXADP",
+      "shortname": "readback-01M59J61XEVMGMZ2D75ATX3ZDE",
+      "datetime": "2026-12-16T05:29:24Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59J61XEVMGMZ2D75ATX3ZDE against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59J61XEVMGMZ2D75ATX3ZDE at c5eb4aa8c5ac5d4dc52223a215ee722b737930d8. Verified the original source blob e429a41b56826afdd9b4e85e46de41897d3f6b0d and the co-committed receipt 668a9174bb5e58c6e30543a54de6ed133ba715eb at 629be5ace143d55a527d04360c0b779f00efedb5. Producer record at line 18 — al-01M59J61XEVMGMZ2D75ATX3ZDE wl-t8-bind App 7/7. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59J61XEVMGMZ2D75ATX3ZDE",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59J61XEVMGMZ2D75ATX3ZDE"
+    },
+    {
+      "id": "al-01M9YN79ZDF1T9R0GHMWAZB66A",
+      "shortname": "readback-01M59MA3HTAHK88HHFDZGMN8NK",
+      "datetime": "2026-12-16T05:29:24Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59MA3HTAHK88HHFDZGMN8NK against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59MA3HTAHK88HHFDZGMN8NK at 7afa619ce2e933c6893110f07c9ebfa4379a7e25. Verified the original source blob a58de229799c3da1d2b65a53333ddfa82f9bce25 and the co-committed receipt fa348208399f148fa58e0107e1f8d5069900e3f5 at 7afa619ce2e933c6893110f07c9ebfa4379a7e25. Producer record at line 18 — al-01M59MA3HTAHK88HHFDZGMN8NK wl-t8-bind-n7 App 15/15. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59MA3HTAHK88HHFDZGMN8NK",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59MA3HTAHK88HHFDZGMN8NK"
+    },
+    {
+      "id": "al-01M9YN7A49EHF3QY8WPHT1DKC4",
+      "shortname": "readback-01M59N91QZACDAZ2KX5X3JYPE2",
+      "datetime": "2026-12-16T05:29:24Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59N91QZACDAZ2KX5X3JYPE2 against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59N91QZACDAZ2KX5X3JYPE2 at d032148e0a2dcbb7a0bb2cc23c66c44826588bbb. Verified the original source blob 8a1ee08768be66ac5952af395b1ca6dba8a505e7 and the co-committed receipt 4807f9eb74211f2d0eeaa0a9b45b87b0451ffc2e at 3c4074fd0dada9667ef09962bb82a1416183386b. Producer record at line 18 — al-01M59N91QZACDAZ2KX5X3JYPE2 wl-t16-bindrow App 14/14. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59N91QZACDAZ2KX5X3JYPE2",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59N91QZACDAZ2KX5X3JYPE2"
+    },
+    {
+      "id": "al-01M9YN7A964TVQDYRVEEDFAT3J",
+      "shortname": "readback-01M59PF93G64ZXC9SXWV95PN1T",
+      "datetime": "2026-12-16T05:29:24Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59PF93G64ZXC9SXWV95PN1T against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59PF93G64ZXC9SXWV95PN1T at 270149c129b0033ccb506043d56baf38e840d8a7. Verified the original source blob 49e77e9f0ed747076e286b55ef63443677dd4668 and the co-committed receipt 77608d08d46c17a44ba4e97c48c5161a6e1b0431 at b923660491de79221337e62b5db670ac2b937770. Producer record at line 18 — al-01M59PF93G64ZXC9SXWV95PN1T wl-t16b-bindrow App 22/22. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59PF93G64ZXC9SXWV95PN1T",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59PF93G64ZXC9SXWV95PN1T"
+    },
+    {
+      "id": "al-01M9YN7AE3D8NMPT2MZ9WXHKCZ",
+      "shortname": "readback-01M59QN0J28T0FNKEDYQYX6KB1",
+      "datetime": "2026-12-16T05:29:24Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59QN0J28T0FNKEDYQYX6KB1 against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59QN0J28T0FNKEDYQYX6KB1 at 68c6147d3c468255670b27ebdedd9942551f43ea. Verified the original source blob 4132ce503387e3ac5de3e1f0aee663a99d491b24 and the co-committed receipt cd492c4396e350d8e4f47dbbbf5c383cdb87dd27 at 79cc1dead43e004574ba0b6a9cc40752a3a5fb49. Producer record at line 18 — al-01M59QN0J28T0FNKEDYQYX6KB1 wl-t17-restore App 11/11. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59QN0J28T0FNKEDYQYX6KB1",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59QN0J28T0FNKEDYQYX6KB1"
+    },
+    {
+      "id": "al-01M9YN7AK0STH04ENCVYVBHJR8",
+      "shortname": "readback-01M59Y0FZNTXJRT4FP9DFSHF51",
+      "datetime": "2026-12-16T05:29:24Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59Y0FZNTXJRT4FP9DFSHF51 against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59Y0FZNTXJRT4FP9DFSHF51 at d7edb99ff31e41e0d2fadbe6dd7fba86a6c0d3f4. Verified the original source blob dc8402605302228fcaaa977dfca464bcb27a9d94 and the co-committed receipt ca5951130f6c00775a724b631612c2899722249c at 44f17286136c37eea71ceb63af82d41cdff868ae. Producer record at line 18 — al-01M59Y0FZNTXJRT4FP9DFSHF51 wl-t18-knowledge App 4/4. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59Y0FZNTXJRT4FP9DFSHF51",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59Y0FZNTXJRT4FP9DFSHF51"
+    },
+    {
+      "id": "al-01M9YN7AQXASMARKTFZ53B84PX",
+      "shortname": "readback-01M5A43ZQ1SGSVK62QMDEKH3YM",
+      "datetime": "2026-12-16T05:29:24Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5A43ZQ1SGSVK62QMDEKH3YM against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M5A43ZQ1SGSVK62QMDEKH3YM at ada055335cd815b90841bc776f55f18c3138fc0d. Verified the original source blob 2ef2145a1f0bcbbbaff3759ee66442f08da66e14 and the co-committed receipt fe86b5c2f68722296e8f0253af04a4b02218b2a7 at 69452f3501bababbc666d25fa6cc9c6abb015174. Producer record at line 21 — al-01M5A43ZQ1SGSVK62QMDEKH3YM wl-t17d-readback App 18/18. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5A43ZQ1SGSVK62QMDEKH3YM",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5A43ZQ1SGSVK62QMDEKH3YM"
+    },
+    {
+      "id": "al-01M9YN7AWTW5PVMRSPZ3PVTRXS",
+      "shortname": "readback-01M5AADBV9W3S7ZQVWS9PM10PM",
+      "datetime": "2026-12-16T05:29:25Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5AADBV9W3S7ZQVWS9PM10PM against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M5AADBV9W3S7ZQVWS9PM10PM at 4f9c691df58ecb4c9a70409b7c829efa870ffcc2. Verified the original source blob 8c38db28b51ecc17674a7de9bd4680cb312bcac6 and the co-committed receipt 428b1404b158f6093a070e688cb82faf68ba37b7 at d7e0ac1bde5064351d07ca72cbb9b6b60a35c15b. Producer record at line 5 — al-01M5AADBV9W3S7ZQVWS9PM10PM wl-t17e-dispose App 92/92. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5AADBV9W3S7ZQVWS9PM10PM",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5AADBV9W3S7ZQVWS9PM10PM"
+    },
+    {
+      "id": "al-01M9YN7B200AHN0YGC4D907W0R",
+      "shortname": "readback-01M5ARWJDQJAJQQT23VZG16TXF",
+      "datetime": "2026-12-16T05:29:25Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5ARWJDQJAJQQT23VZG16TXF against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M5ARWJDQJAJQQT23VZG16TXF at f6a850d3f5355665d7b9445ec9a30edca51bc6bf. Verified the original source blob fe853e00c898c8c2af8bb1f3b921eb052e08da12 and the co-committed receipt 8eaeba2cbe5c9bc21ba69f4bc13ac4d802ec4655 at ed2a655eb88917897c928fc9776dc3d8a08e1519. Producer record at line 18 — al-01M5ARWJDQJAJQQT23VZG16TXF wl-t28-compiled App 14/14. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5ARWJDQJAJQQT23VZG16TXF",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5ARWJDQJAJQQT23VZG16TXF"
+    },
+    {
+      "id": "al-01M9YN7B731WETSY0D3MFH1747",
+      "shortname": "readback-01M5ADP555JAXKRW7SPHB1G5G3",
+      "datetime": "2026-12-16T05:29:25Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5ADP555JAXKRW7SPHB1G5G3 against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M5ADP555JAXKRW7SPHB1G5G3 at a81b00500d44d8e43f5eda61d33ce2abfc5bd1bd. Verified the original source blob 07e11ca5ecb49116d157f0db70cda6302491d957 and the co-committed receipt 0abfac9b058b2296d2a13ab6d51329baa492a797 at 0c0ccf04b6a533f7c3d1e87ac86a6ca8269650e4. Producer record at line 13 — al-01M5ADP555JAXKRW7SPHB1G5G3 wl-t23-wl1b-folds Core 24/24. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5ADP555JAXKRW7SPHB1G5G3",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5ADP555JAXKRW7SPHB1G5G3"
+    },
+    {
+      "id": "al-01M9YN7BC3W392XB893Y3385A2",
+      "shortname": "readback-01M59YJVFC1J9YF361AX9WVJ05",
+      "datetime": "2026-12-16T05:29:25Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59YJVFC1J9YF361AX9WVJ05 against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59YJVFC1J9YF361AX9WVJ05 at 3e416016d1e3a3836e99c35efee7118d1316a213. Verified the original source blob b2a4f898d4db9617e81deb71bcc2d167f821fe0d and the co-committed receipt c37c020962b9d61679d79e2ed3a30fe234f6686e at c500f9d868238be7c25d974ec7bb2a7d77253479. Producer record at line 18 — al-01M59YJVFC1J9YF361AX9WVJ05 wl-t11-kinds App 65/65. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59YJVFC1J9YF361AX9WVJ05",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59YJVFC1J9YF361AX9WVJ05"
+    },
+    {
+      "id": "al-01M9YN7BH58PT012KYNQ71SF4T",
+      "shortname": "readback-01M59ZCJVKQQ8PVPAYSY43ED02",
+      "datetime": "2026-12-16T05:29:25Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59ZCJVKQQ8PVPAYSY43ED02 against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M59ZCJVKQQ8PVPAYSY43ED02 at a1be900ca3158b896e28cd50f776fe61641a72da. Verified the original source blob 548b8a7c8d47e6ed99a8a5b2c3e4d6ce2fd180fb and the co-committed receipt 2ab1d2e4d4d08fa4986dfcdf7bb4ba5951f4d659 at 583dddc68fd9c61512936ce4ce9fc8e8b4cfd0bb. Producer record at line 18 — al-01M59ZCJVKQQ8PVPAYSY43ED02 wl-t11-kinds App 10/10. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59ZCJVKQQ8PVPAYSY43ED02",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59ZCJVKQQ8PVPAYSY43ED02"
+    },
+    {
+      "id": "al-01M9YN7BP7PM6YQ6H16STST85W",
+      "shortname": "readback-01M5AZNW7TV75PZGGAS831PH4H",
+      "datetime": "2026-12-16T05:29:25Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5AZNW7TV75PZGGAS831PH4H against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M5AZNW7TV75PZGGAS831PH4H at 6a7c12fff62e4a190ed64a514f4860bffec7bb9e. Verified the original source blob b27ad9da163969c449c31d1e1b6f77be30b26924 and the co-committed receipt e838996162109286f41f0d58483aae4b2054d6f8 at 36884736578f84fe2aa00a08048e80c9a9216a87. Producer record at line 18 — al-01M5AZNW7TV75PZGGAS831PH4H wl-t21-float App 8/8. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5AZNW7TV75PZGGAS831PH4H",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5AZNW7TV75PZGGAS831PH4H"
+    },
+    {
+      "id": "al-01M9YN7BV5NQB6KMK5YMF20FY9",
+      "shortname": "readback-01M5BKCE0JPHMSHBVNAGXEZGSF",
+      "datetime": "2026-12-16T05:29:26Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5BKCE0JPHMSHBVNAGXEZGSF against its Git source while preserving the original audit record.",
+      "summary": "Retrospective capture only for al-01M5BKCE0JPHMSHBVNAGXEZGSF at 049cc234e43cbf30afb433da38ab3ad8e32b8785. Verified the original source blob ae363aae591cdfb6dbd7b72745464591afe3db94 and the co-committed receipt 2ef54d54d7013f1ea41a5e4a99a953e30bedb44a at 516ce7d0a574894ec0da207352c9f106a0858e24. Producer record at line 18 — al-01M5BKCE0JPHMSHBVNAGXEZGSF wl-t32-copy-pin App 3/3. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "kind": "script",
+      "skill": null,
+      "tool": "check-reference-evidence.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5BKCE0JPHMSHBVNAGXEZGSF",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5BKCE0JPHMSHBVNAGXEZGSF"
+    },
+    {
+      "id": "al-01M9YNMQXREVD4PAZRCC8S104D",
+      "shortname": "live-verify-01M58N18D10H0YX6DDRTRPBCGH",
+      "datetime": "2026-12-16T05:36:44Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M58N18D10H0YX6DDRTRPBCGH against its Git source while preserving the original audit record.",
+      "summary": "Present-day check for al-01M58N18D10H0YX6DDRTRPBCGH at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source 9690d648a17c1b06549b4338aff6985230d8014e and control 2592af9544c08d2807a11a10bfba0032881c2c89 match dc3b148aca4d1c673deea97b7f007016fd1d79b0. 1 fresh test case(s) passed, TRX digest a0fe9486510096e6c6c1eca2b5aec3bfead7f09cb3fae85774777eb4db1fcdab. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "kind": "script",
+      "skill": null,
+      "tool": "dotnet test",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M58N18D10H0YX6DDRTRPBCGH",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M58N18D10H0YX6DDRTRPBCGH"
+    },
+    {
+      "id": "al-01M9YNMR36NT3J4EH7NZBCDKE3",
+      "shortname": "live-verify-01M59ENCCHAV5F43KHG0ATXQ53",
+      "datetime": "2026-12-16T05:36:44Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59ENCCHAV5F43KHG0ATXQ53 against its Git source while preserving the original audit record.",
+      "summary": "Present-day check for al-01M59ENCCHAV5F43KHG0ATXQ53 at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source c6798bec5213feaa2b76877c6aab772873b139d1 and control c6798bec5213feaa2b76877c6aab772873b139d1 match 3c0c3a48463fe98e324e85cf0f2a52c430990c25. Scanner self-test and real tracked scan passed with masked negative control. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "kind": "script",
+      "skill": null,
+      "tool": "verify-no-account-identity.py",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59ENCCHAV5F43KHG0ATXQ53",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59ENCCHAV5F43KHG0ATXQ53"
+    },
+    {
+      "id": "al-01M9YNMR8QBV8Z1XW74FXAB3PR",
+      "shortname": "live-verify-01M59WJPMNAXBXK66HQ0ZPBNAH",
+      "datetime": "2026-12-16T05:36:44Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59WJPMNAXBXK66HQ0ZPBNAH against its Git source while preserving the original audit record.",
+      "summary": "Present-day check for al-01M59WJPMNAXBXK66HQ0ZPBNAH at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source 2449f668a32022b851cd94e28b4aa64817a8ab44 and control 60feec1431832f3cb443a81b29a7865a6c862f78 match a2433e92e038160a1421e76ecfd417b2f7932aa3. 1 fresh test case(s) passed, TRX digest a0fe9486510096e6c6c1eca2b5aec3bfead7f09cb3fae85774777eb4db1fcdab. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "kind": "script",
+      "skill": null,
+      "tool": "dotnet test",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59WJPMNAXBXK66HQ0ZPBNAH",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59WJPMNAXBXK66HQ0ZPBNAH"
+    },
+    {
+      "id": "al-01M9YNMRE7S362W6FPGJ2ZJ3SF",
+      "shortname": "live-verify-01M59Z64QXMDEYR1BVT9SH98R8",
+      "datetime": "2026-12-16T05:36:44Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59Z64QXMDEYR1BVT9SH98R8 against its Git source while preserving the original audit record.",
+      "summary": "Present-day check for al-01M59Z64QXMDEYR1BVT9SH98R8 at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source 0ce30c9311c5fe3ea51955ac46b927417d7583f6 and control 0ce30c9311c5fe3ea51955ac46b927417d7583f6 match 0cccc1000a8caa40ff15a6b3f0df41eae7725363. 1 fresh test case(s) passed, TRX digest 706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "kind": "script",
+      "skill": null,
+      "tool": "dotnet test",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M59Z64QXMDEYR1BVT9SH98R8",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M59Z64QXMDEYR1BVT9SH98R8"
+    },
+    {
+      "id": "al-01M9YNMRKQVEKDWQMFDDX4T2CY",
+      "shortname": "live-verify-01M5AKEFMPHFQQPQM6S0Y13XTW",
+      "datetime": "2026-12-16T05:36:45Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5AKEFMPHFQQPQM6S0Y13XTW against its Git source while preserving the original audit record.",
+      "summary": "Present-day check for al-01M5AKEFMPHFQQPQM6S0Y13XTW at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source a44fc54044e3d8912acfc0bc5f8de437348ac3b1 and control 07ba21a8bc04abc00ad619971d92ee4f9627563c match 9c3546a64f58b347c1cbfdd5361cada60a6a715f. 2 fresh test case(s) passed, TRX digest 706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "kind": "script",
+      "skill": null,
+      "tool": "dotnet test",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5AKEFMPHFQQPQM6S0Y13XTW",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5AKEFMPHFQQPQM6S0Y13XTW"
+    },
+    {
+      "id": "al-01M9YNMRS6464PEXV9VV5Z49BM",
+      "shortname": "live-verify-01M5BFF5NHN5TN9MBVCCS0FHXE",
+      "datetime": "2026-12-16T05:36:45Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5BFF5NHN5TN9MBVCCS0FHXE against its Git source while preserving the original audit record.",
+      "summary": "Present-day check for al-01M5BFF5NHN5TN9MBVCCS0FHXE at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source ea5edcadc74a83d71d1dcf5a39907dbf2553f7c2 and control ea5edcadc74a83d71d1dcf5a39907dbf2553f7c2 match b2256aa711a214fffeb939023588515987274bd2. 2 fresh test case(s) passed, TRX digest 706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "kind": "script",
+      "skill": null,
+      "tool": "dotnet test",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5BFF5NHN5TN9MBVCCS0FHXE",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5BFF5NHN5TN9MBVCCS0FHXE"
+    },
+    {
+      "id": "al-01M9YNMRYRFJ73B6Y0GPCJHHAN",
+      "shortname": "live-verify-01M5C8N478SJ9WQGYCP5BCAGR0",
+      "datetime": "2026-12-16T05:36:45Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5C8N478SJ9WQGYCP5BCAGR0 against its Git source while preserving the original audit record.",
+      "summary": "Present-day check for al-01M5C8N478SJ9WQGYCP5BCAGR0 at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source 0647b59359fc1c89debca7a56b4cf8ea1df60e81 and control 0647b59359fc1c89debca7a56b4cf8ea1df60e81 match 15015fb7d2b1ad4ff346e805d52aa11d4581836d. 6 fresh test case(s) passed, TRX digest 706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "kind": "script",
+      "skill": null,
+      "tool": "dotnet test",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5C8N478SJ9WQGYCP5BCAGR0",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5C8N478SJ9WQGYCP5BCAGR0"
+    },
+    {
+      "id": "al-01M9YNMS4MXBZV7ZQ2PS8F0V58",
+      "shortname": "live-verify-01M5CJ7RBW4GJQHNJH2MAP2RE3",
+      "datetime": "2026-12-16T05:36:45Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5CJ7RBW4GJQHNJH2MAP2RE3 against its Git source while preserving the original audit record.",
+      "summary": "Present-day check for al-01M5CJ7RBW4GJQHNJH2MAP2RE3 at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source 6694c99b81cc290bb2d1bc7ad80484e56987d413 and control 6694c99b81cc290bb2d1bc7ad80484e56987d413 match 866ae48638b7860d05028c7a4904f542922bb056. 2 fresh test case(s) passed, TRX digest a0fe9486510096e6c6c1eca2b5aec3bfead7f09cb3fae85774777eb4db1fcdab. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "kind": "script",
+      "skill": null,
+      "tool": "dotnet test",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5CJ7RBW4GJQHNJH2MAP2RE3",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5CJ7RBW4GJQHNJH2MAP2RE3"
+    },
+    {
+      "id": "al-01M9YNMSARNENCCCPD2S5RVK1B",
+      "shortname": "live-verify-01M5D6XP1NP1E8PEJ03D67F4ZT",
+      "datetime": "2026-12-16T05:36:45Z",
+      "session": "waves-path",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5D6XP1NP1E8PEJ03D67F4ZT against its Git source while preserving the original audit record.",
+      "summary": "Present-day check for al-01M5D6XP1NP1E8PEJ03D67F4ZT at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source da7c0d899d3394ea6270789e0294adb9a1eb8c70 and control da7c0d899d3394ea6270789e0294adb9a1eb8c70 match 360a367386946c70893fa4aa4357de01817b891f. 1 fresh test case(s) passed, TRX digest 706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "kind": "script",
+      "skill": null,
+      "tool": "dotnet test",
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "goal": "Verify the archived source and focused test result for al-01M5D6XP1NP1E8PEJ03D67F4ZT",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true
+      },
+      "supersedes": "al-01M5D6XP1NP1E8PEJ03D67F4ZT"
+    },
+    {
+      "id": "al-01M9YP03HVNA5KFS75VC6BFNDS",
+      "shortname": "cli-verified-handoff",
+      "datetime": "2026-12-16T05:42:56Z",
+      "session": "waves-path",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Rehearsed two real x64 package formats, clean and corrupt extraction, 468 Rust cases, 60 ConPTY launches, both local model routes, version refusal and replay across restart. Fixed ten editable portability findings and recorded 33 verified append-only capture corrections. No production promotion.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/coordination/cli-qualification.md",
+        "docs/proof/cli-delivery.md"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Complete remaining local W0-W5 work and verify the exact Windows delivery and unresolved release qualifications",
+      "done_when": "All required product and release proofs are supported by direct evidence and committed",
+      "tier": "T2",
+      "fan_out": 3,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": false
+      },
+      "started_at": "2026-12-16T05:10:40Z",
+      "duration_seconds": 1936.0,
+      "agent_runs": [
+        {
+          "agent": "wirefinal",
+          "started_at": "2026-12-16T05:13:13Z",
+          "ended_at": "2026-12-16T05:27:17Z",
+          "duration_seconds": 844.5,
+          "calls": 52,
+          "budget_calls": 55,
+          "over_budget": false
+        }
+      ],
+      "parallelism": {
+        "agent_seconds": 844.5,
+        "span_seconds": 844.5,
+        "speedup": 1.0,
+        "peak_concurrency": 1
+      }
+    },
+    {
+      "id": "al-01M9YP2SJSCW7GFX02SDZ85CT3",
+      "shortname": "join-wire-qualification",
+      "datetime": "2026-12-16T05:44:24Z",
+      "session": "waves-lead",
+      "prompt": "the join of the resolved merge into feature/rust-cli-validation",
+      "summary": "Publish the final reference and portable delivery readbacks after full App, Core, both partitions and the unchanged test census met their floors recount_seconds=0 (docs_only=True).",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Deliver the integrated Rust CLI++ experience across W0-W5",
+      "done_when": "Workspace, product and reference tests verified against the exact merged checkout",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T05:44:23Z",
       "duration_seconds": 1.0
     }
   ],

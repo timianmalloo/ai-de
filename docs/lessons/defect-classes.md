@@ -9297,3 +9297,15 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
 - **Class and sweep** — A staging test sent a request before acquiring the simulated failure lock. A console test directly imported a launcher without its new environment sibling. Receipt checks initially conflated an attachment with a save, all payload files with executables, and a sparse sequence with an array index.
 - **Derivation and control** — Observe the resource at the effect boundary. Check the actual command reply, original reader, full workspace targets, executable inventory and retained sequence. Test the unselected route as well as the selected one. The Windows terminal checks cover the no-flag notebook and independent console.
 - **Status:** `controlled` for these fixtures. The retained WPF focus failure remains visible even if later process runs pass.
+
+### DC-NEW-cli-output-origin — A successful build can leave the wrong binary at the expected path
+
+- **Class and sweep** — The ZIP rehearsal built only one executable. The first shared builder looked in the default release folder even when a target-specific build succeeded. Default exercise startup also failed parameter binding although explicit validation passed.
+- **Derivation and control** — Both distribution paths use the same x64 build and require its own artifact messages and completion event. The cross-check supplies a conflicting 32-bit default and compares all six binaries. The ZIP gate exercises a clean extraction, modified adapter, modified CLI, default startup, 15 operator commands and a second process. Shared reports use explicit UTF-8 and LF. The frozen verifier remains byte-identical.
+- **Status:** `controlled` for unsigned local Windows packaging. The publisher and signing checks remain separate.
+
+### DC-NEW-cli-idempotent-open — A successful lookup on a write endpoint can leave an effect key unbound
+
+- **Class and sweep** — Notebook creation recorded a receipt, but opening an existing notebook returned early. A later request could reuse that ID for a different notebook. The version refusal also advertised the read endpoint contract on the restricted write endpoint.
+- **Derivation and control** — Bind every successful mutating open to the request fingerprint and immutable outcome version. Check restart, changed-payload refusal, ownerless notebooks, prior receipt formats and exact original-reader results. Assert both version lists through independent pinned clients. A successful response is insufficient unless its values, state and unchanged inputs agree.
+- **Status:** `controlled` on the disposable copy listener. This does not extend admission to production.
