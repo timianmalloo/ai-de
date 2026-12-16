@@ -168,17 +168,23 @@ impl Review {
         if a.len() < 2 || a.len() > 4 {
             return Err("usage: BASELINE tests|coverage|evals|proofs [REPORT [DETAIL]]".into());
         }
-        token(a[0])?;
-        let bytes = read_bound(&self.root, &format!("{}.json", a[0]))?;
+        let (m, _, stale) = self.load(a[0])?;
+        self.project(&a, &m, stale)
+    }
+
+    // Both rendering and confirmation use the digest of these exact validated bytes.
+    fn load(&mut self, baseline: &str) -> Result<(Manifest, String, bool)> {
+        token(baseline)?;
+        let bytes = read_bound(&self.root, &format!("{baseline}.json"))?;
         let digest = hash(&bytes);
         let m: Manifest = serde_json::from_slice(&bytes).map_err(|_| "invalid manifest JSON")?;
-        if m.version != 1 || m.baseline != a[0] || Path::new(&m.workspace) != self.workspace {
+        if m.version != 1 || m.baseline != baseline || Path::new(&m.workspace) != self.workspace {
             return Err("manifest version, workspace or baseline mismatch".into());
         }
         if m.files.is_empty() || m.files.len() > 256 || m.reports.len() > 64 {
             return Err("manifest scope absent or over bound".into());
         }
-        if let Some(old) = self.retained.get(a[0]) {
+        if let Some(old) = self.retained.get(baseline) {
             if old != &digest {
                 return Err("immutable baseline manifest changed; use a new baseline ID".into());
             }
@@ -217,7 +223,27 @@ impl Review {
                 return Err("report digest mismatch".into());
             }
         }
-        self.retained.insert(a[0].into(), digest);
+        self.retained.insert(baseline.into(), digest.clone());
+        Ok((m, digest, stale))
+    }
+
+    /// Evidence identity only. Require the same canonical root as the entry writer.
+    pub fn disposition_pin(
+        &mut self,
+        workspace: &Path,
+        baseline: &str,
+    ) -> io::Result<(String, String)> {
+        if workspace != self.workspace || workspace.canonicalize()? != self.workspace {
+            return Err(io::Error::other("DISPOSITION_WORKSPACE"));
+        }
+        let (_, digest, stale) = self.load(baseline).map_err(io::Error::other)?;
+        if stale {
+            return Err(io::Error::other("DISPOSITION_STALE"));
+        }
+        Ok((hash(self.workspace.as_os_str().as_encoded_bytes()), digest))
+    }
+
+    fn project(&self, a: &[&str], m: &Manifest, stale: bool) -> Result<String> {
         let header = format!(
             "baseline={} {} declared_files={} (scope census supplied by producer)\n",
             m.baseline,

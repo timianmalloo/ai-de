@@ -1,3 +1,5 @@
+use crate::monitor::{Notice, excluded_scope_directory};
+use aide_desktop::scan_scope::{excluded_directory, has_dotnet_project, hold_directory};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
@@ -7,6 +9,8 @@ use std::{
     time::{Duration, Instant},
 };
 use tree_sitter::{Node, ParseOptions, Parser};
+#[path = "source_inspector/retained.rs"]
+mod retained;
 
 const MAX_DEPTH: usize = 20;
 const MAX_ENTRIES: usize = 10_000;
@@ -21,8 +25,10 @@ const MAX_NAME: usize = 384;
 const MAX_SYNTAX_DEPTH: usize = 128;
 const MAX_FILE_NODES: usize = 150_000;
 const MAX_NODES: usize = 750_000;
-const MAX_FACTS: usize = 24_000;
-const HELP: &str = "understand: inspect [PATH] | edges SNAPSHOT [PATH] | graph SNAPSHOT [PATH] | source SNAPSHOT EDGE | help\nText search: understand TEXT [PATH]\n";
+// The full src fixture emits about 36,250 facts. Keep a fixed ceiling
+// above that census while retaining the separate node and time bounds.
+const MAX_FACTS: usize = 40_000;
+const HELP: &str = "understand: inspect [PATH] | refresh | edges SNAPSHOT [PATH] | graph SNAPSHOT [PATH] | source SNAPSHOT EDGE | help\nText search: understand TEXT [PATH]\n";
 
 pub struct Inspector {
     root: PathBuf,
@@ -33,6 +39,7 @@ pub struct Inspector {
 struct Snapshot {
     id: String,
     scope: PathBuf,
+    stale: bool,
     inputs: Inputs,
     parsed: usize,
     unbound: usize,
@@ -40,6 +47,7 @@ struct Snapshot {
 }
 
 struct Edge {
+    relation: &'static str,
     language: Language,
     call: Span,
     target: Span,
@@ -51,6 +59,10 @@ struct Edge {
 enum Language {
     CSharp,
     Rust,
+    Python,
+    TypeScript,
+    Tsx,
+    Xaml,
 }
 
 impl Language {
@@ -58,6 +70,10 @@ impl Language {
         match path.extension()?.to_str()? {
             "cs" => Some(Self::CSharp),
             "rs" => Some(Self::Rust),
+            "py" => Some(Self::Python),
+            "ts" => Some(Self::TypeScript),
+            "tsx" => Some(Self::Tsx),
+            "xaml" => Some(Self::Xaml),
             _ => None,
         }
     }
@@ -66,6 +82,9 @@ impl Language {
         match self {
             Self::CSharp => "csharp",
             Self::Rust => "rust",
+            Self::Python => "python",
+            Self::TypeScript | Self::Tsx => "typescript",
+            Self::Xaml => "xaml",
         }
     }
 }
@@ -164,11 +183,26 @@ impl Inspector {
         }
     }
 
+    pub fn invalidate(&mut self, notice: &Notice) {
+        for snapshot in &mut self.snapshots {
+            snapshot.stale |= notice.affected(&snapshot.scope);
+        }
+    }
+
+    /// Mark cached captures stale if monitoring restarts or misses changes.
+    pub fn mark_stale(&mut self) {
+        for snapshot in &mut self.snapshots {
+            snapshot.stale = true;
+        }
+    }
+
     pub fn handle(&mut self, args: &str, out: &mut dyn Write) -> io::Result<()> {
         let (verb, rest) = split_word(args);
         match verb {
             "" | "help" | "-h" | "--help" => out.write_all(HELP.as_bytes()),
             "inspect" => self.inspect(rest, out),
+            "refresh" if rest.is_empty() => self.refresh(out),
+            "refresh" => writeln!(out, "Usage: understand refresh"),
             "edges" | "graph" => {
                 let (id, path) = split_word(rest);
                 let snapshot = match self.get(id) {
@@ -205,7 +239,8 @@ impl Inspector {
     }
 
     fn get(&self, id: &str) -> Result<&Snapshot, &'static str> {
-        let snapshot = if matches!(id, "" | "latest") {
+        let latest = matches!(id, "" | "latest");
+        let snapshot = if latest {
             self.snapshots.back()
         } else {
             self.snapshots.iter().find(|snapshot| snapshot.id == id)
@@ -214,6 +249,11 @@ impl Inspector {
         // A filtered edge can disclose a target outside the filter. The
         // snapshot header and omission census also describe the entire scope.
         Scanner::new(&self.root).authorize(&snapshot.scope, &snapshot.inputs)?;
+        if latest && snapshot.stale {
+            return Err(
+                "Stale: run understand refresh, or use the explicit snapshot ID for history",
+            );
+        }
         Ok(snapshot)
     }
 
@@ -238,7 +278,30 @@ impl Inspector {
         let Some((scope, inputs)) = self.load(path, out)? else {
             return Ok(());
         };
+        self.retain(scope, inputs, out)
+    }
+
+    fn refresh(&mut self, out: &mut dyn Write) -> io::Result<()> {
+        let Some(previous) = self.snapshots.back_mut() else {
+            return writeln!(
+                out,
+                "Unavailable: no capture to refresh; run understand inspect"
+            );
+        };
+        previous.stale = true;
+        let scope = previous.scope.clone();
+        match Scanner::new(&self.root).scan(&scope) {
+            Ok(inputs) => self.retain(scope, inputs, out),
+            Err(reason) => writeln!(out, "Refused: {reason}"),
+        }
+    }
+
+    fn retain(&mut self, scope: PathBuf, inputs: Inputs, out: &mut dyn Write) -> io::Result<()> {
         let snapshot = Snapshot::capture(scope, inputs);
+        match Scanner::new(&self.root).authorize(&snapshot.scope, &snapshot.inputs) {
+            Ok(()) => {}
+            Err(message) => return writeln!(out, "{message}"),
+        }
         if let Some(position) = self.snapshots.iter().position(|old| old.id == snapshot.id) {
             self.snapshots.remove(position);
         }
@@ -246,10 +309,7 @@ impl Inspector {
             self.snapshots.pop_front();
         }
         self.snapshots.push_back(snapshot);
-        let snapshot = match self.get("latest") {
-            Ok(snapshot) => snapshot,
-            Err(message) => return writeln!(out, "{message}"),
-        };
+        let snapshot = self.snapshots.back().expect("just retained this capture");
         snapshot.render(&snapshot.scope, false, out)
     }
 
@@ -291,7 +351,7 @@ impl Inspector {
             "{matches} match(es); {} omission(s)",
             inputs.omissions.len()
         )?;
-        render_omissions(&inputs, &mut rendered)?;
+        render_omissions(&inputs.omissions, &mut rendered)?;
         rendered.finish()
     }
 }
@@ -309,7 +369,11 @@ impl Snapshot {
             "Snapshot: {} Scope: {}",
             self.id,
             display_path(&self.scope)
-        )
+        )?;
+        if self.stale {
+            writeln!(out, "Stale snapshot; showing retained history.")?;
+        }
+        Ok(())
     }
 
     fn render(&self, filter: &Path, graph: bool, out: &mut dyn Write) -> io::Result<()> {
@@ -333,11 +397,23 @@ impl Snapshot {
             self.inputs.omissions.len()
         )?;
         let mut rendered = LimitedOutput::new(out);
-        render_omissions(&self.inputs, &mut rendered)?;
+        let in_filter = |omission: &&Omission| {
+            omission.path.starts_with(filter) || filter.starts_with(&omission.path)
+        };
+        let local = self.inputs.omissions.iter().filter(in_filter);
+        let outside = self.inputs.omissions.len() - local.clone().count();
+        if outside != 0 {
+            writeln!(
+                rendered.out,
+                "{outside} omission(s) outside filter; see full snapshot"
+            )?;
+        }
+        render_omissions(local, &mut rendered)?;
         for (index, edge) in visible() {
             rendered.line(&format!(
-                "e{} calls {} {} [{}] -> {} [{}]",
+                "e{} {} {} {} [{}] -> {} [{}]",
                 index + 1,
+                edge.relation,
                 edge.language.label(),
                 edge.spelling,
                 edge.call.location(&self.inputs),
@@ -359,7 +435,12 @@ impl Snapshot {
             return writeln!(out, "Unavailable: edge not in snapshot scope");
         };
         self.header(out)?;
-        writeln!(out, "Edge: {edge_id} calls {}", edge.language.label())?;
+        writeln!(
+            out,
+            "Edge: {edge_id} {} {}",
+            edge.relation,
+            edge.language.label()
+        )?;
         for (label, span) in [("Call", edge.call), ("Target", edge.target)] {
             writeln!(out, "{label}: {}", span.location(&self.inputs))?;
             let source = &self.inputs.files[span.file].bytes[span.start..span.end];
@@ -414,8 +495,11 @@ impl<'a> LimitedOutput<'a> {
     }
 }
 
-fn render_omissions(inputs: &Inputs, out: &mut LimitedOutput<'_>) -> io::Result<()> {
-    for omission in &inputs.omissions {
+fn render_omissions<'a>(
+    omissions: impl IntoIterator<Item = &'a Omission>,
+    out: &mut LimitedOutput<'_>,
+) -> io::Result<()> {
+    for omission in omissions {
         out.line(&format!(
             "Omission: {}:{}",
             omission.reason,
@@ -446,6 +530,7 @@ impl<'a> Scanner<'a> {
 
     fn scan(mut self, scope: &Path) -> Result<Inputs, &'static str> {
         let meta = self.validate(scope)?;
+        self.validate_selected_scope(scope, &meta)?;
         self.visit(scope, meta, 0);
         self.inputs.files.sort_by(|a, b| a.path.cmp(&b.path));
         self.inputs.omissions.sort();
@@ -454,18 +539,76 @@ impl<'a> Scanner<'a> {
 
     fn authorize(&self, scope: &Path, inputs: &Inputs) -> Result<(), &'static str> {
         const REFUSED: &str = "Refused: captured scope is no longer available for disclosure";
-        self.validate(scope).map_err(|_| REFUSED)?;
+        let meta = self.validate(scope).map_err(|_| REFUSED)?;
+        self.validate_selected_scope(scope, &meta)
+            .map_err(|_| REFUSED)?;
+        let root = std::path::absolute(self.root).map_err(|_| REFUSED)?;
+        let mut checked = BTreeSet::new();
+        // On Windows keep validated directories open until authorization ends
+        // so their names cannot be replaced by junctions between file opens.
+        let mut guards = Vec::new();
+        let mut authorize_directory = |path: &Path| {
+            let pending: Vec<_> = path
+                .ancestors()
+                // The portable path has no directory pin, so recheck ancestors
+                // before each open as in capture.
+                .take_while(|dir| dir.has_root() && !(cfg!(windows) && checked.contains(*dir)))
+                .collect();
+            for dir in pending.into_iter().rev() {
+                let guard = hold_directory(dir).map_err(|_| REFUSED)?;
+                if state_store(dir).map_err(|_| REFUSED)? {
+                    return Err(REFUSED);
+                }
+                if cfg!(windows) {
+                    checked.insert(dir.to_owned());
+                    guards.push(guard);
+                }
+            }
+            Ok(())
+        };
         for dir in &inputs.directories {
-            if !self.validate(dir).is_ok_and(|meta| meta.is_dir()) {
+            authorize_directory(&root.join(dir))?;
+            if self.excluded_scope_entry(dir).map_err(|_| REFUSED)? {
                 return Err(REFUSED);
             }
         }
         // Reopen for permission only. Never substitute current bytes for a
         // captured span or invalidate an authorized snapshot on a dirty edit.
         for file in &inputs.files {
-            self.open_source(&file.path).map_err(|_| REFUSED)?;
+            let path = root.join(&file.path);
+            authorize_directory(path.parent().ok_or(REFUSED)?)?;
+            let meta = checked_metadata(&path).map_err(|_| REFUSED)?;
+            open_source(&path, meta).map_err(|_| REFUSED)?;
         }
         Ok(())
+    }
+
+    fn validate_selected_scope(
+        &self,
+        scope: &Path,
+        meta: &fs::Metadata,
+    ) -> Result<(), &'static str> {
+        if scope
+            .file_name()
+            .is_some_and(|name| name.eq_ignore_ascii_case(".git"))
+        {
+            return Err("excluded entry");
+        }
+        let ancestors = scope.ancestors().skip(usize::from(!meta.is_dir()));
+        for dir in ancestors {
+            if self.excluded_scope_entry(dir)? {
+                return Err("excluded directory");
+            }
+        }
+        Ok(())
+    }
+
+    fn excluded_scope_entry(&self, dir: &Path) -> Result<bool, &'static str> {
+        match (dir.parent(), dir.file_name()) {
+            (Some(parent), Some(name)) => excluded_scope_directory(&self.root.join(parent), name)
+                .map_err(|_| "unreadable directory scope"),
+            _ => Ok(false),
+        }
     }
 
     fn validate(&self, path: &Path) -> Result<fs::Metadata, &'static str> {
@@ -524,7 +667,7 @@ impl<'a> Scanner<'a> {
             }
             self.entries_left -= 1;
             match entry {
-                Ok(entry) => children.push(entry.file_name()),
+                Ok(entry) => children.push(entry),
                 Err(_) => self.inputs.omit(path, "directory-entry-error"),
             }
         }
@@ -533,9 +676,17 @@ impl<'a> Scanner<'a> {
             Ok(_) => return self.inputs.omit(path, "unsupported-entry"),
             Err(reason) => return self.inputs.omit(path, reason),
         };
-        children.sort_unstable();
-        for child in children {
-            let child = path.join(child);
+        let Ok(dotnet_project) = has_dotnet_project(&children) else {
+            return self.inputs.omit(path, "directory-entry-error");
+        };
+        children.sort_by_cached_key(fs::DirEntry::file_name);
+        for entry in children {
+            let name = entry.file_name();
+            let child = path.join(&name);
+            if name.eq_ignore_ascii_case(".git") {
+                self.inputs.omit(&child, "excluded-directory");
+                continue;
+            }
             if child.as_os_str().len() > MAX_PATH {
                 self.inputs.omit(&child, "path-limit");
                 continue;
@@ -548,10 +699,7 @@ impl<'a> Scanner<'a> {
                 }
             };
             if meta.is_dir()
-                && matches!(
-                    child.file_name().and_then(|name| name.to_str()),
-                    Some(".git" | "target" | "node_modules" | "obj")
-                )
+                && (name.eq_ignore_ascii_case("obj") || excluded_directory(&name, dotnet_project))
             {
                 self.inputs.omit(&child, "excluded-directory");
             } else {
@@ -571,7 +719,10 @@ impl<'a> Scanner<'a> {
         if meta.len() > self.bytes_left as u64 || self.bytes_left == 0 {
             return self.inputs.omit(path, "total-byte-limit");
         }
-        let file = match self.open_source(path) {
+        let file = match self
+            .validate(path)
+            .and_then(|meta| open_source(&self.root.join(path), meta))
+        {
             Ok(file) => file,
             Err(reason) => return self.inputs.omit(path, reason),
         };
@@ -597,29 +748,28 @@ impl<'a> Scanner<'a> {
             });
         }
     }
-    fn open_source(&self, path: &Path) -> Result<fs::File, &'static str> {
-        if !self.validate(path)?.is_file() {
-            return Err("unsupported-entry");
-        }
-        let mut options = fs::OpenOptions::new();
-        options.read(true);
-        #[cfg(windows)]
-        {
-            use std::os::windows::fs::OpenOptionsExt;
-            // FILE_FLAG_OPEN_REPARSE_POINT opens the leaf itself if it was replaced.
-            options.custom_flags(0x0020_0000);
-        }
-        let file = options
-            .open(self.root.join(path))
-            .map_err(|_| "unreadable")?;
-        if !file
-            .metadata()
-            .is_ok_and(|meta| meta.is_file() && !is_link(&meta))
-        {
-            return Err("unsupported-entry");
-        }
-        Ok(file)
+}
+
+fn open_source(path: &Path, meta: fs::Metadata) -> Result<fs::File, &'static str> {
+    if !meta.is_file() {
+        return Err("unsupported-entry");
     }
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        // FILE_FLAG_OPEN_REPARSE_POINT opens the leaf itself if it was replaced.
+        options.custom_flags(0x0020_0000);
+    }
+    let file = options.open(path).map_err(|_| "unreadable")?;
+    if !file
+        .metadata()
+        .is_ok_and(|meta| meta.is_file() && !is_link(&meta))
+    {
+        return Err("unsupported-entry");
+    }
+    Ok(file)
 }
 
 fn checked_metadata(path: &Path) -> Result<fs::Metadata, &'static str> {
@@ -704,6 +854,7 @@ fn escape(text: &str) -> String {
 
 #[derive(Default)]
 struct Facts {
+    retained: retained::Facts,
     cs_types: BTreeSet<String>,
     cs_methods: Vec<(CsKey, Definition)>,
     cs_shadows: BTreeSet<String>,
@@ -801,6 +952,19 @@ impl Snapshot {
         }
 
         let mut edges = Vec::new();
+        for (file, _) in &indexed {
+            let reason = match Language::from_path(&inputs.files[*file].path) {
+                Some(Language::Python) => "python-static-subset",
+                Some(Language::TypeScript | Language::Tsx) => "typescript-static-subset",
+                Some(Language::Xaml) => "xaml-event-connections-only",
+                _ => continue,
+            };
+            inputs.omissions.push(Omission {
+                path: inputs.files[*file].path.clone(),
+                reason,
+            });
+        }
+        retained::resolve(&inputs, &indexed, &mut edges, &mut unbound);
         {
             let cs = CsBindings::new(&indexed);
             let rust = RustBindings::new(&inputs, &indexed);
@@ -839,6 +1003,7 @@ impl Snapshot {
         Self {
             id,
             scope,
+            stale: false,
             inputs,
             parsed,
             unbound,
@@ -853,6 +1018,7 @@ fn span_fits(span: Span) -> bool {
 
 fn edge(language: Language, call: Span, spelling: &str, target: &Definition) -> Edge {
     Edge {
+        relation: "calls",
         language,
         call,
         target: target.span,
@@ -877,10 +1043,17 @@ fn index_file(
         return Err("parse-time-limit");
     }
     std::str::from_utf8(bytes).map_err(|_| "invalid-utf8")?;
+    if matches!(language, Language::Xaml) {
+        return retained::xml(file, bytes, deadline, syntax_left, fact_limit);
+    }
     let mut parser = Parser::new();
     let grammar = match language {
         Language::CSharp => tree_sitter_c_sharp::LANGUAGE.into(),
         Language::Rust => tree_sitter_rust::LANGUAGE.into(),
+        Language::Python => tree_sitter_python::LANGUAGE.into(),
+        Language::TypeScript => tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
+        Language::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
+        Language::Xaml => unreachable!(),
     };
     parser.set_language(&grammar).map_err(|_| "grammar")?;
     let mut cancel = |_: &_| Instant::now() >= deadline;
@@ -912,6 +1085,9 @@ fn index_file(
     let mut cursor = root.walk();
     let mut depth = 0;
     loop {
+        if Instant::now() >= deadline {
+            return Err("parse-time-limit");
+        }
         if depth > MAX_SYNTAX_DEPTH || file_nodes == MAX_FILE_NODES || *syntax_left == 0 {
             return Err("syntax-limit");
         }
@@ -921,6 +1097,7 @@ fn index_file(
         count += usize::from(match language {
             Language::CSharp => cs_fact(&mut facts, file, node, bytes, &file_namespace),
             Language::Rust => rust_fact(&mut facts, file, node, bytes),
+            _ => retained::fact(&mut facts.retained, file, node, bytes, language),
         });
         if count > fact_limit {
             return Err("index-limit");
@@ -1048,7 +1225,14 @@ fn cs_fact(
             if let Some((context, name)) =
                 cs_context(node, bytes, file_namespace).zip(field_name(node, "name", bytes))
             {
-                facts.cs_types.insert(join_name(&context.owner, ".", name));
+                let symbol = join_name(&context.owner, ".", name);
+                facts.cs_types.insert(symbol.clone());
+                facts.retained.definitions.push(Definition {
+                    span: Span::of(file, node),
+                    symbol,
+                    arity: None,
+                    is_static: false,
+                });
             }
         }
         "method_declaration" | "local_function_statement" => {

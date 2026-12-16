@@ -3,6 +3,7 @@
 //! This model neither reads files nor owns a provider, transport, or focus API.
 //! Selecting Files is not proof that a filesystem operation succeeded.
 
+pub mod history;
 pub mod review_proof_detail;
 
 use std::num::NonZeroU64;
@@ -285,6 +286,7 @@ mod tests {
 
 pub mod layout_restore;
 pub mod offline_host;
+pub mod scan_scope;
 pub use layout_restore::{
     LayoutRestoreError, RestoredLayout, RestoredView, ViewAvailability, ViewId, restore_layout,
 };

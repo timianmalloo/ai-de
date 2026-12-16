@@ -16,6 +16,8 @@ fn main() -> ExitCode {
                 }
             }
         }
+        #[cfg(windows)]
+        StartupDecision::InvokeNativeHelper => ExitCode::from(product_startup::run_native_helper()),
         StartupDecision::RejectUnsupportedArguments => {
             eprintln!("aide-desktop: unsupported arguments. Run aide-desktop with no arguments.");
             ExitCode::from(64)

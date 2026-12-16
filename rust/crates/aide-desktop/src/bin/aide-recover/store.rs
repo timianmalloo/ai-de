@@ -5,21 +5,42 @@ use crate::paths::{self, PENDING, RECOVERY, Root};
 use crate::{Result, write_json};
 use rusqlite::config::DbConfig;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::Path;
 
-#[derive(Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Phase {
+    Imported,
+    Candidate,
+    Recovered,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Status {
     workspace: String,
     source_sha256: String,
-    phase: &'static str,
-    epoch: i64,
+    phase: Phase,
+    pub(crate) epoch: i64,
     token: String,
-    ingress_sequence: i64,
+    pub(crate) ingress_sequence: i64,
+}
+
+impl Status {
+    pub(crate) fn check_fence(&self, token: &str, phase: Phase) -> Result<()> {
+        if self.token != token {
+            return Err("STALE_TOKEN");
+        }
+        if self.phase != phase {
+            return Err("INVALID_PHASE");
+        }
+        Ok(())
+    }
 }
 
 #[derive(Serialize)]
@@ -92,28 +113,39 @@ pub enum View<'a> {
     Notebook(&'a str),
 }
 
-pub fn read(root: &Root, workspace: &str, view: View<'_>, out: &mut dyn Write) -> Result<()> {
-    let _pinned = root.managed()?;
-    // Independent read path: open the published DB read-only, never stage or invoke a writer.
+pub(crate) fn with_read<T>(
+    root: &Root,
+    workspace: &str,
+    operation: impl FnOnce(&Connection, &Status) -> Result<T>,
+) -> Result<T> {
+    let (_pinned, db, state) = checked_snapshot(root, workspace)?;
+    operation(&db, &state)
+}
+
+fn checked_snapshot(root: &Root, workspace: &str) -> Result<(File, Connection, Status)> {
+    let pinned = root.managed()?;
     let db = open_immutable(&root.file(RECOVERY))?;
     schema::verify_schema(&db, true)?;
     let state = status(&db, root, workspace)?;
     schema::check_scope(&db, workspace)?;
-    match view {
+    Ok((pinned, db, state))
+}
+pub fn read(root: &Root, workspace: &str, view: View<'_>, out: &mut dyn Write) -> Result<()> {
+    with_read(root, workspace, |db, state| match view {
         View::History => {
-            schema::verify_history(&db)?;
-            export_history(&db, &state, out)
+            schema::verify_history(db)?;
+            export_history(db, state, out)
         }
-        View::Notebook(notebook) => read_notebook(&db, &state, notebook, out),
-        View::Status => write_json(out, &state),
-    }
+        View::Notebook(notebook) => read_notebook(db, state, notebook, out),
+        View::Status => write_json(out, state),
+    })
 }
 
 pub fn transition(root: &Root, workspace: &str, token: &str, command: &str) -> Result<Status> {
     let phase = if command == "upgrade" {
-        "imported"
+        Phase::Imported
     } else {
-        "candidate"
+        Phase::Candidate
     };
     edit(root, workspace, token, phase, |db, state| {
         db.execute("INSERT INTO recovery_epoch VALUES (?1)", [state.epoch + 1])
@@ -130,10 +162,8 @@ pub fn append(
     revision: i64,
     mut stdin: impl Read,
 ) -> Result<Receipt> {
-    if notebook.is_empty() || notebook.len() > 512 || notebook.chars().any(char::is_control) {
-        return Err("INVALID_NOTEBOOK");
-    }
-    edit(root, workspace, token, "candidate", |db, state| {
+    validate_notebook(notebook)?;
+    edit(root, workspace, token, Phase::Candidate, |db, state| {
         let (base_ingress, head): (i64, Option<i64>) = db.query_row(
             "SELECT base_ingress, (SELECT max(revision_no) FROM prompt_revision_fact WHERE draft_id=?1)
              FROM recovery_origin WHERE id=1",
@@ -157,38 +187,14 @@ pub fn append(
             ));
         }
 
-        let known: bool = db
-            .query_row(
-                "SELECT EXISTS(SELECT 1 FROM notebook_dim WHERE notebook_id=?1)",
-                [notebook],
-                |r| r.get(0),
-            )
-            .map_err(|_| "SQLITE_FAILED")?;
-        if !known {
-            return Err("UNKNOWN_NOTEBOOK");
-        }
+        require_notebook(db, notebook)?;
         if head.unwrap_or(0).checked_add(1) != Some(revision) {
             return Err("REVISION_ORDER");
         }
 
-        let sequence = state
-            .ingress_sequence
-            .checked_add(1)
-            .ok_or("SEQUENCE_EXHAUSTED")?;
-        db.execute(
-            "UPDATE core_state SET ingress_seq=?1 WHERE id=1",
-            [sequence],
-        )
-        .map_err(|_| "SQLITE_FAILED")?;
+        let sequence = advance_ingress(db, state.ingress_sequence)?;
         let body = body(&mut stdin)?;
-        let sha = format!("{:x}", Sha256::digest(body.as_bytes()));
-        db.execute(
-            "INSERT INTO prompt_revision_fact
-             (draft_id, revision_no, body, saved_at, ingress_seq, parent_revision_no, body_sha)
-             VALUES (?1, ?2, ?3, strftime('%Y-%m-%dT%H:%M:%f0000+00:00','now'), ?4, ?5, ?6)",
-            params![notebook, revision, body, sequence, head, sha],
-        )
-        .map_err(|_| "REVISION_WRITE_FAILED")?;
+        insert_revision(db, notebook, revision, head, sequence, &body)?;
         Ok((
             Receipt {
                 sequence,
@@ -199,8 +205,56 @@ pub fn append(
     })
 }
 
+pub(crate) const MAX_BODY: usize = 1024 * 1024;
+
+pub(crate) fn validate_notebook(notebook: &str) -> Result<()> {
+    if notebook.is_empty() || notebook.len() > 512 || notebook.chars().any(char::is_control) {
+        return Err("INVALID_NOTEBOOK");
+    }
+    Ok(())
+}
+
+pub(crate) fn require_notebook(db: &Connection, notebook: &str) -> Result<()> {
+    let known: bool = db
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM notebook_dim WHERE notebook_id=?1)",
+            [notebook],
+            |row| row.get(0),
+        )
+        .map_err(|_| "SQLITE_FAILED")?;
+    if !known {
+        return Err("UNKNOWN_NOTEBOOK");
+    }
+    Ok(())
+}
+
+pub(crate) fn advance_ingress(db: &Connection, current: i64) -> Result<i64> {
+    let next = current.checked_add(1).ok_or("SEQUENCE_EXHAUSTED")?;
+    db.execute("UPDATE core_state SET ingress_seq=?1 WHERE id=1", [next])
+        .map_err(|_| "SQLITE_FAILED")?;
+    Ok(next)
+}
+
+pub(crate) fn insert_revision(
+    db: &Connection,
+    notebook: &str,
+    revision: i64,
+    parent: Option<i64>,
+    sequence: i64,
+    body: &str,
+) -> Result<()> {
+    let sha = format!("{:x}", Sha256::digest(body.as_bytes()));
+    db.execute(
+        "INSERT INTO prompt_revision_fact
+         (draft_id, revision_no, body, saved_at, ingress_seq, parent_revision_no, body_sha)
+         VALUES (?1, ?2, ?3, strftime('%Y-%m-%dT%H:%M:%f0000+00:00','now'), ?4, ?5, ?6)",
+        params![notebook, revision, body, sequence, parent, sha],
+    )
+    .map_err(|_| "REVISION_WRITE_FAILED")?;
+    Ok(())
+}
+
 fn body(stdin: &mut impl Read) -> Result<String> {
-    const MAX_BODY: u64 = 1024 * 1024;
     writeln!(
         io::stderr().lock(),
         r#"{{"event":"awaiting_body","limit_bytes":{MAX_BODY}}}"#
@@ -208,36 +262,25 @@ fn body(stdin: &mut impl Read) -> Result<String> {
     .map_err(|_| "OUTPUT_FAILED")?;
     let mut body = Vec::new();
     stdin
-        .take(MAX_BODY + 1)
+        .take(MAX_BODY as u64 + 1)
         .read_to_end(&mut body)
         .map_err(|_| "INVALID_BODY")?;
-    if body.is_empty() || body.len() as u64 > MAX_BODY {
+    if body.is_empty() || body.len() > MAX_BODY {
         return Err("INVALID_BODY");
     }
     String::from_utf8(body).map_err(|_| "INVALID_BODY")
 }
 
-fn edit<T>(
+pub(crate) fn edit<T>(
     root: &Root,
     workspace: &str,
     token: &str,
-    phase: &str,
+    phase: Phase,
     operation: impl FnOnce(&Connection, &Status) -> Result<(T, bool)>,
 ) -> Result<T> {
-    let published = root.managed()?;
-    let state = {
-        let db = open_immutable(&root.file(RECOVERY))?;
-        schema::verify_schema(&db, true)?;
-        let state = status(&db, root, workspace)?;
-        schema::check_scope(&db, workspace)?;
-        if state.token != token {
-            return Err("STALE_TOKEN");
-        }
-        if state.phase != phase {
-            return Err("INVALID_PHASE");
-        }
-        state
-    };
+    let (published, db, state) = checked_snapshot(root, workspace)?;
+    state.check_fence(token, phase)?;
+    drop(db);
     stage(root, published, true, |pending, _| {
         let mut db = open_write(pending, false)?;
         let tx = db
@@ -343,9 +386,9 @@ fn status(db: &Connection, root: &Root, expected: &str) -> Result<Status> {
         })
         .map_err(|_| "INVALID_RECOVERY_STATE")?;
     let phase = match (epoch, count) {
-        (1, 1) => "imported",
-        (2, 2) => "candidate",
-        (3, 3) => "recovered",
+        (1, 1) => Phase::Imported,
+        (2, 2) => Phase::Candidate,
+        (3, 3) => Phase::Recovered,
         _ => return Err("INVALID_RECOVERY_STATE"),
     };
     let ingress_sequence = schema::ingress(db)?;

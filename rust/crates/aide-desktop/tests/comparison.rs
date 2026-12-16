@@ -733,3 +733,468 @@ fn two_local_aliases_for_identical_weights_are_not_distinct_destinations() {
         "COMPARISON_DUPLICATE",
     );
 }
+
+struct TestJournal {
+    path: PathBuf,
+    fail: std::cell::Cell<Option<&'static str>>,
+}
+
+impl TestJournal {
+    fn new(fixture: &Path) -> Self {
+        Self {
+            path: fixture.join("test-attempt-journal.jsonl"),
+            fail: std::cell::Cell::new(None),
+        }
+    }
+
+    fn facts(&self) -> Vec<Value> {
+        use aide_desktop::history::{History, Stream};
+        self.read(Stream::Attempt)
+            .unwrap()
+            .into_iter()
+            .map(|(_, event)| event)
+            .collect()
+    }
+}
+
+impl aide_desktop::history::History for TestJournal {
+    fn append(&self, stream: aide_desktop::history::Stream, event: &Value) -> std::io::Result<u64> {
+        assert_eq!(stream, aide_desktop::history::Stream::Attempt);
+        if self.fail.get().is_some_and(|kind| event["kind"] == kind) {
+            return Err(std::io::Error::other("injected journal failure"));
+        }
+        let sequence = self
+            .read(stream)?
+            .last()
+            .map_or(1, |(sequence, _)| sequence + 2);
+        let mut file = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&self.path)?;
+        writeln!(file, "{}", serde_json::json!([sequence, event]))?;
+        file.sync_all()?;
+        Ok(sequence)
+    }
+
+    fn read(&self, stream: aide_desktop::history::Stream) -> std::io::Result<Vec<(u64, Value)>> {
+        assert_eq!(stream, aide_desktop::history::Stream::Attempt);
+        if self.fail.get() == Some("read") {
+            return Err(std::io::Error::other("injected read failure"));
+        }
+        match fs::read_to_string(&self.path) {
+            Ok(text) => text
+                .lines()
+                .map(|line| serde_json::from_str(line).map_err(std::io::Error::other))
+                .collect(),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+            Err(error) => Err(error),
+        }
+    }
+}
+
+#[test]
+fn history_failure_blocks_delivery_and_does_not_claim_a_lost_outcome() {
+    use std::rc::Rc;
+
+    for failure in ["read", "intent", "observed"] {
+        let fixture = Fixture::new();
+        let journal = Rc::new(TestJournal::new(&fixture.root));
+        let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+        compare.attach_history(journal.clone()).unwrap();
+        call(&mut compare, "draft sentinel-private-draft");
+        contains(&call(&mut compare, "preview"), "Preview 1");
+        call(&mut compare, "grant 1 alpha");
+        call(&mut compare, "grant 1 beta");
+        journal.fail.set(Some(failure));
+        if failure == "read" {
+            contains(&call(&mut compare, "history"), "COMPARISON_HISTORY");
+        }
+        let result = call(&mut compare, "run 1 alpha");
+        if failure == "observed" {
+            contains(&result, "Started");
+            let status = status(&mut compare, "alpha completed");
+            contains(&status, "COMPARISON_HISTORY");
+            assert!(compare.sync_history().is_err());
+            assert!(fixture.seen("alpha"));
+        } else {
+            contains(&result, "COMPARISON_HISTORY");
+            assert!(!fixture.seen("alpha"));
+        }
+        contains(&call(&mut compare, "run 1 beta"), "COMPARISON_HISTORY");
+        assert!(!fixture.seen("beta"));
+        journal.fail.set(None);
+        let mut reopened = Comparison::new(&fixture.root);
+        reopened.attach_history(journal).unwrap();
+        let history = call(&mut reopened, "history 1");
+        contains(
+            &history,
+            if failure == "observed" {
+                "left unknown"
+            } else {
+                "left not attempted"
+            },
+        );
+        assert!(!history.contains("completed"), "{history}");
+    }
+}
+
+#[test]
+fn attempt_history_retains_distinct_facts_and_honors_current_disclosure() {
+    use std::rc::Rc;
+
+    let fixture = Fixture::new();
+    let journal = Rc::new(TestJournal::new(&fixture.root));
+    let mut compare = fixture.comparison("receiver_mismatch", "receiver_blocked");
+    compare.attach_history(journal.clone()).unwrap();
+    let context = fixture.root.join("nested");
+    fs::create_dir(&context).unwrap();
+    fs::write(context.join("sensitive-input"), b"SENSITIVE_FILE_BYTES").unwrap();
+    call(&mut compare, "context nested/sensitive-input");
+    call(&mut compare, "draft token-fixture-draft");
+    contains(&call(&mut compare, "preview"), "Preview 1");
+    call(&mut compare, "grant 1 alpha");
+    call(&mut compare, "grant 1 beta");
+    contains(&call(&mut compare, "run 1 alpha"), "Started");
+    status(&mut compare, "alpha contradicted");
+    contains(&call(&mut compare, "revoke 1 beta"), "Revoked");
+    let visible = call(&mut compare, "history 1");
+    contains(&visible, "left contradicted");
+    contains(&visible, "right revoked");
+    for marker in [context.join("store.lock"), fixture.root.join("store.lock")] {
+        fs::write(&marker, "").unwrap();
+        let hidden = call(&mut compare, "history 1");
+        contains(&hidden, "COMPARISON_SCOPE");
+        assert!(!hidden.contains("contradicted"), "{hidden}");
+        fs::remove_file(marker).unwrap();
+        assert_eq!(call(&mut compare, "history 1"), visible);
+    }
+
+    // Four previous facts at global sequences 1, 3, 5 and 7.
+    contains(&call(&mut compare, "preview"), "Preview 9");
+    call(&mut compare, "grant 9 beta");
+    contains(&call(&mut compare, "run 9 beta"), "Started");
+    until(|| {
+        fixture
+            .root
+            .join("blocked.ready")
+            .exists()
+            .then(String::new)
+    });
+    contains(&call(&mut compare, "stop 9 beta"), "Stop requested");
+    until(|| {
+        let history = call(&mut compare, "history 9");
+        history.contains("right stopped").then_some(history)
+    });
+
+    let facts = journal.facts();
+    let kinds: Vec<_> = facts
+        .iter()
+        .map(|fact| fact["kind"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            "prepared",
+            "intent",
+            "observed",
+            "revoked",
+            "prepared",
+            "intent",
+            "stop_requested",
+            "observed"
+        ]
+    );
+    let serialized = serde_json::to_string(&facts).unwrap();
+    for secret in [
+        "token-fixture",
+        "sensitive-input",
+        "SENSITIVE_FILE_BYTES",
+        "model-other",
+        "model-a",
+        "alpha",
+        "receiver_mismatch",
+        "stdout",
+        "stderr",
+        "AIDE_COMPARE_RECEIPT",
+    ] {
+        assert!(!serialized.contains(secret), "{serialized}");
+    }
+    assert!(!fixture.seen("beta"));
+}
+
+#[test]
+fn attempt_restart_process() {
+    let Some(phase) = std::env::var_os("AIDE_COMPARE_TEST_RESTART") else {
+        return;
+    };
+    let root = std::env::current_dir().unwrap();
+    assert!(fixture_only());
+    let mut compare = Comparison::new(&root);
+    compare
+        .attach_history(std::rc::Rc::new(TestJournal::new(&root)))
+        .unwrap();
+
+    if phase == "after" {
+        let history = call(&mut compare, "history 1");
+        contains(&history, "left completed");
+        contains(&history, "right unknown");
+        contains(&history, "Provider qualification: unestablished.");
+        contains(&call(&mut compare, "grant 1 beta"), "COMPARISON_PREVIEW");
+        contains(&call(&mut compare, "run 1 beta"), "COMPARISON_PREVIEW");
+        println!("{history}");
+        return;
+    }
+
+    let program = root.join("comparison receiver.exe");
+    for (name, model, receiver) in [
+        ("alpha", "model-a", "receiver_alpha"),
+        ("beta", "model-b", "receiver_lost_reply"),
+    ] {
+        contains(
+            &call(
+                &mut compare,
+                &format!(
+                    "bind {name} {model} '{}' --exact {receiver} --nocapture",
+                    program.display()
+                ),
+            ),
+            "Bound",
+        );
+    }
+    call(&mut compare, "draft keep-this-only-in-memory");
+    contains(&call(&mut compare, "preview"), "Preview 1");
+    call(&mut compare, "grant 1 alpha");
+    contains(&call(&mut compare, "run 1 alpha"), "Started");
+    status(&mut compare, "alpha completed");
+    call(&mut compare, "grant 1 beta");
+    contains(&call(&mut compare, "run 1 beta"), "Started");
+    sleep(Duration::from_secs(45));
+}
+
+#[test]
+fn receiver_lost_reply() {
+    if !fixture_only() {
+        return;
+    }
+    // The receiver reads the journal independently, before accepting a byte.
+    let journal = TestJournal::new(Path::new("."));
+    let facts = journal.facts();
+    assert_eq!(facts.last().unwrap()["kind"], "intent");
+    assert_eq!(facts.last().unwrap()["route"], "right");
+    let mut bytes = Vec::new();
+    stdin().read_to_end(&mut bytes).unwrap();
+    let mut log = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .open("lost.received")
+        .unwrap();
+    log.write_all(&bytes).unwrap();
+    log.sync_all().unwrap();
+    fs::write("lost.ready", "").unwrap();
+    sleep(Duration::from_secs(60));
+}
+
+#[test]
+fn real_restart_keeps_completed_sibling_and_unanswered_delivery_unknown() {
+    let fixture = Fixture::new();
+    let child = |phase| {
+        let mut command = Command::new(std::env::current_exe().unwrap());
+        command
+            .current_dir(&fixture.root)
+            .env("AIDE_COMPARE_TEST_RESTART", phase)
+            .args(["--exact", "attempt_restart_process", "--nocapture"]);
+        command
+    };
+    let mut first = Native(child("before").spawn().unwrap());
+    until(|| {
+        assert!(
+            first.0.try_wait().unwrap().is_none(),
+            "first session exited early"
+        );
+        fixture.root.join("lost.ready").exists().then(String::new)
+    });
+    assert_eq!(fixture.bytes("alpha"), fixture.bytes("lost"));
+    first.0.kill().unwrap();
+    first.0.wait().unwrap();
+    let facts = TestJournal::new(&fixture.root).facts();
+    assert_eq!(facts.len(), 4);
+    assert_eq!(facts[3]["kind"], "intent");
+
+    let second = child("after").output().unwrap();
+    let stdout = String::from_utf8_lossy(&second.stdout);
+    let stderr = String::from_utf8_lossy(&second.stderr);
+    assert!(
+        second.status.success(),
+        "{stdout}
+{stderr}"
+    );
+    contains(&stdout, "right unknown");
+    assert_eq!(facts, TestJournal::new(&fixture.root).facts());
+}
+
+#[test]
+fn attempt_history_rejects_unknown_schema_or_impossible_order() {
+    use aide_desktop::history::{History, Stream};
+    use serde_json::json;
+    use std::rc::Rc;
+
+    for invalid in [
+        json!({"version": 3, "kind": "prepared", "has_context": false}),
+        json!({"version": 2, "kind": "prepared"}),
+        json!({"version": 2, "kind": "prepared", "has_context": null}),
+        json!({"version": 1, "kind": "prepared", "has_context": false}),
+        json!({"version": 1, "kind": "prepared", "draft": "invalid"}),
+        json!({"version": 1, "kind": "stop_requested", "preview": 1, "route": "left"}),
+        json!({"version": 1, "kind": "intent", "preview": 99, "route": "right"}),
+    ] {
+        let fixture = Fixture::new();
+        let journal = Rc::new(TestJournal::new(&fixture.root));
+        journal
+            .append(Stream::Attempt, &json!({"version": 1, "kind": "prepared"}))
+            .unwrap();
+        journal.append(Stream::Attempt, &invalid).unwrap();
+        let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+        assert!(
+            compare.attach_history(journal.clone()).is_err(),
+            "{invalid}"
+        );
+        contains(&call(&mut compare, "help"), "compare history");
+        contains(&call(&mut compare, "history"), "COMPARISON_HISTORY");
+        call(&mut compare, "draft candidate");
+        let output = call(&mut compare, "preview");
+        contains(&output, "COMPARISON_HISTORY");
+        assert!(!output.contains("Exact UTF-8"), "{output}");
+        assert_eq!(journal.facts().len(), 2);
+        assert!(!fixture.seen("alpha") && !fixture.seen("beta"));
+    }
+}
+
+#[test]
+fn attempt_privacy_after_restart_hides_revoked_context_from_detail_and_summary() {
+    let fixture = Fixture::new();
+    let journal = std::rc::Rc::new(TestJournal::new(&fixture.root));
+    let context = fixture.root.join("nested");
+    fs::create_dir(&context).unwrap();
+    fs::write(context.join("source.txt"), "PRIVATE_CONTEXT_FIXTURE").unwrap();
+    fs::write(fixture.root.join("public.txt"), "separate public file").unwrap();
+
+    let mut before = fixture.comparison("receiver_alpha", "receiver_beta");
+    before.attach_history(journal.clone()).unwrap();
+    call(&mut before, "draft fixture draft");
+    contains(&call(&mut before, "preview"), "Preview 1");
+    contains(
+        &call(&mut before, "context nested/source.txt"),
+        "Selected 1",
+    );
+    contains(&call(&mut before, "preview"), "Preview 3");
+    contains(&call(&mut before, "grant 3 alpha"), "Granted");
+    contains(&call(&mut before, "grant 3 beta"), "Granted");
+    contains(&call(&mut before, "revoke 3 beta"), "Revoked");
+    contains(&call(&mut before, "history 3"), "right revoked");
+    fs::write(context.join("store.lock"), "").unwrap();
+    contains(&call(&mut before, "history 3"), "COMPARISON_SCOPE");
+    drop(before);
+
+    let facts = journal.facts();
+    let child = Command::new(std::env::current_exe().unwrap())
+        .current_dir(&fixture.root)
+        .env("AIDE_COMPARE_TEST_RESTART", "privacy")
+        .args(["--exact", "private_history_restart_process", "--nocapture"])
+        .output()
+        .unwrap();
+    assert!(
+        child.status.success(),
+        "{}\n{}",
+        String::from_utf8_lossy(&child.stdout),
+        String::from_utf8_lossy(&child.stderr)
+    );
+    assert_eq!(journal.facts(), facts);
+    assert!(!fixture.seen("alpha") && !fixture.seen("beta"));
+
+    // The prepared fact carries one boolean for policy. Neither paths,
+    // fingerprints nor the context payload enter the stream.
+    assert_eq!(
+        facts[1],
+        serde_json::json!({"version": 2, "kind": "prepared", "has_context": true})
+    );
+    assert_eq!(
+        facts[0],
+        serde_json::json!({"version": 2, "kind": "prepared", "has_context": false})
+    );
+}
+
+#[test]
+fn private_history_restart_process() {
+    if std::env::var_os("AIDE_COMPARE_TEST_RESTART").as_deref()
+        != Some(std::ffi::OsStr::new("privacy"))
+    {
+        return;
+    }
+    let root = std::env::current_dir().unwrap();
+    assert!(fixture_only());
+    let mut compare = Comparison::new(&root);
+    compare
+        .attach_history(std::rc::Rc::new(TestJournal::new(&root)))
+        .unwrap();
+
+    let detail = call(&mut compare, "history 3");
+    let summary = call(&mut compare, "history");
+    println!("Detail: {detail}\nSummary: {summary}");
+    for result in [&detail, &summary] {
+        contains(result, "COMPARISON_SCOPE");
+        assert!(!result.contains("Comparison 3."), "{result}");
+        assert!(!result.contains("revoked"), "{result}");
+    }
+    contains(&summary, "Comparison 1.");
+    contains(&call(&mut compare, "history 1"), "Comparison 1.");
+    contains(&call(&mut compare, "context public.txt"), "Selected 1");
+    contains(&call(&mut compare, "history 3"), "COMPARISON_SCOPE");
+    contains(&call(&mut compare, "run 3 alpha"), "COMPARISON_PREVIEW");
+    contains(&call(&mut compare, "grant 3 beta"), "COMPARISON_PREVIEW");
+}
+
+#[test]
+fn attempt_privacy_withholds_version_one_records_with_unknown_context() {
+    use aide_desktop::history::{History, Stream};
+    use serde_json::json;
+
+    let fixture = Fixture::new();
+    let journal = std::rc::Rc::new(TestJournal::new(&fixture.root));
+    journal
+        .append(Stream::Attempt, &json!({"version": 1, "kind": "prepared"}))
+        .unwrap();
+    journal
+        .append(
+            Stream::Attempt,
+            &json!({
+                "version": 1, "kind": "revoked", "preview": 1, "route": "right",
+            }),
+        )
+        .unwrap();
+
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    compare.attach_history(journal).unwrap();
+    call(&mut compare, "draft fixture draft");
+    contains(&call(&mut compare, "preview"), "Preview 5");
+    for command in ["history 1", "history"] {
+        let history = call(&mut compare, command);
+        contains(&history, "COMPARISON_SCOPE");
+        assert!(!history.contains("Comparison 1."), "{history}");
+        assert!(!history.contains("revoked"), "{history}");
+    }
+    contains(&call(&mut compare, "history"), "Comparison 5.");
+}
+
+#[test]
+fn a_notified_change_blocks_an_approved_send_even_if_bytes_were_restored() {
+    let f = Fixture::new();
+    let mut c = f.comparison("receiver_alpha", "receiver_beta");
+    fs::write(f.root.join("note.txt"), "original").unwrap();
+    call(&mut c, "draft inspect");
+    call(&mut c, "context note.txt");
+    call(&mut c, "preview alpha beta");
+    call(&mut c, "grant 1 alpha");
+    c.invalidate_context(|file| file == Path::new("note.txt"));
+    contains(&call(&mut c, "run 1 alpha"), "COMPARISON_STALE");
+    assert!(!f.seen("alpha"));
+}

@@ -1,6 +1,9 @@
-use std::collections::BTreeMap;
-use std::ffi::OsStr;
-use std::fs::{self, File, Metadata};
+#[cfg(windows)]
+use aide_desktop::scan_scope::windows_open;
+pub(super) use aide_desktop::scan_scope::{excluded_directory, has_dotnet_project};
+use aide_desktop::scan_scope::{hold_directory, is_link};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs::{self, File};
 use std::hash::{DefaultHasher, Hasher};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
@@ -58,37 +61,6 @@ const MAX_DEPTH: usize = 64;
 const MAX_ENTRIES: usize = 32_768;
 const MAX_BYTES: u64 = 256 * 1024 * 1024;
 
-pub(super) fn has_dotnet_project(entries: &[fs::DirEntry]) -> io::Result<bool> {
-    for entry in entries {
-        let name = entry.file_name();
-        if Path::new(&name).extension().is_some_and(|extension| {
-            ["csproj", "fsproj", "vbproj"]
-                .iter()
-                .any(|kind| extension.eq_ignore_ascii_case(kind))
-        }) && entry.file_type()?.is_file()
-        {
-            return Ok(true);
-        }
-    }
-    Ok(false)
-}
-
-pub(super) fn excluded_directory(name: &OsStr, dotnet_project: bool) -> bool {
-    [
-        ".git",
-        "target",
-        "node_modules",
-        "artifacts",
-        "test-results",
-        "TestResults",
-        "graphify-out",
-    ]
-    .iter()
-    .any(|excluded| name.eq_ignore_ascii_case(excluded))
-        || (dotnet_project
-            && (name.eq_ignore_ascii_case("bin") || name.eq_ignore_ascii_case("obj")))
-}
-
 #[derive(PartialEq, Eq)]
 enum Entry {
     Directory,
@@ -112,12 +84,13 @@ impl Watcher {
         // Make the binding independent of subsequent working-directory changes.
         // Do not canonicalize the selection, which would resolve links in its path.
         let root = std::path::absolute(root)?.components().collect::<PathBuf>();
-        let snapshot = scan(&root)?;
+        let snapshot = scan(&root)?.entries;
         Ok(Self { root, snapshot })
     }
 
     pub fn changes(&mut self) -> io::Result<Vec<PathBuf>> {
-        let next = scan(&self.root)?;
+        let scan = scan(&self.root)?;
+        let next = scan.entries;
         let mut changed: Vec<_> = self
             .snapshot
             .iter()
@@ -130,6 +103,9 @@ impl Watcher {
             )
             .collect();
         changed.sort_unstable();
+        // Do not follow a newly introduced link to inspect deleted descendants.
+        // The pinned scan already distinguished private roots from removed paths.
+        changed.retain(|path| !path.ancestors().any(|p| scan.private.contains(p)));
         self.snapshot = next;
         Ok(changed)
     }
@@ -137,11 +113,13 @@ impl Watcher {
 
 struct Scan {
     entries: BTreeMap<PathBuf, Entry>,
+    private: BTreeSet<PathBuf>,
     entries_left: usize,
     bytes_left: u64,
 }
 
-fn scan(root: &Path) -> io::Result<BTreeMap<PathBuf, Entry>> {
+fn scan(root: &Path) -> io::Result<Scan> {
+    aide_desktop::scan_scope::require_public_directory(root)?;
     let mut parents: Vec<_> = root.ancestors().skip(1).filter(|p| p.has_root()).collect();
     parents.reverse();
     let _parents = parents
@@ -150,11 +128,12 @@ fn scan(root: &Path) -> io::Result<BTreeMap<PathBuf, Entry>> {
         .collect::<io::Result<Vec<_>>>()?;
     let mut scan = Scan {
         entries: BTreeMap::new(),
+        private: BTreeSet::new(),
         entries_left: MAX_ENTRIES,
         bytes_left: MAX_BYTES,
     };
     scan.walk(root, Path::new(""), 0)?;
-    Ok(scan.entries)
+    Ok(scan)
 }
 
 impl Scan {
@@ -164,6 +143,7 @@ impl Scan {
         }
         let _directory = hold_directory(path)?;
         if super::store::state_directory(path)? {
+            self.private.insert(relative.to_owned());
             return Ok(());
         }
         let entries = fs::read_dir(path)?
@@ -210,72 +190,6 @@ fn limit_error(limit: &str, maximum: u64, path: &Path) -> io::Error {
             path.display()
         ),
     )
-}
-
-fn is_link(metadata: &Metadata) -> bool {
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-
-        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
-        metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
-    }
-    #[cfg(not(windows))]
-    {
-        metadata.is_symlink()
-    }
-}
-
-fn require_directory(path: &Path, metadata: &Metadata) -> io::Result<()> {
-    if metadata.is_dir() && !is_link(metadata) {
-        Ok(())
-    } else {
-        Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            format!(
-                "watcher requires a directory without links: {}",
-                path.display()
-            ),
-        ))
-    }
-}
-
-#[cfg(windows)]
-fn windows_open() -> fs::OpenOptions {
-    use std::os::windows::fs::OpenOptionsExt;
-
-    const FILE_SHARE_READ: u32 = 1;
-    const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
-    const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
-
-    let mut options = fs::OpenOptions::new();
-    options
-        .share_mode(FILE_SHARE_READ)
-        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS);
-    options
-}
-
-#[cfg(windows)]
-fn hold_directory(path: &Path) -> io::Result<File> {
-    use std::os::windows::fs::OpenOptionsExt;
-
-    const FILE_TRAVERSE: u32 = 0x20;
-    const FILE_READ_ATTRIBUTES: u32 = 0x80;
-
-    // Inspect the reparse point itself and hold the directory against writes and
-    // renames while looking up descendants. Traversal does not require listing ancestors.
-    let directory = windows_open()
-        .access_mode(FILE_TRAVERSE | FILE_READ_ATTRIBUTES)
-        .open(path)?;
-    require_directory(path, &directory.metadata()?)?;
-    Ok(directory)
-}
-
-#[cfg(not(windows))]
-fn hold_directory(path: &Path) -> io::Result<()> {
-    // The portable scanner is for cooperative local edits. std has no portable
-    // directory-relative open that can confine an adversarial path-swap race.
-    require_directory(path, &fs::symlink_metadata(path)?)
 }
 
 fn open_file(path: &Path) -> io::Result<File> {
@@ -648,6 +562,18 @@ mod tests {
     }
 
     #[cfg(any(unix, windows))]
+    #[test]
+    fn marking_a_subtree_private_does_not_publish_its_former_file_names() {
+        let temp = TempDir::new();
+        let root = &temp.0;
+        fs::create_dir(root.join("journal")).unwrap();
+        fs::write(root.join("journal/hidden"), b"one").unwrap();
+        let mut watcher = Watcher::new(root).unwrap();
+        fs::write(root.join("journal/store.lock"), b"private").unwrap();
+        fs::write(root.join("public"), b"two").unwrap();
+        assert_eq!(watcher.changes().unwrap(), paths(&["public"]));
+    }
+
     #[test]
     fn watcher_does_not_cross_selected_scope_or_follow_directory_links() {
         let temp = TempDir::new();

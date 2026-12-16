@@ -429,3 +429,15 @@ fn core_trx_capture_reconciles_all_cases() {
     println!("{detail}");
     assert!(detail.contains("enable Developer Mode or run elevated"));
 }
+
+#[test]
+fn basis_for_a_disposition_requires_a_current_manifest_in_the_entry_workspace() {
+    let f = Fixture::new();
+    f.manifest(vec![]);
+    let mut r = f.open();
+    let root = f.0.canonicalize().unwrap();
+    assert!(r.disposition_pin(&root, "b1").is_ok());
+    assert!(r.disposition_pin(&root.join("evidence"), "b1").is_err());
+    fs::write(root.join("source.rs"), "different").unwrap();
+    assert!(r.disposition_pin(&root, "b1").is_err());
+}

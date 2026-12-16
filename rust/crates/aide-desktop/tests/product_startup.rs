@@ -59,6 +59,8 @@ fn desktop_flags_are_rejected_before_console_or_workbench_checks() {
         "--data",
         "--entries",
         "--evidence",
+        "--side",
+        "--native-host-helper",
         "unknown",
     ] {
         let result = Command::new(env!("CARGO_BIN_EXE_aide-desktop"))

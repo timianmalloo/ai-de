@@ -1,7 +1,11 @@
+mod clients;
 mod command_line;
 mod comparison;
+mod disposition;
 mod entries;
 mod local_models;
+mod monitor;
+mod notebook;
 mod review_artifacts;
 mod runtime;
 mod source_inspector;
@@ -34,6 +38,9 @@ Commands: help, shell, files [PATH], search <TEXT> [PATH], understand <TEXT> [PA
           draft <COMMAND>, preview, run, status, stop, changes, note <TEXT>,\n\
           restore, review, workspace, quit\n\
 Views: view list|source|review|factory|back|save. Use . ARGS in a selected tool.\n\
+Services: mcp help, daemon help. These clients only read from attached services.\n\
+Live updates: watch status|restart. Notices appear at the next command boundary.\n\
+              understand refresh captures a new snapshot without changing older IDs.\n\
 Source: understand inspect [PATH], understand edges latest, understand graph latest,\n\
         understand source latest EDGE. Use search for literal text.\n\
 Review: choose --evidence DIR, then review evidence help or review evidence trx FILE.\n\
@@ -47,6 +54,10 @@ Entries (opt in with --entries DIR): work new ID GOAL | OBLIGATION,\n\
           work open ID, investigate open ID, back,\n\
           promote SOURCE ID GOAL | OBLIGATION, confirm, cancel\n\
 Promotion previews are memory-only. Only confirm saves linked proposed work.\n\
+With --entries, use notebook help, disposition help and review runs [ID].\n\
+Notebook: new ENTRY, line TEXT, save, list ENTRY, open ENTRY REV, branch ENTRY REV,\n\
+          show. Use notebook prepare to copy a saved revision to the compare draft.\n\
+Comparison history records attempt metadata only. It never restores a grant.\n\
 Drafts are memory-only and never run until you enter `run`. Jobs execute a\n\
 local program directly in the workspace. `stop` ends only the direct child.\n\
 Quotes group arguments, including empty arguments. Backslash escapes quotes,\n\
@@ -205,6 +216,9 @@ fn run_workbench(
         None => None,
     };
     let mut store = Store::open(data_dir)?;
+    let mut monitor = start_monitor(workspace);
+    let mut clients = clients::Clients::new(workspace);
+    let mut last_notice = None;
     let mut watcher = match Watcher::new(workspace) {
         Ok(watcher) => Some(watcher),
         Err(error) => {
@@ -219,12 +233,34 @@ fn run_workbench(
     let mut promotion: Option<PendingPromotion> = None;
     let mut inspector = source_inspector::Inspector::new(workspace);
     let mut comparison = comparison::Comparison::new(workspace);
+    let mut notebook = notebook::Notebook::new();
+    let mut disposition = disposition::Disposition::new();
+    let mut history_failed = match &entries {
+        Some(store) => match comparison.attach_history(store.history()) {
+            Ok(()) => false,
+            Err(error) => {
+                eprintln!(
+                    "Comparison history unavailable: {}",
+                    escape_terminal_controls(&error.to_string())
+                );
+                true
+            }
+        },
+        None => entries_dir.is_some(),
+    };
     let mut review = evidence_dir.map(|dir| review_artifacts::Review::open(workspace, dir));
     let mut views = views::Views::new(workspace, matches!(review, Some(Ok(_))), &store);
 
     println!("AI-DE local workbench — {}", workspace.display());
     println!("Data: {} | type `help` for commands", data_dir.display());
     loop {
+        if !history_failed && let Err(error) = comparison.sync_history() {
+            history_failed = true;
+            eprintln!(
+                "History write failed: {}. Reopen before another send.",
+                escape_terminal_controls(&error.to_string())
+            );
+        }
         print!("{}", views.current().prompt());
         io::stdout().flush()?;
         let mut line = String::new();
@@ -256,9 +292,87 @@ fn run_workbench(
             continue;
         }
         let (verb, rest) = split_once_word(line);
+        // No worker thread writes to the terminal or executes a draft. Poll
+        // before handling the next command so stale approvals cannot cross it.
+        if monitor.is_none() {
+            inspector.mark_stale();
+        }
+        if let Some(notice) = monitor.as_mut().and_then(|monitor| monitor.poll()) {
+            inspector.invalidate(&notice);
+            comparison.invalidate_context(|file| notice.stale() || notice.affected(file));
+            let summary = escape_terminal_controls(&notice.summary());
+            println!("Workspace update: {summary}");
+            last_notice = Some(summary);
+        }
         match verb {
             "help" => print!("{HELP}"),
             "workspace" => println!("{}", workspace.display()),
+            "mcp" | "daemon" => render_tool(verb, |out| clients.handle(verb, rest, out)),
+            "watch" => match rest.trim() {
+                "" | "status" => {
+                    println!(
+                        "Monitor: {}",
+                        if monitor.as_ref().is_some_and(monitor::Monitor::subscribed) {
+                            "running"
+                        } else {
+                            "unavailable"
+                        }
+                    );
+                    if let Some(last) = &last_notice {
+                        println!("Last notice: {last}");
+                    }
+                }
+                "restart" => {
+                    if let Some(new) = start_monitor(workspace) {
+                        monitor = Some(new);
+                        inspector.mark_stale();
+                        comparison.invalidate_context(|_| true);
+                        last_notice = None;
+                        println!(
+                            "Monitor restarted. Refresh retained views and prepare file-based comparisons again."
+                        );
+                    }
+                }
+                _ => println!("Usage: watch status|restart"),
+            },
+            "notebook" => match &entries {
+                None => {
+                    println!("Notebook unavailable. Open a workspace history with --entries DIR.")
+                }
+                Some(_) if rest.trim() == "prepare" => match notebook.prepared() {
+                    Ok(text) => render_tool("Compare", |out| {
+                        comparison.handle(&format!("draft {text}"), out)
+                    }),
+                    Err(error) => {
+                        eprintln!("Notebook: {}", escape_terminal_controls(&error.to_string()))
+                    }
+                },
+                Some(store) => render_tool("Notebook", |out| notebook.handle(store, rest, out)),
+            },
+            "disposition" => match &entries {
+                None => {
+                    println!("Dispositions require a workspace history. Open with --entries DIR.")
+                }
+                Some(store) => render_tool("Disposition", |out| {
+                    disposition.handle(
+                        store,
+                        review.as_mut().and_then(|r| r.as_mut().ok()),
+                        rest,
+                        out,
+                    )
+                }),
+            },
+            "compare" if history_failed && matches!(split_once_word(rest).0, "grant" | "run") => {
+                println!(
+                    "Comparison send disabled. Reopen the requested history before granting a route."
+                );
+            }
+            "review" if split_once_word(rest).0 == "runs" => {
+                let (_, id) = split_once_word(rest);
+                render_tool("Review runs", |out| {
+                    comparison.handle(&format!("history {id}"), out)
+                });
+            }
             "view" => {
                 if let Err(error) = views.handle(rest, &mut store) {
                     eprintln!(
@@ -360,7 +474,7 @@ fn run_workbench(
             "understand"
                 if matches!(
                     split_once_word(rest).0,
-                    "inspect" | "edges" | "graph" | "source" | "help"
+                    "inspect" | "edges" | "graph" | "source" | "refresh" | "help"
                 ) =>
             {
                 render_tool("Understand", |out| inspector.handle(rest, out));
@@ -570,6 +684,9 @@ fn run_workbench(
             }
             _ => println!("Unknown command `{verb}`. Type `help`."),
         }
+    }
+    if !history_failed {
+        comparison.sync_history()?;
     }
     Ok(())
 }
@@ -869,6 +986,19 @@ fn entry_command(
     }
 }
 
+fn start_monitor(root: &Path) -> Option<monitor::Monitor> {
+    match monitor::Monitor::start(root) {
+        Ok(monitor) => Some(monitor),
+        Err(error) => {
+            eprintln!(
+                "Live updates unavailable: {}. Check changes manually or use watch restart.",
+                escape_terminal_controls(&error.to_string())
+            );
+            None
+        }
+    }
+}
+
 fn render_tool(name: &str, run: impl FnOnce(&mut dyn Write) -> io::Result<()>) {
     let started = std::time::Instant::now();
     let mut bytes = Vec::new();
@@ -877,7 +1007,7 @@ fn render_tool(name: &str, run: impl FnOnce(&mut dyn Write) -> io::Result<()>) {
         println!("{}", escape_terminal_controls(line));
     }
     eprintln!(
-        "event=tool name={name} elapsed_us={} bytes={} success={}",
+        "event=tool name={name:?} elapsed_us={} bytes={} handler_returned_ok={}",
         started.elapsed().as_micros(),
         bytes.len(),
         result.is_ok()
@@ -917,6 +1047,8 @@ fn safe_relative(text: &str, allow_empty: bool) -> Result<PathBuf, &'static str>
 }
 
 fn validate_relative_path(workspace: &Path, relative: &Path) -> Result<PathBuf, &'static str> {
+    aide_desktop::scan_scope::require_public_directory(workspace)
+        .map_err(|_| "private state directory")?;
     let base = workspace
         .canonicalize()
         .map_err(|_| "workspace path cannot be resolved")?;
@@ -1349,5 +1481,16 @@ mod tests {
             "hello\\u{1b}[31m"
         );
         assert_eq!(escape_terminal_controls("line\nnext"), "line\\nnext");
+    }
+}
+
+#[test]
+fn no_client_authority_is_implied_by_a_tools_directory() {
+    let root = std::env::temp_dir();
+    let mut client = clients::Clients::for_test(&root, &root);
+    for (service, command) in [("mcp", "whoami"), ("daemon", "status")] {
+        let mut out = Vec::new();
+        client.handle(service, command, &mut out).unwrap();
+        assert_eq!(String::from_utf8(out).unwrap().trim(), "NOT_ATTACHED");
     }
 }

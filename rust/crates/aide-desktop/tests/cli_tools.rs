@@ -4,6 +4,68 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
+#[test]
+fn private_ancestor_is_rechecked_before_listing_searching_polling_and_tool_reads() {
+    use std::io::{BufRead, BufReader, Read};
+    let scratch = Workspace::new("ancestor");
+    let parent = scratch.0.join("parent");
+    let folder = parent.join("project");
+    fs::create_dir_all(&folder).unwrap();
+    let board = folder.join("board");
+    let seed = Command::new(env!("CARGO_BIN_EXE_aide-mcp"))
+        .arg("--init-local")
+        .arg(&board)
+        .args(["--session", "example"])
+        .output()
+        .unwrap();
+    assert!(seed.status.success(), "{seed:?}");
+    for already_private in [false, true] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_aide-cli"))
+            .current_dir(&folder)
+            .arg("--workbench")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut input = child.stdin.take().unwrap();
+        let mut reader = BufReader::new(child.stdout.take().unwrap());
+        let mut before = String::new();
+        writeln!(input, "mcp attach board example 1\nworkspace").unwrap();
+        loop {
+            let mut line = String::new();
+            assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+            before.push_str(&line);
+            if line.contains("aide> ") && line.contains("project") {
+                break;
+            }
+        }
+        if !already_private {
+            fs::write(parent.join("store.lock"), b"private").unwrap();
+        }
+        fs::write(folder.join("do-not-list.txt"), b"private-sentinel").unwrap();
+        writeln!(input, "files\nsearch private-sentinel\nchanges\nmcp whoami\nmcp attach board example 1\nmcp board\nwatch status\nquit").unwrap();
+        drop(input);
+        let mut result = String::new();
+        reader.read_to_string(&mut result).unwrap();
+        let exit = child.wait_with_output().unwrap();
+        assert!(exit.status.success(), "{exit:?}");
+        let text = format!("{result}\n{}", String::from_utf8_lossy(&exit.stderr));
+        assert!(
+            !text.contains("do-not-list") && !text.contains("private-sentinel"),
+            "{text}"
+        );
+        assert!(
+            !text.contains("isolated-local") && !text.contains("Monitor: running"),
+            "{text}"
+        );
+        assert!(
+            text.contains("UNSAFE_STORE") || text.contains("PRIVATE"),
+            "{before} {text}"
+        );
+    }
+}
+
 struct Workspace(PathBuf);
 
 impl Workspace {
@@ -69,6 +131,49 @@ fn evidence_reads_require_an_explicit_directory() {
     let result = workspace.visit(&[], "review evidence trx result.trx\nreview\nquit\n");
     assert!(result.contains("--evidence DIR"), "{result}");
     assert!(result.contains("No saved work notes"), "{result}");
+}
+
+#[test]
+fn tool_navigation_cannot_mutate_an_unattached_service() {
+    let workspace = Workspace::new("service-commands");
+    let result = workspace.visit(
+        &[],
+        "draft echo safe\nwatch status\nmcp tools\ndaemon help\nmcp detach\ndaemon detach\npreview\nquit\n",
+    );
+    assert!(result.contains("Monitor: running"), "{result}");
+    assert!(
+        result.contains("aide_whoami") && result.contains("aide_board_read"),
+        "{result}"
+    );
+    assert!(
+        result.contains("daemon attach") && result.contains("echo safe"),
+        "{result}"
+    );
+    assert!(!result.contains("Unknown command") && !workspace.0.join("local-mcp.sqlite").exists());
+}
+
+#[test]
+fn notebook_preparation_is_explicit_and_preserves_effective_bytes() {
+    let workspace = Workspace::new("notebook-preparation");
+    let flags = ["--entries", "entries"];
+    let result = workspace.visit(
+        &flags,
+        "investigate new 5 Inspect\nnotebook new 5\nnotebook line   before  \nnotebook line 第二\nnotebook save\nnotebook prepare\ncompare status\nquit\n",
+    );
+    assert!(
+        result.contains("Saved revision 2") && result.contains("Draft updated."),
+        "{result}"
+    );
+    assert!(
+        !result.contains("Started preview") && !result.contains("Granted "),
+        "{result}"
+    );
+    let restored = workspace.visit(
+        &flags,
+        "notebook open 5 2\nnotebook show\ncompare status\nquit\n",
+    );
+    assert!(restored.contains("  before  \n第二"), "{restored}");
+    assert!(!restored.contains("Started preview") && !restored.contains("Granted "));
 }
 
 #[test]
