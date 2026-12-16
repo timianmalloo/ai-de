@@ -286,6 +286,7 @@ mod tests {
 
 pub mod layout_restore;
 pub mod offline_host;
+pub mod scan_scope;
 pub use layout_restore::{
     LayoutRestoreError, RestoredLayout, RestoredView, ViewAvailability, ViewId, restore_layout,
 };

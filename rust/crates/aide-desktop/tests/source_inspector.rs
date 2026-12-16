@@ -339,7 +339,9 @@ fn checked_in_projects_expose_known_cross_file_calls() {
     let cs_decl = "public static TemplateLoadResult Load(string text)";
     let call_line = fixture_line(&root, cs_caller, cs_call);
     let decl_line = fixture_line(&root, cs_target, cs_decl);
-    let csharp = call(&mut inspector, "inspect src/AiDe.Core/Sessions");
+    let capture = call(&mut inspector, "inspect src");
+    let csharp = call(&mut inspector, "edges latest src/AiDe.Core/Sessions");
+    assert_eq!(snapshot(&capture), snapshot(&csharp));
     assert!(
         csharp.contains("AiDe.Core.Sessions.TemplateLoader.Load"),
         "{csharp}"
@@ -375,4 +377,79 @@ fn checked_in_projects_expose_known_cross_file_calls() {
         source.contains(rust_call) && source.contains(rust_decl),
         "{source}"
     );
+}
+
+#[test]
+fn project_outputs_do_not_consume_the_source_budget() {
+    let root = Root::new();
+    root.put("src/A/Project.CSPROJ", "<Project />");
+    for directory in ["bin", "obj"] {
+        for index in 0..17 {
+            let path = format!("src/A/{directory}/Debug/dependency{index}.dll");
+            root.put(&path, "");
+            fs::OpenOptions::new()
+                .write(true)
+                .open(root.0.join(path))
+                .unwrap()
+                .set_len(1_999_999)
+                .unwrap();
+        }
+    }
+    root.put(
+        "src/Z/src/bin/tool.rs",
+        "fn run() { self::work(); }\nfn work() {}",
+    );
+    let mut inspector = Inspector::new(&root.0);
+    let captured = call(&mut inspector, "inspect src");
+    assert!(
+        captured.contains("excluded-directory:src/A/bin"),
+        "{captured}"
+    );
+    assert!(
+        captured.contains("excluded-directory:src/A/obj"),
+        "{captured}"
+    );
+    assert!(!captured.contains("dependency"), "{captured}");
+    assert!(!captured.contains("total-byte-limit"), "{captured}");
+    relationship(
+        &captured,
+        "src/Z/src/bin/tool.rs:1-",
+        "src/Z/src/bin/tool.rs:2-",
+    );
+    assert!(call(&mut inspector, "work src/Z/src/bin").contains("fn work()"));
+}
+
+#[test]
+fn filtered_views_keep_capture_totals_and_list_only_local_omissions() {
+    let root = Root::new();
+    root.put(
+        "src/local/lib.rs",
+        "fn run() { self::work(); }\nfn work() {}",
+    );
+    root.put("src/local/local.txt", "");
+    root.put("src/other/other.txt", "");
+    let mut inspector = Inspector::new(&root.0);
+    let captured = call(&mut inspector, "inspect src");
+    let id = relationship(&captured, "lib.rs:1-", "lib.rs:2-");
+    assert!(captured.contains("unsupported:src/other/other.txt"));
+
+    for verb in ["edges", "graph"] {
+        let command = format!("{verb} latest src/local");
+        let output = call(&mut inspector, &command);
+        assert_eq!(snapshot(&output), snapshot(&captured));
+        assert_eq!(relationship(&output, "lib.rs:1-", "lib.rs:2-"), id);
+        assert!(output.contains("2 omission(s) in capture"), "{output}");
+        assert!(
+            output.contains("unsupported:src/local/local.txt"),
+            "{output}"
+        );
+        assert!(!output.contains("other.txt"), "{output}");
+        assert!(output.contains("1 omission(s) outside filter"), "{output}");
+
+        // The header still describes retained evidence outside the filter.
+        root.put("src/other/store.lock", "");
+        assert!(call(&mut inspector, &command).starts_with("Refused"));
+        fs::remove_file(root.0.join("src/other/store.lock")).unwrap();
+        assert_eq!(call(&mut inspector, &command), output);
+    }
 }
