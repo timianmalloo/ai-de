@@ -1,0 +1,121 @@
+//! Exercise the tool dispatcher with an actual child and private evidence.
+use std::fs;
+use std::io::Write;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+
+struct Workspace(PathBuf);
+
+impl Workspace {
+    fn new(case: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!("aide-tool-{}-{case}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        Self(dir)
+    }
+
+    fn visit(&self, options: &[&str], script: &str) -> String {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_aide-cli"))
+            .current_dir(&self.0)
+            .args(["--workbench", "--data", "notes"])
+            .args(options)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(script.as_bytes())
+            .unwrap();
+        let output = child.wait_with_output().unwrap();
+        assert!(output.status.success(), "{output:?}");
+        format!(
+            "{}\n{}",
+            String::from_utf8(output.stdout).unwrap(),
+            String::from_utf8(output.stderr).unwrap()
+        )
+    }
+}
+
+impl Drop for Workspace {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).unwrap();
+    }
+}
+
+#[test]
+fn unavailable_evidence_isolated_from_active_draft_and_text_search() {
+    let workspace = Workspace::new("missing");
+    fs::write(workspace.0.join("sample.rs"), "fn existing_symbol() {}").unwrap();
+    let result = workspace.visit(
+        &["--evidence", "unavailable"],
+        "draft echo kept-draft\nreview evidence trx x.trx\ncompare help\nunderstand help\nunderstand existing_symbol\npreview\nquit\n",
+    );
+    assert!(result.contains("Evidence unavailable"), "{result}");
+    assert!(!result.contains("Unknown command"), "{result}");
+    assert!(
+        result.contains("sample.rs:1: fn existing_symbol"),
+        "{result}"
+    );
+    assert!(result.contains("echo kept-draft"), "{result}");
+    assert!(!workspace.0.join("unavailable").exists());
+}
+
+#[test]
+fn evidence_reads_require_an_explicit_directory() {
+    let workspace = Workspace::new("explicit");
+    let result = workspace.visit(&[], "review evidence trx result.trx\nreview\nquit\n");
+    assert!(result.contains("--evidence DIR"), "{result}");
+    assert!(result.contains("No saved work notes"), "{result}");
+}
+
+#[test]
+fn active_private_state_is_neither_search_input_nor_a_watcher_failure() {
+    let workspace = Workspace::new("private");
+    fs::write(workspace.0.join("public.rs"), "fn marker() {}").unwrap();
+    let output = workspace.visit(
+        &["--entries", "history"],
+        "note confidential\nwork new 77 Check | verify\nfiles\nfiles history\nsearch marker\nchanges\nquit\n",
+    );
+    assert!(output.contains("public.rs:1: fn marker"), "{output}");
+    assert!(
+        output.contains("No changes since the last snapshot"),
+        "{output}"
+    );
+    assert!(output.contains("private state directory"), "{output}");
+    assert!(
+        !output.contains("confidential")
+            && !output.contains("store.lock")
+            && !output.contains(".rec"),
+        "{output}"
+    );
+}
+
+#[test]
+fn selection_restores_without_reopening_a_missing_contribution_or_running_a_draft() {
+    let workspace = Workspace::new("views");
+    fs::create_dir(workspace.0.join("evidence")).unwrap();
+    let options = ["--evidence", "evidence"];
+    let first = workspace.visit(
+        &options,
+        "draft echo retained\nview source\n. help\nview review\nview back\npreview\nview review\nview save\nquit\n",
+    );
+    assert!(
+        first.contains("aide [source]>") && first.contains("aide [review]>"),
+        "{first}"
+    );
+    assert!(first.contains("echo retained"), "{first}");
+    let denied = workspace.visit(&[], "view list\nreview\nquit\n");
+    assert!(
+        denied.contains("Saved Review unavailable") && denied.contains("aide> "),
+        "{denied}"
+    );
+    assert!(!denied.contains("aide [review]>") && !denied.contains("echo retained"));
+    let restored = workspace.visit(&options, "view list\nview back\nquit\n");
+    assert!(
+        restored.contains("aide [review]>") && restored.contains("aide> "),
+        "{restored}"
+    );
+}

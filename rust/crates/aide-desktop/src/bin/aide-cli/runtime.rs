@@ -163,6 +163,9 @@ impl Scan {
             return Err(limit_error("depth", MAX_DEPTH as u64, path));
         }
         let _directory = hold_directory(path)?;
+        if super::store::state_directory(path)? {
+            return Ok(());
+        }
         let entries = fs::read_dir(path)?
             .take(self.entries_left + 1)
             .collect::<io::Result<Vec<_>>>()?;

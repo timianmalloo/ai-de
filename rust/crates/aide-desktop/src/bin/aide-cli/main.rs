@@ -1,7 +1,12 @@
 mod command_line;
+mod comparison;
 mod entries;
+mod local_models;
+mod review_artifacts;
 mod runtime;
+mod source_inspector;
 mod store;
+mod views;
 
 use entries::{Entry, EntryKind, EntryStore};
 use runtime::{Job, Watcher, excluded_directory, has_dotnet_project};
@@ -21,13 +26,22 @@ const MAX_FILE_BYTES: u64 = 1_000_000;
 const MAX_MATCHES: usize = 100;
 type SourceMatch = (PathBuf, usize, String);
 const HELP: &str = "aide-cli — local developer workbench\n\
-Usage: aide-cli [--workbench] [--data DIR] [--entries DIR] [--help]\n\
+Usage: aide-cli [--workbench] [--data DIR] [--entries DIR] [--evidence DIR] [--help]\n\
 By default, `pwsh -NoProfile` opens first. Exit PowerShell to enter the workbench.\n\
 Use --workbench to bypass PowerShell. In the workbench, `shell` opens PowerShell\n\
 in the workspace and returns here on exit.\n\
 Commands: help, shell, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
           draft <COMMAND>, preview, run, status, stop, changes, note <TEXT>,\n\
           restore, review, workspace, quit\n\
+Views: view list|source|review|factory|back|save. Use . ARGS in a selected tool.\n\
+Source: understand inspect [PATH], understand edges latest, understand graph latest,\n\
+        understand source latest EDGE. Use search for literal text.\n\
+Review: choose --evidence DIR, then review evidence help or review evidence trx FILE.\n\
+Compare: compare help explains separate route previews, grants, runs and Stop.\n\
+         compare local lists installed Ollama models. Use compare local NAME MODEL\n\
+         to bind one model without granting permission to run it.\n\
+         compare warm MODEL loads one model without sending your draft.\n\
+         Wait for status to report exit 0 before loading the next model.\n\
 Entries (opt in with --entries DIR): work new ID GOAL | OBLIGATION,\n\
           investigate new ID TEXT, work list, investigate list,\n\
           work open ID, investigate open ID, back,\n\
@@ -43,6 +57,7 @@ Notes and entries directories must be separate; equal or nested roots refuse sta
 Recursive scans skip .git, target, node_modules, artifacts, test-results,\n\
 TestResults, graphify-out, and bin/obj beside .NET project files. `changes`\n\
 compares bounded snapshots of the workspace; edits between polls can coalesce.\n\
+Directories marked by store.lock are reserved for private state.\n\
 Without --data, notes are saved to a fresh directory in the OS temp area.\n\
 Keep secrets and sensitive text out of notes. Automatic redaction is limited.\n";
 
@@ -52,6 +67,7 @@ struct Options {
     workbench: bool,
     data: Option<PathBuf>,
     entries: Option<PathBuf>,
+    evidence: Option<PathBuf>,
 }
 
 struct ActiveJob {
@@ -71,12 +87,13 @@ fn parse_options(args: impl IntoIterator<Item = OsString>) -> Result<Options, St
         workbench: false,
         data: None,
         entries: None,
+        evidence: None,
     };
     while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("--help" | "-h") => options.help = true,
             Some("--workbench") => options.workbench = true,
-            Some("--data" | "--entries") => {
+            Some("--data" | "--entries" | "--evidence") => {
                 let option = arg.to_string_lossy();
                 let Some(path) = args.next() else {
                     return Err(format!("{option} requires a directory"));
@@ -84,10 +101,13 @@ fn parse_options(args: impl IntoIterator<Item = OsString>) -> Result<Options, St
                 if path.is_empty() {
                     return Err(format!("{option} requires a non-empty directory"));
                 }
-                if option == "--entries" {
-                    options.entries = Some(PathBuf::from(path));
-                } else {
-                    options.data = Some(PathBuf::from(path));
+                let slot = match option.as_ref() {
+                    "--entries" => &mut options.entries,
+                    "--evidence" => &mut options.evidence,
+                    _ => &mut options.data,
+                };
+                if slot.replace(PathBuf::from(path)).is_some() {
+                    return Err(format!("provide {option} only once"));
                 }
             }
             _ => return Err(format!("unsupported argument: {}", arg.to_string_lossy())),
@@ -137,7 +157,12 @@ fn main() -> ExitCode {
                 );
             }
             let data_dir = options.data.unwrap_or_else(fresh_data_dir);
-            match run_workbench(&workspace, &data_dir, options.entries.as_deref()) {
+            match run_workbench(
+                &workspace,
+                &data_dir,
+                options.entries.as_deref(),
+                options.evidence.as_deref(),
+            ) {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(error) => {
                     eprintln!("aide-cli: {error}");
@@ -152,7 +177,12 @@ fn main() -> ExitCode {
     }
 }
 
-fn run_workbench(workspace: &Path, data_dir: &Path, entries_dir: Option<&Path>) -> io::Result<()> {
+fn run_workbench(
+    workspace: &Path,
+    data_dir: &Path,
+    entries_dir: Option<&Path>,
+    evidence_dir: Option<&Path>,
+) -> io::Result<()> {
     if let Some(entries_dir) = entries_dir {
         let notes = resolve_storage_root(workspace, data_dir)?;
         let entries = resolve_storage_root(workspace, entries_dir)?;
@@ -187,11 +217,15 @@ fn run_workbench(workspace: &Path, data_dir: &Path, entries_dir: Option<&Path>) 
     let mut job_results: Vec<JobResult> = Vec::new();
     let mut navigation: Vec<(EntryKind, u64)> = Vec::new();
     let mut promotion: Option<PendingPromotion> = None;
+    let mut inspector = source_inspector::Inspector::new(workspace);
+    let mut comparison = comparison::Comparison::new(workspace);
+    let mut review = evidence_dir.map(|dir| review_artifacts::Review::open(workspace, dir));
+    let mut views = views::Views::new(workspace, matches!(review, Some(Ok(_))), &store);
 
     println!("AI-DE local workbench — {}", workspace.display());
     println!("Data: {} | type `help` for commands", data_dir.display());
     loop {
-        print!("aide> ");
+        print!("{}", views.current().prompt());
         io::stdout().flush()?;
         let mut line = String::new();
         if io::stdin().read_line(&mut line)? == 0 {
@@ -225,6 +259,23 @@ fn run_workbench(workspace: &Path, data_dir: &Path, entries_dir: Option<&Path>) 
         match verb {
             "help" => print!("{HELP}"),
             "workspace" => println!("{}", workspace.display()),
+            "view" => {
+                if let Err(error) = views.handle(rest, &mut store) {
+                    eprintln!(
+                        "View change failed: {}",
+                        escape_terminal_controls(&error.to_string())
+                    );
+                }
+            }
+            "." => match views.current() {
+                views::View::Factory => println!("Select a tool with view source or view review."),
+                views::View::Source => render_tool("Understand", |out| inspector.handle(rest, out)),
+                views::View::Review => {
+                    if let Some(Ok(reader)) = &mut review {
+                        render_tool("Review", |out| reader.handle(rest, out));
+                    }
+                }
+            },
             "shell" => {
                 match Command::new("pwsh")
                     .arg("-NoProfile")
@@ -265,6 +316,55 @@ fn run_workbench(workspace: &Path, data_dir: &Path, entries_dir: Option<&Path>) 
                 },
                 Err(error) => eprintln!("Files refused: {error}"),
             },
+            "compare" if split_once_word(rest).0 == "warm" => {
+                observe_job(&mut job, &mut job_results)?;
+                if job.is_some() {
+                    println!("A local job is running. Use status or stop first.");
+                    continue;
+                }
+                let name = split_once_word(rest).1.trim();
+                match local_models::warm(name).and_then(|mut command| Job::spawn(&mut command)) {
+                    Ok(process) => {
+                        job = Some(ActiveJob {
+                            process,
+                            launch_command: format!("compare warm {name}"),
+                        });
+                        println!("Loading local model. No draft sent. Use status or stop.");
+                    }
+                    Err(error) => eprintln!(
+                        "Load refused: {}",
+                        escape_terminal_controls(&error.to_string())
+                    ),
+                }
+            }
+            "compare" if split_once_word(rest).0 == "local" => {
+                let (_, args) = split_once_word(rest);
+                render_tool("Local models", |out| {
+                    local_models::handle(&mut comparison, args, out)
+                });
+            }
+            "compare" => {
+                render_tool("Compare", |out| comparison.handle(rest, out));
+            }
+            "review" if split_once_word(rest).0 == "evidence" => {
+                let (_, args) = split_once_word(rest);
+                match &mut review {
+                    Some(Ok(reader)) => render_tool("Review", |out| reader.handle(args, out)),
+                    Some(Err(error)) => eprintln!(
+                        "Evidence unavailable: {}",
+                        escape_terminal_controls(&error.to_string())
+                    ),
+                    None => println!("Enable evidence reading with --evidence DIR."),
+                }
+            }
+            "understand"
+                if matches!(
+                    split_once_word(rest).0,
+                    "inspect" | "edges" | "graph" | "source" | "help"
+                ) =>
+            {
+                render_tool("Understand", |out| inspector.handle(rest, out));
+            }
             "search" | "understand" => {
                 let (query, path) = split_once_word(rest.trim());
                 if query.is_empty() {
@@ -769,6 +869,27 @@ fn entry_command(
     }
 }
 
+fn render_tool(name: &str, run: impl FnOnce(&mut dyn Write) -> io::Result<()>) {
+    let started = std::time::Instant::now();
+    let mut bytes = Vec::new();
+    let result = run(&mut bytes);
+    for line in String::from_utf8_lossy(&bytes).lines() {
+        println!("{}", escape_terminal_controls(line));
+    }
+    eprintln!(
+        "event=tool name={name} elapsed_us={} bytes={} success={}",
+        started.elapsed().as_micros(),
+        bytes.len(),
+        result.is_ok()
+    );
+    if let Err(error) = result {
+        eprintln!(
+            "{name} refused: {}",
+            escape_terminal_controls(&error.to_string())
+        );
+    }
+}
+
 fn split_once_word(text: &str) -> (&str, &str) {
     match text.find(char::is_whitespace) {
         Some(index) => (&text[..index], text[index..].trim_start()),
@@ -809,6 +930,11 @@ fn validate_relative_path(workspace: &Path, relative: &Path) -> Result<PathBuf, 
             .map_err(|_| "path does not exist or cannot be inspected")?;
         if is_link_or_reparse(&metadata) {
             return Err("symlink or reparse-point paths are not followed");
+        }
+        if metadata.is_dir()
+            && store::state_directory(&candidate).map_err(|_| "cannot check directory privacy")?
+        {
+            return Err("private state directory");
         }
     }
     let resolved = candidate
@@ -855,6 +981,9 @@ fn walk_files(
 ) -> io::Result<()> {
     if depth > MAX_DEPTH || found.len() >= MAX_FILES || *visited >= MAX_ENTRIES {
         *truncated = true;
+        return Ok(());
+    }
+    if store::state_directory(current)? {
         return Ok(());
     }
     let remaining = MAX_ENTRIES.saturating_sub(*visited);

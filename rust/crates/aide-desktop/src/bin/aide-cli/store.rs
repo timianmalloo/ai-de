@@ -25,6 +25,16 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 const LOCK: &str = "store.lock";
+
+/// A lock marker reserves the whole directory, including partially committed
+/// records. Detect it without trying to read bytes held by another writer.
+pub(super) fn state_directory(path: &Path) -> io::Result<bool> {
+    match fs::symlink_metadata(path.join(LOCK)) {
+        Ok(_) => Ok(true),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
+    }
+}
 const PENDING: &str = "pending";
 const HEAD: &str = "head";
 const HEAD_PENDING: &str = "head.pending";
