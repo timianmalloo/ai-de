@@ -17,10 +17,10 @@ summary: >-
 
 # Start in your working directory
 
-The developer package is a Windows x64 build. Keep all six executables together. From the checkout, launch the desktop from an interactive Windows terminal with PowerShell 7 installed under Program Files.
+The developer package is a Windows x64 build. Keep all six executables together. Extract the archive into a trusted directory. Open PowerShell 7.2 or later in the repository you intend to inspect. Replace the example path with the location of the extracted workbench folder.
 
 ```powershell
-.\rust\target\release\aide-desktop.exe
+& 'C:\Tools\workbench\aide-desktop.exe'
 ```
 
 PowerShell owns the first input. Use **Alt+F12** when available to enter Tools without submitting your current line. `quit` returns to the original line and cursor. The explicit fallback is `aide`. To keep working in the shell while Tools runs, type `aide-tools --side`. For a developer shell, machine-wide Git, Node and .NET are available when the validated installs exist. `aide-dev` opts into discovery of your Rust toolchain for this session only. The isolated shell does not inherit personal profiles or Cargo credentials. Tools and comparison keep their own restricted environments.
@@ -33,11 +33,13 @@ In the extracted Windows x64 portable folder, run the following in PowerShell 7.
 .\Start-WorkbenchExercise.ps1
 ```
 
+For an automated local check, run `.\Start-WorkbenchExercise.ps1 -Validate`. It executes the 15 keyboard commands and reopens the saved review assignment and notebook in a second process. `-PrepareOnly` creates the fixture without starting the CLI.
+
 The exercise prints the keyboard commands and a path for reopening your session. Try `understand inspect` and `understand source latest e1`. Expect a Rust call to `increment` in the two-file example. With `review evidence demo worthiness worth`, look for a failed test followed by a passing retry and a missing overflow consideration. With `review evidence demo readiness pr`, check why judgment is still required. All reports in this exercise are synthetic. The workbench keeps separate historical state for each run.
 
 ## Work on your own repository
 
-Type `aide` in the hosted shell for temporary notebook and investigation history. The session survives a return to PowerShell and another visit to Tools. **Exiting the desktop removes its temporary history.** Inline and side sessions have separate stores. To retain history across restarts, set `--entries DIR` explicitly. Use `--data DIR` for notes and layout. The direct CLI still requires `--entries` for saved work.
+Type `aide` in the hosted shell for temporary notebook and investigation history. The session survives a return to PowerShell and another visit to Tools. **Exiting the desktop removes its temporary history.** Inline and side sessions have separate stores. To retain history across restarts, set `--entries DIR` explicitly. Use `--data DIR` for notes and layout. Passing `--data` alone disables the temporary notebook store. Pass both `--data` and `--entries` for persistence. The direct CLI still requires `--entries` for saved work.
 
 For persistence, choose two separate directories outside your checkout. The paths below are examples. Do not use your legacy database, a credential folder or an overlapping pair. Use only trusted local directories. The evidence root should contain reports you want to read.
 
@@ -112,7 +114,7 @@ Inspect the preview before each grant. Only attach a file deliberately with `com
 
 Use `compare follow PREVIEW` for a bounded update without background scrolling. A queued follow-up (`compare queue PREVIEW ROUTE`) must wait for its parent to end. An explicit retry (`compare retry PREVIEW ROUTE`) is a separate preparation of the live input. Review possible prior effects. Both require a fresh grant and an explicit run. Local routes do not support steering.
 
-`profiles list` inventories Claude Code, Codex, Copilot, Muse Code, Grok Build and Antigravity. Select a listed candidate with `profiles select FAMILY CANDIDATE`. Use `profiles check` for the supported local observations. `profiles check-native` explains when a vendor status command could contact the service or update a native cache. Only `profiles check-native --allow-network` requests that separate check. Installation and sign-in do not prove entitlement to a particular model. No write approval or automatic native dispatch follows.
+`profiles list` inventories Claude Code, Codex, Copilot, Muse Code, Grok Build and Antigravity. Select a listed candidate with `profiles select FAMILY CANDIDATE`. Use `profiles check` for the supported local observations. `profiles check-native` explains when a vendor status command could contact the service or update a native cache. Only `profiles check-native --allow-network` requests that separate check. A timed-out check remains supervised. Normal exit waits for the native process and may be delayed indefinitely if it hangs. Installation and sign-in do not prove entitlement to a particular model. No write approval or automatic native dispatch follows.
 
 For coordination, `coord leader` and `coord status SESSION` show recorded authority, presence and progress separately. The inspector describes which system owns an action. It cannot create leadership or issue a Stop on behalf of another owner.
 
@@ -138,7 +140,22 @@ The isolated `local-review-v1` policy covers a declared decision about an eviden
 - `daemon help` describes the authenticated endpoint, status, exact notebook and receipt readbacks. The daemon operates on a disposable recovery copy. Its command receipt and revision share one transaction.
 - Use `aide-recover.exe --help` and `aide-daemon.exe --help` for supported commands. The copy workflow accepts closed synthetic v2 stores under a private temporary root. It protects the original and fences writes after rollback. Never treat the recovery token as authentication.
 
-## Windows x64 developer build · 16 December 2026
+## Rebuild the portable workbench
+
+From the repository root, install the Rust target `x86_64-pc-windows-msvc` and fetch the locked dependencies once. Then run the offline validation.
+
+```powershell
+rustup target add x86_64-pc-windows-msvc
+cargo fetch --locked --manifest-path rust/Cargo.toml
+$receipt = & .\rust\packaging\validate-cli.ps1
+$receipt.Archive
+$receipt.ArchiveSHA256
+$receipt.Exercise
+```
+
+The command builds six binaries for Windows x64 and checks Cargo actual artifact paths. It packages the exercise and both guide formats, checks every extracted byte, rejects modified copies, and tests the default and automated startup paths. Use the new archive path returned by the command. For a cross-check against the development MSIX, run `.\rust\packaging\qualification\Test-WorkbenchBuild.ps1` on a host with the Windows SDK.
+
+## Earlier Windows x64 developer build · 16 December 2026
 
 This is an unsigned local validation build. Keep the six executables together. No live transfer, remote approval, automatic model dispatch or installer registration is part of this exercise. The portable folder adds the guide and the synthetic exercise script to the executable payload.
 
@@ -170,7 +187,7 @@ The source measurement used an isolated export of `src` on Windows 11 Pro build 
 | Notebook insert | 4.57 | 6.57 |
 | Notebook save | 7.44 | 11.07 |
 
-To build the portable exercise from source, run the release build and copy `rust/packaging/Start-WorkbenchExercise.ps1` beside the executables. The demo requires PowerShell 7.2 or later. Use `retention status` to inspect the scope of local copies.
+These hashes identify that particular build. Rebuilds can differ. Use `retention status` to inspect local copies.
 
 ## Earlier Windows qualification at 09bf374e
 

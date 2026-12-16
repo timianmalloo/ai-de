@@ -23,10 +23,8 @@ if ($signed) {
 }
 $rust = Split-Path $PSScriptRoot -Parent
 $target = Join-Path $rust target
-$binaries = @('aide-desktop','aide-cli','aide-mcp','aide-recover','aide-ollama','aide-daemon')
-$binArgs = foreach ($binary in $binaries) { '--bin'; $binary }
-cargo build --manifest-path "$rust/Cargo.toml" --target-dir $target --locked --offline --release @binArgs
-if ($LASTEXITCODE) { throw 'The candidate must contain all workbench entry points' }
+$binaries = @(& "$PSScriptRoot/Build-WorkbenchBinaries.ps1")
+if ($binaries.Count -ne 6) { throw "Expected six workbench executables" }
 $root = New-Item -ItemType Directory -Path "$target/package-$([guid]::NewGuid())"
 $payload = New-Item -ItemType Directory -Path "$root/payload"
 $assets = New-Item -ItemType Directory -Path "$payload/Assets"
@@ -37,8 +35,8 @@ if ($signed) {
     $manifest.Package.Identity.Version = $Version.ToString()
 }
 $manifest.Save("$payload/AppxManifest.xml")
-foreach ($name in $binaries) {
-    Copy-Item -LiteralPath "$target/release/$name.exe" -Destination $payload
+foreach ($binary in $binaries) {
+    Copy-Item -LiteralPath $binary.FullName -Destination $payload
 }
 # Draw the terminal prompt mark at the three sizes required by the package.
 Add-Type -AssemblyName System.Drawing
