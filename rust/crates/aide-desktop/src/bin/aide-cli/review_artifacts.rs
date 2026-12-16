@@ -40,8 +40,11 @@ use std::{
 
 const LIMIT: u64 = 16 * 1024 * 1024;
 const ROW_LIMIT: usize = 250_000;
+#[path = "review_artifacts/packet.rs"]
+mod packet;
 #[path = "review_artifacts/worthiness.rs"]
 mod worthiness;
+pub use packet::PacketBaseline;
 type Result<T> = std::result::Result<T, String>;
 
 // Bound expanded observations independently of the encoded file and row limits.
@@ -151,7 +154,7 @@ impl Review {
     fn execute(&mut self, args: &str) -> Result<String> {
         let a: Vec<_> = args.split_whitespace().collect();
         if a.is_empty() || a == ["help"] {
-            return Ok(format!("{HELP}\n{}", worthiness::HELP));
+            return Ok(format!("{HELP}\n{}\n{}", worthiness::HELP, packet::HELP));
         }
         if a[0] == "trx" {
             if !(2..=3).contains(&a.len()) {
@@ -218,7 +221,7 @@ impl Review {
                 || r.cohort.is_empty()
                 || !matches!(
                     r.kind.as_str(),
-                    "trx" | "cobertura" | "evals" | "proofs" | "worthiness"
+                    "trx" | "cobertura" | "evals" | "proofs" | "worthiness" | "packet"
                 )
             {
                 return Err("duplicate report or incompatible report kind/scope/baseline".into());
@@ -248,6 +251,24 @@ impl Review {
         Ok((hash(self.workspace.as_os_str().as_encoded_bytes()), digest))
     }
 
+    /// Trusted local lineage for an explicit assignment writer. Never creates an assignment.
+    /// Revalidates workspace content, manifest and all packet artifact pins on each call.
+    pub fn packet_baseline(
+        &mut self,
+        workspace: &Path,
+        baseline: &str,
+        report: &str,
+    ) -> io::Result<PacketBaseline> {
+        if workspace.canonicalize()? != self.workspace {
+            return Err(io::Error::other("PACKET_WORKSPACE"));
+        }
+        let (m, digest, stale) = self.load(baseline).map_err(io::Error::other)?;
+        if stale {
+            return Err(io::Error::other("PACKET_STALE"));
+        }
+        packet::baseline(&m, &digest, report, &self.root).map_err(io::Error::other)
+    }
+
     fn project(&self, a: &[&str], m: &Manifest, stale: bool) -> Result<String> {
         let header = format!(
             "baseline={} {} declared_files={} (scope census supplied by producer)\n",
@@ -255,6 +276,9 @@ impl Review {
             if stale { "historical/stale" } else { "current" },
             m.files.len()
         );
+        if matches!(a[1], "packet" | "question") || a[1] == "readiness" && a.len() >= 3 {
+            return packet::project(a, m, &self.root, stale).map(|s| header + &s);
+        }
         match a[1] {
             "hold" => {
                 return Ok(header
