@@ -50,6 +50,10 @@ impl EntryStore {
         })
     }
 
+    pub fn workspace(&self) -> &Path {
+        &self.workspace
+    }
+
     pub fn history(&self) -> Rc<dyn History> {
         self.store.clone()
     }

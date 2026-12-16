@@ -227,9 +227,13 @@ impl Review {
         Ok((m, digest, stale))
     }
 
-    /// Evidence identity only. CLI main binds the entry writer to current_dir.
-    pub fn disposition_pin(&mut self, baseline: &str) -> io::Result<(String, String)> {
-        if std::env::current_dir()?.canonicalize()? != self.workspace {
+    /// Evidence identity only. Require the same canonical root as the entry writer.
+    pub fn disposition_pin(
+        &mut self,
+        workspace: &Path,
+        baseline: &str,
+    ) -> io::Result<(String, String)> {
+        if workspace != self.workspace || workspace.canonicalize()? != self.workspace {
             return Err(io::Error::other("DISPOSITION_WORKSPACE"));
         }
         let (_, digest, stale) = self.load(baseline).map_err(io::Error::other)?;

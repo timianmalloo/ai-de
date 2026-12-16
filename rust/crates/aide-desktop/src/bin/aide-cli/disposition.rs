@@ -233,7 +233,7 @@ fn bind(
     }
     let (workspace, basis) = review
         .ok_or_else(|| err("DISPOSITION_EVIDENCE_OPT_IN"))?
-        .disposition_pin(baseline)?;
+        .disposition_pin(entries.workspace(), baseline)?;
     Ok(Binding {
         work: id,
         work_digest: hash(e.text.as_bytes()),
@@ -267,13 +267,7 @@ fn records(entries: &EntryStore) -> io::Result<Vec<(u64, Record)>> {
             ]
             .into_iter()
             .any(|s| !digest(s))
-            || b.workspace
-                != hash(
-                    std::env::current_dir()?
-                        .canonicalize()?
-                        .as_os_str()
-                        .as_encoded_bytes(),
-                )
+            || b.workspace != hash(entries.workspace().as_os_str().as_encoded_bytes())
             || b.policy != hash(POLICY.as_bytes())
             || b.work_digest != hash(e.text.as_bytes())
             || b.obligation != hash(e.obligation.as_deref().unwrap().as_bytes())
@@ -356,3 +350,6 @@ fn confirmed_actor(workspace: &str) -> io::Result<String> {
         Ok(format!("{:x}", h.finalize()))
     }
 }
+
+#[cfg(test)]
+mod tests;
