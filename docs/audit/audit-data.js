@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T01:11:21Z",
+  "generated": "2026-12-16T02:01:37Z",
   "audit": [
     {
       "actor": null,
@@ -29587,6 +29587,35 @@ window.AUDIT_DATA = {
       },
       "started_at": "2026-12-16T01:07:12Z",
       "duration_seconds": 249.0
+    },
+    {
+      "id": "al-01M9Y9AVDN2RR1R4SRRCTDRP0W",
+      "shortname": "cli-activity-plan",
+      "datetime": "2026-12-16T02:01:37Z",
+      "session": "waves-history",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Frozen history API. Nine entry tests passed with additional interleaving and writer exclusion coverage.",
+      "kind": "skill",
+      "skill": "prepare-for-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-activity.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Durable authoring, decisions and receipts",
+      "done_when": "One tested ordered writer, immutable facts and distinct exits",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T01:58:46Z",
+      "duration_seconds": 171.0
     }
   ],
   "changes": [

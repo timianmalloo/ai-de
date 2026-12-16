@@ -9,9 +9,11 @@ use aide_core::journeys::promotion::{
     Finding, FindingId, Investigation, InvestigationId, Obligation, PromotionPreview,
     ScopeSnapshot, WorkId,
 };
+use aide_desktop::history::{History, Stream};
 use std::collections::HashSet;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::{cell::RefCell, rc::Rc};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryKind {
@@ -29,7 +31,7 @@ pub struct Entry {
 }
 
 pub struct EntryStore {
-    store: Store,
+    store: Rc<Journal>,
     workspace: PathBuf,
     entries: Vec<Entry>,
 }
@@ -42,10 +44,14 @@ impl EntryStore {
         }
         let (store, entries) = Store::open_entries(dir, &workspace, replay)?;
         Ok(Self {
-            store,
+            store: Rc::new(Journal(RefCell::new(store))),
             workspace,
             entries,
         })
+    }
+
+    pub fn history(&self) -> Rc<dyn History> {
+        self.store.clone()
     }
 
     pub fn save(
@@ -127,7 +133,10 @@ impl EntryStore {
         // Store owns exact idempotency and the reopen requirement following an
         // uncertain I/O result. Publish the typed view only after it acknowledges.
         let is_new = self.get(entry.id).is_none();
-        self.store.append(&entry.id.to_string(), &entry.encode())?;
+        self.store
+            .0
+            .borrow_mut()
+            .append(&entry.id.to_string(), &entry.encode())?;
         if is_new {
             self.entries.push(entry.clone());
         }
@@ -202,11 +211,88 @@ fn decimal(text: &str) -> Option<u64> {
     (text == value.to_string()).then_some(value)
 }
 
+const MAX_EVENT_BYTES: usize = 1024 * 1024;
+const MAX_HISTORY_BYTES: usize = 32 * MAX_EVENT_BYTES;
+
+fn prefix(stream: Stream) -> &'static str {
+    match stream {
+        Stream::Revision => "event-v1:revision:",
+        Stream::Disposition => "event-v1:disposition:",
+        Stream::Attempt => "event-v1:attempt:",
+    }
+}
+
+fn event_value(payload: &str) -> io::Result<serde_json::Value> {
+    if payload.len() > MAX_EVENT_BYTES {
+        return Err(invalid_input("HISTORY_EVENT_LIMIT"));
+    }
+    let value: serde_json::Value = serde_json::from_str(payload)?;
+    if !value.is_object() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "HISTORY_EVENT_TYPE",
+        ));
+    }
+    Ok(value)
+}
+
+struct Journal(RefCell<Store>);
+
+impl History for Journal {
+    fn append(&self, stream: Stream, event: &serde_json::Value) -> io::Result<u64> {
+        let payload = serde_json::to_string(event)?;
+        event_value(&payload)?;
+        let mut store = self
+            .0
+            .try_borrow_mut()
+            .map_err(|_| io::Error::other("HISTORY_BUSY"))?;
+        let size = store
+            .records()
+            .iter()
+            .filter(|(key, _)| key.starts_with("event-v1:"))
+            .fold(payload.len(), |sum, (_, body)| {
+                sum.saturating_add(body.len())
+            });
+        if size > MAX_HISTORY_BYTES {
+            return Err(invalid_input("HISTORY_LIMIT"));
+        }
+        let seq = store.records().len() as u64 + 1;
+        store.append(&format!("{}{seq}", prefix(stream)), &payload)?;
+        Ok(seq)
+    }
+
+    fn read(&self, stream: Stream) -> io::Result<Vec<(u64, serde_json::Value)>> {
+        let store = self
+            .0
+            .try_borrow()
+            .map_err(|_| io::Error::other("HISTORY_BUSY"))?;
+        store
+            .records()
+            .iter()
+            .enumerate()
+            .filter(|(_, (id, _))| id.starts_with(prefix(stream)))
+            .map(|(index, (_, payload))| Ok((index as u64 + 1, event_value(payload)?)))
+            .collect()
+    }
+}
+
 fn replay(records: &[(String, String)]) -> io::Result<Vec<Entry>> {
     let mut entries = Vec::with_capacity(records.len());
     let mut investigations = HashSet::new();
     let mut promoted = HashSet::new();
-    for (id, payload) in records {
+    let mut history_bytes = 0usize;
+    for (i, (id, payload)) in records.iter().enumerate() {
+        if id.starts_with("event-v1:") {
+            let valid = [Stream::Revision, Stream::Disposition, Stream::Attempt]
+                .into_iter()
+                .any(|kind| id.strip_prefix(prefix(kind)).and_then(decimal) == Some(i as u64 + 1));
+            history_bytes = history_bytes.saturating_add(payload.len());
+            if !valid || history_bytes > MAX_HISTORY_BYTES {
+                return Err(io::Error::new(io::ErrorKind::InvalidData, "HISTORY_RECORD"));
+            }
+            event_value(payload)?;
+            continue;
+        }
         let entry = Entry::decode(id, payload)
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "ENTRY_RECORD"))?;
         if let Some(source) = entry.origin
@@ -231,6 +317,45 @@ mod tests {
     use super::{EntryKind::*, *};
     use crate::store::tests::{Temp, await_ready, spawn_child};
     use std::fs;
+
+    #[test]
+    fn domain_events_share_the_writer_and_immutable_global_order() {
+        use aide_desktop::history::Stream;
+        let temp = Temp::new();
+        let dir = temp.data();
+        let mut store = EntryStore::open(&dir, temp.path()).unwrap();
+        store.save(3, Investigation, "why?", None).unwrap();
+        let log = store.history();
+        let event = serde_json::json!({"revision": 1, "body": "é\n第二"});
+        assert_eq!(log.append(Stream::Revision, &event).unwrap(), 2);
+        store.save(4, Work, "restore", Some("test")).unwrap();
+        assert_eq!(
+            log.append(Stream::Attempt, &serde_json::json!({"state":"unknown"}))
+                .unwrap(),
+            4
+        );
+        assert!(
+            log.append(Stream::Attempt, &serde_json::Value::Null)
+                .is_err()
+        );
+        drop(store);
+        assert!(EntryStore::open(&dir, temp.path()).is_err());
+        drop(log);
+        let reopened = EntryStore::open(&dir, temp.path()).unwrap();
+        assert_eq!(reopened.all().len(), 2);
+        assert_eq!(
+            reopened.history().read(Stream::Revision).unwrap(),
+            vec![(2, event)]
+        );
+        assert_eq!(reopened.history().read(Stream::Attempt).unwrap().len(), 1);
+        assert!(
+            reopened
+                .history()
+                .read(Stream::Disposition)
+                .unwrap()
+                .is_empty()
+        );
+    }
 
     fn open_error(dir: &Path, workspace: &Path) -> io::Error {
         EntryStore::open(dir, workspace)

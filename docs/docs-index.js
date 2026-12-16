@@ -19694,6 +19694,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "4ca22685db704bea072312d2a683d8e771a5c5ce2757822e8527e25b9087ab78"
     },
     {
+      "id": "coordination-cli-activity",
+      "path": "docs/coordination/cli-activity.md",
+      "title": "Rust authoring, review and execution history",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Compose immutable authoring, human dispositions and execution observations through the existing workspace-bound writer.",
+      "tags": [
+        "coordination",
+        "rust",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-completion",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "9a62ffc5aef7274c5e91ad3e54246febc74c55ced3c0f8f1133f363304cd1961"
+    },
+    {
       "id": "coordination-cli-completion",
       "path": "docs/coordination/cli-completion.md",
       "title": "Rust CLI++ completion and acceptance ledger",
@@ -27509,5 +27538,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "db5c7a49e74041f2683f8c3964d8c05f8fad2851ddb3f7a0d9293ca30e626979"
+  "graphSha256": "60b6fab20d88eb98a5497d6aa57a5f908be253d725f2b35d3234e32f3e771391"
 };
