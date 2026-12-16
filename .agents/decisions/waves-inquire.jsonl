@@ -1,0 +1,5 @@
+{"agent": "waves-inquire", "at": 1797393405.8536794, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/entries.rs", "session": "waves-inquire", "wi": ""}
+{"agent": "waves-inquire", "at": 1797393405.9106827, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/inquiry.rs", "session": "waves-inquire", "wi": ""}
+{"agent": "waves-inquire", "at": 1797393405.972051, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/inquiry/receipts.txt", "session": "waves-inquire", "wi": ""}
+{"agent": "waves-inquire", "at": 1797393406.0290604, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/history.rs", "session": "waves-inquire", "wi": ""}
+{"agent": "waves-inquire", "at": 1797393406.0925758, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/inquiry.rs", "session": "waves-inquire", "wi": ""}

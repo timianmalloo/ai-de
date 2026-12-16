@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T16:46:06Z",
+  "generated": "2026-12-16T16:47:42Z",
   "audit": [
     {
       "actor": null,
@@ -28718,6 +28718,2855 @@ window.AUDIT_DATA = {
       "tags": [],
       "tier": "T2",
       "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/specs/rust-port.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-10T12:46:21Z",
+      "done_when": "Named true fork contains reviewable specification from public upstream; no port code or unqualified framework claim.",
+      "fan_out": 0,
+      "goal": "Specify full Rust parity and the desktop framework to qualify first.",
+      "id": "al-01M9FZV2QP651SQ037989AT8K9",
+      "kind": "skill",
+      "outcome": "partial",
+      "prompt": "/also creae a fork of AI-DE : \"AI-DE-Rust-Port\" and /specify in that fork what it would take to do a full rust port with the right core ux framework to build on",
+      "session": "67c33b03-f882-472d-9cf9-77acbbdb3ffc",
+      "shortname": "specify-ai-de-rust-port",
+      "skill": "specify",
+      "summary": "Same-account fork explicitly refused by GitHub. Proposed spec retained on isolated local public baseline; Tauri 2 is the candidate to qualify, not a proven choice.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-10T16:17:51Z",
+      "id": "al-01M9GBYB6TE4AYVA30VFCT6FHZ",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "rust-ai-software-factory",
+      "skill": null,
+      "summary": "prompt logged for reuse",
+      "tags": [],
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-10T16:17:54Z",
+      "done_when": "An eight-page sourced knowledge base and linked HTML overview compare the requested domains, ground the options in AI-DE, and separate documented facts from unqualified product hypotheses.",
+      "duration_seconds": 242.0,
+      "duration_source": "session-start-hook",
+      "fan_out": 2,
+      "goal": "Research what a Rust-hosted, CLI-first AI-DE workbench could become.",
+      "id": "al-01M9GBYE4SQY498GRYPAVG1S7B",
+      "kind": "skill",
+      "outcome": "partial",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "optimize-graph-rust-ai-software-factory",
+      "skill": "optimize-graph",
+      "started_at": "2026-12-10T16:13:52Z",
+      "summary": "Planned and executed: ground the checkout and gather public leads; verify primary sources; synthesize; challenge scope; render and verify. Removed serial ordering between grounding and public leads. Two bounded agent roles: public research and subsequent simplifier review, not concurrent writers. Kept evidence and scope checks before publication. One resolution-only scope pass; no repeated research. No separate plan artifact, measured span or reliable tool-call/token ledger captured.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/knowledge/rust-ai-software-factory/index.md",
+        "docs/knowledge/rust-ai-software-factory/index.html"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-10T16:17:54Z",
+      "done_when": "An eight-page sourced knowledge base and linked HTML overview compare the requested domains, ground the options in AI-DE, and separate documented facts from unqualified product hypotheses.",
+      "duration_seconds": 1024.0,
+      "fan_out": 2,
+      "goal": "Research what a Rust-hosted, CLI-first AI-DE workbench could become.",
+      "id": "al-01M9GBYEGY8YYEF1NCK7G8WG0V",
+      "kind": "skill",
+      "outcome": "success",
+      "persona_yield": [
+        {
+          "accepted": 2,
+          "persona": "the-simplifier",
+          "raised": 2
+        }
+      ],
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "collectknowledge-rust-ai-software-factory",
+      "skill": "collectknowledge",
+      "started_at": "2026-12-10T16:00:50Z",
+      "summary": "Verified documentation and checkout seams. Inferred a CLI-first workbench linking exact attempts, code snapshots, provenance and assurance; retained the existing shell plus evidence links as the baseline. Independent Simplifier scope pass after clarifying the comparison rule; that agent did not audit all sources. Edge 158 offline readback: eight pages, seven keyboard round trips, 61 local links, light/dark, no page-level horizontal overflow at 390px. Host/Windows behavior, C# semantic parity, extension economics and product improvement remain unqualified.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/knowledge/rust-ai-software-factory/index.md",
+        "previews/knowledge/rust-ai-software-factory/index.html"
+      ],
+      "datetime": "2026-12-10T16:22:04Z",
+      "done_when": "An eight-page sourced knowledge base and linked HTML overview compare the requested domains, ground the options in AI-DE, and separate documented facts from unqualified product hypotheses.",
+      "duration_seconds": 1284.0,
+      "duration_source": "session-start-hook",
+      "fan_out": 2,
+      "goal": "Research what a Rust-hosted, CLI-first AI-DE workbench could become.",
+      "id": "al-01M9GC62BCE0K8FA4RXNYWRHGB",
+      "kind": "manual",
+      "outcome": "success",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "collectknowledge-rust-ai-software-factory-publication",
+      "skill": "collectknowledge",
+      "started_at": "2026-12-10T16:00:40Z",
+      "summary": "Supersedes the staging artifact path only. The existing Docs Explorer catalog already used all 100 HTML slots and rejected additional entries. Markdown stays indexed; all eight companion views are now in the repository offline preview directory. Edge 158 reopened the delivered files offline: seven keyboard round trips, 62 valid local links, 61 source keys, light/dark and no page-level horizontal overflow at 390px. Framework and product behavior remain unqualified.",
+      "supersedes": "al-01M9GBYEGY8YYEF1NCK7G8WG0V",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-10T22:15:27Z",
+      "id": "al-01M9H0D4XR2YMYF0T88PZ2T8RG",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "proposal looks good... i still feel there may be too much \"ceremony\" around the prompt experience\ntoday the developer is in CLI or in something like CLaude or Copilot... it should still be centered on an experience like a shell but with the capabilities (like preview compiled propt) when you need it. It should also provide an expandable multi-model surface when iterating but the default experience must feel like CLI ++\n---\nredo the /ui-design focusing on the prompt experience and getting it closer to a CLI experience with rich capabilities as the current tooling and mockup has... the degenerate case is just a dev in a shell working on their repo with their harness of choice. Then richness builds from the degenerate case in a natural, organic and easy to discover way (e.g. toolbars, tooltips, hints)",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "Shell-first prompt design",
+      "skill": null,
+      "summary": "prompt logged for reuse",
+      "tags": [],
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "previews/workbench/prompt-shell/index.html",
+        "docs/reviews/ui-prompt-shell.md",
+        "docs/proof/prompt-shell-preview.md"
+      ],
+      "change": "cl-01M9H0D7VTC311TVXFANY1VDK8",
+      "compiled": false,
+      "datetime": "2026-12-10T22:15:44Z",
+      "done_when": "A runnable offline mockup gives the shell the first keystroke, exposes compiled preview and comparison on demand, preserves terminal draft and focus, and has documented review evidence.",
+      "duration_seconds": 599.0,
+      "duration_source": "session-start-hook",
+      "fan_out": 2,
+      "git": {
+        "branch": "spec/rust-port",
+        "pushed": null,
+        "sha": "f51b8281921fe4a104dfc178276d91452ac70b2e",
+        "short": "f51b82819"
+      },
+      "goal": "Redo AI-DE prompt entry as a native shell with optional richer tools.",
+      "id": "al-01M9H0DNFPC6EGGYG73589D6S4",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "proposal looks good... i still feel there may be too much \"ceremony\" around the prompt experience\ntoday the developer is in CLI or in something like CLaude or Copilot... it should still be centered on an experience like a shell but with the capabilities (like preview compiled propt) when you need it. It should also provide an expandable multi-model surface when iterating but the default experience must feel like CLI ++\n---\nredo the /ui-design focusing on the prompt experience and getting it closer to a CLI experience with rich capabilities as the current tooling and mockup has... the degenerate case is just a dev in a shell working on their repo with their harness of choice. Then richness builds from the degenerate case in a natural, organic and easy to discover way (e.g. toolbars, tooltips, hints)",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "ui-design-prompt-shell",
+      "skill": "ui-design",
+      "started_at": "2026-12-10T22:05:45Z",
+      "summary": "Shell-first HTML, direction, design tokens, independent Edge accessibility review with four red-to-green findings, and focused browser proof. Native execution and authority unchanged and not qualified by the mockup.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-11T00:13:11Z",
+      "id": "al-01M9H74PJR4C4F0DA7SBDH1MR2",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "/specify the rust port and the ux changes as a full execution goal starting from the current AI-DE bits to the new rust impl",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "rust-workbench-execution-goal-request",
+      "skill": null,
+      "summary": "Request a full execution-goal specification for the Rust port and shell-first UX.",
+      "tags": [],
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/specs/rust-workbench-execution-goal.md",
+        "previews/workbench/rust-workbench-execution-goal.html"
+      ],
+      "change": "cl-01M9H7C7JVN091KQ299GGYPV6V",
+      "compiled": false,
+      "datetime": "2026-12-11T00:17:18Z",
+      "done_when": "One linked spec defines what must carry over, what changes in the UX, and what evidence clears each delivery milestone.",
+      "duration_seconds": 499.0,
+      "fan_out": 3,
+      "git": {
+        "branch": "spec/rust-port",
+        "pushed": null,
+        "sha": "ff2094c3e9108eb2c0056e0b611bd412cf222dfd",
+        "short": "ff2094c3e"
+      },
+      "goal": "Specify the path from the current AI-DE to the Rust workbench.",
+      "id": "al-01M9H7C81VEDSMCFTBRX1AM6RN",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "/specify the rust port and the ux changes as a full execution goal starting from the current AI-DE bits to the new rust impl",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "specify-rust-workbench-execution-goal",
+      "skill": "specify",
+      "started_at": "2026-12-11T00:08:59Z",
+      "summary": "Authored and independently reviewed one functional, UX and UI spec covering Rust parity, native-first entry, exact comparison, large-repo navigation, assurance and reversible adoption. No Rust candidate or architecture was qualified.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-11T01:08:39Z",
+      "id": "al-01M9HAA8H07PM8RE13065ETHZJ",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "/define-architecture for the spec\nthen build an execution plan for full autonomous execution of the port all the way to feature complete with an owner-coordinator-executor model:\n- use GPT-6.2-Astra (High, 1M tokens) for the owner\n- use GPT-6.2-Sol (High, 1M tokens) for the coordinator\n- use the appropriate sized model for tasks dispatched by the coordinator\nthen /prepare-for-coordination based on the plan\nthen /execute-with-coordination\n\ncontinue execution until the port is complete and the new ui. workflow and metaphors are complete ... the owner makes the calls\nexecute in waves (groups of slices that can be done in parallel)\n\nre-assess after each wave add \"best next actions\" to the next round of execution so you are not accruing debt \n\ncommit and push after each wave",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "rust-workbench-autonomous-port",
+      "skill": null,
+      "summary": "Define architecture, plan coordinated waves and execute the full Rust port.",
+      "tags": [],
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/design/rust-workbench-architecture.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-11T01:13:04Z",
+      "done_when": "The signed Rust workbench satisfies G0-G3 and retained behavior; every completed wave is verified, committed and pushed.",
+      "duration_seconds": 1111.0,
+      "fan_out": 4,
+      "git": {
+        "branch": "spec/rust-port",
+        "pushed": true,
+        "sha": "148366dd4bd6cdbcd9f914c5448df093292ca79d",
+        "short": "148366dd4"
+      },
+      "goal": "Replace the first-party AI-DE .NET runtime with the feature-complete Windows-first Rust CLI++ workbench through owner-led waves.",
+      "id": "al-01M9HAJBHB22Z14D4EE45N05Z5",
+      "kind": "skill",
+      "outcome": "partial",
+      "prompt": "/define-architecture for the spec\nthen build an execution plan for full autonomous execution of the port all the way to feature complete with an owner-coordinator-executor model:\n- use GPT-6.2-Astra (High, 1M tokens) for the owner\n- use GPT-6.2-Sol (High, 1M tokens) for the coordinator\n- use the appropriate sized model for tasks dispatched by the coordinator\nthen /prepare-for-coordination based on the plan\nthen /execute-with-coordination\n\ncontinue execution until the port is complete and the new ui. workflow and metaphors are complete ... the owner makes the calls\nexecute in waves (groups of slices that can be done in parallel)\n\nre-assess after each wave add \"best next actions\" to the next round of execution so you are not accruing debt \n\ncommit and push after each wave",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "rust-workbench-architecture-checkpoint",
+      "skill": "define-architecture",
+      "started_at": "2026-12-11T00:54:33Z",
+      "summary": "Proposed architecture and storage authority ADR with measured entry evidence. Security veto remains open for authority, renderer and route qualification.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/rust-workbench-port.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-11T01:13:04Z",
+      "done_when": "The signed Rust workbench satisfies G0-G3 and retained behavior; every completed wave is verified, committed and pushed.",
+      "duration_seconds": 1111.0,
+      "fan_out": 4,
+      "git": {
+        "branch": "spec/rust-port",
+        "pushed": true,
+        "sha": "148366dd4bd6cdbcd9f914c5448df093292ca79d",
+        "short": "148366dd4"
+      },
+      "goal": "Replace the first-party AI-DE .NET runtime with the feature-complete Windows-first Rust CLI++ workbench through owner-led waves.",
+      "id": "al-01M9HAJC3PF786CPVXB3ABG2W5",
+      "kind": "skill",
+      "outcome": "partial",
+      "prompt": "/define-architecture for the spec\nthen build an execution plan for full autonomous execution of the port all the way to feature complete with an owner-coordinator-executor model:\n- use GPT-6.2-Astra (High, 1M tokens) for the owner\n- use GPT-6.2-Sol (High, 1M tokens) for the coordinator\n- use the appropriate sized model for tasks dispatched by the coordinator\nthen /prepare-for-coordination based on the plan\nthen /execute-with-coordination\n\ncontinue execution until the port is complete and the new ui. workflow and metaphors are complete ... the owner makes the calls\nexecute in waves (groups of slices that can be done in parallel)\n\nre-assess after each wave add \"best next actions\" to the next round of execution so you are not accruing debt \n\ncommit and push after each wave",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "rust-workbench-coordination-checkpoint",
+      "skill": "prepare-for-coordination",
+      "started_at": "2026-12-11T00:54:33Z",
+      "summary": "Proposed wave and join plan with exact Astra and Sol seats and OpenAI/MAI-only executor and reviewer models. Actual doctor green after fixing false Git built-in registration refusal; native authoring qualification remains open.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/rust-workbench-entry.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-11T01:13:05Z",
+      "done_when": "The signed Rust workbench satisfies G0-G3 and retained behavior; every completed wave is verified, committed and pushed.",
+      "duration_seconds": 609.0,
+      "fan_out": 4,
+      "git": {
+        "branch": "spec/rust-port",
+        "pushed": true,
+        "sha": "148366dd4bd6cdbcd9f914c5448df093292ca79d",
+        "short": "148366dd4"
+      },
+      "goal": "Replace the first-party AI-DE .NET runtime with the feature-complete Windows-first Rust CLI++ workbench through owner-led waves.",
+      "id": "al-01M9HAJCN0G8ME0QC18XQ7Q5K8",
+      "kind": "skill",
+      "outcome": "blocked",
+      "prompt": "/define-architecture for the spec\nthen build an execution plan for full autonomous execution of the port all the way to feature complete with an owner-coordinator-executor model:\n- use GPT-6.2-Astra (High, 1M tokens) for the owner\n- use GPT-6.2-Sol (High, 1M tokens) for the coordinator\n- use the appropriate sized model for tasks dispatched by the coordinator\nthen /prepare-for-coordination based on the plan\nthen /execute-with-coordination\n\ncontinue execution until the port is complete and the new ui. workflow and metaphors are complete ... the owner makes the calls\nexecute in waves (groups of slices that can be done in parallel)\n\nre-assess after each wave add \"best next actions\" to the next round of execution so you are not accruing debt \n\ncommit and push after each wave",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "rust-workbench-execution-entry",
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-11T01:02:56Z",
+      "summary": "Legacy and Rust entry probes verified and doctor repaired. No product writer dispatched, no wave complete, no release or authority change. Read-only characterization remains admissible.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-11T02:07:04Z",
+      "id": "al-01M9HDN7M0X6ZK0TYFGY7PHG8V",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "Goal: Characterize one legacy MCP stdio discovery seam (W0 / F8) in a separate evidence-only worktree at the exact checkpoint base.\nDone when: docs/proof/rust-baseline-mcp-stdio.md records an observed initialize and tools/list with executable identity, protocol and exact tool names, distinguishes source-run from shipped support, and no other worktree path changed.\nNot in scope: Product or fixture writes, tool calls on the MCP server, credentials, provider traffic, live workspace access, commits/pushes by the executor, and any G0/G1/F8 parity or release approval.\nTier: T1\nFan-out cap: 0\nContext ceiling: 400k tokens; stop rather than compacting an incomplete receipt.\nMain-line budget: 10 calls / 15 min / 8k tokens. Stop at receipt or reproducible blocker.\nContract: Read or build only the pinned legacy AiDe.Mcp on copies; no network restore. Use the private exact SDK; compare sources with beae78d18daa6632374106b8905bb4ec1575963e. If build identity is missing or any scope boundary fails, stop and return a partial non-mergeable receipt. Read-only legacy inputs and one proof note only. Execute no native provider or child agent.",
+      "session": "prompt-compile",
+      "shortname": "Goal: Characterize one legacy MCP stdio discovery seam (W0 / F8) in a se…",
+      "skill": null,
+      "summary": "raw prompt logged for compilation",
+      "tags": [],
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": {
+        "assumptions": [],
+        "clauses": [
+          {
+            "section": "done_when",
+            "text": "docs/proof/rust-baseline-mcp-stdio.md records an observed initialize and tools/list with executable identity, protocol and exact tool names, distinguishes source-run from shipped support, and no other worktree path changed.",
+            "trace": {
+              "kind": "phrase",
+              "ref": "docs/proof/rust-baseline-mcp-stdio.md records an observed initialize and tools/list with executable identity, protocol and exact tool names, distinguishes source-run from shipped support, and no other worktree path changed."
+            }
+          },
+          {
+            "section": "not_in_scope",
+            "text": "Product or fixture writes, tool calls on the MCP server, credentials, provider traffic, live workspace access, commits/pushes by the executor, and any G0/G1/F8 parity or release approval.",
+            "trace": {
+              "kind": "phrase",
+              "ref": "Product or fixture writes, tool calls on the MCP server, credentials, provider traffic, live workspace access, commits/pushes by the executor, and any G0/G1/F8 parity or release approval."
+            }
+          }
+        ],
+        "contract_slot": {
+          "containment": null,
+          "deadline": null,
+          "fallback": null,
+          "join_rule": null,
+          "per_branch_exit": null,
+          "termination": null,
+          "transient_retry": null,
+          "width_cap": null
+        },
+        "decision_requests": [],
+        "dispatchable": true,
+        "goal_state": {
+          "context_ceiling": "400k tokens; stop rather than compacting an incomplete receipt.",
+          "done_when": [
+            "docs/proof/rust-baseline-mcp-stdio.md records an observed initialize and tools/list with executable identity, protocol and exact tool names, distinguishes source-run from shipped support, and no other worktree path changed."
+          ],
+          "fan_out_cap": 0,
+          "goal": "Characterize one legacy MCP stdio discovery seam (W0 / F8) in a separate evidence-only worktree at the exact checkpoint base.",
+          "main_line_budget": "10 calls / 15 min / 8k tokens. Stop at receipt or reproducible blocker.\nContract: Read or build only the pinned legacy AiDe.Mcp on copies; no network restore. Use the private exact SDK; compare sources with beae78d18daa6632374106b8905bb4ec1575963e. If build identity is missing or any scope boundary fails, stop and return a partial non-mergeable receipt. Read-only legacy inputs and one proof note only. Execute no native provider or child agent.",
+          "not_in_scope": [
+            "Product or fixture writes, tool calls on the MCP server, credentials, provider traffic, live workspace access, commits/pushes by the executor, and any G0/G1/F8 parity or release approval."
+          ],
+          "tier": "T1"
+        },
+        "graph_neighbours": [],
+        "harness": "copilot",
+        "mode": "pass-through",
+        "provenance": {
+          "compile_tokens": null,
+          "compiler_model": null,
+          "engine_seconds": 0.033,
+          "refusals": [],
+          "retries": 0
+        },
+        "raw_id": "al-01M9HDN7M0X6ZK0TYFGY7PHG8V",
+        "raw_sha256": "82581009188a5f4e558c1521aef37d930cfe16eb310b013e7f5fec5aed0d2ce0",
+        "raw_text_normalised": false,
+        "references": [
+          {
+            "nearest": null,
+            "path": null,
+            "reason": "outside repo",
+            "sha256": null,
+            "status": "unresolved",
+            "token": "/"
+          },
+          {
+            "nearest": null,
+            "path": null,
+            "reason": "not found",
+            "sha256": null,
+            "status": "unresolved",
+            "token": "docs/proof/rust-baseline-mcp-stdio.md"
+          },
+          {
+            "nearest": null,
+            "path": null,
+            "reason": "not found",
+            "sha256": null,
+            "status": "unresolved",
+            "token": "tools/list"
+          },
+          {
+            "nearest": null,
+            "path": null,
+            "reason": "not found",
+            "sha256": null,
+            "status": "unresolved",
+            "token": "commits/pushes"
+          },
+          {
+            "nearest": null,
+            "path": null,
+            "reason": "not found",
+            "sha256": null,
+            "status": "unresolved",
+            "token": "G0/G1/F8"
+          }
+        ],
+        "schema": "compiled-prompt/1",
+        "template": "copilot",
+        "template_version": 1
+      },
+      "datetime": "2026-12-11T02:07:05Z",
+      "dispatchable": true,
+      "id": "al-01M9HDN8Q3AYE44FZC5PRFY2T0",
+      "kind": "compilation",
+      "mode": "pass-through",
+      "outcome": "success",
+      "prompt": "Start the audit marker for session 67037910-9e6e-4d4a-95e7-6b7db2bb4001 and skill execute-with-coordination before grounding, using the installed audit-log.py start command and the current platform's Python interpreter.\nGoal state\nGoal: Characterize one legacy MCP stdio discovery seam (W0 / F8) in a separate evidence-only worktree at the exact checkpoint base.\nDone when: docs/proof/rust-baseline-mcp-stdio.md records an observed initialize and tools/list with executable identity, protocol and exact tool names, distinguishes source-run from shipped support, and no other worktree path changed.\nNot in scope: Product or fixture writes, tool calls on the MCP server, credentials, provider traffic, live workspace access, commits/pushes by the executor, and any G0/G1/F8 parity or release approval.\nTier: T1\nFan-out cap: 0\nContext ceiling: 400k tokens; stop rather than compacting an incomplete receipt.\nMain-line budget: 10 calls / 15 min / 8k tokens. Stop at receipt or reproducible blocker.\nContract: Read or build only the pinned legacy AiDe.Mcp on copies; no network restore. Use the private exact SDK; compare sources with beae78d18daa6632374106b8905bb4ec1575963e. If build identity is missing or any scope boundary fails, stop and return a partial non-mergeable receipt. Read-only legacy inputs and one proof note only. Execute no native provider or child agent.\nTrace\n| clause | trace |\n|---|---|\n| done_when: docs/proof/rust-baseline-mcp-stdio.md records an observed initialize and tools/list with executable identity, protocol and exact tool names, distinguishes source-run from shipped support, and no other worktree path changed. | phrase: docs/proof/rust-baseline-mcp-stdio.md records an observed initialize and tools/list with executable identity, protocol and exact tool names, distinguishes source-run from shipped support, and no other worktree path changed. |\n| not_in_scope: Product or fixture writes, tool calls on the MCP server, credentials, provider traffic, live workspace access, commits/pushes by the executor, and any G0/G1/F8 parity or release approval. | phrase: Product or fixture writes, tool calls on the MCP server, credentials, provider traffic, live workspace access, commits/pushes by the executor, and any G0/G1/F8 parity or release approval. |\nReferences\n- /: unresolved (outside repo)\n- docs/proof/rust-baseline-mcp-stdio.md: unresolved (not found)\n- tools/list: unresolved (not found)\n- commits/pushes: unresolved (not found)\n- G0/G1/F8: unresolved (not found)\nAssumptions\n- none\nDecision requests\n- none\nContract slot\nwidth_cap: unset\ntransient_retry: unset\nper_branch_exit: unset\njoin_rule: unset\ncontainment: unset\ntermination: unset\ndeadline: unset\nfallback: unset\nUse the assigned absolute working directory and coordination identity. Use python on Windows and python3 on POSIX for the installed coordination scripts. Do not change the admitted model, trust, or permission profile. Return evidence to the Owner; transport completion is not acceptance.\nProvenance\nraw id: al-01M9HDN7M0X6ZK0TYFGY7PHG8V\nraw sha256: 82581009188a5f4e558c1521aef37d930cfe16eb310b013e7f5fec5aed0d2ce0\ncompiler model: not recorded\nengine seconds: 0.033\ntokens: not recorded\ngate: pass\ndispatchable: true\n",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "compile-Goal: Characterize one legacy MCP stdio discovery seam (W0 / F8) in a se…",
+      "skill": null,
+      "summary": "compiled al-01M9HDN7M0X6ZK0TYFGY7PHG8V for copilot v1: 2 clauses, 0 assumptions, 0 decision requests",
+      "tags": [],
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-13T22:30:45Z",
+      "done_when": "Both public refs resolve to the reviewed snapshots; originals remain local.",
+      "fan_out": 0,
+      "goal": "Publish the active Rust port handoff and independent W0 reference.",
+      "id": "al-01M9RRFABE9N42EM1H8F708Q32",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "commit and push all\nI will start in a different session and harness on another laptop where you can run interactively",
+      "session": "a8754c26-a3e4-4f2c-9d71-ace85bc1ffc6",
+      "shortname": "optimize-graph-rust-handoff-public",
+      "skill": "optimize-graph",
+      "summary": "Prepared an isolated publication snapshot from reviewed Rust port inputs. Retained original commits and raw ledgers locally; no release gate or default branch was changed.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-15T16:44:05Z",
+      "id": "al-01M9X9DZERGFFBKAXAYMM5BBWG",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "fetch latest for the AI-DE project\nthen\nclean up all local worktrees\nthen\nlook at the current state of the rust port and CLI++ experience and baseline on what needs to  be done to complete waves w0->w5\nyou have full control of decisions and execution, you also are single user on this laptop and of the repo so you can run local tests for evidence etc here\n$prepare-for-coordination build the plan to fully complete waves w0->w5 and push so we have a fully functional CLI++ experience in Rust that i can then validate\n$execute-with-coordination said plan... use gpt-6.3-Astra xhigh as the ownner making all calls, use gpt-6.3-sol as the coordinator and then let the coordinator choose the most economical models to use to execute tasks.\nwhile you are executing provide a tabular summary of all waves and tasks with status, whats pending, whats blocked (and how YOU intend to unblock) and what models you are choosing (with spend in tokens) for each task\n\nthe goal is to get to a fully functional solution here without a human in the loop ... so really looking for the Owner role to be making the calls and actively unblocking tasks and since you ae the sole thing on this machine you can use it to run local tests interactively as you see fit for whatever evidence or validatiions you need to do",
+      "session": "prompt-log",
+      "shortname": "fetch latest for the AI-DE project",
+      "skill": null,
+      "summary": "prompt logged for reuse",
+      "tags": [],
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/rust-cli-validation.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-15T16:46:42Z",
+      "done_when": "Integrated and qualified validation build pushed",
+      "duration_seconds": 374.0,
+      "fan_out": 0,
+      "goal": "Rust CLI++ W0-W5",
+      "id": "al-01M9X9JS9MPMAG0WTANZ08X1HQ",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "fetch latest for the AI-DE project\nthen\nclean up all local worktrees\nthen\nlook at the current state of the rust port and CLI++ experience and baseline on what needs to  be done to complete waves w0->w5\nyou have full control of decisions and execution, you also are single user on this laptop and of the repo so you can run local tests for evidence etc here\n$prepare-for-coordination build the plan to fully complete waves w0->w5 and push so we have a fully functional CLI++ experience in Rust that i can then validate\n$execute-with-coordination said plan... use gpt-6.3-Astra xhigh as the ownner making all calls, use gpt-6.3-sol as the coordinator and then let the coordinator choose the most economical models to use to execute tasks.\nwhile you are executing provide a tabular summary of all waves and tasks with status, whats pending, whats blocked (and how YOU intend to unblock) and what models you are choosing (with spend in tokens) for each task\n\nthe goal is to get to a fully functional solution here without a human in the loop ... so really looking for the Owner role to be making the calls and actively unblocking tasks and since you ae the sole thing on this machine you can use it to run local tests interactively as you see fit for whatever evidence or validatiions you need to do",
+      "session": "rust-owner",
+      "shortname": "coordination-rust-cli-validation",
+      "skill": "prepare-for-coordination",
+      "started_at": "2026-12-15T16:40:28Z",
+      "summary": "Three isolated tracks. Serial census, integration and signing. Fold W4 into shell.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-15T17:14:55Z",
+      "done_when": "Integrated recount, verify gates and release build pass",
+      "duration_seconds": 621.0,
+      "fan_out": 0,
+      "goal": "Join the Rust CLI validation stack",
+      "id": "al-01M9XB6DTNP7KCDMQBZMJJ5J65",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "the join of rust-dev-shell into feature/rust-cli-validation",
+      "session": "rust-coord",
+      "shortname": "join-rust-cli-validation",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-15T17:04:34Z",
+      "summary": "CLI development tracks and independent CLI journey tests. recount_seconds=619 (docs_only=False).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/rust-cli-validation.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-15T17:25:54Z",
+      "done_when": "Scoped plan, measured layer, interfaces, budgets and development exit checks reviewed",
+      "fan_out": 0,
+      "goal": "Plan Rust CLI++ W0-W5 delivery",
+      "id": "al-01M9XBTH8DGXFE52YJ79XTP1YC",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "fetch latest for the AI-DE project\nthen\nclean up all local worktrees\nthen\nlook at the current state of the rust port and CLI++ experience and baseline on what needs to  be done to complete waves w0->w5\nyou have full control of decisions and execution, you also are single user on this laptop and of the repo so you can run local tests for evidence etc here\n$prepare-for-coordination build the plan to fully complete waves w0->w5 and push so we have a fully functional CLI++ experience in Rust that i can then validate\n$execute-with-coordination said plan... use gpt-6.3-Astra xhigh as the ownner making all calls, use gpt-6.3-sol as the coordinator and then let the coordinator choose the most economical models to use to execute tasks.\nwhile you are executing provide a tabular summary of all waves and tasks with status, whats pending, whats blocked (and how YOU intend to unblock) and what models you are choosing (with spend in tokens) for each task\n\nthe goal is to get to a fully functional solution here without a human in the loop ... so really looking for the Owner role to be making the calls and actively unblocking tasks and since you ae the sole thing on this machine you can use it to run local tests interactively as you see fit for whatever evidence or validatiions you need to do",
+      "session": "rust-owner",
+      "shortname": "coordination-rust-cli-validation-receipt",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "prepare-for-coordination",
+      "summary": "Supersedes the incomplete planning receipt. Confirmed three isolated tracks, HTML under previews/workbench, and graph traversal. Formal qualification remains pending.",
+      "supersedes": "al-01M9X9JS9MPMAG0WTANZ08X1HQ",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/rust-cli-validation.md",
+        "docs/coordination/rust-cli-validation.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-15T17:32:48Z",
+      "done_when": "Functional Rust workbench and W0 to W5 evidence ready for validation",
+      "fan_out": 0,
+      "goal": "Implement Rust CLI++ through W5 and push a validation build",
+      "id": "al-01M9XC764VG5C6T5WSD1GGV333",
+      "kind": "skill",
+      "outcome": "partial",
+      "prompt": "fetch latest for the AI-DE project\nthen\nclean up all local worktrees\nthen\nlook at the current state of the rust port and CLI++ experience and baseline on what needs to  be done to complete waves w0->w5\nyou have full control of decisions and execution, you also are single user on this laptop and of the repo so you can run local tests for evidence etc here\n$prepare-for-coordination build the plan to fully complete waves w0->w5 and push so we have a fully functional CLI++ experience in Rust that i can then validate\n$execute-with-coordination said plan... use gpt-6.3-Astra xhigh as the ownner making all calls, use gpt-6.3-sol as the coordinator and then let the coordinator choose the most economical models to use to execute tasks.\nwhile you are executing provide a tabular summary of all waves and tasks with status, whats pending, whats blocked (and how YOU intend to unblock) and what models you are choosing (with spend in tokens) for each task\n\nthe goal is to get to a fully functional solution here without a human in the loop ... so really looking for the Owner role to be making the calls and actively unblocking tasks and since you ae the sole thing on this machine you can use it to run local tests interactively as you see fit for whatever evidence or validatiions you need to do",
+      "session": "rust-scope",
+      "shortname": "rust-cli-scan-correction",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "implement",
+      "summary": "Corrected the scan after an observed 256 MiB refusal. Both project checkout and simultaneous source/generated-file fixture passed. Production handoff remains gated.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "shell",
+          "budget_calls": 65,
+          "calls": 62,
+          "duration_seconds": 989.0,
+          "ended_at": "2026-12-15T17:04:25Z",
+          "over_budget": false,
+          "started_at": "2026-12-15T16:47:56Z"
+        },
+        {
+          "agent": "store",
+          "budget_calls": 45,
+          "calls": 30,
+          "duration_seconds": 675.0,
+          "ended_at": "2026-12-15T16:59:11Z",
+          "over_budget": false,
+          "started_at": "2026-12-15T16:47:56Z"
+        },
+        {
+          "agent": "runtime",
+          "budget_calls": 45,
+          "calls": 21,
+          "duration_seconds": 456.0,
+          "ended_at": "2026-12-15T16:55:32Z",
+          "over_budget": false,
+          "started_at": "2026-12-15T16:47:56Z"
+        }
+      ],
+      "artifacts": [
+        "docs/proof/rust-cli-validation.md",
+        "docs/coordination/rust-cli-validation.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-15T17:32:48Z",
+      "done_when": "Functional Rust workbench and W0 to W5 evidence ready for validation",
+      "duration_seconds": 440.0,
+      "fan_out": 3,
+      "goal": "Implement Rust CLI++ through W5 and push a validation build",
+      "id": "al-01M9XC769HNRWRYZNJBWT3F1XK",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 2120.0,
+        "peak_concurrency": 3,
+        "span_seconds": 989.0,
+        "speedup": 2.14
+      },
+      "prompt": "fetch latest for the AI-DE project\nthen\nclean up all local worktrees\nthen\nlook at the current state of the rust port and CLI++ experience and baseline on what needs to  be done to complete waves w0->w5\nyou have full control of decisions and execution, you also are single user on this laptop and of the repo so you can run local tests for evidence etc here\n$prepare-for-coordination build the plan to fully complete waves w0->w5 and push so we have a fully functional CLI++ experience in Rust that i can then validate\n$execute-with-coordination said plan... use gpt-6.3-Astra xhigh as the ownner making all calls, use gpt-6.3-sol as the coordinator and then let the coordinator choose the most economical models to use to execute tasks.\nwhile you are executing provide a tabular summary of all waves and tasks with status, whats pending, whats blocked (and how YOU intend to unblock) and what models you are choosing (with spend in tokens) for each task\n\nthe goal is to get to a fully functional solution here without a human in the loop ... so really looking for the Owner role to be making the calls and actively unblocking tasks and since you ae the sole thing on this machine you can use it to run local tests interactively as you see fit for whatever evidence or validatiions you need to do",
+      "session": "rust-coord",
+      "shortname": "coordinate-rust-cli-validation",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-15T17:25:28Z",
+      "summary": "Three development tracks merged, then one serial scan correction. 126 Rust tests passed. The first full recount met all baselines. Five repository checks failed. Production desktop, governed routes, migration and signing remain open.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-15T17:35:27Z",
+      "done_when": "Integrated recount, verify gates and release build pass",
+      "fan_out": 0,
+      "goal": "Join the Rust CLI validation stack",
+      "id": "al-01M9XCC122VM8BHZ4A39S2M92B",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "the join of rust-cli-scope into feature/rust-cli-validation",
+      "session": "rust-coord",
+      "shortname": "join-rust-cli-scope",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "summary": "Checkout scope correction exercised on the actual project and a disposable build fixture. recount_seconds=597 (docs_only=False).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-15T18:50:12Z",
+      "id": "al-01M9XGMX31V3MHKQVAHTTD1DDP",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "keep going",
+      "session": "prompt-log",
+      "shortname": "keep going",
+      "skill": null,
+      "summary": "prompt logged for reuse",
+      "tags": [],
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/rust-cli-entries.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-15T18:51:53Z",
+      "done_when": "Independent paths and executable exits established",
+      "duration_seconds": 166.0,
+      "fan_out": 0,
+      "goal": "Continue W0-W5",
+      "id": "al-01M9XGQZBC0W2X11JFB9JKVF3P",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "keep going",
+      "session": "rust-next",
+      "shortname": "rust-next-plan",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "prepare-for-coordination",
+      "started_at": "2026-12-15T18:49:07Z",
+      "summary": "Three tracks with frozen entry and direct execution boundaries. Independent Owner review.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "gate",
+          "budget_calls": 35,
+          "calls": 36,
+          "duration_seconds": 462.0,
+          "ended_at": "2026-12-15T19:00:08Z",
+          "over_budget": true,
+          "started_at": "2026-12-15T18:52:26Z"
+        },
+        {
+          "agent": "entries",
+          "budget_calls": 50,
+          "calls": 16,
+          "duration_seconds": 474.0,
+          "ended_at": "2026-12-15T19:00:20Z",
+          "over_budget": false,
+          "started_at": "2026-12-15T18:52:26Z"
+        },
+        {
+          "agent": "console",
+          "budget_calls": 60,
+          "calls": 34,
+          "duration_seconds": 817.0,
+          "ended_at": "2026-12-15T19:06:03Z",
+          "over_budget": false,
+          "started_at": "2026-12-15T18:52:26Z"
+        }
+      ],
+      "artifacts": [
+        "docs/coordination/rust-cli-entries.md",
+        "docs/proof/rust-cli-entries.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-15T19:14:51Z",
+      "done_when": "Integrated improvements tested and pushed with remaining qualification blockers identified",
+      "duration_seconds": 1378.0,
+      "fan_out": 3,
+      "goal": "Continue closing the Rust W0-W5 gaps on the published development branch",
+      "id": "al-01M9XJ21HM5Q52RWA4WDYSX7W8",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 1753.0,
+        "peak_concurrency": 3,
+        "span_seconds": 817.0,
+        "speedup": 2.15
+      },
+      "prompt": "keep going",
+      "session": "rust-next-exec",
+      "shortname": "rust-cli-entries-join",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-15T18:51:53Z",
+      "summary": "Confirmed promotion, return to work, direct argument boundaries, store isolation and two hosted Edge checks. Hosted Linux failures require separate follow-up.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-15T19:16:22Z",
+      "done_when": "Integrated recount, verify gates and release build pass",
+      "duration_seconds": 606.0,
+      "fan_out": 0,
+      "goal": "Join the Rust CLI validation stack",
+      "id": "al-01M9XJ4TKTJW07BR0BNP8C6687",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "the join of rust-next-console into feature/rust-cli-validation",
+      "session": "rust-coord",
+      "shortname": "join-rust-cli-entries",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-15T19:06:16Z",
+      "summary": "Independent promotion, cancellation, argument and alias checks. recount_seconds=605 (docs_only=False).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/rust-hosted-validation.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-15T19:13:47Z",
+      "done_when": "Identify failing jobs, isolate disjoint paths and specify measurable exits",
+      "duration_seconds": 82.0,
+      "fan_out": 0,
+      "goal": "Qualify the Rust development branch on real hosted runners",
+      "id": "al-01M9XJ030KYH600690DAJBFFJ3",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "keep going",
+      "session": "next-plan",
+      "shortname": "hosted-rust-plan",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "prepare-for-coordination",
+      "started_at": "2026-12-15T19:12:25Z",
+      "summary": "Detected hosted failures on the Windows CLI development source, separated audit, workflow and routing.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-15T19:23:53Z",
+      "done_when": "An eight-page sourced knowledge base and linked HTML overview compare the requested domains, ground the options in AI-DE, and separate documented facts from unqualified product hypotheses.",
+      "fan_out": 2,
+      "goal": "Research what a Rust-hosted, CLI-first AI-DE workbench could become.",
+      "id": "al-01M9XJJK2PP1K71KKKPGDN6GMG",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "rust-ai-software-factory",
+      "skill": null,
+      "summary": "Restore recorded intent from al-01M9GBYEGY8YYEF1NCK7G8WG0V. No outcome or verification status inferred.",
+      "supersedes": "al-01M9GBYB6TE4AYVA30VFCT6FHZ",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-15T19:23:53Z",
+      "done_when": "A runnable offline mockup gives the shell the first keystroke, exposes compiled preview and comparison on demand, preserves terminal draft and focus, and has documented review evidence.",
+      "fan_out": 2,
+      "goal": "Redo AI-DE prompt entry as a native shell with optional richer tools.",
+      "id": "al-01M9XJJK7MNME306GAAGD4330R",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "proposal looks good... i still feel there may be too much \"ceremony\" around the prompt experience\ntoday the developer is in CLI or in something like CLaude or Copilot... it should still be centered on an experience like a shell but with the capabilities (like preview compiled propt) when you need it. It should also provide an expandable multi-model surface when iterating but the default experience must feel like CLI ++\n---\nredo the /ui-design focusing on the prompt experience and getting it closer to a CLI experience with rich capabilities as the current tooling and mockup has... the degenerate case is just a dev in a shell working on their repo with their harness of choice. Then richness builds from the degenerate case in a natural, organic and easy to discover way (e.g. toolbars, tooltips, hints)",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "Shell-first prompt design",
+      "skill": null,
+      "summary": "Restore recorded intent from al-01M9H0DNFPC6EGGYG73589D6S4. No outcome or verification status inferred.",
+      "supersedes": "al-01M9H0D4XR2YMYF0T88PZ2T8RG",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-15T19:23:54Z",
+      "done_when": "One linked spec defines what must carry over, what changes in the UX, and what evidence clears each delivery milestone.",
+      "fan_out": 3,
+      "goal": "Specify the path from the current AI-DE to the Rust workbench.",
+      "id": "al-01M9XJJKCKEXYDZH2JWNE9178Y",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "/specify the rust port and the ux changes as a full execution goal starting from the current AI-DE bits to the new rust impl",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "rust-workbench-execution-goal-request",
+      "skill": null,
+      "summary": "Restore recorded intent from al-01M9H7C81VEDSMCFTBRX1AM6RN. No outcome or verification status inferred.",
+      "supersedes": "al-01M9H74PJR4C4F0DA7SBDH1MR2",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-15T19:23:54Z",
+      "done_when": "The signed Rust workbench satisfies G0-G3 and retained behavior; every completed wave is verified, committed and pushed.",
+      "fan_out": 4,
+      "goal": "Replace the first-party AI-DE .NET runtime with the feature-complete Windows-first Rust CLI++ workbench through owner-led waves.",
+      "id": "al-01M9XJJKHP6705WXB5E4YA8FAV",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "/define-architecture for the spec\nthen build an execution plan for full autonomous execution of the port all the way to feature complete with an owner-coordinator-executor model:\n- use GPT-6.2-Astra (High, 1M tokens) for the owner\n- use GPT-6.2-Sol (High, 1M tokens) for the coordinator\n- use the appropriate sized model for tasks dispatched by the coordinator\nthen /prepare-for-coordination based on the plan\nthen /execute-with-coordination\n\ncontinue execution until the port is complete and the new ui. workflow and metaphors are complete ... the owner makes the calls\nexecute in waves (groups of slices that can be done in parallel)\n\nre-assess after each wave add \"best next actions\" to the next round of execution so you are not accruing debt \n\ncommit and push after each wave",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "shortname": "rust-workbench-autonomous-port",
+      "skill": null,
+      "summary": "Restore recorded intent from al-01M9HAJCN0G8ME0QC18XQ7Q5K8. No outcome or verification status inferred.",
+      "supersedes": "al-01M9HAA8H07PM8RE13065ETHZJ",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-15T19:23:54Z",
+      "done_when": "docs/proof/rust-baseline-mcp-stdio.md records an observed initialize and tools/list with executable identity, protocol and exact tool names, distinguishes source-run from shipped support, and no other worktree path changed.",
+      "fan_out": 0,
+      "goal": "Characterize one legacy MCP stdio discovery seam (W0 / F8) in a separate evidence-only worktree at the exact checkpoint base.",
+      "id": "al-01M9XJJKQ455GCPK07PH7142NB",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "Goal: Characterize one legacy MCP stdio discovery seam (W0 / F8) in a separate evidence-only worktree at the exact checkpoint base.\nDone when: docs/proof/rust-baseline-mcp-stdio.md records an observed initialize and tools/list with executable identity, protocol and exact tool names, distinguishes source-run from shipped support, and no other worktree path changed.\nNot in scope: Product or fixture writes, tool calls on the MCP server, credentials, provider traffic, live workspace access, commits/pushes by the executor, and any G0/G1/F8 parity or release approval.\nTier: T1\nFan-out cap: 0\nContext ceiling: 400k tokens; stop rather than compacting an incomplete receipt.\nMain-line budget: 10 calls / 15 min / 8k tokens. Stop at receipt or reproducible blocker.\nContract: Read or build only the pinned legacy AiDe.Mcp on copies; no network restore. Use the private exact SDK; compare sources with beae78d18daa6632374106b8905bb4ec1575963e. If build identity is missing or any scope boundary fails, stop and return a partial non-mergeable receipt. Read-only legacy inputs and one proof note only. Execute no native provider or child agent.",
+      "session": "prompt-compile",
+      "shortname": "Goal: Characterize one legacy MCP stdio discovery seam (W0 / F8) in a se…",
+      "skill": null,
+      "summary": "Restore recorded intent from compiled prompt. No outcome or verification status inferred.",
+      "supersedes": "al-01M9HDN7M0X6ZK0TYFGY7PHG8V",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-15T19:23:54Z",
+      "done_when": "Functional Rust workbench and W0 to W5 evidence ready for validation",
+      "fan_out": 3,
+      "goal": "Implement Rust CLI++ through W5 and push a validation build",
+      "id": "al-01M9XJJKW8QGVPMAG1NCB79FRX",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "fetch latest for the AI-DE project\nthen\nclean up all local worktrees\nthen\nlook at the current state of the rust port and CLI++ experience and baseline on what needs to  be done to complete waves w0->w5\nyou have full control of decisions and execution, you also are single user on this laptop and of the repo so you can run local tests for evidence etc here\n$prepare-for-coordination build the plan to fully complete waves w0->w5 and push so we have a fully functional CLI++ experience in Rust that i can then validate\n$execute-with-coordination said plan... use gpt-6.3-Astra xhigh as the ownner making all calls, use gpt-6.3-sol as the coordinator and then let the coordinator choose the most economical models to use to execute tasks.\nwhile you are executing provide a tabular summary of all waves and tasks with status, whats pending, whats blocked (and how YOU intend to unblock) and what models you are choosing (with spend in tokens) for each task\n\nthe goal is to get to a fully functional solution here without a human in the loop ... so really looking for the Owner role to be making the calls and actively unblocking tasks and since you ae the sole thing on this machine you can use it to run local tests interactively as you see fit for whatever evidence or validatiions you need to do",
+      "session": "prompt-log",
+      "shortname": "fetch latest for the AI-DE project",
+      "skill": null,
+      "summary": "Restore recorded intent from al-01M9XC769HNRWRYZNJBWT3F1XK. No outcome or verification status inferred.",
+      "supersedes": "al-01M9X9DZERGFFBKAXAYMM5BBWG",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-15T19:23:54Z",
+      "done_when": "Integrated improvements tested and pushed with remaining qualification blockers identified",
+      "fan_out": 3,
+      "goal": "Continue closing the Rust W0-W5 gaps on the published development branch",
+      "id": "al-01M9XJJM17563NBQ16VF4YCCVD",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "keep going",
+      "session": "prompt-log",
+      "shortname": "keep going",
+      "skill": null,
+      "summary": "Restore recorded intent from al-01M9XJ21HM5Q52RWA4WDYSX7W8. No outcome or verification status inferred.",
+      "supersedes": "al-01M9XGMX31V3MHKQVAHTTD1DDP",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "audit",
+          "budget_calls": 48,
+          "calls": 28,
+          "duration_seconds": 488.0,
+          "ended_at": "2026-12-15T19:22:17Z",
+          "over_budget": false,
+          "started_at": "2026-12-15T19:14:09Z"
+        },
+        {
+          "agent": "workflow",
+          "budget_calls": 40,
+          "calls": 29,
+          "duration_seconds": 561.0,
+          "ended_at": "2026-12-15T19:23:31Z",
+          "over_budget": false,
+          "started_at": "2026-12-15T19:14:10Z"
+        },
+        {
+          "agent": "routing",
+          "budget_calls": 36,
+          "calls": 25,
+          "duration_seconds": 432.0,
+          "ended_at": "2026-12-15T19:21:21Z",
+          "over_budget": false,
+          "started_at": "2026-12-15T19:14:09Z"
+        }
+      ],
+      "artifacts": [
+        "docs/coordination/rust-hosted-validation.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-15T19:25:18Z",
+      "done_when": "Preserve every test identity, run positive and negative controls, read hosted evidence",
+      "fan_out": 3,
+      "goal": "Verify Windows and Linux behavior of the Rust development branch",
+      "id": "al-01M9XJN5THSS2K79TDM73A6AM9",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 1481.0,
+        "peak_concurrency": 3,
+        "span_seconds": 562.0,
+        "speedup": 2.64
+      },
+      "prompt": "keep going",
+      "session": "rust-hosted-exec",
+      "shortname": "hosted-cli-controls",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "summary": "Integrated strict prompt corrections, Windows platform routing and Linux dependencies. Development delivery only. Historical skill signals and genuine workflow drift remain open.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-15T19:34:18Z",
+      "done_when": "Integrated recount, verify gates and release build pass",
+      "duration_seconds": 668.0,
+      "fan_out": 0,
+      "goal": "Join the Rust CLI validation stack",
+      "id": "al-01M9XK5NJ46H5X88FB3Z7V4XDN",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "the join of rust-hosted-workflow into feature/rust-cli-validation",
+      "session": "rust-coord",
+      "shortname": "join-rust-hosted-validation",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-15T19:23:10Z",
+      "summary": "Preserve all nine Windows-specific cases and apply reviewed controls. recount_seconds=667 (docs_only=False).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "verdict",
+          "budget_calls": 20,
+          "calls": 15,
+          "duration_seconds": 120.0,
+          "ended_at": "2026-12-15T20:15:46Z",
+          "over_budget": false,
+          "started_at": "2026-12-15T20:13:46Z"
+        }
+      ],
+      "artifacts": [
+        "docs/coordination/rust-hosted-validation.md",
+        "docs/proof/rust-cli-entries.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-15T20:17:25Z",
+      "done_when": "Both eligible steps run, either nonzero fails, commands unchanged and review evidence recorded",
+      "duration_seconds": 250.0,
+      "fan_out": 1,
+      "goal": "Preserve Windows App failures when Core also runs",
+      "id": "al-01M9XNMKDWGJJM76QHBCGJ75AG",
+      "kind": "skill",
+      "outcome": "success",
+      "parallelism": {
+        "agent_seconds": 120.0,
+        "peak_concurrency": 1,
+        "span_seconds": 120.0,
+        "speedup": 1.0
+      },
+      "prompt": "keep going",
+      "session": "ci-verdict",
+      "shortname": "ci-independent-verdict",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-15T20:13:15Z",
+      "summary": "Reproduced PowerShell masking with original commands. Four local verdict pairs verified. No third hosted execution or production release.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-15T20:26:17Z",
+      "done_when": "Integrated recount, verify gates and release build pass",
+      "duration_seconds": 623.0,
+      "fan_out": 0,
+      "goal": "Join the Rust CLI validation stack",
+      "id": "al-01M9XP4TP736KRBM666E1AJGT9",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "the join of rust-win-verdict into feature/rust-cli-validation",
+      "session": "rust-coord",
+      "shortname": "join-rust-win-verdict",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-15T20:15:54Z",
+      "summary": "Verified all four PowerShell result pairs against unchanged test commands. recount_seconds=621 (docs_only=False).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-16T01:08:25Z",
+      "done_when": "Every W0-W5 criterion evidenced, integrated and pushed",
+      "goal": "Finish all remaining Rust CLI++ waves",
+      "id": "al-01M9Y69DVHCF5ZBDGQK6ZM047T",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "prompt-log",
+      "shortname": "keep going until there is no more remaining in each wave, i dont know wh…",
+      "skill": null,
+      "summary": "prompt logged for reuse",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-completion.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T01:11:21Z",
+      "done_when": "Contract, ownership, proof and remaining gate dependencies identified",
+      "duration_seconds": 249.0,
+      "fan_out": 0,
+      "goal": "Complete the Rust CLI++ experience W0-W5",
+      "id": "al-01M9Y6ET1VA8J7306JAPPW09ZT",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "complete-waves",
+      "shortname": "waves-completion-plan",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "prepare-for-coordination",
+      "started_at": "2026-12-16T01:07:12Z",
+      "summary": "Plan covers Six Rust tracks with independent gate criteria, primary integrations and qualification boundaries.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "source-rescue",
+          "budget_calls": 55,
+          "calls": 27,
+          "duration_seconds": 674.0,
+          "ended_at": "2026-12-16T01:32:08Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T01:20:54Z"
+        },
+        {
+          "agent": "review",
+          "budget_calls": 55,
+          "calls": 36,
+          "duration_seconds": 829.0,
+          "ended_at": "2026-12-16T01:25:37Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T01:11:48Z"
+        },
+        {
+          "agent": "compare",
+          "budget_calls": 60,
+          "calls": 40,
+          "duration_seconds": 1112.0,
+          "ended_at": "2026-12-16T01:30:20Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T01:11:48Z"
+        }
+      ],
+      "artifacts": [
+        "docs/proof/cli-windows-workbench.md",
+        "docs/coordination/cli-completion.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T02:05:19Z",
+      "done_when": "All F1-F9 and inherited gate obligations have verified receipts",
+      "duration_seconds": 3237.0,
+      "fan_out": 3,
+      "goal": "Complete the Rust Windows workbench",
+      "id": "al-01M9Y9HMKP0M0EXMEGW184E8JV",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 2615.0,
+        "peak_concurrency": 3,
+        "span_seconds": 1220.0,
+        "speedup": 2.14
+      },
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-series",
+      "shortname": "waves-product-series",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T01:11:22Z",
+      "summary": "First product stack, 240 passing all-target cases, separate TRX check and 30 terminal journeys. Development checkpoint with remaining work.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-16T02:06:33Z",
+      "done_when": "Workspace, product and reference tests verified against the exact merged checkout",
+      "duration_seconds": 626.0,
+      "fan_out": 0,
+      "goal": "Deliver the integrated Rust CLI++ experience across W0-W5",
+      "id": "al-01M9Y9KWAYPSSC11FGFAYFAJTT",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "the join of waves-mcp into feature/rust-cli-validation",
+      "session": "waves-lead",
+      "shortname": "join-product",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T01:56:07Z",
+      "summary": "Integrate the native Windows shell, typed navigation, review, comparison, MCP and recovery recount_seconds=624 (docs_only=False).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-activity.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T02:01:37Z",
+      "done_when": "One tested ordered writer, immutable facts and distinct exits",
+      "duration_seconds": 171.0,
+      "fan_out": 0,
+      "goal": "Durable authoring, decisions and receipts",
+      "id": "al-01M9Y9AVDN2RR1R4SRRCTDRP0W",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-history",
+      "shortname": "cli-activity-plan",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "prepare-for-coordination",
+      "started_at": "2026-12-16T01:58:46Z",
+      "summary": "Frozen history API. Nine entry tests passed with additional interleaving and writer exclusion coverage.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-live.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T02:29:40Z",
+      "done_when": "Contracts and tests assigned across independent process families",
+      "duration_seconds": 106.0,
+      "fan_out": 0,
+      "goal": "Enable live updates, CLI clients and explicit Rust opt-in",
+      "id": "al-01M9YAY6X2J36WGAYXGJ16BR3W",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-live",
+      "shortname": "live-workspace-plan",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "prepare-for-coordination",
+      "started_at": "2026-12-16T02:27:54Z",
+      "summary": "Bounded real execution paths. IDE defaults must not resolve personal Rust tools before opt-in.",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-16T03:11:41Z",
+      "done_when": "Workspace, product and reference tests verified against the exact merged checkout",
+      "duration_seconds": 633.0,
+      "fan_out": 0,
+      "goal": "Deliver the integrated Rust CLI++ experience across W0-W5",
+      "id": "al-01M9YDB4P598P1E7M0DZ406ZTR",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "the join of waves-publisher into feature/rust-cli-validation",
+      "session": "waves-lead",
+      "shortname": "join-activity",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T03:01:08Z",
+      "summary": "Deliver Rust workspace activity, live tools, native opt-in, command IPC and offline package controls recount_seconds=631 (docs_only=False).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-interop.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T03:13:26Z",
+      "done_when": "Pin contracts and inventory real transferable evidence",
+      "duration_seconds": 2.0,
+      "fan_out": 0,
+      "goal": "Verify actual legacy clients and Rust mixed pairs",
+      "id": "al-01M9YDEB3JBWTCX9N2ZZ3EGA79",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-interop-plan",
+      "shortname": "cli-interop-plan",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "prepare-for-coordination",
+      "started_at": "2026-12-16T03:13:24Z",
+      "summary": "Pinned genuine v2 and v3 clients, isolated protocol and storage authority, staged reference-only navigation",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "peers",
+          "budget_calls": 60,
+          "calls": 34,
+          "duration_seconds": 545.8,
+          "ended_at": "2026-12-16T03:23:00Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:13:54Z"
+        },
+        {
+          "agent": "wire",
+          "budget_calls": 80,
+          "calls": 68,
+          "duration_seconds": 1252.9,
+          "ended_at": "2026-12-16T03:34:48Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:13:55Z"
+        },
+        {
+          "agent": "copies",
+          "budget_calls": 60,
+          "calls": 52,
+          "duration_seconds": 669.6,
+          "ended_at": "2026-12-16T03:25:04Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:13:55Z"
+        }
+      ],
+      "artifacts": [
+        "docs/coordination/cli-interop.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T03:55:40Z",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "duration_seconds": 2533.0,
+      "fan_out": 3,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "id": "al-01M9YFVP9V0R5F0P46A64P4NBM",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 2468.3,
+        "peak_concurrency": 3,
+        "span_seconds": 1253.3,
+        "speedup": 1.97
+      },
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-interop",
+      "shortname": "cli-interop-peers",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T03:13:27Z",
+      "summary": "Rebuilt original peers and checked mixed reads, recovery and rollback against the Rust candidate.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "context",
+          "budget_calls": 45,
+          "calls": 24,
+          "duration_seconds": 432.4,
+          "ended_at": "2026-12-16T03:30:55Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:23:43Z"
+        },
+        {
+          "agent": "safety",
+          "budget_calls": 65,
+          "calls": 37,
+          "duration_seconds": 665.3,
+          "ended_at": "2026-12-16T03:45:22Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:34:17Z"
+        },
+        {
+          "agent": "edit",
+          "budget_calls": 90,
+          "calls": 27,
+          "duration_seconds": 693.5,
+          "ended_at": "2026-12-16T03:50:45Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:39:11Z"
+        }
+      ],
+      "artifacts": [
+        "docs/coordination/cli-interop.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T03:55:40Z",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "fan_out": 3,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "id": "al-01M9YFVPEZRBVXNFJWQM95AWAY",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 1791.2,
+        "peak_concurrency": 2,
+        "span_seconds": 1420.3,
+        "speedup": 1.26
+      },
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-return",
+      "shortname": "cli-interop-return",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "summary": "Real CLI restart, pinned references, disclosure checks and rich notebook editing. Integrated regression caught stale grants after editing and before successful display.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "writes",
+          "budget_calls": 75,
+          "calls": 43,
+          "duration_seconds": 827.5,
+          "ended_at": "2026-12-16T03:52:18Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:38:31Z"
+        },
+        {
+          "agent": "worth",
+          "budget_calls": 65,
+          "calls": 16,
+          "duration_seconds": 284.0,
+          "ended_at": "2026-12-16T03:50:24Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:45:40Z"
+        }
+      ],
+      "artifacts": [
+        "docs/coordination/cli-interop.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T03:55:41Z",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "fan_out": 3,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "id": "al-01M9YFVPPP6X2X57NHPK0MENCY",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 1111.5,
+        "peak_concurrency": 2,
+        "span_seconds": 827.5,
+        "speedup": 1.34
+      },
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-matrix",
+      "shortname": "cli-interop-copy",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "summary": "C# mutations on upgraded disposable copies with restart replay. Test worthiness view retains failure and retry scope. Integrated 361 tests passed and the dated TRX control passed separately.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "compiled": false,
+      "datetime": "2026-12-16T04:10:04Z",
+      "done_when": "Workspace, product and reference tests verified against the exact merged checkout",
+      "duration_seconds": 655.0,
+      "fan_out": 0,
+      "goal": "Deliver the integrated Rust CLI++ experience across W0-W5",
+      "id": "al-01M9YGP2797V7FVQMT4E8JB2R6",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "the join of waves-context into feature/rust-cli-validation",
+      "session": "waves-lead",
+      "shortname": "join-interop",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T03:59:09Z",
+      "summary": "Integrate Rust mixed-version IPC, rich notebook, work context, protected comparison and test evidence recount_seconds=654 (docs_only=False).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "inquire",
+          "budget_calls": 75,
+          "calls": 19,
+          "duration_seconds": 379.3,
+          "ended_at": "2026-12-16T03:56:59Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:50:40Z"
+        },
+        {
+          "agent": "pr",
+          "budget_calls": 75,
+          "calls": 12,
+          "duration_seconds": 274.5,
+          "ended_at": "2026-12-16T03:55:30Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:50:55Z"
+        },
+        {
+          "agent": "intent",
+          "budget_calls": 68,
+          "calls": 50,
+          "duration_seconds": 740.8,
+          "ended_at": "2026-12-16T04:31:30Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T04:19:09Z"
+        }
+      ],
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T04:47:55Z",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "fan_out": 3,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "id": "al-01M9YJVBBW2CCPDJHRVE4WT8RK",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 1394.6,
+        "peak_concurrency": 2,
+        "span_seconds": 1120.1,
+        "speedup": 1.25
+      },
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-outcomes",
+      "shortname": "cli-journeys",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "summary": "Governed intent and retained inquiry and review journeys through real processes. One WPF focus failure on reference recount, followed by three passing isolated reruns. 459 Rust tests passed on the first combined tree.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "decision",
+          "budget_calls": 85,
+          "calls": 41,
+          "duration_seconds": 851.7,
+          "ended_at": "2026-12-16T04:07:04Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:52:52Z"
+        },
+        {
+          "agent": "rigor",
+          "budget_calls": 70,
+          "calls": 16,
+          "duration_seconds": 344.7,
+          "ended_at": "2026-12-16T04:01:58Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:56:13Z"
+        },
+        {
+          "agent": "assertions",
+          "budget_calls": 55,
+          "calls": 21,
+          "duration_seconds": 315.5,
+          "ended_at": "2026-12-16T04:32:07Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T04:26:52Z"
+        }
+      ],
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T04:47:55Z",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "duration_seconds": 3672.0,
+      "fan_out": 3,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "id": "al-01M9YJVBGQVRR4E21NZ2Z8VXYH",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 1511.9,
+        "peak_concurrency": 2,
+        "span_seconds": 1167.3,
+        "speedup": 1.3
+      },
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-owner-series",
+      "shortname": "cli-dispositions",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T03:46:43Z",
+      "summary": "Synthetic local confirmations, producer trace evidence and declared risk history. A decision never covers a mandatory proof gap.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "layout",
+          "budget_calls": 75,
+          "calls": 43,
+          "duration_seconds": 689.8,
+          "ended_at": "2026-12-16T04:25:46Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T04:14:16Z"
+        },
+        {
+          "agent": "collab",
+          "budget_calls": 70,
+          "calls": 56,
+          "duration_seconds": 1112.0,
+          "ended_at": "2026-12-16T04:15:47Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T03:57:15Z"
+        },
+        {
+          "agent": "retention",
+          "budget_calls": 60,
+          "calls": 25,
+          "duration_seconds": 420.6,
+          "ended_at": "2026-12-16T04:13:59Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T04:06:59Z"
+        }
+      ],
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T04:47:55Z",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "duration_seconds": 3270.0,
+      "fan_out": 3,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "id": "al-01M9YJVBNHBWFTWJH1VQ7JWJMJ",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 2222.4,
+        "peak_concurrency": 2,
+        "span_seconds": 1710.2,
+        "speedup": 1.3
+      },
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-owner-interop",
+      "shortname": "cli-views-retention",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T03:53:25Z",
+      "summary": "Joined layout, coordination and explicit copy-only retention. Reported the actual coordination leader separately from unrecorded session signals.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "profiles",
+          "budget_calls": 120,
+          "calls": 88,
+          "duration_seconds": 1732.5,
+          "ended_at": "2026-12-16T04:31:00Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T04:02:08Z"
+        },
+        {
+          "agent": "statusfix",
+          "budget_calls": 60,
+          "calls": 24,
+          "duration_seconds": 595.1,
+          "ended_at": "2026-12-16T04:44:32Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T04:34:36Z"
+        }
+      ],
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T04:47:55Z",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "duration_seconds": 164.0,
+      "fan_out": 3,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "id": "al-01M9YJVBTC6VX6G9YPTNV023NA",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 2327.6,
+        "peak_concurrency": 1,
+        "span_seconds": 2327.6,
+        "speedup": 1.0
+      },
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-owner-accept",
+      "shortname": "cli-native-qualification",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T04:45:11Z",
+      "summary": "Both installed native status commands reported signed in. A refused selection now submits no probe. Timeout preserves supervision until natural exit. Targeted follow-up tests passed with live release still held.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-delivery.md",
+        "docs/coordination/cli-qualification.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T04:58:27Z",
+      "done_when": "All required development and release conditions have direct evidence",
+      "duration_seconds": 543.0,
+      "fan_out": 3,
+      "goal": "Complete the Rust W0 through W5 product, prove its actual acceptance criteria and push for validation",
+      "id": "al-01M9YKEN4G2DR40EAZTHCBWH4J",
+      "kind": "skill",
+      "outcome": "partial",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-lead",
+      "shortname": "cli-qualification-windows",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T04:49:24Z",
+      "summary": "Final local tree passed 466 Rust tests plus the dated capture, verified two on-device routes with identical input, original C# peers and rollback, 30 native and source sessions, a signed-policy refusal, development upgrade and rollback and a fully read-back exercise ZIP. Production qualification not granted.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T05:03:55Z",
+      "done_when": "Core, App, partition and no-drift results are observed with unchanged source",
+      "duration_seconds": 127.0,
+      "fan_out": 0,
+      "goal": "Verify the exact release candidate and retain failures independently of repeat runs",
+      "id": "al-01M9YKRMYC94DGADPG1S6W668E",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-owner-reference",
+      "shortname": "cli-reference-replay",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T05:01:48Z",
+      "summary": "Initial WPF focus and Core journal failures retained as risks. The complete independent App and Core repeats passed, the original daemon graph passed separately and no-upward-drift succeeded for the 4402-case denominator. Remaining release work is recorded in the linked ledger.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T05:04:17Z",
+      "done_when": "Workspace, product and reference tests verified against the exact merged checkout",
+      "duration_seconds": 1.0,
+      "fan_out": 0,
+      "goal": "Deliver the integrated Rust CLI++ experience across W0-W5",
+      "id": "al-01M9YKSAJ1PZ128XRQ2P4111YE",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "the join of the resolved merge into feature/rust-cli-validation",
+      "session": "waves-lead",
+      "shortname": "join-validation-records",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T05:04:16Z",
+      "summary": "Record Windows development qualification following successful independent full Core and App recounts and no-drift check, with unchanged product and test sources recount_seconds=0 (docs_only=True).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:22Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M58VJNVPBHZZQR4VZKW9XC8K",
+      "id": "al-01M9YN789SC0PWQ7G4A3B3GXXH",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M58VJNVPBHZZQR4VZKW9XC8K against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M58VJNVPBHZZQR4VZKW9XC8K",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M58VJNVPBHZZQR4VZKW9XC8K at 79fc611023f9b181f6188c98619da5305b25d397. Verified the original source blob fa92ab08429df1fff30349a6ecec331445ce03ef and the co-committed receipt 6d4f4e9866527253a6048524a50195533ddabb68 at 5daac1165332e45b0bc221c2c60328ad524b81d4. Producer record at line 13 — al-01M58VJNVPBHZZQR4VZKW9XC8K wl-t12-census Core 5/5. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M58VJNVPBHZZQR4VZKW9XC8K",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:22Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M58YA8M9249H8F4BKATAT5HE",
+      "id": "al-01M9YN78EPZFX0Y4SMMJSS805E",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M58YA8M9249H8F4BKATAT5HE against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M58YA8M9249H8F4BKATAT5HE",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M58YA8M9249H8F4BKATAT5HE at 038e38593564b1ad37bf49b2c07f5381bce471de. Verified the original source blob 6f860ecd8d548fe92482d36a8696ec0a4a3ff2fe and the co-committed receipt 80e2fca62c83ba77e2eec87ca220897fe262b7f2 at ba20965dd8c629b69af9d6254caab7f5210130af. Producer record at line 13 — al-01M58YA8M9249H8F4BKATAT5HE wl-t12-census Core 6/6. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M58YA8M9249H8F4BKATAT5HE",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:22Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59CDMEPJDQHJPJRT0BRTTWG",
+      "id": "al-01M9YN78KKAQ8HQXCR3G4CXQVQ",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59CDMEPJDQHJPJRT0BRTTWG against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59CDMEPJDQHJPJRT0BRTTWG",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59CDMEPJDQHJPJRT0BRTTWG at 919a1762edf05b2f6c18c3f9de68206d9f4f08d1. Verified the original source blob 6fc3907acd2de15d355eb454f38e7ccd00b8c557 and the co-committed receipt 53ad6a8cbbba0364bba1da997a26e2b3ac63b982 at c1296bb744b4f0d8bdaaf80cc9480fb5edf2bcb1. Producer record at line 13 — al-01M59CDMEPJDQHJPJRT0BRTTWG wl-t14-nbops Core 2/2. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59CDMEPJDQHJPJRT0BRTTWG",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:22Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59CT3K9QDM2WRWF5REZ3Q7X",
+      "id": "al-01M9YN78RFHT082PW09JAGYTDE",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59CT3K9QDM2WRWF5REZ3Q7X against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59CT3K9QDM2WRWF5REZ3Q7X",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59CT3K9QDM2WRWF5REZ3Q7X at 69e75e4b71809e1759a82b4671a9aac406686153. Verified the original source blob 40bc4b8935d51a43b2217844b4f6943e8b1ccfa0 and the co-committed receipt 0ec373f464dcf96ffd739a864b4cfb40b9e0b90d at 541f7c318e0988d6339fe8febb9166c01ef9313f. Producer record at line 13 — al-01M59CT3K9QDM2WRWF5REZ3Q7X wl-t14b-nbops Core 5/5. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59CT3K9QDM2WRWF5REZ3Q7X",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:23Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59AJ5R4NQ8QPG37VDF42JX4",
+      "id": "al-01M9YN78XBKHMVFY4AZ37CCMFZ",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59AJ5R4NQ8QPG37VDF42JX4 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59AJ5R4NQ8QPG37VDF42JX4",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59AJ5R4NQ8QPG37VDF42JX4 at 43896cf4474c47bbc78de98ee7fd17b445e43045. Verified the original source blob 5a49b107a39511c1625c4d37bd6591f7d71eb1c2 and the co-committed receipt 46f3257753ae43e1209c19305f84f110abf02edf at 3028aa161b53df6e8e8f9ac6c8396fa39e978d08. Producer record at line 14 — al-01M59AJ5R4NQ8QPG37VDF42JX4 wl-t7-grok Core 10/10. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59AJ5R4NQ8QPG37VDF42JX4",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:23Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59AWQR58WSZWHCPFXCPRPF3",
+      "id": "al-01M9YN79268XS1FC4TGP2NZMNH",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59AWQR58WSZWHCPFXCPRPF3 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59AWQR58WSZWHCPFXCPRPF3",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59AWQR58WSZWHCPFXCPRPF3 at 5ce34537449bbe73b2ee50137f8fb06fd13ffe96. Verified the original source blob fdf3bbcf4c34f0aa7edb089a4ecbf9cf202c4ab5 and the co-committed receipt 6d1822a7548bb49f56558d22faffd6e9338c2ff5 at 976421c74af2cb530e206824fe7640c8a2257cfa. Producer record at line 13 — al-01M59AWQR58WSZWHCPFXCPRPF3 wl-t7b-redact Core 19/19. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59AWQR58WSZWHCPFXCPRPF3",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:23Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59DKRRG969HJD496GNQ09GW",
+      "id": "al-01M9YN797337M06F5QGSE6YP4N",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59DKRRG969HJD496GNQ09GW against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59DKRRG969HJD496GNQ09GW",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59DKRRG969HJD496GNQ09GW at 53d529cecc1611c5cdbba45631070b445469f688. Verified the original source blob 3b2b6b8bd03355f6df0e043d7e58229fadcb892d and the co-committed receipt d111dd89783ce81b9a83703f65e02367747a4a8b at cf3aef8f0fae2747459a5df491c7de069b04e83e. Producer record at line 5 — al-01M59DKRRG969HJD496GNQ09GW wl-t5-host Core 8/8. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59DKRRG969HJD496GNQ09GW",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:23Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59AQ4JQ4DBG00N0KY6GWFX5",
+      "id": "al-01M9YN79C13MBKFS7DQ3RPVGCZ",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59AQ4JQ4DBG00N0KY6GWFX5 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59AQ4JQ4DBG00N0KY6GWFX5",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59AQ4JQ4DBG00N0KY6GWFX5 at 49f4f45718049fe506f0b74728bd03645fef02cb. Verified the original source blob 6c3267d90cd15502c65b48b10f4d2e71d65f6ca0 and the co-committed receipt 77dda0500e34e9b39ac893cf5f3a70365b57e715 at 23c185cab4aa15aee2c7e03d8ac094a74e79cb0b. Producer record at line 13 — al-01M59AQ4JQ4DBG00N0KY6GWFX5 wl-t6-folds Core 31/31. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59AQ4JQ4DBG00N0KY6GWFX5",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:23Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59FTWV72FGPCN1Z73MXHEWQ",
+      "id": "al-01M9YN79GWKW9SMBCXZXMSSXRE",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59FTWV72FGPCN1Z73MXHEWQ against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59FTWV72FGPCN1Z73MXHEWQ",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59FTWV72FGPCN1Z73MXHEWQ at eb5204434022c8ff4acecbb850cd5e2d504cdbb7. Verified the original source blob 4e9d924dfb6d883349bcd2412b72a9fca786e442 and the co-committed receipt 282d27f595ef8cddf69b331d03fb168830aced9b at 4a1b3bdedc45d13246136fb5a37a4e911d0628f1. Producer record at line 18 — al-01M59FTWV72FGPCN1Z73MXHEWQ wl-t8-bind App 4/4. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59FTWV72FGPCN1Z73MXHEWQ",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:23Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59HBCMSVEQ814JPX35QKM0W",
+      "id": "al-01M9YN79NRWF6WX7DAZEGDDVNP",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59HBCMSVEQ814JPX35QKM0W against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59HBCMSVEQ814JPX35QKM0W",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59HBCMSVEQ814JPX35QKM0W at 8bb6db9cf0d1f51430122d58bb1ed15c58c5b83c. Verified the original source blob 4e971879784d7329eac9ed608bb0580fd841c727 and the co-committed receipt c5bbf1ec119724bbab05f3aaa3feaef2da581b57 at f5725d4a6bdd42742315a09df9d3a6ebc413826a. Producer record at line 18 — al-01M59HBCMSVEQ814JPX35QKM0W wl-t8-bind App 14/14. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59HBCMSVEQ814JPX35QKM0W",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:24Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59J61XEVMGMZ2D75ATX3ZDE",
+      "id": "al-01M9YN79TMY963838S0T6XXADP",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59J61XEVMGMZ2D75ATX3ZDE against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59J61XEVMGMZ2D75ATX3ZDE",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59J61XEVMGMZ2D75ATX3ZDE at c5eb4aa8c5ac5d4dc52223a215ee722b737930d8. Verified the original source blob e429a41b56826afdd9b4e85e46de41897d3f6b0d and the co-committed receipt 668a9174bb5e58c6e30543a54de6ed133ba715eb at 629be5ace143d55a527d04360c0b779f00efedb5. Producer record at line 18 — al-01M59J61XEVMGMZ2D75ATX3ZDE wl-t8-bind App 7/7. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59J61XEVMGMZ2D75ATX3ZDE",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:24Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59MA3HTAHK88HHFDZGMN8NK",
+      "id": "al-01M9YN79ZDF1T9R0GHMWAZB66A",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59MA3HTAHK88HHFDZGMN8NK against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59MA3HTAHK88HHFDZGMN8NK",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59MA3HTAHK88HHFDZGMN8NK at 7afa619ce2e933c6893110f07c9ebfa4379a7e25. Verified the original source blob a58de229799c3da1d2b65a53333ddfa82f9bce25 and the co-committed receipt fa348208399f148fa58e0107e1f8d5069900e3f5 at 7afa619ce2e933c6893110f07c9ebfa4379a7e25. Producer record at line 18 — al-01M59MA3HTAHK88HHFDZGMN8NK wl-t8-bind-n7 App 15/15. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59MA3HTAHK88HHFDZGMN8NK",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:24Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59N91QZACDAZ2KX5X3JYPE2",
+      "id": "al-01M9YN7A49EHF3QY8WPHT1DKC4",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59N91QZACDAZ2KX5X3JYPE2 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59N91QZACDAZ2KX5X3JYPE2",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59N91QZACDAZ2KX5X3JYPE2 at d032148e0a2dcbb7a0bb2cc23c66c44826588bbb. Verified the original source blob 8a1ee08768be66ac5952af395b1ca6dba8a505e7 and the co-committed receipt 4807f9eb74211f2d0eeaa0a9b45b87b0451ffc2e at 3c4074fd0dada9667ef09962bb82a1416183386b. Producer record at line 18 — al-01M59N91QZACDAZ2KX5X3JYPE2 wl-t16-bindrow App 14/14. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59N91QZACDAZ2KX5X3JYPE2",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:24Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59PF93G64ZXC9SXWV95PN1T",
+      "id": "al-01M9YN7A964TVQDYRVEEDFAT3J",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59PF93G64ZXC9SXWV95PN1T against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59PF93G64ZXC9SXWV95PN1T",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59PF93G64ZXC9SXWV95PN1T at 270149c129b0033ccb506043d56baf38e840d8a7. Verified the original source blob 49e77e9f0ed747076e286b55ef63443677dd4668 and the co-committed receipt 77608d08d46c17a44ba4e97c48c5161a6e1b0431 at b923660491de79221337e62b5db670ac2b937770. Producer record at line 18 — al-01M59PF93G64ZXC9SXWV95PN1T wl-t16b-bindrow App 22/22. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59PF93G64ZXC9SXWV95PN1T",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:24Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59QN0J28T0FNKEDYQYX6KB1",
+      "id": "al-01M9YN7AE3D8NMPT2MZ9WXHKCZ",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59QN0J28T0FNKEDYQYX6KB1 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59QN0J28T0FNKEDYQYX6KB1",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59QN0J28T0FNKEDYQYX6KB1 at 68c6147d3c468255670b27ebdedd9942551f43ea. Verified the original source blob 4132ce503387e3ac5de3e1f0aee663a99d491b24 and the co-committed receipt cd492c4396e350d8e4f47dbbbf5c383cdb87dd27 at 79cc1dead43e004574ba0b6a9cc40752a3a5fb49. Producer record at line 18 — al-01M59QN0J28T0FNKEDYQYX6KB1 wl-t17-restore App 11/11. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59QN0J28T0FNKEDYQYX6KB1",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:24Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59Y0FZNTXJRT4FP9DFSHF51",
+      "id": "al-01M9YN7AK0STH04ENCVYVBHJR8",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59Y0FZNTXJRT4FP9DFSHF51 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59Y0FZNTXJRT4FP9DFSHF51",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59Y0FZNTXJRT4FP9DFSHF51 at d7edb99ff31e41e0d2fadbe6dd7fba86a6c0d3f4. Verified the original source blob dc8402605302228fcaaa977dfca464bcb27a9d94 and the co-committed receipt ca5951130f6c00775a724b631612c2899722249c at 44f17286136c37eea71ceb63af82d41cdff868ae. Producer record at line 18 — al-01M59Y0FZNTXJRT4FP9DFSHF51 wl-t18-knowledge App 4/4. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59Y0FZNTXJRT4FP9DFSHF51",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:24Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M5A43ZQ1SGSVK62QMDEKH3YM",
+      "id": "al-01M9YN7AQXASMARKTFZ53B84PX",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5A43ZQ1SGSVK62QMDEKH3YM against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M5A43ZQ1SGSVK62QMDEKH3YM",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M5A43ZQ1SGSVK62QMDEKH3YM at ada055335cd815b90841bc776f55f18c3138fc0d. Verified the original source blob 2ef2145a1f0bcbbbaff3759ee66442f08da66e14 and the co-committed receipt fe86b5c2f68722296e8f0253af04a4b02218b2a7 at 69452f3501bababbc666d25fa6cc9c6abb015174. Producer record at line 21 — al-01M5A43ZQ1SGSVK62QMDEKH3YM wl-t17d-readback App 18/18. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M5A43ZQ1SGSVK62QMDEKH3YM",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:25Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M5AADBV9W3S7ZQVWS9PM10PM",
+      "id": "al-01M9YN7AWTW5PVMRSPZ3PVTRXS",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5AADBV9W3S7ZQVWS9PM10PM against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M5AADBV9W3S7ZQVWS9PM10PM",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M5AADBV9W3S7ZQVWS9PM10PM at 4f9c691df58ecb4c9a70409b7c829efa870ffcc2. Verified the original source blob 8c38db28b51ecc17674a7de9bd4680cb312bcac6 and the co-committed receipt 428b1404b158f6093a070e688cb82faf68ba37b7 at d7e0ac1bde5064351d07ca72cbb9b6b60a35c15b. Producer record at line 5 — al-01M5AADBV9W3S7ZQVWS9PM10PM wl-t17e-dispose App 92/92. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M5AADBV9W3S7ZQVWS9PM10PM",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:25Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M5ARWJDQJAJQQT23VZG16TXF",
+      "id": "al-01M9YN7B200AHN0YGC4D907W0R",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5ARWJDQJAJQQT23VZG16TXF against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M5ARWJDQJAJQQT23VZG16TXF",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M5ARWJDQJAJQQT23VZG16TXF at f6a850d3f5355665d7b9445ec9a30edca51bc6bf. Verified the original source blob fe853e00c898c8c2af8bb1f3b921eb052e08da12 and the co-committed receipt 8eaeba2cbe5c9bc21ba69f4bc13ac4d802ec4655 at ed2a655eb88917897c928fc9776dc3d8a08e1519. Producer record at line 18 — al-01M5ARWJDQJAJQQT23VZG16TXF wl-t28-compiled App 14/14. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M5ARWJDQJAJQQT23VZG16TXF",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:25Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M5ADP555JAXKRW7SPHB1G5G3",
+      "id": "al-01M9YN7B731WETSY0D3MFH1747",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5ADP555JAXKRW7SPHB1G5G3 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M5ADP555JAXKRW7SPHB1G5G3",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M5ADP555JAXKRW7SPHB1G5G3 at a81b00500d44d8e43f5eda61d33ce2abfc5bd1bd. Verified the original source blob 07e11ca5ecb49116d157f0db70cda6302491d957 and the co-committed receipt 0abfac9b058b2296d2a13ab6d51329baa492a797 at 0c0ccf04b6a533f7c3d1e87ac86a6ca8269650e4. Producer record at line 13 — al-01M5ADP555JAXKRW7SPHB1G5G3 wl-t23-wl1b-folds Core 24/24. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M5ADP555JAXKRW7SPHB1G5G3",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:25Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59YJVFC1J9YF361AX9WVJ05",
+      "id": "al-01M9YN7BC3W392XB893Y3385A2",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59YJVFC1J9YF361AX9WVJ05 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59YJVFC1J9YF361AX9WVJ05",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59YJVFC1J9YF361AX9WVJ05 at 3e416016d1e3a3836e99c35efee7118d1316a213. Verified the original source blob b2a4f898d4db9617e81deb71bcc2d167f821fe0d and the co-committed receipt c37c020962b9d61679d79e2ed3a30fe234f6686e at c500f9d868238be7c25d974ec7bb2a7d77253479. Producer record at line 18 — al-01M59YJVFC1J9YF361AX9WVJ05 wl-t11-kinds App 65/65. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59YJVFC1J9YF361AX9WVJ05",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:25Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M59ZCJVKQQ8PVPAYSY43ED02",
+      "id": "al-01M9YN7BH58PT012KYNQ71SF4T",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59ZCJVKQQ8PVPAYSY43ED02 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M59ZCJVKQQ8PVPAYSY43ED02",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M59ZCJVKQQ8PVPAYSY43ED02 at a1be900ca3158b896e28cd50f776fe61641a72da. Verified the original source blob 548b8a7c8d47e6ed99a8a5b2c3e4d6ce2fd180fb and the co-committed receipt 2ab1d2e4d4d08fa4986dfcdf7bb4ba5951f4d659 at 583dddc68fd9c61512936ce4ce9fc8e8b4cfd0bb. Producer record at line 18 — al-01M59ZCJVKQQ8PVPAYSY43ED02 wl-t11-kinds App 10/10. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M59ZCJVKQQ8PVPAYSY43ED02",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:25Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M5AZNW7TV75PZGGAS831PH4H",
+      "id": "al-01M9YN7BP7PM6YQ6H16STST85W",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5AZNW7TV75PZGGAS831PH4H against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M5AZNW7TV75PZGGAS831PH4H",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M5AZNW7TV75PZGGAS831PH4H at 6a7c12fff62e4a190ed64a514f4860bffec7bb9e. Verified the original source blob b27ad9da163969c449c31d1e1b6f77be30b26924 and the co-committed receipt e838996162109286f41f0d58483aae4b2054d6f8 at 36884736578f84fe2aa00a08048e80c9a9216a87. Producer record at line 18 — al-01M5AZNW7TV75PZGGAS831PH4H wl-t21-float App 8/8. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M5AZNW7TV75PZGGAS831PH4H",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-readback.json"
+      ],
+      "datetime": "2026-12-16T05:29:26Z",
+      "done_when": "Audit fields, original line bytes, source and transcript blobs, single verdict and counters agree with pinned history",
+      "goal": "Verify the archived source and focused test result for al-01M5BKCE0JPHMSHBVNAGXEZGSF",
+      "id": "al-01M9YN7BV5NQB6KMK5YMF20FY9",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5BKCE0JPHMSHBVNAGXEZGSF against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "readback-01M5BKCE0JPHMSHBVNAGXEZGSF",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Retrospective capture only for al-01M5BKCE0JPHMSHBVNAGXEZGSF at 049cc234e43cbf30afb433da38ab3ad8e32b8785. Verified the original source blob ae363aae591cdfb6dbd7b72745464591afe3db94 and the co-committed receipt 2ef54d54d7013f1ea41a5e4a99a953e30bedb44a at 516ce7d0a574894ec0da207352c9f106a0858e24. Producer record at line 18 — al-01M5BKCE0JPHMSHBVNAGXEZGSF wl-t32-copy-pin App 3/3. Only this receipt was reconciled. No historical execution, broader suite outcome or original acceptance inferred.",
+      "supersedes": "al-01M5BKCE0JPHMSHBVNAGXEZGSF",
+      "tags": [],
+      "tool": "check-reference-evidence.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "datetime": "2026-12-16T05:36:44Z",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "goal": "Verify the archived source and focused test result for al-01M58N18D10H0YX6DDRTRPBCGH",
+      "id": "al-01M9YNMQXREVD4PAZRCC8S104D",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M58N18D10H0YX6DDRTRPBCGH against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "live-verify-01M58N18D10H0YX6DDRTRPBCGH",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Present-day check for al-01M58N18D10H0YX6DDRTRPBCGH at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source 9690d648a17c1b06549b4338aff6985230d8014e and control 2592af9544c08d2807a11a10bfba0032881c2c89 match dc3b148aca4d1c673deea97b7f007016fd1d79b0. 1 fresh test case(s) passed, TRX digest a0fe9486510096e6c6c1eca2b5aec3bfead7f09cb3fae85774777eb4db1fcdab. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "supersedes": "al-01M58N18D10H0YX6DDRTRPBCGH",
+      "tags": [],
+      "tool": "dotnet test"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "datetime": "2026-12-16T05:36:44Z",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "goal": "Verify the archived source and focused test result for al-01M59ENCCHAV5F43KHG0ATXQ53",
+      "id": "al-01M9YNMR36NT3J4EH7NZBCDKE3",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59ENCCHAV5F43KHG0ATXQ53 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "live-verify-01M59ENCCHAV5F43KHG0ATXQ53",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Present-day check for al-01M59ENCCHAV5F43KHG0ATXQ53 at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source c6798bec5213feaa2b76877c6aab772873b139d1 and control c6798bec5213feaa2b76877c6aab772873b139d1 match 3c0c3a48463fe98e324e85cf0f2a52c430990c25. Scanner self-test and real tracked scan passed with masked negative control. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "supersedes": "al-01M59ENCCHAV5F43KHG0ATXQ53",
+      "tags": [],
+      "tool": "verify-no-account-identity.py"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "datetime": "2026-12-16T05:36:44Z",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "goal": "Verify the archived source and focused test result for al-01M59WJPMNAXBXK66HQ0ZPBNAH",
+      "id": "al-01M9YNMR8QBV8Z1XW74FXAB3PR",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59WJPMNAXBXK66HQ0ZPBNAH against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "live-verify-01M59WJPMNAXBXK66HQ0ZPBNAH",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Present-day check for al-01M59WJPMNAXBXK66HQ0ZPBNAH at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source 2449f668a32022b851cd94e28b4aa64817a8ab44 and control 60feec1431832f3cb443a81b29a7865a6c862f78 match a2433e92e038160a1421e76ecfd417b2f7932aa3. 1 fresh test case(s) passed, TRX digest a0fe9486510096e6c6c1eca2b5aec3bfead7f09cb3fae85774777eb4db1fcdab. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "supersedes": "al-01M59WJPMNAXBXK66HQ0ZPBNAH",
+      "tags": [],
+      "tool": "dotnet test"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "datetime": "2026-12-16T05:36:44Z",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "goal": "Verify the archived source and focused test result for al-01M59Z64QXMDEYR1BVT9SH98R8",
+      "id": "al-01M9YNMRE7S362W6FPGJ2ZJ3SF",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M59Z64QXMDEYR1BVT9SH98R8 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "live-verify-01M59Z64QXMDEYR1BVT9SH98R8",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Present-day check for al-01M59Z64QXMDEYR1BVT9SH98R8 at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source 0ce30c9311c5fe3ea51955ac46b927417d7583f6 and control 0ce30c9311c5fe3ea51955ac46b927417d7583f6 match 0cccc1000a8caa40ff15a6b3f0df41eae7725363. 1 fresh test case(s) passed, TRX digest 706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "supersedes": "al-01M59Z64QXMDEYR1BVT9SH98R8",
+      "tags": [],
+      "tool": "dotnet test"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "datetime": "2026-12-16T05:36:45Z",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "goal": "Verify the archived source and focused test result for al-01M5AKEFMPHFQQPQM6S0Y13XTW",
+      "id": "al-01M9YNMRKQVEKDWQMFDDX4T2CY",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5AKEFMPHFQQPQM6S0Y13XTW against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "live-verify-01M5AKEFMPHFQQPQM6S0Y13XTW",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Present-day check for al-01M5AKEFMPHFQQPQM6S0Y13XTW at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source a44fc54044e3d8912acfc0bc5f8de437348ac3b1 and control 07ba21a8bc04abc00ad619971d92ee4f9627563c match 9c3546a64f58b347c1cbfdd5361cada60a6a715f. 2 fresh test case(s) passed, TRX digest 706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "supersedes": "al-01M5AKEFMPHFQQPQM6S0Y13XTW",
+      "tags": [],
+      "tool": "dotnet test"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "datetime": "2026-12-16T05:36:45Z",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "goal": "Verify the archived source and focused test result for al-01M5BFF5NHN5TN9MBVCCS0FHXE",
+      "id": "al-01M9YNMRS6464PEXV9VV5Z49BM",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5BFF5NHN5TN9MBVCCS0FHXE against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "live-verify-01M5BFF5NHN5TN9MBVCCS0FHXE",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Present-day check for al-01M5BFF5NHN5TN9MBVCCS0FHXE at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source ea5edcadc74a83d71d1dcf5a39907dbf2553f7c2 and control ea5edcadc74a83d71d1dcf5a39907dbf2553f7c2 match b2256aa711a214fffeb939023588515987274bd2. 2 fresh test case(s) passed, TRX digest 706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "supersedes": "al-01M5BFF5NHN5TN9MBVCCS0FHXE",
+      "tags": [],
+      "tool": "dotnet test"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "datetime": "2026-12-16T05:36:45Z",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "goal": "Verify the archived source and focused test result for al-01M5C8N478SJ9WQGYCP5BCAGR0",
+      "id": "al-01M9YNMRYRFJ73B6Y0GPCJHHAN",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5C8N478SJ9WQGYCP5BCAGR0 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "live-verify-01M5C8N478SJ9WQGYCP5BCAGR0",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Present-day check for al-01M5C8N478SJ9WQGYCP5BCAGR0 at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source 0647b59359fc1c89debca7a56b4cf8ea1df60e81 and control 0647b59359fc1c89debca7a56b4cf8ea1df60e81 match 15015fb7d2b1ad4ff346e805d52aa11d4581836d. 6 fresh test case(s) passed, TRX digest 706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "supersedes": "al-01M5C8N478SJ9WQGYCP5BCAGR0",
+      "tags": [],
+      "tool": "dotnet test"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "datetime": "2026-12-16T05:36:45Z",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "goal": "Verify the archived source and focused test result for al-01M5CJ7RBW4GJQHNJH2MAP2RE3",
+      "id": "al-01M9YNMS4MXBZV7ZQ2PS8F0V58",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5CJ7RBW4GJQHNJH2MAP2RE3 against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "live-verify-01M5CJ7RBW4GJQHNJH2MAP2RE3",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Present-day check for al-01M5CJ7RBW4GJQHNJH2MAP2RE3 at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source 6694c99b81cc290bb2d1bc7ad80484e56987d413 and control 6694c99b81cc290bb2d1bc7ad80484e56987d413 match 866ae48638b7860d05028c7a4904f542922bb056. 2 fresh test case(s) passed, TRX digest a0fe9486510096e6c6c1eca2b5aec3bfead7f09cb3fae85774777eb4db1fcdab. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "supersedes": "al-01M5CJ7RBW4GJQHNJH2MAP2RE3",
+      "tags": [],
+      "tool": "dotnet test"
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/proof/cli-reference-live.json"
+      ],
+      "datetime": "2026-12-16T05:36:45Z",
+      "done_when": "Original source and test blobs match the current ones and the named controls pass with explicit results",
+      "goal": "Verify the archived source and focused test result for al-01M5D6XP1NP1E8PEJ03D67F4ZT",
+      "id": "al-01M9YNMSARNENCCCPD2S5RVK1B",
+      "kind": "script",
+      "outcome": "partial",
+      "prompt": "Reconcile the retained Windows producer evidence for al-01M5D6XP1NP1E8PEJ03D67F4ZT against its Git source while preserving the original audit record.",
+      "session": "waves-path",
+      "shortname": "live-verify-01M5D6XP1NP1E8PEJ03D67F4ZT",
+      "signals": {
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Present-day check for al-01M5D6XP1NP1E8PEJ03D67F4ZT at 26a867a63ec0291f1bf6a2083276169bc501c2c9. Declared source da7c0d899d3394ea6270789e0294adb9a1eb8c70 and control da7c0d899d3394ea6270789e0294adb9a1eb8c70 match 360a367386946c70893fa4aa4357de01817b891f. 1 fresh test case(s) passed, TRX digest 706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b. This verifies only the named checks today. Original verification and broader acceptance remain unverified.",
+      "supersedes": "al-01M5D6XP1NP1E8PEJ03D67F4ZT",
+      "tags": [],
+      "tool": "dotnet test"
+    },
+    {
+      "actor": null,
+      "agent_runs": [
+        {
+          "agent": "wirefinal",
+          "budget_calls": 55,
+          "calls": 52,
+          "duration_seconds": 844.5,
+          "ended_at": "2026-12-16T05:27:17Z",
+          "over_budget": false,
+          "started_at": "2026-12-16T05:13:13Z"
+        }
+      ],
+      "artifacts": [
+        "docs/proof/cli-reference-readback.md",
+        "docs/coordination/cli-qualification.md",
+        "docs/proof/cli-delivery.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T05:42:56Z",
+      "done_when": "All required product and release proofs are supported by direct evidence and committed",
+      "duration_seconds": 1936.0,
+      "fan_out": 3,
+      "goal": "Complete remaining local W0-W5 work and verify the exact Windows delivery and unresolved release qualifications",
+      "id": "al-01M9YP03HVNA5KFS75VC6BFNDS",
+      "kind": "skill",
+      "outcome": "partial",
+      "parallelism": {
+        "agent_seconds": 844.5,
+        "peak_concurrency": 1,
+        "span_seconds": 844.5,
+        "speedup": 1.0
+      },
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "session": "waves-path",
+      "shortname": "cli-verified-handoff",
+      "signals": {
+        "acceptance_met": false,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T05:10:40Z",
+      "summary": "Rehearsed two real x64 package formats, clean and corrupt extraction, 468 Rust cases, 60 ConPTY launches, both local model routes, version refusal and replay across restart. Fixed ten editable portability findings and recorded 33 verified append-only capture corrections. No production promotion.",
+      "tags": [],
+      "tier": "T2",
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "compiled": false,
+      "datetime": "2026-12-16T05:44:24Z",
+      "done_when": "Workspace, product and reference tests verified against the exact merged checkout",
+      "duration_seconds": 1.0,
+      "fan_out": 0,
+      "goal": "Deliver the integrated Rust CLI++ experience across W0-W5",
+      "id": "al-01M9YP2SJSCW7GFX02SDZ85CT3",
+      "kind": "skill",
+      "outcome": "success",
+      "prompt": "the join of the resolved merge into feature/rust-cli-validation",
+      "session": "waves-lead",
+      "shortname": "join-wire-qualification",
+      "signals": {
+        "acceptance_met": true,
+        "verification_executed": true,
+        "verification_path": true
+      },
+      "skill": "execute-with-coordination",
+      "started_at": "2026-12-16T05:44:23Z",
+      "summary": "Publish the final reference and portable delivery readbacks after full App, Core, both partitions and the unchanged test census met their floors recount_seconds=0 (docs_only=True).",
+      "tags": [],
+      "tier": "T1",
+      "tool": null
     }
   ],
   "changes": [
@@ -32642,108 +35491,99 @@ window.AUDIT_DATA = {
       "title": "N10 Test Architect BLOCK closed in D-0 solution-tree design (draft)"
     },
     {
-      "id": "cl-01M2K3B8ZED661R3EGA749E4TA",
-      "datetime": "2026-09-15T17:55:28Z",
-      "session": "understanding-views-n10",
-      "kind": "design",
-      "skill": "design-slice",
-      "title": "N10 D-0 Solution tree PASS-WITH-CONDITIONS; design stays draft",
-      "prompt": "N10 design adversarial review for D-0 Solution tree. Test Architect + Simplifier. Adversary Mode.",
-      "summary": "PASS-WITH-CONDITIONS. Six N9 closes held. Design docs/design/solution-tree.md stays draft. Conditions: T5a/b visual-tree, FieldsSurvive pair, US-T8 error+Retry, US-T13, Ctrl+Enter Flagged, Zone-prose reconcile. Patterns/SRE unsat.",
-      "rationale": "N10 DoD ticked against opened tests and proofs. Previous BLOCK's six closes have tests. Remaining gaps have named paths so this is not a design-contract Blocker; accepting would mint a second definition of UV-1 done. Owner N14 keeps spec draft and forbids D-1/main.",
       "artifacts": [
         "docs/notes/understanding-views-n10-design-acceptance.md"
       ],
-      "tags": [],
+      "audit_ref": "al-01M2K3B1MTTVRK7AYWG6VC9VSC",
+      "datetime": "2026-09-15T17:55:28Z",
       "git": {
-        "before": "44ed80607724f8a60665e0b1f5a1acbf5d36e33a",
         "after": "44ed80607724f8a60665e0b1f5a1acbf5d36e33a",
+        "before": "44ed80607724f8a60665e0b1f5a1acbf5d36e33a",
         "branch": "understanding-views",
-        "pushed": null,
-        "commits": []
+        "commits": [],
+        "pushed": null
       },
-      "audit_ref": "al-01M2K3B1MTTVRK7AYWG6VC9VSC"
+      "id": "cl-01M2K3B8ZED661R3EGA749E4TA",
+      "kind": "design",
+      "prompt": "N10 design adversarial review for D-0 Solution tree. Test Architect + Simplifier. Adversary Mode.",
+      "rationale": "N10 DoD ticked against opened tests and proofs. Previous BLOCK's six closes have tests. Remaining gaps have named paths so this is not a design-contract Blocker; accepting would mint a second definition of UV-1 done. Owner N14 keeps spec draft and forbids D-1/main.",
+      "session": "understanding-views-n10",
+      "skill": "design-slice",
+      "summary": "PASS-WITH-CONDITIONS. Six N9 closes held. Design docs/design/solution-tree.md stays draft. Conditions: T5a/b visual-tree, FieldsSurvive pair, US-T8 error+Retry, US-T13, Ctrl+Enter Flagged, Zone-prose reconcile. Patterns/SRE unsat.",
+      "tags": [],
+      "title": "N10 D-0 Solution tree PASS-WITH-CONDITIONS; design stays draft"
     },
     {
-      "id": "cl-01M55Q7Z3PM7TYHPM04MAVFH15",
-      "datetime": "2026-10-17T20:00:54Z",
-      "session": "codex-factory-evolution-20261017",
-      "kind": "knowledge",
-      "skill": "collectknowledge",
-      "title": "Evidence-grounded local software factory research",
-      "prompt": "ok do the following things:\n- $forensicreview of the whole solution and inventory of built vs. still to be built\n- $collectknowledge do deep-research on the following topics:\n  1: Agentic Code Review, the latest in the industry, popular repos and from anthropic with respect to code-review and ultra-review, Agent-guided-code-review experiences, Thresholds and Limits for when a human should code review. Think of how when a human must be in the loop we can provide the right summaries and experiences to guide the points of review as opposed to living in a world of sifting through all the code and diffs etc\n  2: Agentic Drift Analysis, the latest in terms of analyzing what was implemented and comparing against the initial spec and architecture and against the test coverage with the ability to identify where tests may not be covering the right considerations and where the impl drifts from the spec, PoC's, mockups or architecture\n  3: Code summarization: research the best ways to summarize what was implemented in a turn with pointers to graphical representatinons (e.g. sequence diagrams, class diagrams, ERM diagrams etc and how to ground what was implemented both in the production code and test code to the spec and the architecture)) \n  4: Research the latest in the UX's from Copilot, Chat GPT, Grok, Antigravity and Claude as well as the latest from folks like Cursor and Jetbrains... specifically thinking about how to up-level from code-centric to spec-centric, graph-centric and factory-centric coding experiences\n  5: Compare the current implemenation, specs and mockups in the AI-DE project and think about how we would evolve the experience to simplify the user interaction BUT maximize productivity for: Spec-driven-development, PR Analysis, Code base understanding, Progress understanding, Test coverage/worthiness analysis and overall architecture review\n- $create-proposal give me an interactive html proposal on how to fully evolve (and simplify AI-DE) along the lines of what we collected in the collect-knowledge step with new interactive mockups that go from a CLI-centric experience to a factory-experience that is closer to what one would do in Claude Code, Antigravity, Copilot etc but with the focus on: \n   - A spec-first-opinionated-software-factory aligned with my AI-Forward approach to coding\n   - the right visualization surfaces to understand the entire code base, navigate at scale and zoom in to code when needed (building on the UML paradigm and Graph paradigm)\n   - A PR review experience where we can understand PR's through agentic analysis and identify what a human must review and then make that review as productive as possible\n   - A Test review experience where we can understand the test coverage (for a PR, a component area or the whole repo) and assess gaps, redundancy, efficiency issues and pass rates ... including reporting on flaky tests etc\n   - An arch review experience to facilitate understanding the whole repo\n   - A rigor experience that creates backlogs of identified resilience, compliance, privacy, performance and security risks that should be reviewed and considered\n\n\nUser clarification/addition:\nit should remain a local desktop workbench\n\n\nUser clarification/addition:\nalso - in the PR experience (when a human is in the loop) we should allow the human to ask questions of the PR (like... did they think of x, or how is y implemented)\n\n\nUser clarification/addition:\nalso for the authoring / prompting experience\nmoving away from a CLI experience to a prompt editor experience should allow us to think of richer things we can do:\n- rich text editing - like multi-edit style editing\n- a prompt stack that i can go back and forth in\n- what else should we consider\nroll this into the thinking and the proposal and mockup and think about how we would get there from here (i.e. really depart from a cli-centric experience in the tool)",
-      "summary": "Risk-directed review, typed drift, test worthiness and grounded summaries inform an exploratory local work-centered factory with rich authoring.",
-      "rationale": "Separate accepted intent, evidence, assessments and decisions; preserve the desktop and existing compiler/authority instead of rebuilding a CLI shell.",
       "artifacts": [
         "docs/knowledge/spec-first-software-factory/index.md",
         "docs/proposals/local-software-factory.md"
       ],
-      "tags": [],
+      "datetime": "2026-10-17T20:00:54Z",
       "git": {
-        "before": "9f13ca7a13c16eb1a7b4e3bd4027c20c640b6545",
         "after": "9f13ca7a13c16eb1a7b4e3bd4027c20c640b6545",
+        "before": "9f13ca7a13c16eb1a7b4e3bd4027c20c640b6545",
         "branch": "main",
-        "pushed": true,
-        "commits": []
-      }
+        "commits": [],
+        "pushed": true
+      },
+      "id": "cl-01M55Q7Z3PM7TYHPM04MAVFH15",
+      "kind": "knowledge",
+      "prompt": "ok do the following things:\n- $forensicreview of the whole solution and inventory of built vs. still to be built\n- $collectknowledge do deep-research on the following topics:\n  1: Agentic Code Review, the latest in the industry, popular repos and from anthropic with respect to code-review and ultra-review, Agent-guided-code-review experiences, Thresholds and Limits for when a human should code review. Think of how when a human must be in the loop we can provide the right summaries and experiences to guide the points of review as opposed to living in a world of sifting through all the code and diffs etc\n  2: Agentic Drift Analysis, the latest in terms of analyzing what was implemented and comparing against the initial spec and architecture and against the test coverage with the ability to identify where tests may not be covering the right considerations and where the impl drifts from the spec, PoC's, mockups or architecture\n  3: Code summarization: research the best ways to summarize what was implemented in a turn with pointers to graphical representatinons (e.g. sequence diagrams, class diagrams, ERM diagrams etc and how to ground what was implemented both in the production code and test code to the spec and the architecture)) \n  4: Research the latest in the UX's from Copilot, Chat GPT, Grok, Antigravity and Claude as well as the latest from folks like Cursor and Jetbrains... specifically thinking about how to up-level from code-centric to spec-centric, graph-centric and factory-centric coding experiences\n  5: Compare the current implemenation, specs and mockups in the AI-DE project and think about how we would evolve the experience to simplify the user interaction BUT maximize productivity for: Spec-driven-development, PR Analysis, Code base understanding, Progress understanding, Test coverage/worthiness analysis and overall architecture review\n- $create-proposal give me an interactive html proposal on how to fully evolve (and simplify AI-DE) along the lines of what we collected in the collect-knowledge step with new interactive mockups that go from a CLI-centric experience to a factory-experience that is closer to what one would do in Claude Code, Antigravity, Copilot etc but with the focus on: \n   - A spec-first-opinionated-software-factory aligned with my AI-Forward approach to coding\n   - the right visualization surfaces to understand the entire code base, navigate at scale and zoom in to code when needed (building on the UML paradigm and Graph paradigm)\n   - A PR review experience where we can understand PR's through agentic analysis and identify what a human must review and then make that review as productive as possible\n   - A Test review experience where we can understand the test coverage (for a PR, a component area or the whole repo) and assess gaps, redundancy, efficiency issues and pass rates ... including reporting on flaky tests etc\n   - An arch review experience to facilitate understanding the whole repo\n   - A rigor experience that creates backlogs of identified resilience, compliance, privacy, performance and security risks that should be reviewed and considered\n\n\nUser clarification/addition:\nit should remain a local desktop workbench\n\n\nUser clarification/addition:\nalso - in the PR experience (when a human is in the loop) we should allow the human to ask questions of the PR (like... did they think of x, or how is y implemented)\n\n\nUser clarification/addition:\nalso for the authoring / prompting experience\nmoving away from a CLI experience to a prompt editor experience should allow us to think of richer things we can do:\n- rich text editing - like multi-edit style editing\n- a prompt stack that i can go back and forth in\n- what else should we consider\nroll this into the thinking and the proposal and mockup and think about how we would get there from here (i.e. really depart from a cli-centric experience in the tool)",
+      "rationale": "Separate accepted intent, evidence, assessments and decisions; preserve the desktop and existing compiler/authority instead of rebuilding a CLI shell.",
+      "session": "codex-factory-evolution-20261017",
+      "skill": "collectknowledge",
+      "summary": "Risk-directed review, typed drift, test worthiness and grounded summaries inform an exploratory local work-centered factory with rich authoring.",
+      "tags": [],
+      "title": "Evidence-grounded local software factory research"
     },
     {
-      "id": "cl-01M581XAGWJJ702CGMH2JN7Y94",
-      "datetime": "2026-10-18T17:45:49Z",
-      "session": "codex-workbench-loops-20261018",
-      "kind": "design",
-      "skill": "create-proposal",
-      "title": "Two entry paths and a first-class notebook/run workbench",
-      "prompt": "Evaluate the Mockup and Proposal\n$ui-design elevate the mockup:\n   - I like the Factory, Review, Understand but I think the things like work items, prompt editor etc should not be tabs on the right pane they should be sub items of the appropriate section on the left tab\n   - The model we had was a dockable UX... make sure the mockup, proposal and overall UX metaphor contemplates how to be optimal in such a shell\n   - Really dig into the prompt editor plus the comensurate execution shell (where we can see reasoning and output from the LLM) and have a 1st class experience for the prompt editor and execution shell... that is still going to be the most productive and important part of the experience ... analyze how that experience exists in things like the desktop versions of Claude, Chat GPT, Copilot, Grok as well as pure dev experiences like Cursor. We want the experience to be highly tailored for a productive dev experience\n   - I want the prompt editor to be an immersive text editing experience closer to a code editor and notebook experience with inline tool tips and capabilities than text boxes... so really focus on how to build that experience..the current mockup is still too centered around \"blocks\" and \"boxes\" than an immersive rich text editor.\n\n$create-proposal evolve the proposal further ... start from the iteration on the ui-design outlined above, think through what else would be needed to really evolve this experience... it really should be multi-modal:\n- Mode 1: the development loop: builds on the AI-Forward and AI-Software-Factory approaches but really ground out that rich text and evaluation shell experience\n- Mode 2: the review loop\n- Mode 3: the understand loop ... the understand loop should work for both understanding the repo itself (ask the repo), or for understanding a PR. This should also be multi-modal: The prompt (rich text experience) experience for asking questions, the visualizer for viewing diagrams, metadata or code, the checklist - to enumerate tasks, risks etc that are enumerated from the questions asked in the prompt or already captured for the repo or the PR\n\nThe entire tooling experience should be backed by an LLM: originally i was thinking of setting an API key but lets move away from that and let the tooling experience just leverage an existing subscription using ACP or similar headless execution in the background ... a user should be able to choose from the following subscriptions: Anthropic/Claude, OpenAI/Codex, Microsoft/Github Copilot, Meta/Muse, Grok, Google/Antigravity\n\nI also want to move away from the terminal and cli experience - so retire the work we did on CLI experiences as the primary prompting model BUT allow the user to spawn a CLI instance in the repo path (this can then be hosted in the tool)\n\nFinally - ground yourself in the evolution of the coordination work we have done in AI-Forward. it has progressed far beyond where we were with AI-DE.. both in terms of multi-harness/multi-agent coordination and Single Harness/Mult-sub-agent coordination... integrate the evolution into the coordination work in the AI-DE tooling\n\nUpdate these, provide full end-to-end mockups in html and the proposal in html then provide me the links to be able to review in chrome\n\n\nUser steering:\nnote i dont want the app to be able to transparently negotiate subscription auth... we should be able to navigate subscription auth just like we have been doing in other experiences ... we had done this for example in the x-harness-x-bench repo when we were doing full headless benchmark execution across harnesses\n\nUser steering:\nyour tip reminds me: we need to ensure things like autocomplete and intellisense are incorporated into the prompt editor experience... the experience MUST be superior to what one can do in CLI\n\nUser steering:\nalso note : implicit in the bi-model point is the two alternatives in the proposal should be legit paths: start with work AND start with system... we should meet the user where they are",
-      "summary": "User-selected direction: local dockable shell, left feature navigation, intelligent editor and peer execution, equal work/system paths, explicit harness-native cached sign-in, optional terminal, and current coordination semantics.",
-      "rationale": "User steering plus inspected desktop comparables, existing CodeMirror/DockHost seams, benchmark native profiles and current AI-Forward protocols. Implementation architecture remains exploratory pending component qualification.",
       "artifacts": [
         "docs/notes/workbench-loops-direction.md",
         "docs/proposals/local-software-factory-v2.md"
       ],
-      "tags": [],
+      "datetime": "2026-10-18T17:45:49Z",
       "git": {
-        "before": "7e7f73198142cdef0a0816551d412ea67517a93e",
         "after": "7e7f73198142cdef0a0816551d412ea67517a93e",
+        "before": "7e7f73198142cdef0a0816551d412ea67517a93e",
         "branch": "main",
-        "pushed": true,
-        "commits": []
-      }
+        "commits": [],
+        "pushed": true
+      },
+      "id": "cl-01M581XAGWJJ702CGMH2JN7Y94",
+      "kind": "design",
+      "prompt": "Evaluate the Mockup and Proposal\n$ui-design elevate the mockup:\n   - I like the Factory, Review, Understand but I think the things like work items, prompt editor etc should not be tabs on the right pane they should be sub items of the appropriate section on the left tab\n   - The model we had was a dockable UX... make sure the mockup, proposal and overall UX metaphor contemplates how to be optimal in such a shell\n   - Really dig into the prompt editor plus the comensurate execution shell (where we can see reasoning and output from the LLM) and have a 1st class experience for the prompt editor and execution shell... that is still going to be the most productive and important part of the experience ... analyze how that experience exists in things like the desktop versions of Claude, Chat GPT, Copilot, Grok as well as pure dev experiences like Cursor. We want the experience to be highly tailored for a productive dev experience\n   - I want the prompt editor to be an immersive text editing experience closer to a code editor and notebook experience with inline tool tips and capabilities than text boxes... so really focus on how to build that experience..the current mockup is still too centered around \"blocks\" and \"boxes\" than an immersive rich text editor.\n\n$create-proposal evolve the proposal further ... start from the iteration on the ui-design outlined above, think through what else would be needed to really evolve this experience... it really should be multi-modal:\n- Mode 1: the development loop: builds on the AI-Forward and AI-Software-Factory approaches but really ground out that rich text and evaluation shell experience\n- Mode 2: the review loop\n- Mode 3: the understand loop ... the understand loop should work for both understanding the repo itself (ask the repo), or for understanding a PR. This should also be multi-modal: The prompt (rich text experience) experience for asking questions, the visualizer for viewing diagrams, metadata or code, the checklist - to enumerate tasks, risks etc that are enumerated from the questions asked in the prompt or already captured for the repo or the PR\n\nThe entire tooling experience should be backed by an LLM: originally i was thinking of setting an API key but lets move away from that and let the tooling experience just leverage an existing subscription using ACP or similar headless execution in the background ... a user should be able to choose from the following subscriptions: Anthropic/Claude, OpenAI/Codex, Microsoft/Github Copilot, Meta/Muse, Grok, Google/Antigravity\n\nI also want to move away from the terminal and cli experience - so retire the work we did on CLI experiences as the primary prompting model BUT allow the user to spawn a CLI instance in the repo path (this can then be hosted in the tool)\n\nFinally - ground yourself in the evolution of the coordination work we have done in AI-Forward. it has progressed far beyond where we were with AI-DE.. both in terms of multi-harness/multi-agent coordination and Single Harness/Mult-sub-agent coordination... integrate the evolution into the coordination work in the AI-DE tooling\n\nUpdate these, provide full end-to-end mockups in html and the proposal in html then provide me the links to be able to review in chrome\n\n\nUser steering:\nnote i dont want the app to be able to transparently negotiate subscription auth... we should be able to navigate subscription auth just like we have been doing in other experiences ... we had done this for example in the x-harness-x-bench repo when we were doing full headless benchmark execution across harnesses\n\nUser steering:\nyour tip reminds me: we need to ensure things like autocomplete and intellisense are incorporated into the prompt editor experience... the experience MUST be superior to what one can do in CLI\n\nUser steering:\nalso note : implicit in the bi-model point is the two alternatives in the proposal should be legit paths: start with work AND start with system... we should meet the user where they are",
+      "rationale": "User steering plus inspected desktop comparables, existing CodeMirror/DockHost seams, benchmark native profiles and current AI-Forward protocols. Implementation architecture remains exploratory pending component qualification.",
+      "session": "codex-workbench-loops-20261018",
+      "skill": "create-proposal",
+      "summary": "User-selected direction: local dockable shell, left feature navigation, intelligent editor and peer execution, equal work/system paths, explicit harness-native cached sign-in, optional terminal, and current coordination semantics.",
+      "tags": [],
+      "title": "Two entry paths and a first-class notebook/run workbench"
     },
     {
-      "id": "cl-01M58CGW3N6KW695K3BTWE01EJ",
-      "datetime": "2026-10-18T20:51:15Z",
-      "session": "codex-specify-evolution-20261018",
-      "kind": "spec",
-      "skill": "specify",
-      "title": "Distinct work and system journeys become the functional evolution contract",
-      "prompt": "$specify use the proposal to create the functional specfication for the evolution of AI-DE, both entry paths should remain as distinct \"journeys\" that a user would do\n",
-      "summary": "J-W pursues a reviewable work outcome; J-S pursues understanding and may close without a Work Item. Explicit bridges retain origin without promoting evidence or authority. Shared notebook/execution surfaces preserve these separate purposes.",
-      "rationale": "The user explicitly required both proposal entry paths to remain distinct journeys. Independent reviews resolved semantic acceptance and diagram-readability findings; native implementation remains downstream.",
       "artifacts": [
         "docs/specs/workbench-loops-ux.md",
         "docs/notes/workbench-loops-direction.md",
         "docs/proof/workbench-loops-20261018.md"
       ],
-      "tags": [],
+      "datetime": "2026-10-18T20:51:15Z",
       "git": {
-        "before": "ca04e18b472abc4a4142896c8418191bbb704819",
         "after": "ca04e18b472abc4a4142896c8418191bbb704819",
+        "before": "ca04e18b472abc4a4142896c8418191bbb704819",
         "branch": "main",
-        "pushed": false,
-        "commits": []
-      }
+        "commits": [],
+        "pushed": false
+      },
+      "id": "cl-01M58CGW3N6KW695K3BTWE01EJ",
+      "kind": "spec",
+      "prompt": "$specify use the proposal to create the functional specfication for the evolution of AI-DE, both entry paths should remain as distinct \"journeys\" that a user would do\n",
+      "rationale": "The user explicitly required both proposal entry paths to remain distinct journeys. Independent reviews resolved semantic acceptance and diagram-readability findings; native implementation remains downstream.",
+      "session": "codex-specify-evolution-20261018",
+      "skill": "specify",
+      "summary": "J-W pursues a reviewable work outcome; J-S pursues understanding and may close without a Work Item. Explicit bridges retain origin without promoting evidence or authority. Shared notebook/execution surfaces preserve these separate purposes.",
+      "tags": [],
+      "title": "Distinct work and system journeys become the functional evolution contract"
     },
     {
-      "id": "cl-01M58F1944EV5R220FAN1H2YER",
-      "datetime": "2026-10-18T21:35:10Z",
-      "session": null,
-      "kind": "architecture",
-      "skill": "define-architecture",
-      "title": "Workbench loops: two journeys, notebook/attempt identity seam, native harness binding, coordination read model, Perspective set re-rowed to Factory/Review/Understand",
-      "prompt": "/define-architecture ... ground yourself in the repo, go through the latest mockups and proposal created in the codex session today then use the spec: docs/specs/workbench-loops-ux.html to define the architecture for the updated vision for the AI-DE application\n\n[mid-turn addition] when this is done, commit and push the architecture then write a prompt that: analyzes the architecture; creates an execution plan to autonomously work through implementing the new architecture according to the spec; uses my prepare-for-coordination and execute-with-coordination to maximize parallelism and efficiency while minimizing contention and blocking paths; assigns a leader (opus), an owner (fable), uses sonnet, where appropriate, for more cost-effective coding, and uses grok and agy (with whatever appropriate models from them) to assign and delegate coding tasks; ensure the prompt gives me a table with the task backlog and status every 15 minutes; instruct the leader and owner to execute as quickly and autonomously as possible (without sacrificing rigor and correctness) ... I really want to make as much progress on this full refactor over the next few days; remind the prompt that this is a single-user, local tool so dont overcomplicate privacy and security concerns... assume the user will run locally with full authority and their dev environment is their sandbox",
-      "summary": "Defined the workbench-loops architecture (docs/architecture.md §WL.1–WL.15) from spec-workbench-loops-ux, today's proposal v2, mockup v2, research note and a verified source inventory. Seven ADRs proposed: 0039 workbench records (widened dispatch pair and prompt_revision_fact, interval-versioned dims, derived folds, first workspace.db migration chain), 0040 journey purpose identity with origin-column bridges, 0041 execution attempt lifecycle (deterministic dispatch_key with insert-as-gate, host-asserted terminals, publish-side fan-out, bounded native Stop, sweep predicate), 0042 native harness profile binding (harness-owned sign-in, ingest redaction, one child-env sanitizer, fingerprint with env/account), 0043 CodeMirror notebook over one canonical source with minimal protocol v2, 0044 coordination read model over pack authorities, 0045 Perspective set re-rowed to Factory/Review/Understand (supersedes ADR-0017/0030 rows, retires FullWindow, supersedes Ruling 84). Spike spikes/native-harness-presence: six CLIs verified present with documented headless entries; two self-updated mid-session. Council (6 seats) first pass: Security and Distributed Systems VETO; repaired and re-reviewed to PASS-WITH-CONDITIONS; Data/Enterprise/SRE/Simplifier conditions folded in. Vertical phasing WL-0, WL-1a/1b/1c, WL-S (parallel), WL-2..WL-6. Drift surfaced: four Perspective rows vs ADR-0030's three; IWorkspaceStore stale name. Decision note note-workbench-loops-architecture-exhaust; drive prompt docs/plans/workbench-loops-drive-prompt.md.",
-      "rationale": "The spec promotes two distinct journeys and a first-class notebook+execution surface; the leverage point is binding exact bytes, route and scope to an attempt before launch (ADR-0010 re-applied) so every promise becomes a fold; readiness must be observed facts because six native CLIs self-update; the existing shell and store machinery are reused by widening rather than duplicated.",
       "artifacts": [
         "docs/architecture.md",
         "docs/adr/0039-workbench-records-durable-representation.md",
@@ -32754,34 +35594,33 @@ window.AUDIT_DATA = {
         "docs/adr/0044-coordination-read-model-over-pack-authorities.md",
         "docs/adr/0045-perspective-set-factory-review-understand.md"
       ],
-      "tags": [],
+      "datetime": "2026-10-18T21:35:10Z",
       "git": {
-        "before": "d3ea7f65588d2a4b92594da13afb71cc980aed92",
         "after": "d3ea7f65588d2a4b92594da13afb71cc980aed92",
+        "before": "d3ea7f65588d2a4b92594da13afb71cc980aed92",
         "branch": "main",
-        "pushed": true,
-        "commits": []
-      }
+        "commits": [],
+        "pushed": true
+      },
+      "id": "cl-01M58F1944EV5R220FAN1H2YER",
+      "kind": "architecture",
+      "prompt": "/define-architecture ... ground yourself in the repo, go through the latest mockups and proposal created in the codex session today then use the spec: docs/specs/workbench-loops-ux.html to define the architecture for the updated vision for the AI-DE application\n\n[mid-turn addition] when this is done, commit and push the architecture then write a prompt that: analyzes the architecture; creates an execution plan to autonomously work through implementing the new architecture according to the spec; uses my prepare-for-coordination and execute-with-coordination to maximize parallelism and efficiency while minimizing contention and blocking paths; assigns a leader (opus), an owner (fable), uses sonnet, where appropriate, for more cost-effective coding, and uses grok and agy (with whatever appropriate models from them) to assign and delegate coding tasks; ensure the prompt gives me a table with the task backlog and status every 15 minutes; instruct the leader and owner to execute as quickly and autonomously as possible (without sacrificing rigor and correctness) ... I really want to make as much progress on this full refactor over the next few days; remind the prompt that this is a single-user, local tool so dont overcomplicate privacy and security concerns... assume the user will run locally with full authority and their dev environment is their sandbox",
+      "rationale": "The spec promotes two distinct journeys and a first-class notebook+execution surface; the leverage point is binding exact bytes, route and scope to an attempt before launch (ADR-0010 re-applied) so every promise becomes a fold; readiness must be observed facts because six native CLIs self-update; the existing shell and store machinery are reused by widening rather than duplicated.",
+      "session": null,
+      "skill": "define-architecture",
+      "summary": "Defined the workbench-loops architecture (docs/architecture.md §WL.1–WL.15) from spec-workbench-loops-ux, today's proposal v2, mockup v2, research note and a verified source inventory. Seven ADRs proposed: 0039 workbench records (widened dispatch pair and prompt_revision_fact, interval-versioned dims, derived folds, first workspace.db migration chain), 0040 journey purpose identity with origin-column bridges, 0041 execution attempt lifecycle (deterministic dispatch_key with insert-as-gate, host-asserted terminals, publish-side fan-out, bounded native Stop, sweep predicate), 0042 native harness profile binding (harness-owned sign-in, ingest redaction, one child-env sanitizer, fingerprint with env/account), 0043 CodeMirror notebook over one canonical source with minimal protocol v2, 0044 coordination read model over pack authorities, 0045 Perspective set re-rowed to Factory/Review/Understand (supersedes ADR-0017/0030 rows, retires FullWindow, supersedes Ruling 84). Spike spikes/native-harness-presence: six CLIs verified present with documented headless entries; two self-updated mid-session. Council (6 seats) first pass: Security and Distributed Systems VETO; repaired and re-reviewed to PASS-WITH-CONDITIONS; Data/Enterprise/SRE/Simplifier conditions folded in. Vertical phasing WL-0, WL-1a/1b/1c, WL-S (parallel), WL-2..WL-6. Drift surfaced: four Perspective rows vs ADR-0030's three; IWorkspaceStore stale name. Decision note note-workbench-loops-architecture-exhaust; drive prompt docs/plans/workbench-loops-drive-prompt.md.",
+      "tags": [],
+      "title": "Workbench loops: two journeys, notebook/attempt identity seam, native harness binding, coordination read model, Perspective set re-rowed to Factory/Review/Understand"
     },
     {
-      "id": "cl-01M58P2ZGJ6G67Q5B90Z5H4K33",
-      "datetime": "2026-10-18T23:38:26Z",
-      "session": null,
-      "kind": "design",
-      "skill": "design-slice",
-      "title": "WL-S design: Perspective set re-rowed to Factory/Review/Understand, FullWindow and the Body column retired",
-      "prompt": "T4 brief: /design-slice for all of ADR-0045, then implement 1(a)+1(b)",
-      "summary": "docs/design/workbench-loops-wl-s.md; D2 Factory Landing Left until T11; D3 Review admits none; D4 Escape/Previous deleted; D5 Body column deleted; s8 knowledge mode (Ruling 149)",
-      "rationale": "ADR-0045 1(a)/(b); both design adversaries co-signed D4/D5 as HYG-A deletions",
       "artifacts": [
         "docs/design/workbench-loops-wl-s.md"
       ],
-      "tags": [],
+      "datetime": "2026-10-18T23:38:26Z",
       "git": {
-        "before": "4b439996",
         "after": "3d46b718d293ef0e64b8a7c71f0554e4e412a0c1",
+        "before": "4b439996",
         "branch": "sp3-perspective-rerow",
-        "pushed": null,
         "commits": [
           "3d46b718 test: green — kind-census, sh41-factory, slot-alias; suites; runtime; seam fallbacks (T4)",
           "acfa04de feat: re-row the Perspective set to Factory · Review · Understand and retire FullWindow (ADR-0045 §1)",
@@ -32791,54 +35630,180 @@ window.AUDIT_DATA = {
           "547a24f1 test: red — kind-census (Loomkeeper kinds under Factory)",
           "0457daa6 test: red — three-rows, no-fullwindow",
           "ed821a6e docs: design WL-S"
-        ]
-      }
+        ],
+        "pushed": null
+      },
+      "id": "cl-01M58P2ZGJ6G67Q5B90Z5H4K33",
+      "kind": "design",
+      "prompt": "T4 brief: /design-slice for all of ADR-0045, then implement 1(a)+1(b)",
+      "rationale": "ADR-0045 1(a)/(b); both design adversaries co-signed D4/D5 as HYG-A deletions",
+      "session": null,
+      "skill": "design-slice",
+      "summary": "docs/design/workbench-loops-wl-s.md; D2 Factory Landing Left until T11; D3 Review admits none; D4 Escape/Previous deleted; D5 Body column deleted; s8 knowledge mode (Ruling 149)",
+      "tags": [],
+      "title": "WL-S design: Perspective set re-rowed to Factory/Review/Understand, FullWindow and the Body column retired"
     },
     {
-      "id": "cl-01M5AD31P43K0GJA9K2NY7XSBD",
-      "datetime": "2026-10-19T15:39:40Z",
-      "session": null,
-      "kind": "design",
-      "skill": "design-slice",
-      "title": "WL-1b design: acceptance as folds plus an in-transaction guarded accept; no schema change, no v3",
-      "prompt": "Run /design-slice for WL-1b and cut it into red-first implementation tracks.",
-      "summary": "Design doc and track cut T23-T26",
-      "rationale": "The v2 rows and raw writers/readers exist; ADR-0039/0040 make eligibility and closure fold-only; no WL-1b write touches notebook_dim, so Ruling 156's v3 is not owed",
       "artifacts": [
         "docs/design/workbench-loops-wl-1b.md"
       ],
-      "tags": [],
+      "datetime": "2026-10-19T15:39:40Z",
       "git": {
-        "before": "e8944ebc",
         "after": "a768644c36a8dd0995d395f6c2e842213fde0da6",
+        "before": "e8944ebc",
         "branch": "wl1b-design",
-        "pushed": null,
         "commits": [
           "a768644c docs: design WL-1b - obligations, evidence and acceptance; Proof Pack skeleton with draft demo; T22 hand-off"
-        ]
-      }
+        ],
+        "pushed": null
+      },
+      "id": "cl-01M5AD31P43K0GJA9K2NY7XSBD",
+      "kind": "design",
+      "prompt": "Run /design-slice for WL-1b and cut it into red-first implementation tracks.",
+      "rationale": "The v2 rows and raw writers/readers exist; ADR-0039/0040 make eligibility and closure fold-only; no WL-1b write touches notebook_dim, so Ruling 156's v3 is not owed",
+      "session": null,
+      "skill": "design-slice",
+      "summary": "Design doc and track cut T23-T26",
+      "tags": [],
+      "title": "WL-1b design: acceptance as folds plus an in-transaction guarded accept; no schema change, no v3"
     },
     {
-      "id": "cl-01M9ENYESQQMJYKT7XN3YF4BMF",
-      "datetime": "2026-12-10T00:34:11Z",
-      "session": "net11-67c33b03",
-      "kind": "migration",
-      "skill": "migrate",
-      "title": ".NET 10 to .NET 11",
-      "prompt": "lets rev to target .net 11 and then do the migration\ni can then test after the migration",
-      "summary": "SDK 11.0.101 and .NET 11 TFMs; same platform boundaries and sidecar contracts. Fresh fixture factories satisfy the target SDK analyzer; Debug tests no longer prefer an unrelated Release tree.",
-      "rationale": "Operator requested the next major .NET runtime before interactive testing; no product behavior or dependencies intentionally changed.",
       "artifacts": [
         "docs/proof/net11-migration.md"
       ],
-      "tags": [],
+      "datetime": "2026-12-10T00:34:11Z",
       "git": {
-        "before": "a98e621a71041697b109503aa7b5946f99caea73",
         "after": "a98e621a71041697b109503aa7b5946f99caea73",
+        "before": "a98e621a71041697b109503aa7b5946f99caea73",
         "branch": "migration/net11",
-        "pushed": null,
-        "commits": []
-      }
+        "commits": [],
+        "pushed": null
+      },
+      "id": "cl-01M9ENYESQQMJYKT7XN3YF4BMF",
+      "kind": "migration",
+      "prompt": "lets rev to target .net 11 and then do the migration\ni can then test after the migration",
+      "rationale": "Operator requested the next major .NET runtime before interactive testing; no product behavior or dependencies intentionally changed.",
+      "session": "net11-67c33b03",
+      "skill": "migrate",
+      "summary": "SDK 11.0.101 and .NET 11 TFMs; same platform boundaries and sidecar contracts. Fresh fixture factories satisfy the target SDK analyzer; Debug tests no longer prefer an unrelated Release tree.",
+      "tags": [],
+      "title": ".NET 10 to .NET 11"
+    },
+    {
+      "artifacts": [
+        "docs/knowledge/rust-ai-software-factory/index.html"
+      ],
+      "audit_ref": "al-01M9GBYEGY8YYEF1NCK7G8WG0V",
+      "datetime": "2026-12-10T16:18:33Z",
+      "git": {
+        "after": "4cad5b72b4ab7d0e70f459c803b0ad90266eab2c",
+        "before": "4cad5b72b4ab7d0e70f459c803b0ad90266eab2c",
+        "branch": "spec/rust-port",
+        "commits": [],
+        "pushed": null
+      },
+      "id": "cl-01M9GBZKYKS95T6GC5QAMC2E0K",
+      "kind": "knowledge",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "rationale": "The proposed product value is faster, better-attributed decisions about what work proved, not window count or the implementation language alone.",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "skill": "collectknowledge",
+      "summary": "Compare a Rust host with bundled web views, a native Rust shell and an incremental WPF bridge. Connect Factory, Understand and Review by shared identities, with first-party contributions and preserved native boundaries. No framework selected and no parity contract changed.",
+      "tags": [],
+      "title": "Establish the Rust AI-DE workbench evidence base"
+    },
+    {
+      "artifacts": [
+        "docs/knowledge/rust-ai-software-factory/index.md",
+        "previews/knowledge/rust-ai-software-factory/index.html"
+      ],
+      "audit_ref": "al-01M9GC62BCE0K8FA4RXNYWRHGB",
+      "datetime": "2026-12-10T16:22:04Z",
+      "git": {
+        "after": "4cad5b72b4ab7d0e70f459c803b0ad90266eab2c",
+        "before": "4cad5b72b4ab7d0e70f459c803b0ad90266eab2c",
+        "branch": "spec/rust-port",
+        "commits": [],
+        "pushed": null
+      },
+      "id": "cl-01M9GC62X9RMJF4JNEZPE0X7M2",
+      "kind": "knowledge",
+      "prompt": "/collectknowledge do deep research on the following:\n- porting from C# to Rust\n- building a pluggable extensible Rust based UI framework \n- tools and frameworks for IDE and CAD experiences in Rust applications\n- the UX and UI patterns of the leading AI tools ... claude, antigravity, copilot... specifically the UX/UI metaphors for the multi-modal experiences\n- the UX and UI patterns of the leading data science notebook experiences like jupyter notebooks etc\n- the UX and UI patterns for proprietary tools like mathematica and mathcad\n----\nUse this knoweldge and the existing AI-De application to come up with an overview of what \"could be done\" to port AI-DE to Rust with a generalized Rust framework that sets us up for the longer term evolution of the application\n\nI want to reimagine the overall AI-DE experience as a rich and immersive evolution of a CLI driven AI software factory where we have a rich multi-model step function improvemnet over the CLI building on the existing states of the art PLUS the ability to navigate and understand a large code-base as scale AND have the right dashboards and reporting for evals, proofs, test coverage, test passes etc.\n\nBukd an html overview of this corpus of information with the end intent in mind and links to the key data",
+      "rationale": "The proposed product value is faster, better-attributed decisions about what work proved. Use the offline preview to publish the research without changing the existing HTML catalog limit.",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "skill": "collectknowledge",
+      "summary": "Compare a Rust host with bundled web views, a native Rust shell and an incremental WPF bridge. Connect Factory, Understand and Review by shared identities; preserve native boundaries. No framework selected and no parity contract changed.",
+      "supersedes": "cl-01M9GBZKYKS95T6GC5QAMC2E0K",
+      "tags": [],
+      "title": "Publish the Rust AI-DE workbench evidence base"
+    },
+    {
+      "artifacts": [
+        "docs/mockups/prompt-shell.md",
+        "docs/notes/prompt-shell-entry.md"
+      ],
+      "datetime": "2026-12-10T22:15:30Z",
+      "git": {
+        "after": "f51b8281921fe4a104dfc178276d91452ac70b2e",
+        "before": "f51b8281",
+        "branch": "spec/rust-port",
+        "commits": [],
+        "pushed": null
+      },
+      "id": "cl-01M9H0D7VTC311TVXFANY1VDK8",
+      "kind": "design",
+      "prompt": "proposal looks good... i still feel there may be too much \"ceremony\" around the prompt experience\ntoday the developer is in CLI or in something like CLaude or Copilot... it should still be centered on an experience like a shell but with the capabilities (like preview compiled propt) when you need it. It should also provide an expandable multi-model surface when iterating but the default experience must feel like CLI ++\n---\nredo the /ui-design focusing on the prompt experience and getting it closer to a CLI experience with rich capabilities as the current tooling and mockup has... the degenerate case is just a dev in a shell working on their repo with their harness of choice. Then richness builds from the degenerate case in a natural, organic and easy to discover way (e.g. toolbars, tooltips, hints)",
+      "rationale": "The core repo-and-harness flow merits no notebook setup; richer inspection earns space only when requested.",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "skill": "ui-design",
+      "summary": "Prototyped a shell-first entry and opt-in exact prompt preview and comparison without changing native authority or governed execution.",
+      "tags": [],
+      "title": "Default prompt entry to the native terminal"
+    },
+    {
+      "artifacts": [
+        "docs/specs/rust-workbench-execution-goal.md"
+      ],
+      "datetime": "2026-12-11T00:17:17Z",
+      "git": {
+        "after": "ff2094c3e9108eb2c0056e0b611bd412cf222dfd",
+        "before": "ff2094c3",
+        "branch": "spec/rust-port",
+        "commits": [],
+        "pushed": null
+      },
+      "id": "cl-01M9H7C7JVN091KQ299GGYPV6V",
+      "kind": "spec",
+      "prompt": "/specify the rust port and the ux changes as a full execution goal starting from the current AI-DE bits to the new rust impl",
+      "rationale": "Keep native use immediate without weakening preparation, authority or evidence, and separate replacement qualification from platform selection.",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "skill": "specify",
+      "summary": "Reconcile pinned Rust parity and Workbench Loops with shell-first arrival, bounded extensibility, understanding and review evidence, then define four qualification gates.",
+      "tags": [],
+      "title": "Set the AI-DE Rust workbench execution goal"
+    },
+    {
+      "artifacts": [
+        "docs/design/rust-workbench-architecture.md",
+        "docs/adr/0046-rust-workspace-authority.md"
+      ],
+      "datetime": "2026-12-11T01:08:39Z",
+      "git": {
+        "after": "148366dd4bd6cdbcd9f914c5448df093292ca79d",
+        "before": "148366dd",
+        "branch": "spec/rust-port",
+        "commits": [],
+        "pushed": true
+      },
+      "id": "cl-01M9HAA982645M2Q5SC45F3844",
+      "kind": "architecture",
+      "prompt": "/define-architecture for the spec\nthen build an execution plan for full autonomous execution of the port all the way to feature complete with an owner-coordinator-executor model:\n- use GPT-6.2-Astra (High, 1M tokens) for the owner\n- use GPT-6.2-Sol (High, 1M tokens) for the coordinator\n- use the appropriate sized model for tasks dispatched by the coordinator\nthen /prepare-for-coordination based on the plan\nthen /execute-with-coordination\n\ncontinue execution until the port is complete and the new ui. workflow and metaphors are complete ... the owner makes the calls\nexecute in waves (groups of slices that can be done in parallel)\n\nre-assess after each wave add \"best next actions\" to the next round of execution so you are not accruing debt \n\ncommit and push after each wave",
+      "rationale": "Preserve exact workspace history and native harness authority, without a second writer or speculative plugin ABI.",
+      "session": "67037910-9e6e-4d4a-95e7-6b7db2bb4001",
+      "skill": "define-architecture",
+      "summary": "Keep the CLI native by default. Rust owns the candidate desktop, core, daemon and MCP boundaries; host choice and authority remain evidence gates.",
+      "tags": [],
+      "title": "Propose the Rust workbench target and reversible transition"
     }
   ],
   "messages": [
@@ -34857,6 +37822,24 @@ window.AUDIT_DATA = {
       "kind": "done",
       "ref": null,
       "session": "wl-t41-focus-oracle-route"
+    },
+    {
+      "id": "mail-01M9YFHK2CFNYJFQHFTXP13ADN",
+      "ts": "2026-12-16T03:50:09Z",
+      "from": "waves-worth",
+      "to": "waves-lead",
+      "kind": "done",
+      "ref": "4ac5eb69",
+      "session": "waves-worth"
+    },
+    {
+      "id": "mail-01M9YFJAQWRR5XQ9Y41NEFPS9F",
+      "ts": "2026-12-16T03:50:33Z",
+      "from": "waves-edit",
+      "to": "waves-lead",
+      "kind": "done",
+      "ref": "rust/crates/aide-desktop/tests/notebook_edit.rs@83aab2ad",
+      "session": "waves-edit"
     }
   ]
 };

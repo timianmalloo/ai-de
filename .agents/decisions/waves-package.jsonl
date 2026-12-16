@@ -1,0 +1,3 @@
+{"agent": "waves-package", "at": 1797389542.531203, "code": null, "kind": "allowed", "path": "rust/packaging/New-WorkbenchPackage.ps1", "session": "waves-package", "wi": ""}
+{"agent": "waves-package", "at": 1797389542.585203, "code": null, "kind": "allowed", "path": "rust/packaging/Verify-WorkbenchPackage.ps1", "session": "waves-package", "wi": ""}
+{"agent": "waves-package", "at": 1797389542.6387131, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/Test-Publisher.ps1", "session": "waves-package", "wi": ""}

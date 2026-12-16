@@ -1,0 +1,4 @@
+{"agent": "Codex retention", "at": 1797394425.8691301, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention.rs", "session": "waves-retention", "wi": ""}
+{"agent": "Codex retention", "at": 1797394425.9346485, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention/receipts.html", "session": "waves-retention", "wi": ""}
+{"agent": "Codex retention", "at": 1797394426.009653, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention/receipts.md", "session": "waves-retention", "wi": ""}
+{"agent": "Codex retention", "at": 1797394426.0741782, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/retention.rs", "session": "waves-retention", "wi": ""}

@@ -2509,6 +2509,40 @@ window.DOCS_INDEX = {
       "sourceSha256": "9d0d63cd4fd3b42ecc382aabb8cd0a6cd626640041ad57b743741dc209e83ef6"
     },
     {
+      "id": "adr-0046-rust-workspace-authority",
+      "path": "docs/adr/0046-rust-workspace-authority.md",
+      "title": "ADR-0046: Preserve workspace authority and history across the Rust port",
+      "type": "adr",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retain the workspace record model and transfer writer authority once per named workspace, without a second ledger or replayed effects.",
+      "tags": [
+        "rust",
+        "workspace",
+        "storage",
+        "rollback"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "adr-0039-workbench-records-durable-representation",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0041-execution-attempt-lifecycle",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "d9c1f9e8620bbcde29ad8806874172602c1cee794c741007f04cd250a6aa6a40"
+    },
+    {
       "id": "api-aide-app",
       "path": "docs/api/AiDe.App.md",
       "title": "API: AiDe.App",
@@ -3332,6 +3366,54 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "7ca8700cf58fdf699d07a93b2d29b3fb9a1624848c509c48b4eda22612970453"
+    },
+    {
+      "id": "arch-rust-workbench",
+      "path": "docs/design/rust-workbench-architecture.md",
+      "title": "AI-DE Rust workbench: target architecture",
+      "type": "architecture",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Replace first-party .NET authority with a Rust core and native Windows shell, preserving a native CLI first and qualifying each seam before adoption.",
+      "tags": [
+        "rust",
+        "workbench",
+        "windows",
+        "architecture"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "adr-0046-rust-workspace-authority",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0043-notebook-editor-codemirror-canonical-source",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0044-coordination-read-model-over-pack-authorities",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0045-perspective-set-factory-review-understand",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "What stays together",
+          "mermaid": "flowchart LR\n  User[Developer] --> Factory[Factory: terminal at rest]\n  User --> Other[Understand / Review]\n  Factory -->|terminal keys only| PTY[Native terminal adapter]\n  PTY --> Native[Native shell / harness]\n  Factory -->|explicit Tools / Notebook| Views[Bundled first-party views]\n  Other --> Views\n  Views -->|typed intents and query results| App[Windows desktop adapter]\n  App -->|scoped command / query| Daemon[Workspace daemon]\n  MCP[Rust MCP stdio adapter] -->|qualified tools only| Daemon\n  Daemon --> Core[Rust core: validation, folds, query, authority]\n  Core --> Store[Workspace SQLite + existing append-only records]\n  Core -->|one verified grant per route| Route[Native route adapters]\n  Route --> Harness[Separate native harness processes]\n  Core -->|scoped read adapters| Evidence[Checkout / bounded extractors / pack / evidence producers]"
+        }
+      ],
+      "sourceSha256": "38f9cc16f4e41f62ed6b2435f7720448a787ea008449571a497f57fdf67c5341"
     },
     {
       "id": "architecture",
@@ -7249,6 +7331,40 @@ window.DOCS_INDEX = {
       "sourceSha256": "3907abaeeed8fd12f260d45561c3aa95d2f14777d112348d30267e1c0256d282"
     },
     {
+      "id": "note-prompt-shell-entry",
+      "path": "docs/notes/prompt-shell-entry.md",
+      "title": "Default to the native session; disclose workbench tools on demand",
+      "type": "decision-note",
+      "status": "exploratory",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "The proposed prompt entry reverses the October default for a user arriving in an active repository, without altering the notebook or native authority boundary.",
+      "tags": [
+        "terminal",
+        "prompt",
+        "decision",
+        "provenance"
+      ],
+      "links": [
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "documents"
+        },
+        {
+          "to": "proposal-workbench-loops",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "97926852f41b3efd9a66de57be2ec0a506087725492e3754150d128039884520"
+    },
+    {
       "id": "note-read-only-lane-runs-in-the-workspace-root",
       "path": "docs/notes/read-only-lane-runs-in-the-workspace-root.md",
       "title": "A read-only turn runs in the workspace root, opens no episode and is not scored — Ruling 73's Inferred half decided",
@@ -7319,6 +7435,31 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "5c1ffe250e7fd5c71aab5c29fbd2354d161ace7fb6fa674b13d4f725f6c07f14"
+    },
+    {
+      "id": "note-rulings",
+      "path": "docs/notes/rulings.md",
+      "title": "Rulings register - partial archival recovery",
+      "type": "decision-note",
+      "status": "accepted",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-03-11",
+      "reviewSuggested": [],
+      "summary": "Accepted-plan decisions 32-35 and 37 are recovered; their original council returns are not recorded.",
+      "tags": [
+        "ruling",
+        "recovery",
+        "workbench-loops"
+      ],
+      "links": [
+        {
+          "to": "note-addendum-c-council-rulings",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "50cabd2eb3b84617c500a3ff8d760bf9ebc46f0c7f49039a55f1c455f2702f32"
     },
     {
       "id": "note-session-design-decoration-line",
@@ -10763,6 +10904,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "a66f888c0ddbc39af440904869c2b5b127e89360e1768cf2a05e3612d76df5a3"
     },
     {
+      "id": "coordination-rust-port-laptop-handoff",
+      "path": "docs/coordination/rust-port-laptop-handoff.md",
+      "title": "Rust workbench: laptop handoff",
+      "type": "doc",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Resume the retained Rust port on an interactive Windows host without bypassing qualification.",
+      "tags": [
+        "rust-port",
+        "coordination",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "coordination-rust-port-resume",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "88676769bd5a4a4d5f98cae69e12f48e49ff8d768a21d6ef2aeefdbdcfb471d8"
+    },
+    {
       "id": "coordination-understanding-views",
       "path": "docs/coordination/understanding-views.md",
       "title": "Coordination plan - Addendum C deferred understanding views",
@@ -10925,7 +11095,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "14baefe4288bc1447f478add9ac4c907651c3ffb8cad4df67c905e934fc00e4d"
+      "sourceSha256": "0e7cffb2bdece828defd154b369beae87ff13b6ecf15bbcbaac24cdf7a8960b3"
     },
     {
       "id": "design-session-profiler",
@@ -12305,6 +12475,45 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "c444da9eae7373a3a41ed6dba9e15fb3047499e0ea878d4efc64902938f933ee"
+    },
+    {
+      "id": "mockup-prompt-shell",
+      "path": "docs/mockups/prompt-shell.md",
+      "title": "AI-DE prompt experience: Shell first",
+      "type": "doc",
+      "status": "exploratory",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "A shell-first alternative to the default notebook and execution pair. A developer can work with a native harness without opening AI-DE tools, then opt into compiled preview or a multi-model comparison without moving, sending or losing the original input.",
+      "tags": [
+        "mockup",
+        "desktop",
+        "terminal",
+        "prompt",
+        "progressive-disclosure"
+      ],
+      "links": [
+        {
+          "to": "mockup-factory-workbench-v2",
+          "rel": "refines"
+        },
+        {
+          "to": "proposal-workbench-loops",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "4507e237ee7759ca9b826978e0def9a739d05c63b52bad19fbc06bd76d9e1d9e"
     },
     {
       "id": "mockup-repository-startup",
@@ -14296,6 +14505,40 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "24d9164538e3176c623194f377abb8f8b3a3d5c5c4a9397ef41c1da2c3de6ddf"
+    },
+    {
+      "id": "review-ui-prompt-shell",
+      "path": "docs/reviews/ui-prompt-shell.md",
+      "title": "Shell-first prompt experience: design review",
+      "type": "doc",
+      "status": "review",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "Compares measured notebook and shell entry paths and records the reviewed disclosure, recovery and accessibility states of the offline prompt mockup.",
+      "tags": [
+        "ui-review",
+        "terminal",
+        "accessibility",
+        "prompt"
+      ],
+      "links": [
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "documents"
+        },
+        {
+          "to": "review-ui-factory-workbench-v2",
+          "rel": "relates-to"
+        },
+        {
+          "to": "proof-prompt-shell-preview",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "a79aca651924d13dc3dc5410f7f68cfbdb8bd27c4110f6ddeac734b6a37c5933"
     },
     {
       "id": "review-ui-repository-startup",
@@ -18645,6 +18888,282 @@ window.DOCS_INDEX = {
       "sourceSha256": "1a5d8c571ce92bf0e7075ebebd3132fdb2fb0ceea9df6ce3133f5e0ff6d6ec71"
     },
     {
+      "id": "kb-rust-ai-software-factory",
+      "path": "docs/knowledge/rust-ai-software-factory/index.md",
+      "title": "Beyond the terminal: a Rust workbench for AI-DE",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [
+        {
+          "by": "spec-rust-workbench-execution-goal",
+          "on": "2026-12-10",
+          "reason": "The execution goal qualifies the shell-first direction, parity and staged Windows release; keep the research overview distinct from delivery requirements."
+        }
+      ],
+      "summary": "Researches how AI-DE could become a Rust-hosted workbench where CLI sessions, repository navigation, artifacts and verifiable results stay connected. Separates parity from product evolution, with competing host paths and the evidence needed to choose among them.",
+      "tags": [
+        "rust",
+        "desktop",
+        "software-factory",
+        "notebooks",
+        "evidence"
+      ],
+      "links": [
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        },
+        {
+          "to": "kb-spec-first-software-factory",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-code-knowledge-graphs",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-operational-and-test-dashboards",
+          "rel": "depends-on"
+        },
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "94f73cb4c4a8dae1661a8910ecf91fa72f8eb1bfbf9c4a700d108a72d1b18ff9"
+    },
+    {
+      "id": "kb-rust-factory-comparables",
+      "path": "docs/knowledge/rust-ai-software-factory/comparables.md",
+      "title": "Experience precedents for the AI-DE workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Compares interaction patterns from AI tools, notebooks, engineering math and CAD, separating documented behavior from the patterns AI-DE could reuse.",
+      "tags": [
+        "ux",
+        "notebooks",
+        "cad",
+        "ide",
+        "ai-agents"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "01b4fcfe393779d0b63147ddaac5803f0e19c25e0e821e7664f385a953701e14"
+    },
+    {
+      "id": "kb-rust-factory-glossary",
+      "path": "docs/knowledge/rust-ai-software-factory/glossary.md",
+      "title": "Glossary for the AI-DE Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Defines the vocabulary used for work intent, execution, code understanding and assurance, including distinctions that matter for comparing models, tools and results.",
+      "tags": [
+        "glossary",
+        "rust",
+        "workbench",
+        "evidence"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "6d5f08b112bb2741440736afac9b094a24681253702114a5a43b8907ff81a064"
+    },
+    {
+      "id": "kb-rust-factory-measurement",
+      "path": "docs/knowledge/rust-ai-software-factory/data-and-constants.md",
+      "title": "Evidence, metrics and qualification fixtures for AI-DE",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Defines candidate result grains and denominators, illustrates a review report, and lists how to quantify workbench improvement without turning absence of telemetry into success.",
+      "tags": [
+        "evals",
+        "proof",
+        "coverage",
+        "metrics"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "kb-operational-and-test-dashboards",
+          "rel": "relates-to"
+        },
+        {
+          "to": "kb-agentic-session-observability",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "97ff3b62caebea09d48c950bc89b639c0661c6c64a7d450338835c17f32f6923"
+    },
+    {
+      "id": "kb-rust-factory-open-questions",
+      "path": "docs/knowledge/rust-ai-software-factory/open-questions.md",
+      "title": "Disconfirmation and open questions for the AI-DE Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Tests the research against simpler alternatives and lists the observations that would qualify, narrow or overturn the proposed direction.",
+      "tags": [
+        "qualification",
+        "evidence",
+        "rust",
+        "risk"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "223cd146ff89cbfbd42ac8b40f32c5338dec942c99830312f0dedcdf389284d7"
+    },
+    {
+      "id": "kb-rust-factory-references",
+      "path": "docs/knowledge/rust-ai-software-factory/references.md",
+      "title": "Reference contracts for the Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Distinguishes live editing, bulk code indexing, agent sessions, tool access and build provenance, and records the qualification boundaries of each reference.",
+      "tags": [
+        "protocols",
+        "provenance",
+        "accessibility",
+        "rust"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "architecture",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "364fd0b07d74d35c8e032b8b34e350e49236b3ad5a3da74bf524bb93ef5d63e9"
+    },
+    {
+      "id": "kb-rust-factory-sources",
+      "path": "docs/knowledge/rust-ai-software-factory/sources.md",
+      "title": "Source ledger for the AI-DE Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Lists primary sources and repository authorities by stable citation key. Records what was inspected and the limits on using documentation as evidence for deployment or behavior.",
+      "tags": [
+        "sources",
+        "rust",
+        "workbench",
+        "comparables"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "88ae60ec1ee4c65ee2d1448b007eefa75e12f5055aca29cabb1c09aeb7b3b808"
+    },
+    {
+      "id": "kb-rust-factory-technology",
+      "path": "docs/knowledge/rust-ai-software-factory/state-of-the-art.md",
+      "title": "Rust workbench technology and migration options",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Traces the existing .NET boundaries, compares Rust shell and renderer options, and describes migration paths that retain observable behavior and clear rollback points.",
+      "tags": [
+        "rust",
+        "desktop",
+        "migration",
+        "extensions"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        },
+        {
+          "to": "adr-0043-notebook-editor-codemirror-canonical-source",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "54385ef059d7d40ffee50eab513aed292e1b3dc609e9610557a50207d93f1133"
+    },
+    {
       "id": "kb-shell-comparables",
       "path": "docs/knowledge/ai-native-ide-shell/comparables.md",
       "title": "AI-Native IDE Shell — comparable hosts",
@@ -19360,6 +19879,156 @@ window.DOCS_INDEX = {
       "sourceSha256": "4ca22685db704bea072312d2a683d8e771a5c5ce2757822e8527e25b9087ab78"
     },
     {
+      "id": "coordination-cli-activity",
+      "path": "docs/coordination/cli-activity.md",
+      "title": "Rust authoring, review and execution history",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Compose immutable authoring, human dispositions and execution observations through the existing workspace-bound writer.",
+      "tags": [
+        "coordination",
+        "rust",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-completion",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "10ecf7fe82bf248b4ef9ca1f00396c7da9c5b7f9a509ec57c9bfefa0d8887464"
+    },
+    {
+      "id": "coordination-cli-completion",
+      "path": "docs/coordination/cli-completion.md",
+      "title": "Rust CLI++ completion and acceptance ledger",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Complete the product workflows on Windows and isolate qualification claims that need an external authority.",
+      "tags": [
+        "rust",
+        "coordination",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-cli-entries",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "105109bbf0ab5b79d2c17d9bd7e1c8e3bbc89b092c6bc1e713cd5ddc0589045c"
+    },
+    {
+      "id": "coordination-cli-interop",
+      "path": "docs/coordination/cli-interop.md",
+      "title": "Interoperability and active-work return",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Exercise actual mixed-process peers and protect the single-writer boundary with separate storage and protocol evidence.",
+      "tags": [
+        "rust",
+        "coordination",
+        "ipc"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-completion",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "ef909228dc76bae457da920c6f08e5015f31c4aee624ed076024db238d5d68f9"
+    },
+    {
+      "id": "coordination-cli-live",
+      "path": "docs/coordination/cli-live.md",
+      "title": "Native tools and live workspace observation",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retain a working native shell while making workspace changes, real board queries and copy-backed notebook reads available.",
+      "tags": [
+        "rust",
+        "coordination",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-activity",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "b32d10d41084502e1567e25f217c4f1adede27af9634c2cb43db00fbf017d549"
+    },
+    {
+      "id": "coordination-cli-qualification",
+      "path": "docs/coordination/cli-qualification.md",
+      "title": "Rust CLI++ validation ledger and open release qualifications",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-15",
+      "reviewSuggested": [],
+      "summary": "Local product behavior, verification boundaries, task-level resource measurements and evidence needed to promote the Windows developer build.",
+      "tags": [
+        "rust",
+        "workbench",
+        "coordination",
+        "windows"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-interop",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "proof-cli-delivery",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "2f882e16574dbaf69e3e2cee7804682984f3aeac78b18cdb2a35e133d822a8b7"
+    },
+    {
       "id": "coordination-repository-startup",
       "path": "docs/coordination/repository-startup.md",
       "title": "Coordination plan - repository startup",
@@ -19387,6 +20056,160 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "3782402135c47b9038e306e58701bb79ba33a6299a09975c699cf0e45930f892"
+    },
+    {
+      "id": "coordination-rust-cli-entries",
+      "path": "docs/coordination/rust-cli-entries.md",
+      "title": "Rust CLI++ work, investigations and direct execution",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Continue the Windows development handoff with explicit work and investigation histories, direct argument handling and the shell fixture gate.",
+      "tags": [
+        "coordination",
+        "rust",
+        "terminal"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-cli-validation",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "6e145b89f7b22b0085130c3f4fcf3b2f5f33440fcee4a3d24dc38d8c56884241"
+    },
+    {
+      "id": "coordination-rust-cli-validation",
+      "path": "docs/coordination/rust-cli-validation.md",
+      "title": "Coordination plan - Rust CLI++ local validation and release gates",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Integrate a developer workbench on Windows and distinguish repeatable local evidence from G0 through G3 qualification.",
+      "tags": [
+        "coordination",
+        "worktrees",
+        "parallelism"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-port-resume",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "2d2be5feaff0f923bde65c9102261e3af75b7a1ccf70d0a935d9b5c1114623e8"
+    },
+    {
+      "id": "coordination-rust-hosted-validation",
+      "path": "docs/coordination/rust-hosted-validation.md",
+      "title": "Rust development branch hosted validation",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Repair newly observed CI prerequisites and preserve evidence from the Windows and Linux runners.",
+      "tags": [
+        "rust",
+        "coordination",
+        "verification"
+      ],
+      "links": [
+        {
+          "to": "coordination-rust-cli-entries",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "51c1106fa95834dda3fba6e15b81ab289852ffebd1330da2dca0e96c54f12371"
+    },
+    {
+      "id": "coordination-rust-port-resume",
+      "path": "docs/coordination/rust-port-resume.md",
+      "title": "Coordination plan - Rust port resumption",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Resume W0–W5 from retained source, using separately owned prerequisite tracks without promoting partial evidence or changing the release gates.",
+      "tags": [
+        "coordination",
+        "worktrees",
+        "parallelism",
+        "rust-port"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "cc33d717f28913f959ed10ad50ad789c70c9bc2892a01a8742f8ee059a5d52bb"
+    },
+    {
+      "id": "coordination-rust-workbench-port",
+      "path": "docs/coordination/rust-workbench-port.md",
+      "title": "Coordination plan - AI-DE Rust workbench port",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Take the Windows Rust workbench from baseline capture through isolated vertical slices to one signed candidate and a human-governed authority handoff.",
+      "tags": [
+        "coordination",
+        "rust",
+        "worktrees"
+      ],
+      "links": [
+        {
+          "to": "arch-rust-workbench",
+          "rel": "implements"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "proof-rust-workbench-entry",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "bb22ffe54301b3b4962af6b7a7cec09f1467eb7bd37f913b277882669333fcdc"
     },
     {
       "id": "coordination-workbench-loops",
@@ -20101,6 +20924,103 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "a92734fa7845b6e7ad4a33a691fe588436959f29a8ab7340d01343356a9def94"
+    },
+    {
+      "id": "proof-cli-delivery",
+      "path": "docs/proof/cli-delivery.md",
+      "title": "Rust CLI++ Windows developer guide and acceptance results",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Launch and test the native terminal, work history, source and evidence views, on-device comparison and offline development installer.",
+      "tags": [
+        "rust",
+        "workbench",
+        "windows",
+        "cli"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "coordination-cli-live",
+          "rel": "relates-to"
+        },
+        {
+          "to": "coordination-cli-activity",
+          "rel": "relates-to"
+        },
+        {
+          "to": "proof-cli-windows-workbench",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "3d97b50fe730ded62b929128135532a986f249b0ea52f4b0686f4598c67587a6"
+    },
+    {
+      "id": "proof-cli-reference-readback",
+      "path": "docs/proof/cli-reference-readback.md",
+      "title": "Retained Windows reference results for the Rust port",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-15",
+      "reviewSuggested": [],
+      "summary": "Reconcile selected archival App and Core producer transcripts against the original source changes while preserving historical audit records.",
+      "tags": [
+        "rust",
+        "windows",
+        "reference",
+        "audit"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-qualification",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "3e9144859d23a8949179fb0601647307c05ffd4ccefa0a6a86541a18354359fc"
+    },
+    {
+      "id": "proof-cli-windows-workbench",
+      "path": "docs/proof/cli-windows-workbench.md",
+      "title": "Windows Rust workbench validation",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Observations from the real Windows terminal, code and evidence readers, two on-device models, local tools and isolated data recovery.",
+      "tags": [
+        "rust",
+        "workbench",
+        "windows"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-completion",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "dab3179b63f86204f780486f5c24c8dabec24a6cd3562643d555e9d9471336c8"
     },
     {
       "id": "proof-coding-recut-left-dock",
@@ -21463,6 +22383,36 @@ window.DOCS_INDEX = {
       "sourceSha256": "3264731c2329c8b67ab28ee9ab8679edfe1f830be131139e431a1fb0e2a09dc1"
     },
     {
+      "id": "proof-prompt-shell-preview",
+      "path": "docs/proof/prompt-shell-preview.md",
+      "title": "Proof Pack: shell-first prompt preview",
+      "type": "proof-pack",
+      "status": "review",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "Observed offline-browser proof for default shell entry, exact draft isolation, comparison pinning and responsive keyboard recovery. No provider or native-runtime conformance is claimed.",
+      "tags": [
+        "prototype",
+        "browser",
+        "evidence",
+        "prompt"
+      ],
+      "links": [
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "documents"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "3c8605e3c755bd683c74fbdd136df4c914a07a22197dd478fc2f935c91e77053"
+    },
+    {
       "id": "proof-read-only-turn",
       "path": "docs/proof/read-only-turn.md",
       "title": "Proof Pack — CV-0, the read-only turn: a Message or scopeless goal block runs with every write-capable tool disallowed and no lease (Ruling 73)",
@@ -21702,6 +22652,341 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "3fa78362c62e33417ccb65fd3db64f230fd348dcc1b8ea1ad88b5fe0c264c8e0"
+    },
+    {
+      "id": "proof-rust-assurance-coverage",
+      "path": "docs/proof/rust-assurance-coverage.md",
+      "title": "Proof: exact-report Rust coverage",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust core reader derives a compatible coverage denominator and retains exact-cohort opportunity evidence.",
+      "tags": [
+        "rust",
+        "assurance",
+        "coverage"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "4a8c840645f330aac2020392eddadc6e9a64e02160bdd3e79615a3fb32aedfd7"
+    },
+    {
+      "id": "proof-rust-assurance-eval-samples",
+      "path": "docs/proof/rust-assurance-eval-samples.md",
+      "title": "Proof: exact-cohort Rust eval samples",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust core reader derives an eval rate from adjudicated samples at one declared cohort and keeps missing evidence distinct.",
+      "tags": [
+        "rust",
+        "assurance",
+        "eval"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "4962b046fa65f157f24ea9936d5af2aea3d3e1ae6cd8753bb0a87480cd0eb17b"
+    },
+    {
+      "id": "proof-rust-assurance-proof-verifications",
+      "path": "docs/proof/rust-assurance-proof-verifications.md",
+      "title": "Proof: exact-baseline Rust proof verifications",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust core reader separates proof presence, compatible historical verification and current verification at one exact baseline.",
+      "tags": [
+        "rust",
+        "assurance",
+        "verification"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "7b24061d68bf09c8aebc98f67a2e65f976ee9f7b158f890beb4dbda216129f16"
+    },
+    {
+      "id": "proof-rust-assurance-test-attempts",
+      "path": "docs/proof/rust-assurance-test-attempts.md",
+      "title": "Proof: exact-baseline test retry history",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Isolated Rust core candidates preserve retry history and derive separate first and final case counts for an exact test invocation and baseline.",
+      "tags": [
+        "rust",
+        "assurance",
+        "tests"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "257177f4db55e0a60293979c0579f120ce7ae1e18460e85d2082bd0f6a2f042c"
+    },
+    {
+      "id": "proof-rust-baseline-g0-census",
+      "path": "docs/proof/rust-baseline-g0-census.md",
+      "title": "Rust baseline G0 retained-criterion and public-seam census candidate",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retained evidence candidate for the G0 criterion and public-seam census. It does not establish G0 completion or release qualification.",
+      "tags": [],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "be7da89273fe5e1f9f68fcbf3b9dbc2fe0b5d710fbc516db6d6ba9e98dcd0c4e"
+    },
+    {
+      "id": "proof-rust-baseline-mcp-stdio",
+      "path": "docs/proof/rust-baseline-mcp-stdio.md",
+      "title": "Legacy MCP stdio discovery: source-run baseline",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "One Windows source-run observed the initialize reply, notification silence and five advertised tools. This is not a shipped or Rust parity result.",
+      "tags": [
+        "rust",
+        "windows",
+        "baseline",
+        "mcp"
+      ],
+      "links": [
+        {
+          "to": "proof-rust-workbench-entry",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "488e7687c7d56a8a4f381f1e4a2b469c4b95ff77ad00f188e4fd016e6d539f74"
+    },
+    {
+      "id": "proof-rust-cli-entries",
+      "path": "docs/proof/rust-cli-entries.md",
+      "title": "Windows CLI++ entries and direct execution evidence",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Windows process and durability observations for work, investigation and direct execution on the development branch.",
+      "tags": [
+        "rust",
+        "terminal",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "coordination-rust-cli-entries",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "879dcf1a9c33c6dbcfcf98e3db35e87f6abe62531bc1ff27140b2acb7494b5e7"
+    },
+    {
+      "id": "proof-rust-cli-validation",
+      "path": "docs/proof/rust-cli-validation.md",
+      "title": "Rust CLI++ development validation on Windows",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Windows console, storage, local job, snapshot and unsigned packaging observations for the Rust development CLI.",
+      "tags": [
+        "rust",
+        "windows",
+        "terminal",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "coordination-rust-cli-validation",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "57126e0c832ddb6bc455e389ebba2154985cbb93fa94350d78f3aec2fdd699a5"
+    },
+    {
+      "id": "proof-rust-host-first-key",
+      "path": "docs/proof/rust-host-first-key.md",
+      "title": "Proof: first-key routing on hosted Windows",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated hosted Windows job proved the Rust example's one-key route to an owned synthetic child and refusal on an actual selected-child launch failure.",
+      "tags": [
+        "rust",
+        "windows",
+        "terminal",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "312f274f7246a23a82dbb2e4ce7b0fdbda318eb62e89aaae431b99f81c810441"
+    },
+    {
+      "id": "proof-rust-source-snapshot-reference",
+      "path": "docs/proof/rust-source-snapshot-reference.md",
+      "title": "Proof: exact-snapshot Rust source references",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust reference fixture binds byte ranges to one immutable capture, including dirty content and omitted paths.",
+      "tags": [
+        "rust",
+        "source-understanding",
+        "snapshot"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "ad54a3f5e0330961a7478ca94bd90159cc916f5283549e2a30a85e20f6679bb7"
+    },
+    {
+      "id": "proof-rust-workbench-entry",
+      "path": "docs/proof/rust-workbench-entry.md",
+      "title": "Proof: Rust workbench programme entry measurements",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Initial Windows build and seat configuration measurements, plus the failed preflight that prevents product author dispatch.",
+      "tags": [
+        "rust",
+        "windows",
+        "baseline",
+        "coordination"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "1a086fde189d3fe89590dd59965b1e10c0ddf1ce628bb045b104a871f54be730"
     },
     {
       "id": "proof-s2-settings-and-sentinels",
@@ -25332,6 +26617,54 @@ window.DOCS_INDEX = {
       "sourceSha256": "5a3f2a4cc29bb663d4adbd8654a158a70f8d3152776a6410da29f86abf6fa290"
     },
     {
+      "id": "spec-ai-de-rust-port",
+      "path": "docs/specs/rust-port.md",
+      "title": "AI-DE Rust port: preserve the workbench, replace the runtime",
+      "type": "spec",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Defines behavior and exit gates for replacing AI-DE's first-party .NET runtime with Rust. Tauri 2 is the first candidate to qualify, not a production dependency decision.",
+      "tags": [
+        "rust",
+        "desktop",
+        "parity",
+        "migration"
+      ],
+      "links": [
+        {
+          "to": "architecture",
+          "rel": "depends-on"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-understanding-views",
+          "rel": "relates-to"
+        },
+        {
+          "to": "adr-0042-native-harness-profile-binding",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0043-notebook-editor-codemirror-canonical-source",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "Part B — UX",
+          "mermaid": "flowchart TD\n    A[Open checkout] --> B{Allowed to browse?}\n    B -- No --> C[Explain; choose another checkout]\n    C --> A\n    B -- Yes --> D[Files and focused Work draft]\n    D --> E{Ready to prepare?}\n    E -- Not qualified --> F[Choose or recheck native route]\n    F -- Cancel or unavailable --> D\n    F -- Qualified --> E\n    E -- Yes --> G[Review exact input and route]\n    G -- Edit or route changed --> D\n    G -- Explicit Send --> H[Attributed stream and outcome]\n    H --> D\n    D --> I[Understand]\n    I --> J{Current index evidence?}\n    J -- Partial or stale --> K[Show coverage and valid recovery]\n    J -- Ready --> L[Grouped map and scoped paths]\n    J -- Unavailable --> M[Files and explanation]\n    K --> D\n    L --> D\n    M --> D"
+        }
+      ],
+      "sourceSha256": "f08a65bc08b1f85936f300cf7e3fee4b076805335d4aa96eac23654ddaaa27b2"
+    },
+    {
       "id": "spec-ai-native-ide",
       "path": "docs/specs/ai-native-ide.md",
       "title": "AI-native IDE — Product specification",
@@ -25858,6 +27191,73 @@ window.DOCS_INDEX = {
         }
       ],
       "sourceSha256": "679be043420e0b47102901c8f01b414953c3b14433a5909886dabd7522cea9da"
+    },
+    {
+      "id": "spec-rust-workbench-execution-goal",
+      "path": "docs/specs/rust-workbench-execution-goal.md",
+      "title": "AI-DE execution goal: from the native shell to a Rust workbench",
+      "type": "spec",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "specification",
+      "reviewBy": "2027-06-08",
+      "reviewSuggested": [],
+      "summary": "Defines the behavior, user journeys and release evidence that qualify AI-DE's Windows Rust replacement. The native shell gets the first keystroke; optional tools connect governed execution, large-repository understanding and review evidence without changing native authority.",
+      "tags": [
+        "rust",
+        "windows",
+        "terminal",
+        "migration",
+        "workbench",
+        "assurance"
+      ],
+      "links": [
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-understanding-views",
+          "rel": "depends-on"
+        },
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "depends-on"
+        },
+        {
+          "to": "note-prompt-shell-entry",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "depends-on"
+        },
+        {
+          "to": "proof-prompt-shell-preview",
+          "rel": "depends-on"
+        },
+        {
+          "to": "architecture",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "B2. Flows and acceptance",
+          "mermaid": "flowchart TD\n    open[Open repo] --> usable{Repo and native process available?}\n    usable -- No --> repair[Show named problem and recover or choose repo]\n    repair --> open\n    usable -- Yes --> shell[Factory: first key to native session]\n    shell -- Native shell or harness --> shell\n    shell -- Tools --> draft[Separate tool draft: type paste or explicitly copy]\n    draft -- Preview --> preview[Inspect effective text and included context: no send]\n    preview -- Edit or change scope --> draft\n    draft -- Compare --> ready{Two eligible routes and current preparation?}\n    ready -- No --> held[Explain why and retain draft]\n    held --> draft\n    ready -- Yes --> confirm[Review exact input routes and permissions]\n    confirm -- Cancel --> draft\n    confirm -- Confirm --> running[Two independent attempts]\n    running -- Active --> inspect[Follow or return to native session]\n    inspect --> shell\n    running -- Complete or interrupted --> result[Attributed results: partial stopped contradicted or unknown if applicable]\n    result -- Inspect receipt --> receipt[Exact attempt and observed receipt]\n    result -- Open cited source --> cited[Understand at pinned snapshot]\n    result -- Review this run --> runReview[Review at the run baseline]\n    receipt -- Back --> result\n    cited -- Back --> result\n    runReview -- Back --> result\n    result -- Explicit new draft --> draft\n    preview -- Back to terminal --> shell\n    result -- Back to terminal --> shell\n    draft -- Back to terminal --> shell"
+        },
+        {
+          "kind": "flowchart",
+          "title": "B2. Flows and acceptance",
+          "mermaid": "flowchart TD\n    entry[Factory or a scoped repo and PR link] --> purpose{What does the user want?}\n    purpose -- Understand --> scope[Understand: name question and snapshot]\n    scope --> coverage{Usable evidence?}\n    coverage -- Absent stale or partial --> recover[Show limits: open Files or refresh scope]\n    recover -- Refresh --> scope\n    recover -- Keep bounded result --> finding\n    coverage -- Yes --> source[Grouped view then scoped relationship then source]\n    source --> finding[Keep finding or close investigation]\n    finding -- Explicit promotion --> work[Factory: proposed work and obligations]\n    finding -- Back --> entry\n    purpose -- Deliver or assess readiness --> work\n    work --> review[Review: exact change baseline and separate signals]\n    review --> drill[Open evidence and its source or attempt]\n    drill --> authority{Allowed to record a disposition?}\n    authority -- No --> readOnly[Inspect only: no disposition]\n    readOnly --> review\n    authority -- Yes --> sufficient{Current evidence satisfies obligations?}\n    sufficient -- No --> pending[Show gaps and record Hold with reasons]\n    pending -- Explicit policy permitted resolution --> decision\n    pending --> review\n    sufficient -- Yes --> decision[Record explicit human disposition]\n    decision -- Return to work or source --> entry"
+        }
+      ],
+      "sourceSha256": "e095b3a18ab5bb5dc0fa5d3a4f4df85f3fc8b5cf51ca49cb4ae25a4ff350b331"
     },
     {
       "id": "spec-terminal-sessions",
@@ -26990,5 +28390,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "73dd1dc133a7be4ee4fbbcb452012ef81f0e71a2334434858568850267fb98fb"
+  "graphSha256": "5cc5137640219683217c9a5e39356c2671951d752c6ffb3ae6aaa29411f9124d"
 };

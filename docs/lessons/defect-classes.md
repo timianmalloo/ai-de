@@ -552,6 +552,12 @@ for both or split.*
   particularly well behind an outer control that already prevents the case: the inner one is then
   correct, unreachable, and indistinguishable from load-bearing.
 - **Instances:**
+  **2026-12-12, Rust first-key qualification.** The initial refusal fixture omitted the selected
+  launch and the input event, so its no-delivery assertion said nothing about routing after a real
+  launch failure. The revised fixture forces the launch failure, targets the same focused control
+  as success, and requires the subsequent visible status, receipt, unchanged Draft, and bounded
+  process exit. Both cases ran on hosted Windows; see `docs/proof/rust-host-first-key.md`.
+
   **2026-08-27, all on the IPC transport:**
   - **Unreachable by construction.** A per-connection in-flight semaphore intended to refuse a
     command flood. The serve loop reads, answers, then reads again, so in-flight is one by
@@ -1239,6 +1245,10 @@ for both or split.*
   constrained width, with the real longest label, shows the clip. This is the pack UX-A/UX family
   ("archetype/label mis-applied at a width the task cannot hold") seen at the widget scale.
 - **Instances:**
+  - 2026-12-10 — shell-first Tools clipped on the left at 320px although the page had no horizontal
+    scroll. Sweep: both Tools actions and the inspector/review rows. Anchor to the window header,
+    not its small trigger's box. `tools/verify-prompt-shell.py` checks the open actions' actual
+    rectangles; review controls also count clipped targets independently of page overflow.
   - 2026 — the workbench activity rail rendered a 9px caption under a 20px glyph in a 56px column;
     "Explore/Coordinate/Compose" clipped. Fixed by going icon-only with tooltip + `AutomationProperties.Name`
     (the VS Code / JetBrains idiom). INV/review: `docs/reviews/ui-activity-rail.md`.
@@ -1690,6 +1700,12 @@ for both or split.*
 - **Status:** `partially-controlled`
 
 ### DC-039 — A focus-trapped surface reused in a new host without re-wiring its escape
+
+- **Recurrence (2026-12-10, prompt shell):** comparison completion hid a focused Stop button,
+  returning focus to BODY. Sweep: Stop, unknown acknowledgement, tool close, and completion with
+  terminal focus. Restore focus from the active element at the visibility boundary, not from a
+  global focus reset. `tools/verify-prompt-shell.py` checks both targeted focus recovery and return
+  to the terminal. The independent Edge reviewer saw red and green.
 
 - **Recurrence (2026-10-18, notebook workbench HTML):** moving a pane left focus in a hidden move menu; restoring focus mode left focus on BODY. Sweep: dock move, hide, focus/restore, dialogs and checklist rerender. The fix returns focus to a visible pane/editor target and avoids needless same-parent reparenting. `tools/verify-workbench-v2.py` checks visible focus after move/restore and checklist updates. The independent UX reviewer observed the failures before correction and verified the fixes. This proves the HTML interaction, not native WPF focus.
 
@@ -6814,6 +6830,13 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
 
 ### DC-154 — A security control written for one shape is applied to every shape, and refuses work it cannot protect
 
+- **Recurrence (2026-12-10, Rust port preflight):** `coord doctor` applied the custom-driver
+  registration rule to `merge=union`, even though Git provides `union` without configuration.
+  The sweep covered Git's three documented built-ins (`text`, `binary`, `union`); the doctor now
+  separates those from custom registrations without changing custom driver or path checks.
+  `coord doctor --self-test` failed with all three built-ins incorrectly missing, then passed
+  with those available and an unregistered custom driver still refused.
+
 - **Shape:** a control derived for a shape that carries a risk (a lane that can write needs a lease,
   so the seam monitor can discriminate) is applied by the gate to every instance of the broader type
   (every send), the shape without the risk included. The refusal is correct by the control's letter
@@ -7586,6 +7609,7 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
   that merely looks measured (`WorkbenchShell.ResolveGitFacts`, `GitFacts.Head`).
 - **Sweep (not run this slice):** other optional parameters on a shell/session constructor whose
   default reads as a real value rather than an obvious placeholder — the conductor's to schedule.
+- **2026-12-12, Rust assurance — fixture value escaped by a different mechanism:** a five-row eval fixture became the projection's hard cardinality rule and rejected valid smaller cohorts. The sweep checked the test-attempt and coverage projections, which derive their sizes from input. The eval reader now derives capacity from the nonempty unique declaration; `valid_smaller_cohort_preserves_rates_and_declared_order` reproduced the refusal before the fix. See `docs/proof/rust-assurance-eval-samples.md`.
 - **Status:** `controlled`.
 
 ### DC-180 — A status announcement's only clearing path is a manual command, so a success path that announces nothing leaves an old refusal on screen indefinitely
@@ -7911,6 +7935,7 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
 
 - **Shape, instance and control (D3, 2026-09-13; `docs/reviews/ui-operator-findings-2026-09-13.md` §Register):** *a projection's two readers use two grains of one stream* (the thread's `Reply` blob vs the Console's per-chunk rows): the control is the identity oracle C2 — the split's rows equal `Coalesce` of every turn, and the thread renders the same fold. (Ruling 81.)
 - **Status:** `controlled` — CV-5.2's `Coalesce` is the one grain both readers use (Ruling 81; C2/C3 red-first)
+- **2026-12-12, Rust assurance — related projection shape:** coverage counts came from exact compatible opportunities, but the same projection discarded their source references, so the drill path lacked that grain. The sweep compared the retry reader (retains attempt sources), the coverage reader, and the eval reader (retains read-scope-filtered sample targets). Counts and references now derive from the same matched coverage rows. `project_coverage_exact_cohort_returns_only_traceable_opportunity_references` was red before the fix and excludes interleaved sources from other reports and baselines; see `docs/proof/rust-assurance-coverage.md`.
 
 
 ### DC-199 — A design contract states a row height the craft floor cannot produce
@@ -8212,6 +8237,8 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
 - **Sweep:** `NativeCommandLocator` (the engines lane's, `EngineCatalog.cs:115-160`) resolves with the same rule — read, and it probes extensions first on Windows.
 - **Control:** the named test; the rule for the next resolver: on Windows, `PATHEXT` candidates before the bare name.
 - **Status:** `controlled`.
+- **Sibling shape (2026-12-12, Rust qualification):** a tool can run through a valid launcher but its digest pin names the underlying toolchain executable. A VSTest-mapping preflight checked the rustup proxy and stopped before writing. Compared both installed candidates with the unchanged guard: the proxy refused; the toolchain-resolved formatter matched. Resolve the executable with `rustup which --toolchain stable-x86_64-pc-windows-msvc rustfmt`, then hash and invoke that exact path. Keep the proxy as the rejected case; never replace the expected digest with the proxy's.
+- **Related preflight shape (2026-12-12, Rust Windows build):** comparing hashes is not interchangeable across representations. A clean draft-preview tree failed when the guard sent Git blob IDs to a raw-file SHA-256 comparison. Swept all five original pins: the three Git entries matched `git ls-tree` and `git hash-object` and each refused the mixed comparison; the other two raw SHA-256 pins matched without change. Keep `git_blob_oid` and `raw_file_sha256` in separate checks, and reject a wrong-kind input rather than weakening either pin.
 
 ### DC-226 — A control shipped as a checked-in script runs at the version of whichever worktree invokes it, so a long-lived lane enforces the rules of the day it branched
 
@@ -8687,6 +8714,7 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
   `ChecklistCopy.Satisfied` / `ChecklistCopy.NotAWorkJourney` (`TheChecklistAcceptsTheDeliverableTests.cs:45`,
   `TheOneLiveShaCeilingTests.cs:45`), so no test could go red on the old copy. Found by the Leader while briefing the
   change; the Owner named the class.
+- **Related instance (2026-12-12, Rust Assurance):** a delta-only composition test took its expected first/final buckets from the projection under test. The pinned per-invocation oracle already asserted absolute counts; the held composition was the sibling that did not. Keep the absolute expected table independent of both projection calls. The retained `assurance_invocation_absolute.rs` test went red on a reversed-summary mutant that left the underlying retry history intact, and on an absent-case omission. See the [invocation composition proof](../proof/rust-assurance-test-attempts.md). This controls the instance, not every future delta test.
 - **Sweep (main at 0481ee2d):** 8 App test files assert through a `*Copy` constant (`TurnCopy` 36 uses, `SavedStateCopy`
   1). No tool or test pins a DESIGN.md copy row to the rendered literal (`tools/` has no copy gate). Not read one by one.
 - **Derive:** a copy oracle states the literal sentence the user reads, as the confirmed DESIGN.md row writes it, on the
@@ -9088,3 +9116,218 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
   The Leader also runs `--brief` on a brief before dispatch. `--self-test` covers each shape.
 - **Status:** `controlled` for the templates and for every brief assembled by `assemble_brief.py`. The Owner's tick
   prompt lives outside the repo, and no gate reads it.
+
+### DC-NEW-rust-w1-eager-guard — A fallible payload is evaluated before its guard
+- **Signature / why it survives:** an eager conditional constructor receives an indexed element.
+  Success fixtures populate it, so the guard looks correct until the empty payload panics.
+- **Instance / sweep:** the initial Rust first-key candidate panicked on empty output. No eager
+  `then_some` index remains in the qualification examples.
+- **Derive / prevent:** evaluate the payload only under the size and successful-exit guard.
+  `observed_echo_empty_output_declines_without_panic` reproduced the panic before the fix and
+  passes on the hosted runner. See `docs/proof/rust-host-first-key.md`.
+- **Status:** `controlled` for this route.
+
+### DC-NEW-rust-w1-script-binding — A parsed command cannot bind at runtime
+- **Signature / why it survives:** a Windows qualification function declares a parameter named
+  like a read-only PowerShell automatic variable. Parsing works, invocation does not.
+- **Instance / sweep:** the initial `Wait-Status` rejected `$pid` before reaching the native call.
+  All colliding PID parameters were renamed in the qualification oracle.
+- **Derive / prevent:** name the expected owner explicitly. Execute the function rather than
+  proving only that it parses; the hosted oracle exercises the bound call before either case can
+  publish a receipt. See `docs/proof/rust-host-first-key.md`.
+- **Status:** `controlled` for this oracle.
+
+### DC-NEW-rust-w1-failure-receipt — A wrapper drops output when the producer fails after emitting it
+- **Signature / why it survives:** a helper writes a structured receipt and then throws. A wrapper
+  assigns the whole pipeline output only on completion. The step fails as intended but loses the
+  only record that distinguishes the failed operation from failed cleanup.
+- **Instance / sweep:** hosted run `48942562806` had no diagnostic receipt. The preflight workflow's
+  success and failure paths were checked together; cleanup-only failure and malformed success
+  are included, along with the expected operation failure.
+- **Derive / prevent:** collect output before the throw, then validate one typed object and project
+  only fixed result codes and Boolean cleanup observations. The revised workflow remains nonzero
+  on failure. Sixteen offline cases exercised the parser; hosted run `48944841710` retained one
+  sanitized failure record where the original run retained none. See
+  `docs/coordination/rust-workbench-port.md`.
+- **Status:** `partially-controlled` — demonstrated on this workflow; the full offline oracle is
+  retained in session evidence, not wired as a repository gate.
+
+### DC-NEW-rust-proof-link-target — A generated page has the heading but not the linked fragment
+- **Signature / why it survives:** an author links to a guessed heading slug. The source link
+  parses and the target page exists, but the preview renderer emits no heading IDs.
+- **Instance / sweep:** the W2 checkpoint’s crate-composition link passed derived-view checks
+  but failed the rendered link readback. The other link to this proof already used its page URL.
+- **Derive / prevent:** link to the actual generated page. The rendered check resolves the
+  `href` from the checkpoint and reads the composition heading in the destination file.
+- **Status:** `partially-controlled` — readback protects this link; no general fragment check
+  is installed.
+
+### DC-NEW-rust-native-zero-records — A scalar comparison treats a successful zero-record command as a failure
+- **Signature / why it survives:** PowerShell assigns native no-output to null, not an empty
+  string. A porcelain guard compares the scalar to `''` and rejects an unchanged worktree.
+  No status row names the alleged change.
+- **Instance / sweep:** the draft-preview preflight refused before editing. The same worktree
+  had the exact base, zero full porcelain rows including untracked paths and zero cached
+  rows. The input and executable pin checks are separate and do not diagnose dirtiness.
+- **Derive / prevent:** capture the native exit status and collect full records independently.
+  Require exit zero and a zero count. Observed the scalar guard reject the clean worktree,
+  the row-count guard accept it, and the guard reject an untracked control row.
+- **Status:** `partially-controlled` — required for the split W1 execution; no general
+  PowerShell native-output gate is installed.
+
+### DC-NEW-rust-lease-structured-path — A guessed roster shape rejects a valid registration or lease
+- **Signature / why it survives:** a consumer assumes serialized roster text or a decoded wrapper
+  has the same shape as a command-line input or a roster row. The tool returns success, but
+  the no-write guard falsely refuses the matching entry.
+- **Instances / sweep:** the W1 writer acquired its exact oracle lease. It verified labels
+  by substring, refused the path and released the lease before editing. The retained roster
+  has one exact session, owner and work-item match with an absolute canonical path.
+  The W2 directory overview continuation filtered the decoded wrapper instead of its `sessions`
+  array and found zero. Filtering the retained array found one exact session, agent and worktree
+  label; the same check returned zero for a deliberately wrong label.
+- **Derive / prevent:** parse the actual schema, join on exact session, agent and worktree label,
+  and compare the exact lease path as a Windows path. Treat a worktree label as a label, not
+  a path. Do not accept suffix or substring matches. Validate schema and mismatches on saved
+  receipts before using the guard on a writer.
+- **Status:** `partially-controlled` — replay discriminates both failure modes. No reusable
+  guard is enforced, and neither stopped handoff was rerun.
+- **Additional instance and control (Rust port R138–R140):** exact comparison still accepted
+  the same invalid trailing-dot path on both sides. The sweep of the historical comparator
+  covered the expected root, expected lease paths, and claim paths: all reach the same
+  validator. The versioned offline oracle refused invalid final and intermediate components,
+  either invalid operand, device names, streams and other unsupported spellings. The original
+  failed on the trailing dot; independent replay retained both authentic results and passed
+  all 39 cases with the correction. This is a lexical control for retained receipts only. No
+  live claim gate was installed or qualified.
+- **Additional instances (Rust port R149/R155):** R149 compared Git's slash spelling
+  with a raw Windows path and stopped before editing. The session-local read-only
+  preflight then accepted the exact normalized root and manifest and rejected an
+  invocation from a crate directory, a wrong HEAD, and an absent manifest. R155 Open
+  required a work-item field on a registration row. The retained row contains session,
+  agent, worktree, timestamps and claims, not a top-level work item. Validate registration
+  identity and any later work-item lease as separate records; registration cannot prove
+  a lease. The Open guard stopped before claim, edit or Cargo. No live replacement was qualified.
+- **Additional instance (Rust port R159):** a three-path request was serialized as
+  one `--path` value. The granted receipt contained one claim whose path was the
+  three path strings joined by spaces; it did not cover any of the three intended
+  files. That claim was released. A multi-file handoff must check one live lease
+  tuple per intended path, not only a successful `claim` exit or nonempty claim list.
+- **Additional instance (Rust port R158):** the guard read `expires_at` where the
+  live claim schema emits numeric `expires`. It refused an exact unexpired lease and
+  released it without editing or running Cargo. A replay of the authentic receipt
+  accepts that tuple at capture time. It rejects a registration without a lease, a
+  trailing-dot alias, expiry equal to the observation time, and an `expires_at`-only
+  mutant. Historical replay is not live authority; read back a fresh lease before
+  authoring.
+- **Related setup failure (Rust port R162):** after the corrected guard bound the
+  live claim, the launcher passed `-Root` to a script whose parameter is
+  `-ExpectedRoot`. Pinning its contents did not verify the invocation. The W3
+  replay ran the correct `-ExpectedRoot`, `-ExpectedHead`, `-Native` tuple and
+  consumed the returned head. Execute and read back the entire setup on the
+  exact authoring base before dispatch. No general launcher gate is installed.
+- **Repeated instance (Rust port W4 R164):** an export correction refused a valid
+  worktree when it compared Git's raw slash spelling to a backslash literal,
+  even though the reviewed setup already compares normalized full paths. It
+  wrote nothing. The reviewed setup independently accepted the exact unchanged
+  donor and pinned native toolchain. Remove the separate raw-path guard from
+  this handoff. A matching roster absence does not prove a close event used
+  the right working directory; check that scope separately.
+
+### DC-NEW-rust-fixture-target-parent — A test fixture depends on an incidental build output directory
+- **Signature / why it survives:** the oracle allocates scratch files under Cargo's default output
+  tree. A developer's normal build creates the parent, so the same test appears healthy until a
+  fresh worktree or a redirected build target removes that accidental setup.
+- **Instance / sweep (Rust port R148–R150):** the desktop example's missing-working-directory
+  test failed in setup, before the process launch it claimed to check. Searching the assembled
+  Rust source and tests for literal target paths, `CARGO_MANIFEST_DIR` and the scratch prefix
+  found only that fixture. R148 reproduced red, green and red with the same source and test
+  command while changing only the presence of the empty parent.
+- **Derive / prevent:** allocate the test's scratch under the OS temporary directory, using
+  exclusive creation to establish ownership before cleanup. Keep the real absent-directory
+  launch oracle and test that a second allocation preserves a colliding directory and its
+  file. The old code went red with an absent workspace target; the exact repair passed both
+  oracles and all 54 assembled Rust tests with Cargo's output redirected.
+- **Status:** `partially-controlled` — the regression and the ownership check exist in the
+  isolated candidate. The full test group still needs to run on the admitted integration path.
+
+### DC-NEW-rust-cutpoint-receipt-grain — A durable cutpoint test checks the wrong kind of receipt
+
+- **Signature / why it survives:** an atomicity oracle observes a neighboring record that also
+  describes an outcome. Both records can be durable without proving the expected receipt
+  committed with the effect. The neighboring row has the wrong key and grain.
+- **Instance / sweep (Rust port R166–R167):** the notebook cutpoint draft wrote dispatch attempt
+  and outcome facts for what was meant to be a command receipt. The schema, writers and readers
+  distinguish dispatch-key history from a receipt keyed by workspace, caller, command type
+  and command ID. Dispatch tests observing actual dispatch history retain their own oracle.
+- **Derive / prevent:** assert the exact durable command receipt via `ReadCommandOutcome` after
+  reopen, together with the selected revision, in both commit and abort copies. Do not create
+  a second receipt or infer it from dispatch history. With the old writer still in place,
+  `BeginWrite_RevisionWithTypedReceipt_ReopensAtTransactionCutpoint` built and failed at
+  `completed` versus null. It passed when `RecordCommandReceipt` shared the revision transaction.
+- **Status:** `partially-controlled` — the synthetic C# characterization passed in its worktree.
+  No joined gate or Rust product writer consumes this control yet.
+
+### DC-NEW-rust-cli-result-identity — A mutable draft overwrites the identity of an observed execution
+
+- **Signature and sweep** — Review names whichever draft is current when polling, stopping or starting another job. An exit status alone also cannot establish what caused the exit.
+- **Reproduction** — Editing the draft before Stop printed the unsent replacement twice, including during the next job. Keep launch identity with the owned child and distinguish a prior exit from a Stop request.
+- **Control** — In rust/crates/aide-desktop/tests/cli_journey.rs the two-job journey edits a draft during execution and checks the rendered Review and Stop receipt.
+- **Status:** `partially-controlled` — scoped to the direct child in the development CLI.
+
+### DC-NEW-rust-cli-secret-spacing — A value escapes redaction when whitespace separates the assignment
+
+- **Signature and sweep** — Splitting on spaces can leave the secret in a different token from the key. Check the display, serialized record and reopened history.
+- **Reproduction** — A synthetic value survived a spaced token assignment. Consume the value across assignment boundaries before appending the note.
+- **Control** — The spaced-assignment journey in rust/crates/aide-desktop/tests/cli_journey.rs checks both raw bytes and Review in a fresh process.
+- **Status:** `partially-controlled` — selected assignment patterns only. Keep sensitive input out of notes.
+
+### DC-NEW-rust-cli-store-overlap — Creating one store changes the closed inventory of another
+
+- **Class and sweep** — Independently valid directories can coincide or nest through relative paths, case changes or junctions. Opening either first can make the other unreadable.
+- **Reproduction** — The trial created an entry directory under a valid notes root before refusing the altered notes inventory. Check both nesting directions and roots that do not exist yet.
+- **Control** — Resolve storage roots before opening either store. The CLI journey regression inspects original bytes after refusal and reopens both stores. An external process check also exercised a junction alias.
+- **Status:** `partially-controlled` — trusted local development directories. No guarantee against concurrent hostile filesystem replacement.
+
+### DC-NEW-cli-test-verdict — A successful native command masks an earlier process failure
+
+- **Sweep** — Both hosted Windows jobs showed success with failed application TRX results. PowerShell returned zero for a synthetic failure followed by success.
+- **Control** — Give each test command its own blocking workflow step. The Core partition still runs on application failure. Only two successful steps constitute a passing result. Preserve artifact upload.
+- **Status:** `partially-controlled` — exercise all four status pairs locally and require a hosted run before hosted closure.
+
+### DC-NEW-cli-disclosure — An indirect reader or a hidden preview bypasses disclosure checks
+
+- **Class and sweep** — A harmless-looking identifier may contain a credential. A successful handler may have written only to a buffer. Check pinned baselines, protected source files, decoded context, resolved destinations, argument pairs, model warm-up, command diagnostics and pending confirmations.
+- **Derivation** — Reuse the shared scanner before publication and after resolving references. Invalidate unspent permission when preparation, disclosure or the final terminal write fails. Bind saved revisions by identity even when their text matches.
+- **Control** — The context test presents a valid manifest with a credential sentinel in its identifier and checks that no fact is written. The broken-output test exercised an actual incorrectly granted preview before the fix. The process test edits a saved notebook after preparation and checks that the destination remains untouched and the old revision stays attributable on reopen. The private-directory and revoked-reference tests cover indirect reads.
+- **Status:** `partially-controlled`. Recheck new output paths and future route types individually.
+
+### DC-NEW-cli-fixture — An admissible temporary name can still collide
+
+- **Class and sweep** — A constrained recovery endpoint rejected an underscore. Independent parallel daemon tests also returned Windows error 183 when the same clock value named two directories. Six fixture families used time and PID alone.
+- **Derivation and control** — Use hexadecimal UUIDs in the peer runner and add a per-process atomic sequence to test directory names. Require exclusive creation. Check the allowed name grammar, process outputs and ordered replay in parallel. Keep protocol output separate from diagnostic output and reject a success flag with a malformed payload.
+- **Status:** `controlled` for the six Windows fixture families and pinned peer runner. The first complete rerun passed 349 tests. A separate integration host also caught an implicit dependency on a binary-only parsing helper. The source inspector now parses its bounded commands locally.
+
+### DC-NEW-cli-identity — A credential or command retains authority after its destination changes
+
+- **Class and sweep** — A profile selection failure could reuse the prior destination. A desktop draft resumed over a saved head could leave old grants active. A reused creation ID could create another notebook. A review packet could change while retaining its baseline name. Citation paths and launch-directory labels could outlive permission to disclose them.
+- **Derivation** — Recheck identity at each effect and read. Clear failed replacements, bind origin and command content, validate the current workspace and retained evidence, and report preparation separately from execution. On a profile timeout preserve process supervision until natural completion to avoid interrupting a vendor update.
+- **Controls** — Profile tests inspect the launch count after nine refused replacements, the delayed completion marker and the exclusive probe slot. The active-context and intent tests verify zero old-grant sends and no claim of an attempt from an undispatched preview. Recovery tests verify unchanged bytes on conflicting command reuse, failed staging and replay. The packet and inquiry tests replace a head or withdraw a cited file and verify refusal.
+- **Status:** `partially-controlled`. Forced shutdown can still interrupt a native probe. No local test confers release authority.
+
+### DC-NEW-cli-oracle — The test checks a different effect or host than the product
+
+- **Class and sweep** — A staging test sent a request before acquiring the simulated failure lock. A console test directly imported a launcher without its new environment sibling. Receipt checks initially conflated an attachment with a save, all payload files with executables, and a sparse sequence with an array index.
+- **Derivation and control** — Observe the resource at the effect boundary. Check the actual command reply, original reader, full workspace targets, executable inventory and retained sequence. Test the unselected route as well as the selected one. The Windows terminal checks cover the no-flag notebook and independent console.
+- **Status:** `controlled` for these fixtures. The retained WPF focus failure remains visible even if later process runs pass.
+
+### DC-NEW-cli-output-origin — A successful build can leave the wrong binary at the expected path
+
+- **Class and sweep** — The ZIP rehearsal built only one executable. The first shared builder looked in the default release folder even when a target-specific build succeeded. Default exercise startup also failed parameter binding although explicit validation passed.
+- **Derivation and control** — Both distribution paths use the same x64 build and require its own artifact messages and completion event. The cross-check supplies a conflicting 32-bit default and compares all six binaries. The ZIP gate exercises a clean extraction, modified adapter, modified CLI, default startup, 15 operator commands and a second process. Shared reports use explicit UTF-8 and LF. The frozen verifier remains byte-identical.
+- **Status:** `controlled` for unsigned local Windows packaging. The publisher and signing checks remain separate.
+
+### DC-NEW-cli-idempotent-open — A successful lookup on a write endpoint can leave an effect key unbound
+
+- **Class and sweep** — Notebook creation recorded a receipt, but opening an existing notebook returned early. A later request could reuse that ID for a different notebook. The version refusal also advertised the read endpoint contract on the restricted write endpoint.
+- **Derivation and control** — Bind every successful mutating open to the request fingerprint and immutable outcome version. Check restart, changed-payload refusal, ownerless notebooks, prior receipt formats and exact original-reader results. Assert both version lists through independent pinned clients. A successful response is insufficient unless its values, state and unchanged inputs agree.
+- **Status:** `controlled` on the disposable copy listener. This does not extend admission to production.

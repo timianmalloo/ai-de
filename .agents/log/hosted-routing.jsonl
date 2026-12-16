@@ -1,0 +1,14 @@
+{"agent": "rust-coord", "at": 1797362031.0640914, "kind": "session-start", "path": "-", "seq": 1, "session": "hosted-routing", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-hosted-routing"}
+{"agent": "hosted-routing", "at": 1797362179.3331056, "kind": "claim", "path": "tests/AiDe.Core.Tests/WindowsTestLaneTests.cs", "seq": 2, "session": "hosted-routing", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362286.893713, "kind": "claim", "path": "tests/AiDe.Core.Tests/Attempts/AttemptWithdrawTests.cs", "seq": 3, "session": "hosted-routing", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362287.0917134, "kind": "claim", "path": "tests/AiDe.Core.Tests/Checklist/ChecklistOperationsTests.cs", "seq": 4, "session": "hosted-routing", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362287.2917578, "kind": "claim", "path": "tests/AiDe.Core.Tests/ConsoleHostCensusTests.cs", "seq": 5, "session": "hosted-routing", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362287.4938314, "kind": "claim", "path": "tests/AiDe.Core.Tests/Notebooks/NotebookOperationsTests.cs", "seq": 6, "session": "hosted-routing", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362287.6939049, "kind": "claim", "path": "tools/expected-test-counts.json", "seq": 7, "session": "hosted-routing", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362434.5525095, "kind": "release", "path": "tests/AiDe.Core.Tests/Attempts/AttemptWithdrawTests.cs", "seq": 8, "session": "hosted-routing", "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362434.6389143, "kind": "release", "path": "tests/AiDe.Core.Tests/Checklist/ChecklistOperationsTests.cs", "seq": 9, "session": "hosted-routing", "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362434.7240758, "kind": "release", "path": "tests/AiDe.Core.Tests/ConsoleHostCensusTests.cs", "seq": 10, "session": "hosted-routing", "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362434.805724, "kind": "release", "path": "tests/AiDe.Core.Tests/Notebooks/NotebookOperationsTests.cs", "seq": 11, "session": "hosted-routing", "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362434.8882477, "kind": "release", "path": "tests/AiDe.Core.Tests/WindowsTestLaneTests.cs", "seq": 12, "session": "hosted-routing", "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362434.9697487, "kind": "release", "path": "tools/expected-test-counts.json", "seq": 13, "session": "hosted-routing", "wi": "WI-0"}
+{"agent": "hosted-routing", "at": 1797362654.1971962, "kind": "session-end", "path": "-", "seq": 14, "session": "hosted-routing", "wi": "WI-0", "worktree": "ai-de-rust-hosted-routing"}

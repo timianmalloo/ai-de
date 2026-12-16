@@ -1,0 +1,5 @@
+{"agent": "waves-lead", "at": 1797390810.005615, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-copies", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-copies"}
+{"agent": "waves-copies", "at": 1797390904.2987041, "kind": "claim", "long_edit": "W5 closed-copy implementation and real qualification", "path": "rust/packaging/qualification/legacy-stores", "seq": 2, "session": "waves-copies", "ttl": 2400.0, "wi": "WI-0"}
+{"agent": "waves-copies", "at": 1797391490.8945768, "kind": "release", "path": "rust/packaging/qualification/legacy-stores", "seq": 3, "session": "waves-copies", "wi": "WI-0"}
+{"agent": "waves-copies", "at": 1797394029.7165024, "kind": "session-end", "path": "-", "seq": 4, "session": "waves-copies", "wi": "WI-0", "worktree": "ai-de"}
+{"agent": "waves-copies", "at": 1797394046.78481, "kind": "session-end", "path": "-", "seq": 5, "session": "waves-copies", "wi": "WI-0", "worktree": "ai-de-waves-copies"}

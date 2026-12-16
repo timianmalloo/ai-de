@@ -1,0 +1,14 @@
+{"agent": "waves-lead", "at": 1797386933.8780215, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-disposition", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-disposition"}
+{"agent": "waves-disposition", "at": 1797386992.620039, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition.rs", "seq": 2, "session": "waves-disposition", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797386992.8186233, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "seq": 3, "session": "waves-disposition", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797386993.015653, "kind": "claim", "path": "rust/crates/aide-desktop/tests/dispositions.rs", "seq": 4, "session": "waves-disposition", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797387344.941628, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition.rs", "seq": 5, "session": "waves-disposition", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797387345.1614661, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "seq": 6, "session": "waves-disposition", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797387345.4072554, "kind": "claim", "path": "rust/crates/aide-desktop/tests/dispositions.rs", "seq": 7, "session": "waves-disposition", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797387424.3925507, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition.rs", "seq": 8, "session": "waves-disposition", "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797387424.4707458, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "seq": 9, "session": "waves-disposition", "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797387424.5507512, "kind": "release", "path": "rust/crates/aide-desktop/tests/dispositions.rs", "seq": 10, "session": "waves-disposition", "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797387466.7810972, "kind": "claim", "path": "rust/crates/aide-desktop/tests/dispositions.rs", "seq": 11, "session": "waves-disposition", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797387466.9663541, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition/proof.rs", "seq": 12, "session": "waves-disposition", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-disposition", "at": 1797387639.78606, "kind": "session-end", "path": "-", "seq": 13, "session": "waves-disposition", "wi": "WI-0", "worktree": "ai-de-waves-disposition"}
+{"agent": "waves-disposition", "at": 1797387652.7213895, "kind": "release", "path": "rust/crates/aide-desktop/tests/dispositions.rs", "seq": 14, "session": "waves-disposition", "wi": "WI-0"}

@@ -1,0 +1,8 @@
+{"agent": "rust-coord", "at": 1797362029.7352774, "kind": "session-start", "path": "-", "seq": 1, "session": "hosted-workflow", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-hosted-workflow"}
+{"agent": "hosted-workflow", "at": 1797362211.346701, "kind": "claim", "path": ".github/workflows/build.yml", "seq": 2, "session": "hosted-workflow", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-workflow", "at": 1797362211.5437548, "kind": "claim", "path": "tools/verify-ui-craft-floor.py", "seq": 3, "session": "hosted-workflow", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-workflow", "at": 1797362244.2763221, "kind": "release", "path": ".github/workflows/build.yml", "seq": 4, "session": "hosted-workflow", "wi": "WI-0"}
+{"agent": "hosted-workflow", "at": 1797362244.3568416, "kind": "release", "path": "tools/verify-ui-craft-floor.py", "seq": 5, "session": "hosted-workflow", "wi": "WI-0"}
+{"agent": "hosted-workflow", "at": 1797362471.4275098, "kind": "claim", "path": "docs/mockups/session-front-door.html", "seq": 6, "session": "hosted-workflow", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "hosted-workflow", "at": 1797362471.6237395, "kind": "release", "path": "docs/mockups/session-front-door.html", "seq": 7, "session": "hosted-workflow", "wi": "WI-0"}
+{"agent": "hosted-workflow", "at": 1797362655.5688782, "kind": "session-end", "path": "-", "seq": 8, "session": "hosted-workflow", "wi": "WI-0", "worktree": "ai-de-rust-hosted-workflow"}

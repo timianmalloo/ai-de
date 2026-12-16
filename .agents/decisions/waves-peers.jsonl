@@ -1,0 +1,16 @@
+{"agent": "waves-peers", "at": 1797391265.5569859, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/Peer.cs", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391265.606784, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/README.html", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391265.6568015, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/README.md", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391265.7045157, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/cross_store.py", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391265.756751, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/hashes-v2.json", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391265.8102593, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/hashes-v3.json", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391265.8612595, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/runner.py", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391265.9097703, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/same-major-receipts.json", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391265.9607701, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/test_runner.py", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391374.9480112, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/README.html", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391374.996841, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/README.md", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391375.0467174, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/cross_store.py", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391375.0945454, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/hashes-v2.json", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391375.1445339, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/hashes-v3.json", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391375.1951847, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/runner.py", "session": "waves-peers", "wi": ""}
+{"agent": "waves-peers", "at": 1797391375.2472627, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/test_runner.py", "session": "waves-peers", "wi": ""}

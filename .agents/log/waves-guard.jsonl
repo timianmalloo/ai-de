@@ -1,0 +1,30 @@
+{"agent": "waves-lead", "at": 1797391076.8074062, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-guard", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-guard"}
+{"agent": "waves-guard", "at": 1797391088.2247593, "kind": "claim", "path": "rust/crates/aide-core/src/lib.rs", "seq": 2, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391088.4194968, "kind": "claim", "path": "rust/crates/aide-core/src/privacy.rs", "seq": 3, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391088.6064246, "kind": "claim", "path": "rust/crates/aide-core/Cargo.toml", "seq": 4, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391088.7936144, "kind": "claim", "path": "rust/Cargo.lock", "seq": 5, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391088.984528, "kind": "claim", "path": "rust/crates/aide-core/tests/credential_boundaries.rs", "seq": 6, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391227.4040666, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 7, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391227.6140912, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 8, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391227.8171234, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/notebook.rs", "seq": 9, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391228.017159, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 10, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391228.2171805, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/local_models.rs", "seq": 11, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391228.4172106, "kind": "claim", "path": "rust/crates/aide-desktop/tests/protected_input.rs", "seq": 12, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391729.328818, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "seq": 13, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391729.5249884, "kind": "claim", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "seq": 14, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391747.296527, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "seq": 15, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391747.3798285, "kind": "release", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "seq": 16, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391747.4586868, "kind": "release", "path": "rust/crates/aide-core/src/lib.rs", "seq": 17, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391747.5368338, "kind": "release", "path": "rust/crates/aide-core/src/privacy.rs", "seq": 18, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391747.6129754, "kind": "release", "path": "rust/crates/aide-core/Cargo.toml", "seq": 19, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391747.6891341, "kind": "release", "path": "rust/Cargo.lock", "seq": 20, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391747.766246, "kind": "release", "path": "rust/crates/aide-core/tests/credential_boundaries.rs", "seq": 21, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391747.8433657, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 22, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391747.9215245, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 23, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391747.9996898, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/notebook.rs", "seq": 24, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391748.076756, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 25, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391748.1555223, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/local_models.rs", "seq": 26, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391748.2330346, "kind": "release", "path": "rust/crates/aide-desktop/tests/protected_input.rs", "seq": 27, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391795.5666718, "kind": "claim", "path": "rust/crates/aide-core/src/privacy.rs", "seq": 28, "session": "waves-guard", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797391800.1099806, "kind": "release", "path": "rust/crates/aide-core/src/privacy.rs", "seq": 29, "session": "waves-guard", "wi": "WI-0"}
+{"agent": "waves-guard", "at": 1797392046.0370684, "kind": "session-end", "path": "-", "seq": 30, "session": "waves-guard", "wi": "WI-0", "worktree": "ai-de-waves-guard"}

@@ -1,0 +1,5 @@
+{"agent": "waves-local", "at": 1797384878.589897, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "session": "waves-local", "wi": ""}
+{"agent": "waves-local", "at": 1797384878.7529352, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "session": "waves-local", "wi": ""}
+{"agent": "waves-local", "at": 1797384921.1859665, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "session": "waves-local", "wi": ""}
+{"agent": "waves-local", "at": 1797384973.502205, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "session": "waves-local", "wi": ""}
+{"agent": "waves-local", "at": 1797384973.5622103, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "session": "waves-local", "wi": ""}

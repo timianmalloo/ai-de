@@ -1,0 +1,28 @@
+{"agent": "waves-privacy", "at": 1797389245.4500694, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-privacy", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-client"}
+{"agent": "waves-privacy", "at": 1797389260.3503268, "kind": "claim", "path": "rust/crates/aide-desktop/src/scan_scope.rs", "seq": 2, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389260.5379336, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 3, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389260.72394, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 4, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389260.9116967, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/monitor.rs", "seq": 5, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389261.0969472, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/clients/mcp.rs", "seq": 6, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389261.2896624, "kind": "claim", "path": "rust/crates/aide-desktop/tests/cli_tools.rs", "seq": 7, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389378.6153681, "kind": "release", "path": "rust/crates/aide-desktop/src/scan_scope.rs", "seq": 8, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389378.6911194, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 9, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389378.7684999, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 10, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389378.8450298, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/monitor.rs", "seq": 11, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389378.9224591, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/clients/mcp.rs", "seq": 12, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389378.9998739, "kind": "release", "path": "rust/crates/aide-desktop/tests/cli_tools.rs", "seq": 13, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389506.7956877, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 14, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389531.3888752, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 15, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389968.2298493, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/clients.rs", "seq": 16, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389968.418099, "kind": "claim", "path": "rust/crates/aide-desktop/tests/review_artifacts.rs", "seq": 17, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389968.6045644, "kind": "claim", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "seq": 18, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389968.8000221, "kind": "claim", "path": "rust/crates/aide-desktop/tests/workspace_monitor.rs", "seq": 19, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389968.9876523, "kind": "claim", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 20, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389986.9272661, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 21, "session": "waves-privacy", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389988.8836062, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/clients.rs", "seq": 22, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389988.9622781, "kind": "release", "path": "rust/crates/aide-desktop/tests/review_artifacts.rs", "seq": 23, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389989.0398479, "kind": "release", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "seq": 24, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389989.1195762, "kind": "release", "path": "rust/crates/aide-desktop/tests/workspace_monitor.rs", "seq": 25, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389989.1967344, "kind": "release", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 26, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797389989.2752295, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 27, "session": "waves-privacy", "wi": "WI-0"}
+{"agent": "waves-privacy", "at": 1797390286.3935921, "kind": "session-end", "path": "-", "seq": 28, "session": "waves-privacy", "wi": "WI-0", "worktree": "ai-de-waves-client"}

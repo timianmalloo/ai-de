@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ui Prompt Shell</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from ui-prompt-shell.md</div><h1>The terminal is the default, not an item to open</h1>
+<p>The <a href="../../previews/workbench/prompt-shell/index.html">mockup</a> puts the caret in the active harness. AI-DE&#x27;s tools live behind one labeled disclosure. The shell can be the whole session; preview and comparison can be part of it without becoming its organizing structure.</p>
+<h2>What changed at entry</h2>
+<p>Measured in Edge at 1440 × 1000 against the <a href="../../docs/mockups/factory-workbench-v2.html">previous mockup</a>. The interactive-element count uses the same visible buttons, selects, inputs, textareas and editable nodes in both. It excludes disclosures and scroll regions; the new page has one host <strong>Tools</strong> disclosure and a separate, collapsed fixture review disclosure.</p>
+<table><thead><tr><th>Measure</th><th>Notebook mockup</th><th>Shell mockup</th></tr></thead><tbody><tr><td>Initial interactive elements in that census</td><td>46</td><td>1 terminal input</td></tr><tr><td>Focus at entry</td><td><code>BODY</code></td><td>Terminal input</td></tr><tr><td>Visible <code>main</code>, <code>nav</code>, <code>aside</code> or explicit region elements</td><td>2</td><td>1</td></tr><tr><td>Text sizes / ink colors</td><td>5 / 4</td><td>3 / 3</td></tr><tr><td>Attention, design reading</td><td>Editor plus execution and navigation</td><td>One scrollback and input line</td></tr><tr><td>Static craft, same detector</td><td>1 Minor, cramped-padding</td><td>No reported findings on named nonempty HTML</td></tr></tbody></table>
+<p>These are <strong>Verified</strong> fixture observations except the attention row, an <strong>Inferred</strong> design judgment. Fewer controls is not itself a usability result. The old layout still fits extended planning and reading. It is the wrong default for an immediate native prompt. Neither the count nor the craft scan measures how fast a real developer finds the new tools.</p>
+<h2>Structure before surface</h2>
+<table><thead><tr><th>Location</th><th>Dimension / severity</th><th>Evidence and correction</th></tr></thead><tbody><tr><td>Entry</td><td>Archetype fit / Major</td><td>The notebook and execution are both present before the first prompt. Verified rendering; Inferred cost to this task. Made a thin keyboard-velocity slice the default. No empty inspector placeholder, agreement form or model selector.</td></tr><tr><td>Tools on narrow windows</td><td>Reflow / Blocker</td><td>Independent review saw both action labels clipped at 320 CSS px even though the page had no horizontal scrollbar. Anchored the disclosure to the full header and tested the actions&#x27; actual rectangles. Independent repro cleared.</td></tr><tr><td>Comparison at completion</td><td>Focus / Major</td><td>When Stop held focus as completion hid it, focus fell to <code>BODY</code>. Move to the result snapshot only when Stop was focused; never steal focus from the terminal. Independent repro cleared.</td></tr><tr><td>Duplicate route</td><td>Feedback / Major</td><td>The warning was visible but not announced at selection. A stable polite status now publishes changed validation without moving focus. Independent repro cleared.</td></tr><tr><td>Empty draft</td><td>Contrast / Major</td><td>The browser&#x27;s default placeholder measured 4.14:1 dark and 3.85:1 light. Use the existing muted-ink token at full opacity. Independently measured 7.46:1 and 5.34:1.</td></tr><tr><td>Long reply</td><td>Density / Major</td><td>The stress fixture took over 4,000 CSS px at narrow width. Replies now scroll within bounded regions; keyboard Page Down was observed scrolling a reply, not the document.</td></tr></tbody></table>
+<p><strong>Surface:</strong> The terminal has an inline focus border rather than a permanent authoring box. The independent review measured its 2 px indicator at 9.89:1 dark and 7.11:1 light. There are no gradients, badges used as status substitutes, raised card stacks or decorative type. Each panel uses the token ramp and rule lines; comparisons use two result columns only when room permits. The prototype has no animated transitions. Intentional open/close reflows the layout; streaming does not shift focus. The compact light and dark harness had no clipped or undersized targets and no page-wide horizontal overflow. Sampled text contrast was at least 6.33:1 dark and 5.19:1 light; system forced colors were exercised, not assigned a synthetic ratio.</p>
+<p><strong>Coverage:</strong> Empty draft, stale preview, duplicate/unavailable route, running, stopped, partial, contradicted, unknown, long content and terminal unavailable were exercised. The rich draft is separate; copying, switching, hiding or reopening tools does not send anything to the native session. The checked comparison pins its text and route names even when the next route changes. The <a href="../../previews/workbench/prompt-shell-proof.html">proof pack</a> records the oracle and its limits.</p>
+<p><strong>Independent U16 verdict:</strong> PASS for the reviewed offline Edge interaction; all four initial repro cases cleared. Reflow used CSS viewport widths, not browser zoom controls. Status semantics were reviewed in the accessibility tree, not listened to in Narrator. This is not a native WCAG 2.2 AA, platform behavior or packaging verdict. UI-T3 is exercised with local fixtures; UI-T4 guides the target and remains unqualified for a native ship.</p>
+<h2>Ranked handoff</h2>
+<ol><li><strong>Must preserve:</strong> the terminal owns default input, and rich preparation never redirects</li></ol>
+<p>native input. Keep the four accessibility corrections and the browser regression control.</p>
+<ol><li><strong>Highest leverage next:</strong> prove the focus and draft handoff in one native repo session</li></ol>
+<p>and two qualified, isolated comparison routes. Test exact multiline/IME behavior, authority, rate limits, and outcomes that cannot be confirmed after interruption before adding host UI.</p>
+<ol><li><strong>Worth doing after that:</strong> observe working developers in the native build. Check unaided</li></ol>
+<p>discovery of <strong>Tools</strong>, return-to-terminal time and accidental-send rate against today&#x27;s CLI.</p>
+<p>No product frame or reviewer decision is implied by a clean craft scan. The decisions about provider/terminal capability are <a href="../../previews/workbench/prompt-shell-decision.html">explicitly deferred</a>.</p></main></body></html>

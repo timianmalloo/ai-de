@@ -1,0 +1,11 @@
+{"agent": "waves-profiles", "at": 1797394845.6036425, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles.rs", "session": "waves-profiles", "wi": ""}
+{"agent": "waves-profiles", "at": 1797394845.6666553, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native.rs", "session": "waves-profiles", "wi": ""}
+{"agent": "waves-profiles", "at": 1797394845.7321625, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_tests.rs", "session": "waves-profiles", "wi": ""}
+{"agent": "waves-profiles", "at": 1797394845.7936857, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/status.rs", "session": "waves-profiles", "wi": ""}
+{"agent": "waves-profiles", "at": 1797394845.857679, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/profiles.rs", "session": "waves-profiles", "wi": ""}
+{"agent": "waves-profiles", "at": 1797395447.29185, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles.rs", "session": "waves-profiles", "wi": ""}
+{"agent": "waves-profiles", "at": 1797395447.347382, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native.rs", "session": "waves-profiles", "wi": ""}
+{"agent": "waves-profiles", "at": 1797395447.4083889, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_auth.rs", "session": "waves-profiles", "wi": ""}
+{"agent": "waves-profiles", "at": 1797395447.466908, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_tests.rs", "session": "waves-profiles", "wi": ""}
+{"agent": "waves-profiles", "at": 1797395447.525909, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/status.rs", "session": "waves-profiles", "wi": ""}
+{"agent": "waves-profiles", "at": 1797395447.5806143, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/profiles.rs", "session": "waves-profiles", "wi": ""}

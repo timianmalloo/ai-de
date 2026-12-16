@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prompt Shell Preview</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from prompt-shell-preview.md</div><h1>What the fixture proves</h1>
+<p>Run <code>python tools\verify-prompt-shell.py</code> with the repository&#x27;s existing Playwright tooling and Edge. For the entry red, give it <code>--target docs\mockups\factory-workbench-v2.html</code>. That takes the same entry oracle through the actual earlier page, not an empty stub.</p>
+<table><thead><tr><th>Claim</th><th>Oracle and red observation</th><th>Confidence / residual risk</th></tr></thead><tbody><tr><td>A first keystroke lands in the terminal fixture without opening a draft</td><td><code>prove_entry</code>: active element is terminal input and inspector is hidden, then multiline input, a synthetic composition event and the shell-to-harness path are exercised. Old entry failed at focus; new passed.</td><td>Verified in Edge. Real IME, special keys and process handoff unverified.</td></tr><tr><td>Preview cannot send; comparison stays pinned and native draft survives</td><td><code>prove_comparison</code>: stale Enter cannot create an attempt; second gesture cannot duplicate a running comparison; wrong route and unknown outcome cannot relabel or replay a result. Both the exact captured input and separate terminal state are read back.</td><td>Verified fixture only. Initial no-send design was not mutated to check each invariant independently; production authority, billing and route resolution remain open.</td></tr><tr><td>A 320 px viewport preserves actions, visible focus and substantive results</td><td><code>prove_reflow</code> and independent Edge review. Red: menu action rectangles started outside the viewport, Stop dropped focus to BODY and rendered placeholder was below 4.5:1. Green: actual action bounds, keyboard-scrolled long result, recovered focus and rendered contrast.</td><td>Verified for CSS viewport reflow and tested themes. Native zoom/DPI, Narrator and full accessibility conformance unverified.</td></tr><tr><td>No external requests or provider work</td><td>The offline run collects HTTP(S) request attempts and script errors from the real page; neither occurred. All results came from local fixtures.</td><td>Verified in tested HTML scenarios. This says nothing about a native provider.</td></tr></tbody></table>
+<p>GATE U16 · 2026-12-10 · independent UX &amp; Accessibility · four issues reproduced, corrected and retested · PASS for reviewed offline Edge scope · native qualification not cleared.</p>
+<p>The in-page <strong>Check this frame</strong> report records rendered frame bounds, clipped and undersized targets, text/control contrast, and the most recent inspector-open timing through a layout read. It says “not measured” before that interaction and for forced-color contrast. One compact run read 1.6 ms for layout after opening; this is neither paint time nor p95. Actual interaction latency, usage, spend and failure rates need ordinary production emissions from each host or route, not numbers extrapolated from timers in the fixture.</p></main></body></html>

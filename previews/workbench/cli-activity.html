@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cli Activity</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from cli-activity.md</div><h2>Layer state</h2>
+<table><thead><tr><th>check</th><th>result</th><th>meaning</th></tr></thead><tbody><tr><td>Inherited doctor</td><td>effective, 12 patterns, no live overlap</td><td>Install once in primary. Check every child.</td></tr><tr><td>Codex</td><td>observed-only, doorbells not recorded</td><td>Direct receipts and source review</td></tr><tr><td>Authority</td><td>waves-lead epoch 11 and waves-owner</td><td>Decisions go to the Owner. Formal rulings recorded in docs/notes/rulings.md.</td></tr></tbody></table>
+<h2>Artifact classes</h2>
+<table><thead><tr><th>path / pattern</th><th>class</th><th>mechanism</th><th>coordination needed</th></tr></thead><tbody><tr><td>audit and agent JSONL</td><td>register</td><td>append only</td><td>none</td></tr><tr><td>docs/docs-index.js and audit-data.js</td><td>derived</td><td>rebuild</td><td>none</td></tr><tr><td>Rust, tests and plan views</td><td>authored</td><td>explicit owners</td><td>one writer each</td></tr></tbody></table>
+<h2>Tracks</h2>
+<table><thead><tr><th>track</th><th>owns (authored)</th><th>depends on</th><th>tier</th><th>fan-out cap</th><th>budget</th><th>exit evidence</th><th>harness</th></tr></thead><tbody><tr><td>attempts W3</td><td>comparison.rs and tests/comparison.rs</td><td>shared writer</td><td>T2</td><td>0</td><td>55 calls / 45k output / 35 min</td><td>Intent precedes delivery, unknown on lost result, sibling preserved, no raw commands or restored grants</td><td>GPT-6.2 Sol high</td></tr><tr><td>notebook W2 W4</td><td>notebook.rs and tests/notebook.rs</td><td>shared writer</td><td>T2</td><td>0</td><td>45 calls / 40k output / 30 min</td><td>Exact multiline save, stale parent refusal, immutable reopen, explicit branch and no implicit sends</td><td>GPT-6.2 Sol high</td></tr><tr><td>disposition W4</td><td>disposition.rs, review_artifacts.rs and tests/dispositions.rs</td><td>shared writer</td><td>T2</td><td>0</td><td>45 calls / 40k output / 30 min</td><td>Actor, current work, basis and obligation match. Hold or Defer survives restart. No false acceptance</td><td>GPT-6.1 Sol high</td></tr></tbody></table>
+<h3>Shared seam</h3>
+<p>The one session-owned entry writer exposes EntryStore::history() -&gt; Rc&lt;dyn aide_desktop::history::History&gt;. The trait supplies append(&amp;self, stream: Stream, event: &amp;serde_json::Value) -&gt; io::Result&lt;u64&gt; and read(&amp;self, stream: Stream) -&gt; io::Result&lt;Vec&lt;(u64,serde_json::Value)&gt;&gt;. Each typed stream stores one versioned JSON object per immutable fact. Parse only your stream. Use strict versions and bounded fields. Append before claiming success, fail closed on I/O errors, preserve unknown outcomes. Do not log bodies, drafts, paths, credentials or content. Stream variants Revision, Disposition, Attempt. No new dependencies. CLI main owns wiring. References to EntryStore and EntryKind are crate::entries::EntryStore and crate::entries::EntryKind. In new integration tests prefer subprocess through temporary assembled copy or isolated test modules. Do not change main.rs or shared files.</p>
+<p>Comparison keeps new and handle API. Add Comparison::attach_history(&amp;mut self, log: Rc&lt;dyn History&gt;) -&gt; io::Result&lt;()&gt; and Comparison::sync_history(&amp;mut self) -&gt; io::Result&lt;()&gt; plus compare history [ID] in handle. Readback must not grant or replay. Refuse sends on history failure when opted in. Notebook::new() -&gt; Self and Notebook::handle(&amp;mut self, entries: &amp;EntryStore, args: &amp;str, out: &amp;mut dyn Write) -&gt; io::Result&lt;()&gt; receive text after notebook. Use notebook new ENTRY, line TEXT (only consume one separator), save, open ENTRY REV, branch ENTRY REV, show, list ENTRY. Add Notebook::prepared(&amp;self) -&gt; io::Result&lt;String&gt; for explicit separate preparation of saved content. No dispatch. Disposition::new() -&gt; Self and Disposition::handle(&amp;mut self, entries: &amp;EntryStore, review: Option&lt;&amp;mut crate::review_artifacts::Review&gt;, args: &amp;str, out: &amp;mut dyn Write) -&gt; io::Result&lt;()&gt; receive text after disposition. Commands include help, preview WORK BASELINE HOLD|DEFER REASON | FOLLOWUP, confirm, cancel and list WORK. Human interactive confirmation only, no auth from supplied actor strings.</p>
+<h2>Serial spine</h2>
+<table><thead><tr><th>item</th><th>why it cannot be parallel</th><th>who owns it</th></tr></thead><tbody><tr><td>Writer and versioned event envelope</td><td>Shared by all projections</td><td>Integration</td></tr><tr><td>Main dispatcher and merged evidence</td><td>One input owner</td><td>Integration</td></tr></tbody></table>
+<h2>Seams</h2>
+<table><thead><tr><th>from -&gt; to</th><th>the request</th><th>resolved by</th></tr></thead><tbody><tr><td>writer -&gt; domain</td><td>Existing per-workspace lock and one-based global sequence</td><td>Typed events with separate version checks</td></tr><tr><td>Review -&gt; operator</td><td>Exact obligation and baseline, no elevation from evidence</td><td>Interactive decision only</td></tr><tr><td>copy daemon -&gt; migration</td><td>Exclusive copy authority and revision receipts</td><td>Separate daemonic path, no writes to a live legacy store</td></tr></tbody></table>
+<h2>Struck tracks</h2>
+<table><thead><tr><th>track</th><th>why it was not worth its multiplier</th></tr></thead><tbody><tr><td>New standalone ledger</td><td>Conflicts with the single-writer rule and makes replay ambiguous</td></tr></tbody></table>
+<h2>Order of operations</h2>
+<table><thead><tr><th>#</th><th>action</th><th>cost</th><th>why now</th></tr></thead><tbody><tr><td>1</td><td>Retain leadership at epoch 11, verify writer and compatibility</td><td>one locked store suite</td><td>Prove the seam</td></tr><tr><td>2</td><td>Start independent tracks as earlier slots close</td><td>total width three</td><td>Avoid competing writers or shared mutable paths</td></tr><tr><td>3</td><td>Test the combined program on copies, recheck permissions and integrate through conductor</td><td>one recount</td><td>Only an integrated result can close an exit</td></tr></tbody></table>
+<p>The previous 15× orchestration estimate favors three domain-sized workers. Retry transient faults once. Return a receipt to the Owner on a blocked dependency, unmet exit or budget. At 400k context hand off. Audit roots remain append-only. No full acceptance follows from storing a decision. Older clients may refuse stores once they contain new events. Keep a closed copy for rollback.</p>
+<h2>Verified outcome</h2>
+<p>Notebook text, immutable ancestry and preparation crossed the shared writer. A comparison interrupted after intent reopens as unknown. Context-backed history remains withheld after restart if access cannot be re-established. Hold and Defer are confirmed in a real terminal, bound to an explicit work item and current evidence. Their reason and follow-up are stored as fingerprints. The <a href="../../docs/proof/cli-delivery.md">current proof</a> and <a href="../../docs/coordination/cli-completion.md">track costs</a> cover the joined checkout.</p></main></body></html>

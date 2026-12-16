@@ -21,6 +21,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from score import AGENTIC_MODES, fold, percentile, read_rows  # noqa: E402
 
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+
 LIMIT = 50
 NOT_RECORDED = "not recorded"
 CONTRACT = "compile-first-calls/1"
@@ -174,7 +181,7 @@ def main(argv: list[str]) -> int:
     result = json.dumps(report(paths), indent=2)
     print(result)
     if args.out:
-        Path(args.out).write_text(result + "\n", encoding="utf-8")
+        Path(args.out).write_text(result + "\n", encoding="utf-8", newline="\n")
     return 0
 
 

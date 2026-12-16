@@ -1,0 +1,3 @@
+{"agent": "hosted-audit", "at": 1797362516.0347228, "code": null, "kind": "allowed", "path": "docs/ai-forward-pack/scripts/audit-log.py", "session": "hosted-audit", "wi": ""}
+{"agent": "hosted-audit", "at": 1797362516.117245, "code": null, "kind": "allowed", "path": "docs/ai-forward-pack/scripts/prompt-log.py", "session": "hosted-audit", "wi": ""}
+{"agent": "hosted-audit", "at": 1797362516.1947556, "code": null, "kind": "allowed", "path": "tools/test-pack-deviations.py", "session": "hosted-audit", "wi": ""}

@@ -1,0 +1,3 @@
+{"agent": "rust-runtime", "at": 1797353384.9717386, "code": "COORD-REFUSED", "kind": "refused", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "session": "rust-runtime", "wi": "WI-0"}
+{"agent": "rust-runtime", "at": 1797353707.0969596, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "session": "rust-runtime", "wi": ""}
+{"agent": "rust-runtime", "at": 1797353713.5852861, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "session": "rust-runtime", "wi": ""}

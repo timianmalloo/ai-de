@@ -1,0 +1,6 @@
+{"agent": "rust-coord", "at": 1797360720.7098515, "kind": "session-start", "path": "-", "seq": 1, "session": "next-gate", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-next-gate"}
+{"agent": "next-gate", "at": 1797360839.752092, "kind": "claim", "path": "tools/verify-prompt-shell.py", "seq": 2, "session": "next-gate", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "next-gate", "at": 1797360839.7610922, "kind": "claim", "path": ".github/workflows/build.yml", "seq": 3, "session": "next-gate", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "next-gate", "at": 1797361190.1129117, "kind": "release", "path": "tools/verify-prompt-shell.py", "seq": 4, "session": "next-gate", "wi": "WI-0"}
+{"agent": "next-gate", "at": 1797361190.192025, "kind": "release", "path": ".github/workflows/build.yml", "seq": 5, "session": "next-gate", "wi": "WI-0"}
+{"agent": "next-gate", "at": 1797361645.7418332, "kind": "session-end", "path": "-", "seq": 6, "session": "next-gate", "wi": "WI-0", "worktree": "ai-de-rust-next-gate"}

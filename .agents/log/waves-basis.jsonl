@@ -1,0 +1,12 @@
+{"agent": "waves-basis", "at": 1797387639.9482276, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-basis", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-disposition"}
+{"agent": "waves-basis", "at": 1797387640.1520505, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition.rs", "seq": 2, "session": "waves-basis", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797387640.419703, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/entries.rs", "seq": 3, "session": "waves-basis", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797387640.648929, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "seq": 4, "session": "waves-basis", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797387652.801388, "kind": "claim", "path": "rust/crates/aide-desktop/tests/dispositions.rs", "seq": 5, "session": "waves-basis", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797387707.2559648, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition/tests.rs", "seq": 6, "session": "waves-basis", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797387778.6146436, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition.rs", "seq": 7, "session": "waves-basis", "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797387778.6911488, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition/tests.rs", "seq": 8, "session": "waves-basis", "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797387778.770656, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/entries.rs", "seq": 9, "session": "waves-basis", "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797387778.8501627, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "seq": 10, "session": "waves-basis", "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797387778.9326, "kind": "release", "path": "rust/crates/aide-desktop/tests/dispositions.rs", "seq": 11, "session": "waves-basis", "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797390292.2547994, "kind": "session-end", "path": "-", "seq": 12, "session": "waves-basis", "wi": "WI-0", "worktree": "ai-de-waves-disposition"}

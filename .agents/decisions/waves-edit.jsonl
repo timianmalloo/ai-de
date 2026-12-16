@@ -1,0 +1,8 @@
+{"agent": "waves-edit", "at": 1797392977.7560556, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/notebook.rs", "session": "waves-edit", "wi": ""}
+{"agent": "waves-edit", "at": 1797392977.893884, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/notebook/editor.rs", "session": "waves-edit", "wi": ""}
+{"agent": "waves-edit", "at": 1797392978.0270576, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/notebook/projection.rs", "session": "waves-edit", "wi": ""}
+{"agent": "waves-edit", "at": 1797392978.1608944, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/notebook_edit.rs", "session": "waves-edit", "wi": ""}
+{"agent": "waves-edit", "at": 1797393011.3876545, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/notebook.rs", "session": "waves-edit", "wi": ""}
+{"agent": "waves-edit", "at": 1797393011.443654, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/notebook/editor.rs", "session": "waves-edit", "wi": ""}
+{"agent": "waves-edit", "at": 1797393011.5051758, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/notebook/projection.rs", "session": "waves-edit", "wi": ""}
+{"agent": "waves-edit", "at": 1797393011.561693, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/notebook_edit.rs", "session": "waves-edit", "wi": ""}

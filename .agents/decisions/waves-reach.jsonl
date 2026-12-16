@@ -1,0 +1,12 @@
+{"agent": "waves-reach", "at": 1797388496.773968, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/bootstrap.ps1", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388496.8264768, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/devtools-receipt.json", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388496.8819947, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/devtools-terminal.json", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388496.9319947, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/mod.rs", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388496.986506, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/paths.rs", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388497.035506, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/native_host.rs", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388497.551072, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/bootstrap.ps1", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388497.6045816, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/devtools-receipt.json", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388497.6625814, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/devtools-terminal.json", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388497.7150939, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/mod.rs", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388497.7700984, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/paths.rs", "session": "waves-reach", "wi": ""}
+{"agent": "waves-reach", "at": 1797388497.8226054, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/native_host.rs", "session": "waves-reach", "wi": ""}

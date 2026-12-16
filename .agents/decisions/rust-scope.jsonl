@@ -1,0 +1,2 @@
+{"agent": "rust-scope", "at": 1797354603.3224192, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "session": "rust-scope", "wi": ""}
+{"agent": "rust-scope", "at": 1797354603.3714192, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "session": "rust-scope", "wi": ""}

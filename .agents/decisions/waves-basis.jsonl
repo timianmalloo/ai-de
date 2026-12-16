@@ -1,0 +1,6 @@
+{"agent": "waves-basis", "at": 1797387641.0018957, "code": "COORD-REFUSED", "kind": "refused", "path": "rust/crates/aide-desktop/tests/dispositions.rs", "session": "waves-basis", "wi": "WI-0"}
+{"agent": "waves-basis", "at": 1797387779.2661178, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition.rs", "session": "waves-basis", "wi": ""}
+{"agent": "waves-basis", "at": 1797387779.3234544, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition/tests.rs", "session": "waves-basis", "wi": ""}
+{"agent": "waves-basis", "at": 1797387779.382469, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/entries.rs", "session": "waves-basis", "wi": ""}
+{"agent": "waves-basis", "at": 1797387779.439978, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "session": "waves-basis", "wi": ""}
+{"agent": "waves-basis", "at": 1797387779.4999778, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/dispositions.rs", "session": "waves-basis", "wi": ""}

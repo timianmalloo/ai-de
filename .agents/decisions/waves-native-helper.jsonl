@@ -1,0 +1,9 @@
+{"agent": "waves-native-helper", "at": 1797390024.7374027, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/main.rs", "session": "waves-native-helper", "wi": ""}
+{"agent": "waves-native-helper", "at": 1797390024.7874007, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/bootstrap.ps1", "session": "waves-native-helper", "wi": ""}
+{"agent": "waves-native-helper", "at": 1797390024.8379264, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/helper.rs", "session": "waves-native-helper", "wi": ""}
+{"agent": "waves-native-helper", "at": 1797390024.8881514, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/mod.rs", "session": "waves-native-helper", "wi": ""}
+{"agent": "waves-native-helper", "at": 1797390024.9376621, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/paths.rs", "session": "waves-native-helper", "wi": ""}
+{"agent": "waves-native-helper", "at": 1797390024.9846625, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/native_host/process.rs", "session": "waves-native-helper", "wi": ""}
+{"agent": "waves-native-helper", "at": 1797390025.0331728, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/product_startup.rs", "session": "waves-native-helper", "wi": ""}
+{"agent": "waves-native-helper", "at": 1797390025.0821724, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/native_host.rs", "session": "waves-native-helper", "wi": ""}
+{"agent": "waves-native-helper", "at": 1797390025.130681, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/product_startup.rs", "session": "waves-native-helper", "wi": ""}

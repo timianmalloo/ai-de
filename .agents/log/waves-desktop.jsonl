@@ -1,0 +1,15 @@
+{"agent": "waves-lead", "at": 1797385084.645431, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-desktop", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-desktop"}
+{"agent": "waves-desktop", "at": 1797385179.9244587, "kind": "claim", "path": "rust/crates/aide-desktop/tests/product_startup.rs", "seq": 2, "session": "waves-desktop", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797385180.1244948, "kind": "claim", "path": "rust/crates/aide-desktop/tests/native_host.rs", "seq": 3, "session": "waves-desktop", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797385288.0161755, "kind": "claim", "path": "rust/crates/aide-desktop/src/main.rs", "seq": 4, "session": "waves-desktop", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797385288.2143881, "kind": "claim", "path": "rust/crates/aide-desktop/src/product_startup.rs", "seq": 5, "session": "waves-desktop", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797385288.398958, "kind": "claim", "path": "rust/crates/aide-desktop/src/native_host", "seq": 6, "session": "waves-desktop", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797385605.218195, "kind": "claim", "path": "rust/crates/aide-desktop/tests/product_startup.rs", "seq": 7, "session": "waves-desktop", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797385605.4003997, "kind": "claim", "path": "rust/crates/aide-desktop/tests/native_host.rs", "seq": 8, "session": "waves-desktop", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797385605.5824716, "kind": "claim", "path": "rust/crates/aide-desktop/src/native_host", "seq": 9, "session": "waves-desktop", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797386026.9901724, "kind": "release", "path": "rust/crates/aide-desktop/src/main.rs", "seq": 10, "session": "waves-desktop", "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797386027.0666823, "kind": "release", "path": "rust/crates/aide-desktop/src/product_startup.rs", "seq": 11, "session": "waves-desktop", "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797386027.141199, "kind": "release", "path": "rust/crates/aide-desktop/src/native_host", "seq": 12, "session": "waves-desktop", "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797386027.2152047, "kind": "release", "path": "rust/crates/aide-desktop/tests/product_startup.rs", "seq": 13, "session": "waves-desktop", "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797386027.2927132, "kind": "release", "path": "rust/crates/aide-desktop/tests/native_host.rs", "seq": 14, "session": "waves-desktop", "wi": "WI-0"}
+{"agent": "waves-desktop", "at": 1797386641.3235188, "kind": "session-end", "path": "-", "seq": 15, "session": "waves-desktop", "wi": "WI-0", "worktree": "ai-de-waves-desktop"}

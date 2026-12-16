@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Port Laptop Handoff</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from rust-port-laptop-handoff.md</div><h1>Rust workbench: laptop handoff</h1>
+<p>Start on <code>handoff/rust-port-w0-w5</code>. The branch carries the retained Rust workspace, the programme, and the <a href="rust-port-resume.md">resumption plan</a> with the wave checkpoint. <code>handoff/rust-port-w0</code> is the separate W0 reference. It does not carry the mixed Rust implementation. Neither branch is the formal conductor join, a release candidate, or authorization to launch, write, acquire, sign, or publish a release.</p>
+<pre><code class="language-powershell">git fetch origin refs/heads/handoff/rust-port-w0-w5:refs/remotes/origin/handoff/rust-port-w0-w5 refs/heads/handoff/rust-port-w0:refs/remotes/origin/handoff/rust-port-w0
+git switch --create handoff/rust-port-w0-w5 --track origin/handoff/rust-port-w0-w5</code></pre>
+<p>The public branches are snapshots rebuilt from the published <code>spec/rust-port</code> base. Historical commit IDs in the plan identify the original evidence, not commits that these branches promise to make fetchable. The two branches carry the same pinned W0 census Markdown. The source behind the headless Rust checkpoint is retained under <code>rust/</code>. Raw session logs, the machine-bound seal, private evidence and abandoned scratch lanes are not part of this handoff. The original audit history stays local; the public snapshot records the publication separately.</p>
+<table><thead><tr><th>Wave</th><th>Carry forward</th><th>Still open</th></tr></thead><tbody><tr><td>W0</td><td>Independent census and discovery reference, separate from Rust implementation.</td><td>Run the configured real-input recount and the normal integration, not a substitute.</td></tr><tr><td>W1</td><td>Headless startup refusal and R217 design review. Zero-argument product startup still refuses native launch.</td><td>Name the launch-policy owner and guest namespace custodian. Admit a production issuer/consumer and a disposable, qualified Windows guest with independent input and teardown observation. A desktop login alone is not that approval.</td></tr><tr><td>W2</td><td>Offline assurance and selected historical Review projection.</td><td>Prove writer exclusion through commit and recovery, and use a separately admitted replay/disclosure fixture. Do not open the held fixture.</td></tr><tr><td>W3</td><td>Offline protocol evidence from injected bytes and a cooperative clock.</td><td>Name accountable intake and quarantine operators; secure bounded intake approval, then prove real Stop acknowledgment and watcher behavior.</td></tr><tr><td>W4</td><td>Offline exports, selected-slot red/green, and refusal without fallback.</td><td>Run the native F7/G2 journey with accepted W1–W3 producer receipts.</td></tr><tr><td>W5</td><td>Unsigned archive and recovery readback only.</td><td>Obtain signer authority and G2, then demonstrate install, performance and bidirectional recovery on one exact signed candidate.</td></tr></tbody></table>
+<p>Work in parallel where those dependencies permit. Use GPT-6.2 Astra at High with long context for the Owner, GPT-6.2 Sol at High with long context for the Coordinator, and GPT/MAI workers, preferring MAI Code 2 for implementation. Reopen only the lane whose missing prerequisite has actually been provided. The portable branch does not close G0–G3 or imply an ETA for external approvals.</p></main></body></html>

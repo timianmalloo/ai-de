@@ -1,0 +1,8 @@
+{"agent": "waves-lead", "at": 1797394443.8263524, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-layout", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-layout"}
+{"agent": "waves-layout", "at": 1797394528.942369, "kind": "claim", "long_edit": "Owner-authorized terminal layout, red-first CLI tests and dispatcher proof", "path": "rust/crates/aide-desktop/src/bin/aide-cli/views.rs", "seq": 2, "session": "waves-layout", "ttl": 1800.0, "wi": "WI-0"}
+{"agent": "waves-layout", "at": 1797394529.1560786, "kind": "claim", "long_edit": "Owner-authorized terminal layout, red-first CLI tests and dispatcher proof", "path": "rust/crates/aide-desktop/src/bin/aide-cli/views", "seq": 3, "session": "waves-layout", "ttl": 1800.0, "wi": "WI-0"}
+{"agent": "waves-layout", "at": 1797394529.3666186, "kind": "claim", "long_edit": "Owner-authorized terminal layout, red-first CLI tests and dispatcher proof", "path": "rust/crates/aide-desktop/tests/layout.rs", "seq": 4, "session": "waves-layout", "ttl": 1800.0, "wi": "WI-0"}
+{"agent": "waves-layout", "at": 1797395131.9151495, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/views.rs", "seq": 5, "session": "waves-layout", "wi": "WI-0"}
+{"agent": "waves-layout", "at": 1797395131.990716, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/views", "seq": 6, "session": "waves-layout", "wi": "WI-0"}
+{"agent": "waves-layout", "at": 1797395132.0637174, "kind": "release", "path": "rust/crates/aide-desktop/tests/layout.rs", "seq": 7, "session": "waves-layout", "wi": "WI-0"}
+{"agent": "waves-layout", "at": 1797395446.2455926, "kind": "session-end", "path": "-", "seq": 8, "session": "waves-layout", "wi": "WI-0", "worktree": "ai-de-waves-layout"}

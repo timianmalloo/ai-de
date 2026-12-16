@@ -1,0 +1,8 @@
+{"agent": "waves-lead", "at": 1797384628.7636368, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-mcp", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-mcp"}
+{"agent": "waves-mcp", "at": 1797384688.455518, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-mcp", "seq": 2, "session": "waves-mcp", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-mcp", "at": 1797384688.6455774, "kind": "claim", "path": "rust/crates/aide-desktop/tests/mcp_stdio.rs", "seq": 3, "session": "waves-mcp", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-mcp", "at": 1797384976.6053321, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-mcp", "seq": 4, "session": "waves-mcp", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-mcp", "at": 1797384976.792122, "kind": "claim", "path": "rust/crates/aide-desktop/tests/mcp_stdio.rs", "seq": 5, "session": "waves-mcp", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-mcp", "at": 1797385068.5072908, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-mcp", "seq": 6, "session": "waves-mcp", "wi": "WI-0"}
+{"agent": "waves-mcp", "at": 1797385068.585824, "kind": "release", "path": "rust/crates/aide-desktop/tests/mcp_stdio.rs", "seq": 7, "session": "waves-mcp", "wi": "WI-0"}
+{"agent": "waves-mcp", "at": 1797385784.2208412, "kind": "session-end", "path": "-", "seq": 8, "session": "waves-mcp", "wi": "WI-0", "worktree": "ai-de-waves-mcp"}
