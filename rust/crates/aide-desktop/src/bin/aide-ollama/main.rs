@@ -91,6 +91,7 @@ struct Receipt<'a> {
 enum Endpoint {
     Version,
     Tags,
+    Load,
     Generate,
     Ps,
 }
@@ -113,10 +114,10 @@ fn fetch<T: DeserializeOwned>(
     let url = match endpoint {
         Endpoint::Version => "http://127.0.0.1:11434/api/version",
         Endpoint::Tags => "http://127.0.0.1:11434/api/tags",
-        Endpoint::Generate => "http://127.0.0.1:11434/api/generate",
+        Endpoint::Load | Endpoint::Generate => "http://127.0.0.1:11434/api/generate",
         Endpoint::Ps => "http://127.0.0.1:11434/api/ps",
     };
-    let generation = matches!(endpoint, Endpoint::Generate);
+    let generation = matches!(endpoint, Endpoint::Generate | Endpoint::Load);
     let (http_error, body_error, json_error, limit) = if generation {
         (
             "OLLAMA_GENERATE_HTTP",
@@ -138,7 +139,13 @@ fn fetch<T: DeserializeOwned>(
             .header("Connection", "close")
             .header("Content-Type", "application/json")
             .config()
-            .timeout_global(Some(Duration::from_secs(20)))
+            .timeout_global(Some(Duration::from_secs(
+                if matches!(endpoint, Endpoint::Load) {
+                    90
+                } else {
+                    20
+                },
+            )))
             .build()
             .send(body),
         None => agent.get(url).header("Connection", "close").call(),
@@ -306,6 +313,49 @@ fn list(out: &mut impl Write, agent: &Agent) -> Result<(), &'static str> {
     .map_err(|_| "OLLAMA_OUTPUT")
 }
 
+fn selector(name: &str, digest: &str) -> Result<String, &'static str> {
+    if !valid_name(name) {
+        return Err("OLLAMA_NAME");
+    }
+    if !valid_digest(digest) {
+        return Err("OLLAMA_DIGEST");
+    }
+    // Never let a remote-backed alias forward the input to a cloud provider.
+    Ok(if name.contains(':') {
+        format!("{name}:local")
+    } else {
+        format!("{name}:latest:local")
+    })
+}
+
+fn warm(name: &str, digest: &str, out: &mut impl Write, agent: &Agent) -> Result<(), &'static str> {
+    let started = Instant::now();
+    let requested_model = selector(name, digest)?;
+    let request = serde_json::to_vec(&json!({
+        "model": requested_model, "stream": false, "keep_alive": "5m",
+        "options": {"num_ctx": 8192}
+    }))
+    .map_err(|_| "OLLAMA_REQUEST")?;
+    verify_model(agent, Endpoint::Tags, name, digest)?;
+    let result: Completion = fetch(agent, Endpoint::Load, Some(&request))?;
+    if result.model != requested_model
+        || !result.done
+        || result.done_reason != "load"
+        || !result.remote.is_local()
+        || !result.response.is_empty()
+    {
+        return Err("OLLAMA_LOAD_INVALID");
+    }
+    verify_model(agent, Endpoint::Ps, name, digest)?;
+    verify_model(agent, Endpoint::Tags, name, digest)?;
+    writeln!(
+        out,
+        "{name} loaded locally in {} ms. No draft was sent.",
+        started.elapsed().as_millis()
+    )
+    .map_err(|_| "OLLAMA_OUTPUT")
+}
+
 fn run(
     name: &str,
     digest: &str,
@@ -315,21 +365,8 @@ fn run(
     agent: &Agent,
 ) -> Result<(), &'static str> {
     let started = Instant::now();
-    if !valid_name(name) {
-        return Err("OLLAMA_NAME");
-    }
-    if !valid_digest(digest) {
-        return Err("OLLAMA_DIGEST");
-    }
+    let requested_model = selector(name, digest)?;
     let (prompt, input_sha256) = read_input(input)?;
-
-    // A registry entry alone cannot prevent Ollama from forwarding a remote-backed alias.
-    // Its explicit :local selector makes generate refuse such an alias on the server side.
-    let requested_model = if name.contains(':') {
-        format!("{name}:local")
-    } else {
-        format!("{name}:latest:local")
-    };
     let request = serde_json::to_vec(&json!({
         "model": requested_model, "prompt": prompt,
         "stream": false, "raw": true, "truncate": false, "shift": false, "keep_alive": "30s",
@@ -381,8 +418,13 @@ pub(crate) fn execute(
 ) -> Result<(), &'static str> {
     match args {
         ["list"] => list(out, agent)?,
+        ["warm", name, digest] => warm(name, digest, out, agent)?,
         ["run", name, digest] => run(name, digest, input, out, diagnostics, agent)?,
-        _ => return Err("OLLAMA_USAGE: aide-ollama list | aide-ollama run NAME DIGEST"),
+        _ => {
+            return Err(
+                "OLLAMA_USAGE: aide-ollama list | aide-ollama warm NAME DIGEST | aide-ollama run NAME DIGEST",
+            );
+        }
     }
     out.flush().map_err(|_| "OLLAMA_OUTPUT")
 }

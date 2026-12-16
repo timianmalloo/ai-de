@@ -399,3 +399,26 @@ fn refuses_generate_mismatch_remote_response_incomplete_and_oversize() {
     replies[1].1 = ok(json!({"response": "a".repeat(64 * 1024 + 1)}));
     refuse(run(INPUT, &replies[..2]), "OLLAMA_GENERATE_BODY");
 }
+
+#[test]
+fn warm_is_explicit_load_only_and_never_a_generation_receipt() {
+    let mut replies = successful_replies();
+    replies[1].1 =
+        ok(json!({"model":"llama3.2:3b:local","done":true,"done_reason":"load","response":""}));
+    let result = call(&["warm", NAME, DIGEST], INPUT, &replies);
+    assert_eq!(result.result, Ok(()));
+    let body = generate_body(&result);
+    assert!(body.get("prompt").is_none() && body.get("messages").is_none());
+    assert_eq!(body["model"], "llama3.2:3b:local");
+    assert!(!result.stdout.contains(PREFIX) && result.stdout.contains("loaded"));
+    refuse(
+        call(&["warm", NAME, DIGEST], INPUT, &successful_replies()[..2]),
+        "OLLAMA_LOAD_INVALID",
+    );
+    replies[2].1 = ok(json!({"models":[]}));
+    assert!(
+        call(&["warm", NAME, DIGEST], INPUT, &replies[..3])
+            .result
+            .is_err()
+    );
+}
