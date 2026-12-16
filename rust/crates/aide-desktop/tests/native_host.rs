@@ -21,7 +21,7 @@ use std::process::Command;
 use std::ptr::{null, null_mut};
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 use windows_sys::Win32::Foundation::{HANDLE, INVALID_HANDLE_VALUE, WAIT_OBJECT_0, WAIT_TIMEOUT};
 use windows_sys::Win32::System::Console::{
@@ -57,12 +57,8 @@ struct Fixture {
 
 impl Fixture {
     fn new(with_tools: bool) -> Self {
-        let time = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
-        let root = env::temp_dir().join(format!(
-            "aide-native-{}-{}",
-            std::process::id(),
-            time.as_nanos()
-        ));
+        let time = fixture::stamp();
+        let root = env::temp_dir().join(format!("aide-native-{}-{}", std::process::id(), time));
         fs::create_dir(&root).unwrap();
         let workspace = root.join("workspace files");
         let binaries = root.join("product binaries");
@@ -799,3 +795,6 @@ fn rust_opt_in_refuses_existing_local_proxy_shadow() {
     terminal.send("exit\r");
     assert_eq!(terminal.exit_code(), 0);
 }
+
+#[path = "support/fixture.rs"]
+mod fixture;

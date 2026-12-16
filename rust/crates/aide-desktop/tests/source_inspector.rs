@@ -8,17 +8,14 @@ use std::{
     fs,
     path::{Path, PathBuf},
     process, thread,
-    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant},
 };
 
 struct Root(PathBuf);
 
 impl Root {
     fn new() -> Self {
-        let stamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
+        let stamp = fixture::stamp();
         let path = std::env::temp_dir().join(format!("aide inspector {} {stamp}", process::id()));
         fs::create_dir(&path).unwrap();
         Self(path)
@@ -756,3 +753,6 @@ fn generated_and_git_paths_cannot_bypass_the_watch_scope() {
     }
     assert!(!call(&mut inspector, "private_bytes").contains("gitdir:"));
 }
+
+#[path = "support/fixture.rs"]
+mod fixture;

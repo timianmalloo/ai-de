@@ -31,7 +31,11 @@ impl Suggestions {
         args: &str,
         out: &mut dyn Write,
     ) -> io::Result<Option<String>> {
-        let (verb, arg) = crate::split_once_word(args.trim());
+        let (verb, arg) = args
+            .trim()
+            .split_once(char::is_whitespace)
+            .unwrap_or((args.trim(), ""));
+        let arg = arg.trim_start();
         match (verb, arg) {
             ("help" | "", "") => {
                 writeln!(

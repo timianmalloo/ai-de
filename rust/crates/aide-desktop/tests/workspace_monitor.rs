@@ -6,7 +6,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
     thread,
-    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant},
 };
 
 const DEADLINE: Duration = Duration::from_secs(5);
@@ -15,10 +15,7 @@ struct Root(PathBuf);
 
 impl Root {
     fn new() -> Self {
-        let stamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
+        let stamp = fixture::stamp();
         let root =
             std::env::temp_dir().join(format!("aide-monitor-{}-{stamp}", std::process::id()));
         fs::create_dir(&root).unwrap();
@@ -233,3 +230,6 @@ fn same_path_replacement_requires_retry_even_if_root_exists_at_poll() {
     assert!(failed.stale() && failed.summary().contains("unavailable"));
     assert!(await_notice(&mut monitor, |notice| notice.summary().contains("resumed")).stale());
 }
+
+#[path = "support/fixture.rs"]
+mod fixture;

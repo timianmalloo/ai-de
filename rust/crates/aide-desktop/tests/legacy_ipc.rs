@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
 use std::sync::mpsc;
 use std::thread;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 use windows_sys::Win32::Storage::FileSystem::{SECURITY_ANONYMOUS, SECURITY_IDENTIFICATION};
 
 #[link(name = "kernel32")]
@@ -54,10 +54,7 @@ struct Fixture {
 
 impl Fixture {
     fn new() -> Self {
-        let id = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
+        let id = fixture::stamp();
         let endpoint = format!("wire-{}-{id}", std::process::id());
         let root = std::env::temp_dir().join(format!("aide-recovery-{endpoint}"));
         fs::create_dir(&root).unwrap();
@@ -382,3 +379,6 @@ fn a_partial_frame_times_out_and_releases_the_single_listener() {
     let reply = successful(server.client(server.process.id(), WORKSPACE, &["ping"]));
     assert_eq!(reply["payload"], "pong");
 }
+
+#[path = "support/fixture.rs"]
+mod fixture;
