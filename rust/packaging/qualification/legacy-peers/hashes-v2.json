@@ -1,11 +1,11 @@
 {
   "pin": "f137c20e8b0840ead702005b0ebbf6f258f7f779",
   "assemblies": {
-    "AiDe.Core.dll": "5e471f430be1eeafa1c97c9d4f4b5a435c502c66159c91192b47a537df388282",
+    "AiDe.Core.dll": "f256e1ee9e0d9496ad4e985992ec1e868b23dcf93338cc15a7a805e6f4fb3dce",
     "Microsoft.CodeAnalysis.CSharp.dll": "53302acca07700e9bb10dcf21034435d6e0454c8eebf2481164ec13e520004c9",
     "Microsoft.CodeAnalysis.dll": "395736b2d0e02be77bedc3847b269da7a93bf8e49cd3431a4a8e68d2c52d5846",
     "Microsoft.Data.Sqlite.dll": "4abd9c2a61e580eb853e93ca8953a3cef2c05714ae28d2d1859d4dbc5e5700bc",
-    "Peer.dll": "0fde0c81f4331b192bf60c22692ae77db8aacc2cea5325574eeef2d0262bf8c8",
+    "Peer.dll": "8efa89c514d0ffa915688c04a6d7965b7cf33aae414022de65afa2a2c497cc07",
     "SQLitePCLRaw.batteries_v2.dll": "815ce410c9eab531dd219318e3ba16c5e38e83d361cfbbdbb4bbca222c497b0b",
     "SQLitePCLRaw.core.dll": "af340ac9eb9195795660d7fc1114f486b6ab63998f33176e2f24c8e0acb9aa84",
     "SQLitePCLRaw.provider.e_sqlite3.dll": "df996bcae63c2cabcfe8d4b9c5110eb39a2a4706178b07d875665391c6eb3995"

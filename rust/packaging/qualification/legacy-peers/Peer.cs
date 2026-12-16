@@ -38,6 +38,7 @@ internal static class Peer
                 notebooks.Open(new NotebookOpenRequest("peer-notebook", "Synthetic interoperability"));
                 notebooks.SaveRevision(new NotebookSaveRequest("peer-notebook", "original peer revision"));
                 using var writer = store.BeginWrite();
+                writer.UpsertNode("peer-node", "file", "Peer entry");
                 writer.RecordCommandReceipt(IpcPipeName.ForWorkspace(workspace), new AiDe.Core.Facts.CallerPrincipal("synthetic-peer", AiDe.Core.Facts.CallerKind.Shell), "fixture", "seed", "ok", null);
                 writer.Commit();
             }
@@ -56,11 +57,19 @@ internal static class Peer
             Directory.CreateDirectory(workspace);
             var identity = IpcPipeName.ForWorkspace(workspace);
             using var core = WorkspaceCore.Open(identity, workspace, Path.Combine(root, "data"));
+            using (var writer = core.Store.BeginWrite())
+            {
+                writer.UpsertNode("peer-node", "file", "Peer entry");
+                writer.Commit();
+            }
             var endpoint = new DaemonEndpoint(identity, new CapabilityRegistry(), _ => core.Store.CoreEpoch);
             DaemonOperations.Register(endpoint, () => core.Store.CoreEpoch);
             WorkspaceOperations.Register(endpoint, core.Projections);
 #if V3
-            WorkspaceOperations.RegisterNotebook(endpoint, new NotebookService(core.Store));
+            var notes = new NotebookService(core.Store);
+            notes.Open(new NotebookOpenRequest("peer-notebook", "Synthetic interoperability"));
+            notes.SaveRevision(new NotebookSaveRequest("peer-notebook", "original peer revision"));
+            WorkspaceOperations.RegisterNotebook(endpoint, notes);
             WorkspaceOperations.RegisterDispatch(endpoint, new AiDe.Core.Dispatch.BoundaryDispatcher(core.Store));
             foreach (var mutation in new[] { WorkspaceOperations.NotebookOpen, WorkspaceOperations.NotebookRevisionSave,
                 WorkspaceOperations.DispatchBegin, WorkspaceOperations.DispatchFinalize, WorkspaceOperations.AttemptBegin,
@@ -84,13 +93,23 @@ internal static class Peer
             throw new InvalidOperationException("server PID mismatch");
         var opened = await client.OpenWorkspaceAsync(ws, 0, ct);
         if (!opened.Ok) { Console.WriteLine(JsonSerializer.Serialize(new { ok = false, errorCode = opened.ErrorCode })); return 2; }
-        var operations = args[4] == "suite" ? new[] { "ping", "epoch", "describe" } : new[] { args[4] };
+        var operations = args[4] == "suite" ? new[] { "ping", "epoch", "describe",
+#if V3
+            "notebook.revision.latest", "attempt.read",
+#endif
+        } : new[] { args[4] };
         var failed = false;
         foreach (var op in operations)
         {
             if (op is not ("ping" or "epoch" or "describe" or "notebook.revision.latest" or "attempt.read"))
                 throw new ArgumentException("read operation required");
-            var raw = args.Length > 5 ? args[5] : op == "describe" ? "{\"nodeId\":\"missing\",\"maxNeighbors\":4}" : "null";
+            var raw = args.Length > 5 ? args[5] : op switch
+            {
+                "describe" => "{\"nodeId\":\"peer-node\",\"maxNeighbors\":4}",
+                "notebook.revision.latest" => "{\"notebookId\":\"peer-notebook\"}",
+                "attempt.read" => "{\"dispatchKey\":\"missing\"}",
+                _ => "null"
+            };
 #if V3
             JsonElement? payload = raw == "null" ? null : JsonSerializer.Deserialize<JsonElement>(raw);
 #else

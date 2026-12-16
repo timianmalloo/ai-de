@@ -8,14 +8,14 @@ tags: [ipc, rust, qualification]
 links:
   - { to: coordination-cli-interop, rel: implements }
 review-by: "2027-01-11"
-summary: Original C# peer builds, bounded private pipe tests, and closed-copy recovery readback. Mixed-process IPC remains an integration obligation.
+summary: Original C# peer builds, bounded private pipe tests, and closed-copy recovery readback. Both mixed IPC directions exercised for each major.
 ---
 
 Contract: peers W0, WI-0, T2, zero spawns. Authored files are confined to this directory. No product dependency or tracked fixture project is added. Primary owns audit, graph, integration, independent review, and delivery to the requested primary checkout.
 
 Surface list: pinned Git archive → original Core assembly → fixture launcher → genuine IpcClient/DaemonEndpoint/IpcServer → JSON receipts; original NotebookService → closed legacy.db → Rust recovery.db → separately copied original C# reader. No product model or wire implementation changes.
 
-Plan: export and build → same-major characterization → mixed matrix when the adapter exists. Recovery characterization is independent of IPC. Stdlib subprocess/zip/hash helpers and existing Core operations are reused. Processes have timeouts and are killed/reaped at the join. Retries: none. Variant: two pinned majors and finite read-operation sets. Oracle: actual response payloads, server PID refusal, and retained notebook revision after rollback.
+Plan: export and build → same-major characterization → mixed matrix. Recovery characterization is independent of IPC. Stdlib subprocess/zip/hash helpers and existing Core operations are reused. Processes have timeouts and are killed/reaped at the join. Retries: none. Variant: two pinned majors and finite read-operation sets. Oracle: actual response payloads, server PID refusal, and retained notebook revision after rollback.
 
 Pins are independent of schema versions:
 
@@ -32,7 +32,7 @@ python rust/packaging/qualification/legacy-peers/runner.py
 python rust/packaging/qualification/legacy-peers/runner.py --rust-daemon ABSOLUTE_TRUSTED_AIDE_DAEMON_EXE --rust-recover ABSOLUTE_TRUSTED_AIDE_RECOVER_EXE
 ```
 
-The optional mixed matrix first seeds and imports a closed original schema-2 fixture to admit recovery.db. It starts C# first and calls `legacy-client MAJOR PIPE_NAME SERVER_PID WORKSPACE_PATH OPERATION [JSON_PAYLOAD]`; it then starts `legacy-serve ROOT WORKSPACE_PATH ENDPOINT` and invokes the original C# client. ENDPOINT excludes the `aide-legacy-qa-` prefix. Rust readiness accepts its observed JSON PID/versions receipt; C# emits ready/PID. The private root is created directly under system temp. The exact PID is checked on the actual original C# client connection before opening. Original ACLs and endpoint authorization remain in force. Each suite opens once and invokes ping, epoch and describe sequentially. Responses must report `ok: true`; a successful open alone never passes the suite. V3 also characterizes absent notebook and attempt reads. V2 has no invented notebook or attempt operation. Full mutation and operation parity is not claimed.
+The optional mixed matrix first seeds and imports a closed original schema-2 fixture to admit recovery.db. It starts C# first and calls `legacy-client MAJOR PIPE_NAME SERVER_PID WORKSPACE_PATH OPERATION [JSON_PAYLOAD]`; it then starts `legacy-serve ROOT WORKSPACE_PATH ENDPOINT` and invokes the original C# client. ENDPOINT excludes the `aide-legacy-qa-` prefix. Rust readiness accepts its observed JSON PID/versions receipt; C# emits ready/PID. The private root is created directly under system temp. The exact PID is checked on the actual original C# client connection before opening. Original ACLs and endpoint authorization remain in force. Each suite opens once and invokes ping, epoch and describe sequentially. Every response must match the expected type and value. V3 additionally verifies a populated revision with its body hash and an explicit absent attempt. V2 has no invented notebook or attempt operation. Full mutation and operation parity is not claimed.
 
 Manual launcher grammar (all arguments are separate process arguments):
 
@@ -58,6 +58,7 @@ Actual receipts, 2026-12-16 UTC (Verified):
 |---|---|---|
 | Admission test red before implementation | FileNotFoundError, then 1 test passed | tool transcript |
 | Original v2/v3 builds and three sequential reads each | 0 build warnings/errors; all six reads ok | aide-recovery-peers-cc20ff1ed5694fedaf1c8680b876a5eb |
+| Mixed reads in both directions | 16 checked replies across both majors including nonempty node and v3 revision. Protocol stdout is checked separately from diagnostics. | aide-recovery-peers-13835474c4f8462084f2de403b1df1bb |
 | Exact server PID mismatch | Both majors refused PID 0 | wrong-pid-v2.json / wrong-pid-v3.json |
 | V3 absent notebook / attempt | Explicit null revision / receipt | same-v3-notebook.revision.latest.json / same-v3-attempt.read.json |
 | Real offline Cargo daemon suite | 10 passed, 0 failed; 5.39 s test runtime | tool transcript |
@@ -65,8 +66,8 @@ Actual receipts, 2026-12-16 UTC (Verified):
 
 Committed assembly hashes and same-major responses are sibling JSON files. Temporary directories are directly under the current user's system temp; use these basenames to locate full compiler, server, PID and payload receipts. Command examples use placeholders to avoid committing private paths or tokens.
 
-Gaps (Flagged): mixed IPC was not executed because legacy adapter commands were absent during qualification. Run the supplied optional matrix against the integrated Rust binary. V3 mixed notebook/attempt reads need separate integration calls with the documented client grammar. Schema-1 recovery is not claimed; schema-2 recovery is independent of wire-2 IPC. Live authority, release, signing, production cutover and full operation support are out of scope. Independent Test Architect/security review remains for primary; this author does not clear those vetoes. No docs/proof artifact was authored outside the assigned path; primary must link these receipts into its integration Proof Pack and capture episode evidence. Doctor exited 1: two derived artifacts owed, 859 historical untyped requests, no lease overlap; derived regeneration is primary-owned.
+Gaps (Flagged): A null attempt proves only the absent case. Schema-1 recovery is not claimed; schema-2 recovery is independent of wire-2 IPC. Live authority, release, signing, production cutover and full operation support are out of scope. Independent Test Architect/security review remains for primary; this author does not clear those vetoes. No docs/proof artifact was authored outside the assigned path; primary must link these receipts into its integration Proof Pack and capture episode evidence. Doctor exited 1: two derived artifacts owed, 859 historical untyped requests, no lease overlap; derived regeneration is primary-owned.
 
-Plan versus actual: both pinned peer builds and same-major suites completed; cross-store readback also completed without waiting on other actors. Mixed IPC remains deferred at the adapter seam. The exact-connection PID check replaced a separate preflight probe to remove a replacement race before handshake. Its control is the real wrong-PID refusal in both original clients. Registry/lesson changes remain primary-owned; this report carries that class/control for integration.
+Plan versus actual: both pinned peer builds and same-major suites completed; cross-store readback also completed without waiting on other actors. The mixed matrix passed with Rust daemon 2e107506. The exact-connection PID check replaced a separate preflight probe to remove a replacement race before handshake. Its control is the real wrong-PID refusal in both original clients. Registry/lesson changes remain primary-owned; this report carries that class/control for integration.
 
 Correction, class → sweep → derive → prevent: generic temporary-name generators may emit characters forbidden by a downstream admission grammar. An actual rerun failed on an underscore-bearing suffix before launching a peer. The sweep found both runner and cross-store roots used that generator. Both now construct exclusive directories with hexadecimal UUID suffixes, and the boundary check asserts the root-name grammar. The final same-major and cross-store runs above exercised the corrected constructors. Primary must record this class in its lesson register; this track does not own that register. The first attempted offline Cargo command targeted absent `legacy_ipc` and exited 1; the existing daemon target was then run without masking the failure. It does not substitute for mixed IPC verification.

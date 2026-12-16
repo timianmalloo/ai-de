@@ -18,7 +18,7 @@
         "operation": "describe",
         "ok": true,
         "errorCode": null,
-        "payload": "{\"node\":{\"nodeId\":\"missing\",\"nodeKind\":\"unknown\",\"displayLabel\":\"missing\"},\"neighbors\":[],\"bounds\":{\"maxNodes\":1,\"maxEdges\":4,\"maxBytes\":65536,\"returnedNodes\":1,\"omittedNodes\":0,\"returnedEdges\":0,\"omittedEdges\":0,\"byteCapped\":false,\"nextCursor\":null},\"sourceRevision\":\"none\",\"neighborKinds\":{}}"
+        "payload": "{\"node\":{\"nodeId\":\"peer-node\",\"nodeKind\":\"file\",\"displayLabel\":\"Peer entry\"},\"neighbors\":[],\"bounds\":{\"maxNodes\":1,\"maxEdges\":4,\"maxBytes\":65536,\"returnedNodes\":1,\"omittedNodes\":0,\"returnedEdges\":0,\"omittedEdges\":0,\"byteCapped\":false,\"nextCursor\":null},\"sourceRevision\":\"none\",\"neighborKinds\":{}}"
       }
     ]
   },
@@ -43,9 +43,9 @@
         "errorCode": null,
         "payload": {
           "node": {
-            "nodeId": "missing",
-            "nodeKind": "unknown",
-            "displayLabel": "missing"
+            "nodeId": "peer-node",
+            "nodeKind": "file",
+            "displayLabel": "Peer entry"
           },
           "neighbors": [],
           "bounds": {
@@ -64,6 +64,30 @@
           "members": [],
           "membersDeclared": 0,
           "knowledgeIds": []
+        }
+      },
+      {
+        "operation": "notebook.revision.latest",
+        "ok": true,
+        "errorCode": null,
+        "payload": {
+          "revision": {
+            "notebookId": "peer-notebook",
+            "revisionNo": 1,
+            "body": "original peer revision",
+            "parentRevisionNo": null,
+            "bodySha": "57843e8c54e4db5985e9c409fde24dd612c7f67e493b95e7b8c9394f6a27f029",
+            "ingressSeq": 4,
+            "savedAt": "2026-12-16T03:33:35.6379862+00:00"
+          }
+        }
+      },
+      {
+        "operation": "attempt.read",
+        "ok": true,
+        "errorCode": null,
+        "payload": {
+          "receipt": null
         }
       }
     ]

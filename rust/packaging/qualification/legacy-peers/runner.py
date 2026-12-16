@@ -33,8 +33,9 @@ def test_pipe(name):
 
 
 def run(args, log, **kwargs):
-    with log.open('w', encoding='utf-8') as output:
-        subprocess.run(args, stdout=output, stderr=subprocess.STDOUT, check=True, timeout=180, **kwargs)
+    # stdout is the protocol. Timing and failure diagnostics are a distinct stream.
+    with log.open('wb') as output, log.with_suffix(log.suffix + '.stderr').open('wb') as errors:
+        subprocess.run(args, stdout=output, stderr=errors, check=True, timeout=180, **kwargs)
 
 
 def build(root, major):
@@ -83,6 +84,50 @@ def serve(command, output):
     raise RuntimeError(f'no ready receipt: {output.name}')
 
 
+def read_cases(major):
+    cases = {"ping": None, "epoch": None, "describe": {"nodeId": "peer-node", "maxNeighbors": 4}}
+    if major == 3:
+        cases.update({"notebook.revision.latest": {"notebookId": "peer-notebook"},
+                      "attempt.read": {"dispatchKey": "missing"}})
+    return cases
+
+
+def check_reply(major, op, row):
+    """An OK flag is not evidence of payload compatibility."""
+    if row.get("ok") is not True or row.get("errorCode") is not None:
+        raise ValueError(f"v{major} {op}: operation failed")
+    data = row["payload"]
+    if major == 2 and not isinstance(data, str):
+        raise ValueError("v2 reply must carry JSON text")
+    if major == 2 and op != "ping":
+        data = json.loads(data)
+    if op == "ping":
+        valid = data == "pong"
+    elif op == "epoch":
+        valid = type(data) is int and data > 0
+    elif op == "describe":
+        valid = (data["node"] == {"nodeId": "peer-node", "nodeKind": "file", "displayLabel": "Peer entry"}
+                 and data["bounds"]["returnedNodes"] == 1 and data["neighbors"] == [])
+    elif op == "notebook.revision.latest":
+        rev = data["revision"]
+        valid = (rev["notebookId"] == "peer-notebook" and rev["revisionNo"] == 1
+                 and rev["body"] == "original peer revision" and rev["parentRevisionNo"] is None
+                 and rev["bodySha"].lower() == hashlib.sha256(rev["body"].encode()).hexdigest())
+    elif op == "attempt.read":
+        valid = data == {"receipt": None}
+    else:
+        raise ValueError("unknown oracle")
+    if not valid:
+        raise ValueError(f"v{major} {op}: value mismatch")
+
+
+def check_suite(major, rows):
+    if [row["operation"] for row in rows] != list(read_cases(major)):
+        raise ValueError("missing, extra or reordered replies")
+    for row in rows:
+        check_reply(major, row["operation"], row)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--rust-daemon', type=Path)
@@ -117,7 +162,7 @@ def main():
             target = root / f'same-v{major}.jsonl'
             run(['dotnet', str(binary), 'client', pipe, str(pid), str(data / 'workspace'), 'suite'], target)
             rows = [json.loads(line) for line in target.read_text().splitlines()]
-            assert len(rows) == 3 and all(row['ok'] for row in rows), rows
+            check_suite(major, rows)
             receipts.append({'major': major, 'same_major': rows})
             (root / 'receipts.json').write_text(json.dumps(receipts, indent=2))
             denied = subprocess.run(['dotnet', str(binary), 'client', pipe, '0', str(data / 'workspace'), 'ping'],
@@ -128,13 +173,13 @@ def main():
                 for op, payload in [('notebook.revision.latest', '{"notebookId":"missing"}'), ('attempt.read', '{"dispatchKey":"missing"}')]:
                     run(['dotnet', str(binary), 'client', pipe, str(pid), str(data / 'workspace'), op, payload], root / f'same-v3-{op}.json')
             if args.rust_daemon:
-                for op in ['ping', 'epoch', 'describe']:
+                for op, payload in read_cases(major).items():
                     command = [str(args.rust_daemon.resolve()), 'legacy-client', str(major), pipe, str(pid), str(data / 'workspace'), op]
-                    if op == 'describe':
-                        command.append('{"nodeId":"missing","maxNeighbors":4}')
+                    if payload is not None:
+                        command.append(json.dumps(payload))
                     run(command, root / f'rust-client-v{major}-{op}.json')
                     result = json.loads((root / f'rust-client-v{major}-{op}.json').read_text())
-                    assert result.get('ok') is True, result
+                    check_reply(major, op, result)
         finally:
             server.kill()
             server.wait()
@@ -145,7 +190,7 @@ def main():
             try:
                 run(['dotnet', str(binary), 'client', 'aide-legacy-qa-' + suffix, str(pid), str(root / 'workspace'), 'suite'], root / f'csharp-client-v{major}.jsonl')
                 rows = [json.loads(line) for line in (root / f'csharp-client-v{major}.jsonl').read_text().splitlines()]
-                assert len(rows) == 3 and all(row['ok'] for row in rows), rows
+                check_suite(major, rows)
             finally:
                 server.kill()
                 server.wait()
