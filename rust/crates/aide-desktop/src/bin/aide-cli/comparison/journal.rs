@@ -1,5 +1,7 @@
-//! Attempt stream, version 1. The prepared fact's global sequence identifies
-//! one comparison. Its left and right slots identify independent attempts.
+//! The prepared fact's global sequence identifies one comparison. Its left and
+//! right slots identify independent attempts. Version 2 records whether live
+//! context must be checked for disclosure. Version 1 did not record context
+//! presence, so reopened version 1 comparisons require that check as well.
 //!
 //! Facts contain no user- or receiver-controlled text. Reported names and
 //! digests are reduced to match evidence: their values can carry credentials,
@@ -13,7 +15,8 @@ use std::collections::BTreeMap;
 use std::io::{self, Write};
 use std::rc::Rc;
 
-const VERSION: u64 = 1;
+const LEGACY_VERSION: u64 = 1;
+const VERSION: u64 = 2;
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -94,7 +97,9 @@ pub(super) struct Observation {
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum Fact {
-    Prepared {},
+    Prepared {
+        has_context: bool,
+    },
     Intent {
         preview: u64,
         route: Slot,
@@ -114,8 +119,8 @@ pub(super) enum Fact {
     },
 }
 
-#[derive(Default)]
 pub(super) struct Run {
+    pub(super) requires_live_context: bool,
     left: Route,
     right: Route,
 }
@@ -134,6 +139,14 @@ enum Route {
 }
 
 impl Run {
+    fn new(requires_live_context: bool) -> Self {
+        Self {
+            requires_live_context,
+            left: Route::default(),
+            right: Route::default(),
+        }
+    }
+
     pub(super) fn show(&self, id: u64, active: [bool; 2], out: &mut dyn Write) -> io::Result<()> {
         writeln!(
             out,
@@ -232,15 +245,26 @@ impl Journal {
                 return Err(invalid());
             }
             last = sequence;
-            let version = value
-                .as_object_mut()
-                .and_then(|object| object.remove("version"));
-            if version != Some(Value::from(VERSION)) {
-                return Err(invalid());
+            let object = value.as_object_mut().ok_or_else(invalid)?;
+            match object
+                .remove("version")
+                .and_then(|version| version.as_u64())
+            {
+                Some(LEGACY_VERSION)
+                    if object.get("kind").and_then(Value::as_str) == Some("prepared") =>
+                {
+                    if object.len() != 1 {
+                        return Err(invalid());
+                    }
+                    previews.insert(sequence, Run::new(true));
+                    continue;
+                }
+                Some(LEGACY_VERSION) | Some(VERSION) => {}
+                _ => return Err(invalid()),
             }
             match serde_json::from_value(value).map_err(|_| invalid())? {
-                Fact::Prepared {} => {
-                    previews.insert(sequence, Run::default());
+                Fact::Prepared { has_context } => {
+                    previews.insert(sequence, Run::new(has_context));
                 }
                 Fact::Intent { preview, route } => {
                     let route = route_at(&mut previews, preview, route)?;

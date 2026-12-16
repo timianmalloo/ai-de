@@ -3,8 +3,9 @@
 //! With an attached workspace writer, reopen metadata using compare history
 //! [ID]. The CLI's review runs [ID] delegates to the same history command.
 //! IDs are the global sequence of the prepared fact. Left/right refer to
-//! preview order. Pending intent is unknown after restart; history never
-//! re-opens a binding, restores a grant, or resumes an attempt.
+//! preview order. Context-backed history requires a live preview so attachment
+//! visibility can be checked. Pending intent is unknown after restart; history
+//! never re-opens a binding, restores a grant, or resumes an attempt.
 
 #[cfg(windows)]
 #[path = "comparison/journal.rs"]
@@ -57,7 +58,8 @@ AIDE_COMPARE_RECEIPT {\"model\":\"name\",\"input_sha256\":\"64 lowercase hex dig
 Reports are receiver claims. Missing evidence leaves the outcome unknown.
 Processes have a 30s deadline and a 64 KiB limit per output stream.
 History uses stable preview IDs and left/right slots when a workspace writer is attached.
-After restart an intent without an observation is unknown. History cannot authorize a send.";
+After restart an intent without an observation is unknown. History cannot authorize a send.
+History with attached context requires the original live preview to check visibility.";
 
     struct Refusal(&'static str, String);
     type Result<T> = std::result::Result<T, Refusal>;
@@ -695,7 +697,11 @@ After restart an intent without an observation is unknown. History cannot author
                 .map_err(|_| refuse("COMPARISON_SCOPE", "Preview disclosure unavailable."))?;
             let _after_commit;
             if let Some(journal) = &mut self.journal {
-                preview.id = journal.record(Fact::Prepared {}).map_err(history_refusal)?;
+                preview.id = journal
+                    .record(Fact::Prepared {
+                        has_context: !preview.attachments.is_empty(),
+                    })
+                    .map_err(history_refusal)?;
                 // Recheck after journal I/O, which may outlast a policy change.
                 _after_commit = pin_disclosure(&root, &preview)
                     .map_err(|_| refuse("COMPARISON_SCOPE", "Preview disclosure unavailable."))?;
@@ -883,6 +889,7 @@ After restart an intent without an observation is unknown. History cannot author
             if runs.is_empty() {
                 return writeln!(out, "No journaled comparisons.");
             }
+            let mut withheld = false;
             for (key, run) in runs {
                 if id.is_some_and(|id| id != key) {
                     continue;
@@ -891,7 +898,7 @@ After restart an intent without an observation is unknown. History cannot author
                 let _disclosure;
                 if let Some(preview) = self.previews.iter().find(|preview| preview.id == key) {
                     let Ok(pins) = pin_disclosure(root, preview) else {
-                        writeln!(out, "COMPARISON_SCOPE: Preview disclosure unavailable.")?;
+                        withheld = true;
                         continue;
                     };
                     _disclosure = pins;
@@ -899,10 +906,19 @@ After restart an intent without an observation is unknown. History cannot author
                         .routes
                         .each_ref()
                         .map(|route| matches!(route.attempt, Attempt::Running(_)));
+                } else if run.requires_live_context {
+                    // The journal deliberately has no attachment references
+                    // that could re-establish disclosure after restart.
+                    withheld = true;
+                    continue;
                 }
-                // Reopened records only contain redacted metadata: attachment
-                // identities and paths are intentionally unavailable to this view.
                 run.show(key, active, out)?;
+            }
+            if withheld {
+                writeln!(
+                    out,
+                    "COMPARISON_SCOPE: Some comparison history is unavailable for disclosure."
+                )?;
             }
             Ok(())
         }

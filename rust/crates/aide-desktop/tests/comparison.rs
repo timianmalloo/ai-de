@@ -1039,7 +1039,10 @@ fn attempt_history_rejects_unknown_schema_or_impossible_order() {
     use std::rc::Rc;
 
     for invalid in [
+        json!({"version": 3, "kind": "prepared", "has_context": false}),
         json!({"version": 2, "kind": "prepared"}),
+        json!({"version": 2, "kind": "prepared", "has_context": null}),
+        json!({"version": 1, "kind": "prepared", "has_context": false}),
         json!({"version": 1, "kind": "prepared", "draft": "invalid"}),
         json!({"version": 1, "kind": "stop_requested", "preview": 1, "route": "left"}),
         json!({"version": 1, "kind": "intent", "preview": 99, "route": "right"}),
@@ -1064,4 +1067,120 @@ fn attempt_history_rejects_unknown_schema_or_impossible_order() {
         assert_eq!(journal.facts().len(), 2);
         assert!(!fixture.seen("alpha") && !fixture.seen("beta"));
     }
+}
+
+#[test]
+fn attempt_privacy_after_restart_hides_revoked_context_from_detail_and_summary() {
+    let fixture = Fixture::new();
+    let journal = std::rc::Rc::new(TestJournal::new(&fixture.root));
+    let context = fixture.root.join("nested");
+    fs::create_dir(&context).unwrap();
+    fs::write(context.join("source.txt"), "PRIVATE_CONTEXT_FIXTURE").unwrap();
+    fs::write(fixture.root.join("public.txt"), "separate public file").unwrap();
+
+    let mut before = fixture.comparison("receiver_alpha", "receiver_beta");
+    before.attach_history(journal.clone()).unwrap();
+    call(&mut before, "draft fixture draft");
+    contains(&call(&mut before, "preview"), "Preview 1");
+    contains(
+        &call(&mut before, "context nested/source.txt"),
+        "Selected 1",
+    );
+    contains(&call(&mut before, "preview"), "Preview 3");
+    contains(&call(&mut before, "grant 3 alpha"), "Granted");
+    contains(&call(&mut before, "grant 3 beta"), "Granted");
+    contains(&call(&mut before, "revoke 3 beta"), "Revoked");
+    contains(&call(&mut before, "history 3"), "right revoked");
+    fs::write(context.join("store.lock"), "").unwrap();
+    contains(&call(&mut before, "history 3"), "COMPARISON_SCOPE");
+    drop(before);
+
+    let facts = journal.facts();
+    let child = Command::new(std::env::current_exe().unwrap())
+        .current_dir(&fixture.root)
+        .env("AIDE_COMPARE_TEST_RESTART", "privacy")
+        .args(["--exact", "private_history_restart_process", "--nocapture"])
+        .output()
+        .unwrap();
+    assert!(
+        child.status.success(),
+        "{}\n{}",
+        String::from_utf8_lossy(&child.stdout),
+        String::from_utf8_lossy(&child.stderr)
+    );
+    assert_eq!(journal.facts(), facts);
+    assert!(!fixture.seen("alpha") && !fixture.seen("beta"));
+
+    // The prepared fact carries one boolean for policy. Neither paths,
+    // fingerprints nor the context payload enter the stream.
+    assert_eq!(
+        facts[1],
+        serde_json::json!({"version": 2, "kind": "prepared", "has_context": true})
+    );
+    assert_eq!(
+        facts[0],
+        serde_json::json!({"version": 2, "kind": "prepared", "has_context": false})
+    );
+}
+
+#[test]
+fn private_history_restart_process() {
+    if std::env::var_os("AIDE_COMPARE_TEST_RESTART").as_deref()
+        != Some(std::ffi::OsStr::new("privacy"))
+    {
+        return;
+    }
+    let root = std::env::current_dir().unwrap();
+    assert!(fixture_only());
+    let mut compare = Comparison::new(&root);
+    compare
+        .attach_history(std::rc::Rc::new(TestJournal::new(&root)))
+        .unwrap();
+
+    let detail = call(&mut compare, "history 3");
+    let summary = call(&mut compare, "history");
+    println!("Detail: {detail}\nSummary: {summary}");
+    for result in [&detail, &summary] {
+        contains(result, "COMPARISON_SCOPE");
+        assert!(!result.contains("Comparison 3."), "{result}");
+        assert!(!result.contains("revoked"), "{result}");
+    }
+    contains(&summary, "Comparison 1.");
+    contains(&call(&mut compare, "history 1"), "Comparison 1.");
+    contains(&call(&mut compare, "context public.txt"), "Selected 1");
+    contains(&call(&mut compare, "history 3"), "COMPARISON_SCOPE");
+    contains(&call(&mut compare, "run 3 alpha"), "COMPARISON_PREVIEW");
+    contains(&call(&mut compare, "grant 3 beta"), "COMPARISON_PREVIEW");
+}
+
+#[test]
+fn attempt_privacy_withholds_version_one_records_with_unknown_context() {
+    use aide_desktop::history::{History, Stream};
+    use serde_json::json;
+
+    let fixture = Fixture::new();
+    let journal = std::rc::Rc::new(TestJournal::new(&fixture.root));
+    journal
+        .append(Stream::Attempt, &json!({"version": 1, "kind": "prepared"}))
+        .unwrap();
+    journal
+        .append(
+            Stream::Attempt,
+            &json!({
+                "version": 1, "kind": "revoked", "preview": 1, "route": "right",
+            }),
+        )
+        .unwrap();
+
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    compare.attach_history(journal).unwrap();
+    call(&mut compare, "draft fixture draft");
+    contains(&call(&mut compare, "preview"), "Preview 5");
+    for command in ["history 1", "history"] {
+        let history = call(&mut compare, command);
+        contains(&history, "COMPARISON_SCOPE");
+        assert!(!history.contains("Comparison 1."), "{history}");
+        assert!(!history.contains("revoked"), "{history}");
+    }
+    contains(&call(&mut compare, "history"), "Comparison 5.");
 }
