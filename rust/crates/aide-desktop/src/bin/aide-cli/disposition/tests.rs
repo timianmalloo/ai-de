@@ -356,3 +356,75 @@ fn console_child() {
         2
     );
 }
+
+#[test]
+fn preview_write_failure_revokes_confirmation_without_writing() {
+    struct ClosedOutput;
+    impl std::io::Write for ClosedOutput {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::ErrorKind::BrokenPipe.into())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    let fixture = Fixture::new();
+    let entries = fixture.entries();
+    let mut review = fixture.review();
+    let mut disposition = Disposition::new();
+    let failure = disposition.handle(
+        &entries,
+        Some(&mut review),
+        "preview 1 b1 HOLD missing | followup",
+        &mut ClosedOutput,
+    );
+    assert_eq!(failure.unwrap_err().kind(), std::io::ErrorKind::BrokenPipe);
+    assert!(
+        run(&mut disposition, &entries, Some(&mut review), "confirm")
+            .contains("DISPOSITION_NO_PREVIEW")
+    );
+    assert!(
+        entries
+            .history()
+            .read(aide_desktop::history::Stream::Disposition)
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+fn private_preview_replacement_revokes_confirmation_without_writing() {
+    let fixture = Fixture::new();
+    let entries = fixture.entries();
+    let mut review = fixture.review();
+    let mut disposition = Disposition::new();
+    for command in [
+        "preview 1 b1 HOLD client-secret=demo1234 | get proof",
+        "preview 1 b1 DEFER get proof | [sensitive] demo1234",
+    ] {
+        assert!(
+            run(
+                &mut disposition,
+                &entries,
+                Some(&mut review),
+                "preview 1 b1 HOLD reason | followup"
+            )
+            .contains("PREVIEW")
+        );
+        let output = run(&mut disposition, &entries, Some(&mut review), command);
+        assert!(output.contains("DISPOSITION_SENSITIVE"), "{output}");
+        assert!(!output.contains("demo1234"));
+        assert!(
+            run(&mut disposition, &entries, Some(&mut review), "confirm")
+                .contains("DISPOSITION_NO_PREVIEW")
+        );
+        assert!(
+            entries
+                .history()
+                .read(aide_desktop::history::Stream::Disposition)
+                .unwrap()
+                .is_empty()
+        );
+    }
+}

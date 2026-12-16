@@ -86,16 +86,37 @@ pub fn redact_v1(frame: &str) -> Result<(String, Vec<Span>), &'static str> {
     Ok((text, spans))
 }
 
+const SENSITIVE_KEY: &str =
+    r"(?:[a-z0-9]+[-_])*(?:token|password|secret|api[-_]?key|authorization)";
+
 static EXTRA: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-    r#"(?ix)
-    (?:^|[^a-z0-9])(?:[a-z0-9]+[-_])*(?:token|password|secret|api[-_]?key|authorization)["']?\s*[:=]\s*\S
-    | \bbearer\s+[a-z0-9._~+/=-]{8,}
-    | -----BEGIN[\x20A-Z]*PRIVATE\x20KEY-----
-    | \[sensitive\]
-    | (?:^|\s)--(?:api[-_]?key|token|password|secret)\s+\S
-    "#).expect("static credential policy")
+    Regex::new(&format!(
+        r#"(?ix)
+        (?:^|[^a-z0-9]){SENSITIVE_KEY}["']?\s*[:=]\s*\S
+        | \bbearer\s+[a-z0-9._~+/=-]{{8,}}
+        | -----BEGIN[\x20A-Z]*PRIVATE\x20KEY-----
+        | \[sensitive\]
+        | (?:^|\s)--{SENSITIVE_KEY}\s+\S
+        "#
+    ))
+    .expect("static credential policy")
 });
+
+/// Check the actual argv before retaining or starting a local command.
+pub fn contains_sensitive_arguments(args: &[impl AsRef<str>]) -> bool {
+    static FLAG: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(&format!("(?i)^--{SENSITIVE_KEY}$")).expect("static credential flag")
+    });
+    args.windows(2)
+        .any(|pair| FLAG.is_match(pair[0].as_ref()) && !pair[1].as_ref().is_empty())
+        || contains_sensitive(
+            args.iter()
+                .map(AsRef::as_ref)
+                .collect::<Vec<_>>()
+                .join(" ")
+                .as_bytes(),
+        )
+}
 
 fn protected(text: &str) -> bool {
     EXTRA.is_match(text) || LEGACY.iter().any(|(_, re)| re.is_match(text))

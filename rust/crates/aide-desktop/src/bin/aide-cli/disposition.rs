@@ -73,6 +73,10 @@ impl Disposition {
     pub fn new() -> Self {
         Self { pending: None }
     }
+    pub fn clear_pending(&mut self) {
+        self.pending = None;
+    }
+
     pub fn handle(
         &mut self,
         entries: &EntryStore,
@@ -81,13 +85,19 @@ impl Disposition {
         out: &mut dyn Write,
     ) -> io::Result<()> {
         let start = Instant::now();
-        let result = self.execute(entries, review, args);
+        let result = self.execute(entries, review, args).and_then(|message| {
+            require_disclosable(&message)?;
+            Ok(message)
+        });
         let status = if result.is_ok() { "ok" } else { "refused" };
         let message = match result {
             Ok(s) => s,
             Err(e) => {
                 self.pending = None;
-                format!("REFUSED disposition: {e}")
+                format!(
+                    "REFUSED disposition: {}",
+                    aide_core::privacy::safe_text(&e.to_string())
+                )
             }
         };
         let result = writeln!(
@@ -143,6 +153,9 @@ impl Disposition {
                 {
                     return Err(err("DISPOSITION_USAGE"));
                 }
+                for field in [baseline, reason, followup] {
+                    require_disclosable(field)?;
+                }
                 let binding = bind(entries, review, id, baseline)?;
                 records(entries)?;
                 let message = format!(
@@ -153,6 +166,7 @@ impl Disposition {
                     binding.obligation,
                     binding.policy
                 );
+                require_disclosable(&message)?;
                 self.pending = Some(Pending {
                     binding,
                     kind: kind.into(),
@@ -210,6 +224,13 @@ impl Disposition {
         }
     }
 }
+fn require_disclosable(text: &str) -> io::Result<()> {
+    if aide_core::privacy::contains_sensitive(text.as_bytes()) {
+        return Err(err("DISPOSITION_SENSITIVE"));
+    }
+    Ok(())
+}
+
 fn work(entries: &EntryStore, id: u64) -> io::Result<&crate::entries::Entry> {
     entries
         .get(id)

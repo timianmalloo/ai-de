@@ -114,3 +114,100 @@ fn sensitive_replacements_do_not_leave_runnable_drafts_or_grants() {
     }
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn split_credential_flags_clear_direct_drafts_before_preview_or_launch() {
+    let dir = std::env::temp_dir().join(format!("aide-guard-pairs-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let output = visit(
+        &dir,
+        "draft cmd.exe /d /c mkdir should-not-run\n\
+        draft cmd.exe /d /c mkdir should-not-run --access-\"token\" 'demo1234'\n\
+        preview\nrun\nquit\n",
+    );
+    let started = output.contains("Started local job");
+    let refused = output.contains("Draft refused: sensitive arguments");
+    let disclosed = output.contains("demo1234");
+    fs::remove_dir_all(dir).unwrap();
+    assert!(
+        refused && !started && !disclosed,
+        "credential draft was not safely refused"
+    );
+}
+
+#[test]
+fn malformed_commands_and_options_do_not_echo_credentials() {
+    let output = Command::new(env!("CARGO_BIN_EXE_aide-cli"))
+        .arg(format!("--access-token={SENTINEL}"))
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert!(!String::from_utf8_lossy(&output.stderr).contains(SENTINEL));
+
+    let dir = std::env::temp_dir().join(format!("aide-guard-invalid-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let text = visit(&dir, &format!("{SENTINEL} junk\nquit\n"));
+    fs::remove_dir_all(dir).unwrap();
+    assert!(text.contains("Unknown command."));
+}
+
+#[test]
+fn invalid_and_sensitive_local_model_names_are_refused_before_discovery() {
+    let dir = std::env::temp_dir().join(format!("aide-guard-model-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let cli = dir.join("isolated-cli.exe");
+    fs::copy(env!("CARGO_BIN_EXE_aide-cli"), &cli).unwrap();
+    let mut child = Command::new(cli)
+        .current_dir(&dir)
+        .args(["--workbench", "--data", "notes"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(
+            format!("compare warm bad+name\ncompare local route {SENTINEL}:latest\ncompare local --client-secret demo1234\nquit\n")
+                .as_bytes(),
+        )
+        .unwrap();
+    let output = child.wait_with_output().unwrap();
+    fs::remove_dir_all(dir).unwrap();
+    let errors = String::from_utf8(output.stderr).unwrap();
+    assert!(output.status.success());
+    assert_eq!(errors.matches("Invalid model name.").count(), 1, "{errors}");
+    assert_eq!(
+        errors
+            .matches("Credentials cannot be local model arguments.")
+            .count(),
+        2,
+        "{errors}"
+    );
+    assert!(!errors.contains(SENTINEL) && !errors.contains("Install the local adapter"));
+}
+
+#[test]
+fn source_search_withholds_matches_from_a_credential_marked_file() {
+    let dir = std::env::temp_dir().join(format!("aide-guard-search-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    fs::write(
+        dir.join("private.rs"),
+        "// [sensitive]\nconst DEMO: &str = \"demo1234\";\n",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("public.rs"),
+        "const DEMO: &str = \"public fixture\";\n",
+    )
+    .unwrap();
+    let output = visit(&dir, "search DEMO\nquit\n");
+    fs::remove_dir_all(dir).unwrap();
+    assert!(output.contains("public fixture"));
+    assert!(
+        !output.contains("demo1234"),
+        "credential-marked source was disclosed"
+    );
+}

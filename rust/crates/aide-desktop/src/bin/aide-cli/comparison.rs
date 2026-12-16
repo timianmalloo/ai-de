@@ -576,12 +576,16 @@ History with attached context requires the original live preview to check visibi
             Ok(())
         }
 
+        pub fn invalidate_sensitive_binding(&mut self, name: &str) {
+            self.bindings.remove(name);
+            self.invalidate("Sensitive binding refused.");
+        }
+
         fn bind(&mut self, name: &str, model: &str, program: &str, args: &[&str]) -> Result<()> {
-            if [name, model, program, &args.join(" ")]
-                .iter()
-                .any(|value| aide_core::privacy::contains_sensitive(value.as_bytes()))
+            if aide_core::privacy::contains_sensitive_arguments(&[name, model, program])
+                || aide_core::privacy::contains_sensitive_arguments(args)
             {
-                self.invalidate("Sensitive binding refused.");
+                self.invalidate_sensitive_binding(name);
                 return Err(refuse(
                     "COMPARISON_SENSITIVE",
                     "Credentials cannot be route arguments.",
@@ -1200,8 +1204,10 @@ History with attached context requires the original live preview to check visibi
         if windows::pin_workspace(root, &mut holds)? != preview.workspace {
             return Err(io::Error::other("workspace directory identity changed"));
         }
+        let mut remaining = CONTEXT_LIMIT;
         for attachment in &preview.attachments {
-            windows::pin_context(&root.join(&attachment.path), &mut holds)?;
+            let (_, bytes) = context_bytes(root, &attachment.path, remaining, &mut holds)?;
+            remaining -= bytes.len();
         }
         Ok(holds)
     }
@@ -2335,6 +2341,8 @@ impl Comparison {
     }
 
     pub fn invalidate_context(&mut self, _: impl Fn(&std::path::Path) -> bool) {}
+
+    pub fn invalidate_sensitive_binding(&mut self, _: &str) {}
 
     pub fn handle(&mut self, _: &str, out: &mut dyn std::io::Write) -> std::io::Result<()> {
         writeln!(

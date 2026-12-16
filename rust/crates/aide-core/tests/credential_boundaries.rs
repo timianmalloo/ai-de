@@ -66,3 +66,24 @@ fn guard_refuses_decoded_values_and_preserves_unrelated_input() {
     }
     assert!(!contains_sensitive(&[0, 255, 0, 12]));
 }
+
+#[test]
+fn workbench_text_recognizes_prefixed_credential_flags() {
+    for input in [
+        "--access-token demo1234",
+        "--client-secret demo1234",
+        "--PROXY_AUTHORIZATION demo1234",
+        "--service-api-key=demo1234",
+    ] {
+        assert_eq!(safe_text(input), MARKER, "{input}");
+    }
+    assert_eq!(safe_text("--token-count 12"), "--token-count 12");
+    assert!(aide_core::privacy::contains_sensitive_arguments(&[
+        "--client-secret",
+        " \t"
+    ]));
+    assert!(!aide_core::privacy::contains_sensitive_arguments(&[
+        "--token-count",
+        "12"
+    ]));
+}

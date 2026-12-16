@@ -19,7 +19,7 @@ pub struct Job {
     output: Vec<(&'static str, Receiver<()>)>,
 }
 
-fn protected_capture(mut stream: impl Read) -> String {
+pub(super) fn protected_capture(mut stream: impl Read) -> String {
     const LIMIT: u64 = 1024 * 1024;
     let mut bytes = Vec::new();
     if stream
@@ -62,10 +62,7 @@ impl Job {
     /// Run a direct workbench command without inheriting provider credentials.
     /// The native interactive shell remains a separate input and output owner.
     pub fn spawn_protected(command: &mut Command) -> io::Result<Self> {
-        command
-            .env_clear()
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
+        command.env_clear();
         for key in [
             "SystemRoot",
             "WINDIR",
@@ -81,6 +78,12 @@ impl Job {
                 command.env(key, value);
             }
         }
+        Self::spawn_captured(command)
+    }
+
+    /// Capture a command whose caller has already set its environment policy.
+    pub fn spawn_captured(command: &mut Command) -> io::Result<Self> {
+        command.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut job = Self::spawn(command)?;
         let stdout = job
             .child
@@ -420,6 +423,14 @@ mod tests {
                 std::thread::sleep(Duration::from_secs(30));
             }
             Ok("exit") => std::process::exit(23),
+            Ok("configured-capture") => {
+                assert_eq!(
+                    std::env::var("AIDE_CAPTURE_REQUIRED").as_deref(),
+                    Ok("fixture")
+                );
+                println!("--access-token demo1234");
+                eprintln!("--client-secret demo1234");
+            }
             _ => {}
         }
     }
@@ -437,6 +448,25 @@ mod tests {
         assert_eq!(owned.stop().unwrap(), stopped);
         assert_eq!(unrelated.poll().unwrap(), None);
         unrelated.stop().unwrap();
+    }
+
+    #[test]
+    fn captured_launch_preserves_the_callers_explicit_environment() {
+        let mut command = fixture("configured-capture");
+        command.env_clear().env("AIDE_CAPTURE_REQUIRED", "fixture");
+        if let Some(system) = std::env::var_os("SystemRoot") {
+            command.env("SystemRoot", system);
+        }
+        let mut job = Job::spawn_captured(&mut command).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        loop {
+            if let Some(status) = job.poll().unwrap() {
+                assert!(status.success(), "{status}");
+                break;
+            }
+            assert!(Instant::now() < deadline, "fixture never exited");
+            std::thread::sleep(Duration::from_millis(10));
+        }
     }
 
     #[test]

@@ -181,7 +181,7 @@ fn valid_name(name: &str) -> bool {
     }
 
     // The comparison consumer caps the model value in a receipt at 128 bytes.
-    if name.len() > 128 {
+    if name.len() > 128 || aide_core::privacy::contains_sensitive(name.as_bytes()) {
         return false;
     }
     let (path, tag) = name
@@ -304,6 +304,7 @@ fn list(out: &mut impl Write, agent: &Agent) -> Result<(), &'static str> {
     if version.version.is_empty()
         || version.version.len() > 128
         || version.version.chars().any(char::is_control)
+        || aide_core::privacy::contains_sensitive(version.version.as_bytes())
     {
         return Err("OLLAMA_VERSION");
     }
