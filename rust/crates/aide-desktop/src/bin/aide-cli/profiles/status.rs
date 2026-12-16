@@ -49,7 +49,10 @@ fn observe(
         },
         Err(code) => return (
             code,
-            format!("Version: Not recorded ({code})\nSign-in: Not recorded. Inspect the selected installation before retrying."),
+            match deferred_probe(code) {
+                Some(state) => format!("Version: {state}\nSign-in: Not checked."),
+                None => format!("Version: Not recorded ({code})\nSign-in: Not recorded. Inspect the selected installation before retrying."),
+            },
         ),
     };
 
@@ -69,7 +72,9 @@ fn observe(
             Ok(output) => cached_codex_status(&output),
             Err(code) => (
                 code,
-                "Not recorded. Inspect the selected native profile before retrying.",
+                deferred_probe(code).unwrap_or(
+                    "Not recorded. Inspect the selected native profile before retrying.",
+                ),
             ),
         },
         _ => (
@@ -97,6 +102,18 @@ fn observe(
             "{version_receipt}\nCached sign-in: {cached}\n{remedy}\nModel or policy recovery: inspect native model access and permission policy before any later dispatch."
         ),
     )
+}
+
+pub(super) fn deferred_probe(code: &str) -> Option<&'static str> {
+    match code {
+        "PROFILE_PROBE_TIMEOUT" => Some(
+            "Not checked (PROFILE_PROBE_TIMEOUT). The probe may still be running. Normal CLI exit waits for it. Forced shutdown can interrupt it.",
+        ),
+        "PROFILE_PROBE_BUSY" => Some(
+            "Not checked (PROFILE_PROBE_BUSY). Wait for the active probe to finish before retrying.",
+        ),
+        _ => None,
+    }
 }
 
 fn native_version(family: Family, output: &Output) -> Option<&str> {
@@ -320,5 +337,37 @@ mod tests {
         });
         assert_eq!(code, "PROFILE_VERSION_UNRECOGNIZED");
         assert!(!receipt.contains("SECRET_SENTINEL"));
+    }
+
+    #[test]
+    fn timed_out_version_and_sign_in_are_not_checked() {
+        for (mode, version, missing_probe, label) in [
+            (Check::Local, "0.100.0", Probe::Version, "Version"),
+            (
+                Check::Local,
+                "0.100.0",
+                Probe::CodexCachedSignIn,
+                "Cached sign-in",
+            ),
+            (
+                Check::Native,
+                "0.177.4",
+                Probe::CodexNativeSignIn,
+                "Native sign-in",
+            ),
+        ] {
+            let (code, receipt) = observe(Family::Codex, mode, |probe| {
+                if probe == missing_probe {
+                    return Err("PROFILE_PROBE_TIMEOUT");
+                }
+                assert!(matches!(probe, Probe::Version));
+                Ok(output(0, &format!("codex-cli {version}"), ""))
+            });
+            assert_eq!(code, "PROFILE_PROBE_TIMEOUT");
+            assert!(
+                receipt.contains(&format!("{label}: Not checked")),
+                "{receipt}"
+            );
+        }
     }
 }

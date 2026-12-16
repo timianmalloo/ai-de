@@ -79,7 +79,9 @@ pub fn restore_layout(
 
     if let Some(selected) = selection {
         if !saved_ids.contains(selected) {
-            return Err(LayoutRestoreError::SelectionNotInSavedLayout(selected.clone()));
+            return Err(LayoutRestoreError::SelectionNotInSavedLayout(
+                selected.clone(),
+            ));
         }
     }
 

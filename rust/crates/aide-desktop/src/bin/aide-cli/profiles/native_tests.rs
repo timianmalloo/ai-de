@@ -1,8 +1,11 @@
 use super::*;
 use crate::profiles::Profiles;
 use std::io::{Write, stdin};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+static PROBE_TEST: Mutex<()> = Mutex::new(());
 
 struct Fixture {
     root: PathBuf,
@@ -35,6 +38,7 @@ impl Fixture {
             local: Some(self.root.clone()),
             roaming: Some(self.root.clone()),
             system: folder(&SYSTEM),
+            runner: ProbeRunner::default(),
         }
     }
 }
@@ -92,10 +96,6 @@ fn selected_bytes_must_match_before_status_can_launch() {
         selected: None,
     };
     assert!(call(&mut profiles, "select codex user-native").contains("Selected codex"));
-    assert!(
-        call(&mut profiles, "select codex non-existent").contains("PROFILE_CANDIDATE_UNAVAILABLE")
-    );
-    assert!(call(&mut profiles, "status").contains("Selected codex / user-native"));
 
     // Change a harmless byte in the image suffix, preserving size, timestamps
     // and the OS file ID. An identity check based only on metadata misses this.
@@ -120,12 +120,74 @@ fn selected_bytes_must_match_before_status_can_launch() {
     }
 }
 
-fn fixture_run(fixture: &Fixture, name: &str, timeout: Duration) -> Result<Output, &'static str> {
+#[test]
+fn refused_replacement_clears_destination_before_either_check_can_launch() {
+    let _probe_test = PROBE_TEST.lock().unwrap_or_else(|error| error.into_inner());
+    let fixture = Fixture::new();
+    fixture.exe(".local/bin/codex.exe");
+    let stale = fixture.exe(".local/bin/claude.exe");
+    let oversized = fixture.exe(".local/bin/grok.exe");
+    fs::OpenOptions::new()
+        .write(true)
+        .open(oversized)
+        .unwrap()
+        .set_len(512 * 1024 * 1024 + 1)
+        .unwrap();
+    let mut profiles = Profiles {
+        host: fixture.host(),
+        selected: None,
+    };
+    assert!(
+        call(&mut profiles, "list")
+            .contains("Anthropic / Claude Code [claude] | Installation: installed")
+    );
+    fs::remove_file(stale).unwrap();
+    let too_long = format!("select codex {}", "x".repeat(256));
+    let mut failures = Vec::new();
+    for (selection, code) in [
+        ("select claude user-native", "PROFILE_CANDIDATE_UNAVAILABLE"),
+        ("select grok user-native", "PROFILE_CANDIDATE_CHANGED"),
+        ("select codex missing", "PROFILE_CANDIDATE_UNAVAILABLE"),
+        ("select unknown user-native", "PROFILE_UNKNOWN_FAMILY"),
+        ("select codex ../codex.exe", "PROFILE_COMMAND_REFUSED"),
+        ("select codex user-native extra", "PROFILE_COMMAND_REFUSED"),
+        ("select codex", "PROFILE_COMMAND_REFUSED"),
+        ("select", "PROFILE_COMMAND_REFUSED"),
+        (&too_long, "PROFILE_COMMAND_REFUSED"),
+    ] {
+        assert!(call(&mut profiles, "select codex user-native").contains("Selected codex"));
+        assert!(call(&mut profiles, selection).contains(code), "{selection}");
+        for (command, expected) in [
+            ("status", "No selected profile"),
+            ("check", "PROFILE_SELECTION_REQUIRED"),
+            ("check-native --allow-network", "PROFILE_SELECTION_REQUIRED"),
+        ] {
+            let reply = call(&mut profiles, command);
+            if !reply.contains(expected) {
+                failures.push(format!("{selection:?} -> {command}: {reply}"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    assert_eq!(
+        profiles.host.runner.submissions.get(),
+        0,
+        "a refused selection submitted a vendor probe"
+    );
+}
+
+fn fixture_run(
+    runner: &ProbeRunner,
+    fixture: &Fixture,
+    name: &str,
+    timeout: Duration,
+) -> Result<Output, &'static str> {
     let exe = fixture.exe(name);
-    let image = Executable::open(&exe).unwrap();
+    let image = Arc::new(Executable::open(&exe).unwrap());
     let mut command = Command::new(&exe);
     command
         .env_clear()
+        .env("AIDE_FIXTURE_PROBE_SLOT", ProbeSlot::name())
         .current_dir(folder(&SYSTEM).unwrap())
         .args([
             "--exact",
@@ -133,14 +195,23 @@ fn fixture_run(fixture: &Fixture, name: &str, timeout: Duration) -> Result<Outpu
             "--nocapture",
             "--ignored",
         ]);
-    run(command, &image, timeout)
+    runner.run(Probe::Version, timeout, move |deadline| {
+        run(command, image, deadline)
+    })
 }
 
 #[test]
 fn real_child_has_bounded_output_closed_stdin_and_no_descendants() {
+    let _probe_test = PROBE_TEST.lock().unwrap_or_else(|error| error.into_inner());
     let fixture = Fixture::new();
-    let output = fixture_run(&fixture, "probe-capture.exe", Duration::from_secs(4))
-        .unwrap_or_else(|code| panic!("{code}"));
+    let runner = ProbeRunner::default();
+    let output = fixture_run(
+        &runner,
+        &fixture,
+        "probe-capture.exe",
+        Duration::from_secs(4),
+    )
+    .unwrap_or_else(|code| panic!("{code}"));
     assert_eq!(output.exit, Some(0));
     assert!(String::from_utf8_lossy(&output.stdout).contains("probe fixture stdout"));
     assert_eq!(
@@ -149,13 +220,81 @@ fn real_child_has_bounded_output_closed_stdin_and_no_descendants() {
     );
 
     assert!(matches!(
-        fixture_run(&fixture, "probe-overflow.exe", Duration::from_secs(4)),
+        fixture_run(
+            &runner,
+            &fixture,
+            "probe-overflow.exe",
+            Duration::from_secs(4)
+        ),
         Err("PROFILE_PROBE_OUTPUT_LIMIT")
     ));
+    assert!(fixture.root.join("overflow-completed").is_file());
+}
+
+#[test]
+fn timed_out_probe_finishes_naturally_under_containment() {
+    let _probe_test = PROBE_TEST.lock().unwrap_or_else(|error| error.into_inner());
+    let fixture = Fixture::new();
+    let runner = ProbeRunner::default();
+    let other_runner = ProbeRunner::default();
+    let started = Instant::now();
     assert!(matches!(
-        fixture_run(&fixture, "probe-timeout.exe", Duration::from_secs(2)),
+        fixture_run(
+            &runner,
+            &fixture,
+            "probe-timeout.exe",
+            Duration::from_secs(2)
+        ),
         Err("PROFILE_PROBE_TIMEOUT")
     ));
+    assert!(started.elapsed() < Duration::from_secs(4));
+    assert!(
+        fixture.root.join("started").is_file(),
+        "child never executed"
+    );
+    assert!(
+        !fixture.root.join("completed").exists(),
+        "child already exited"
+    );
+    assert!(matches!(
+        fixture_run(
+            &runner,
+            &fixture,
+            "probe-capture.exe",
+            Duration::from_secs(2)
+        ),
+        Err("PROFILE_PROBE_BUSY")
+    ));
+    assert!(matches!(
+        fixture_run(
+            &other_runner,
+            &fixture,
+            "probe-capture.exe",
+            Duration::from_secs(2)
+        ),
+        Err("PROFILE_PROBE_BUSY")
+    ));
+    assert!(
+        !fixture.root.join("capture-started").exists(),
+        "overlapping probe launched"
+    );
+    fs::write(fixture.root.join("may-finish"), "continue").unwrap();
+    drop(runner); // Normal shutdown must wait for natural completion.
+    assert_eq!(
+        fs::read_to_string(fixture.root.join("completed"))
+            .as_deref()
+            .ok(),
+        Some("slot busy, descendant blocked")
+    );
+    assert!(
+        fixture_run(
+            &other_runner,
+            &fixture,
+            "probe-capture.exe",
+            Duration::from_secs(4)
+        )
+        .is_ok()
+    );
 }
 
 #[test]
@@ -164,6 +303,7 @@ fn probe_child_fixture() {
     let this = std::env::current_exe().unwrap();
     match this.file_name().and_then(|name| name.to_str()) {
         Some("probe-capture.exe") => {
+            fs::write(this.with_file_name("capture-started"), "running").unwrap();
             assert_eq!(stdin().read(&mut [0]).unwrap(), 0);
             assert_eq!(std::env::current_dir().unwrap(), folder(&SYSTEM).unwrap());
             // A safe test-harness listing would succeed if the job allowed a
@@ -172,8 +312,30 @@ fn probe_child_fixture() {
             println!("probe fixture stdout");
             eprintln!("probe fixture stderr");
         }
-        Some("probe-overflow.exe") => println!("{}", "x".repeat(STREAM_LIMIT + 1)),
-        Some("probe-timeout.exe") => std::thread::sleep(Duration::from_secs(20)),
+        Some("probe-overflow.exe") => {
+            println!("{}", "x".repeat(STREAM_LIMIT * 32));
+            fs::write(this.with_file_name("overflow-completed"), "done").unwrap();
+        }
+        Some("probe-timeout.exe") => {
+            let root = this.parent().unwrap();
+            fs::write(root.join("started"), "running").unwrap();
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while !root.join("may-finish").is_file() {
+                assert!(Instant::now() < deadline, "fixture was never released");
+                thread::sleep(Duration::from_millis(25));
+            }
+            println!("{}", "x".repeat(STREAM_LIMIT * 32));
+            let name = std::env::var("AIDE_FIXTURE_PROBE_SLOT").unwrap();
+            assert!(matches!(ProbeSlot::take(&name), Err("PROFILE_PROBE_BUSY")));
+            let result = match Command::new(&this).arg("--list").spawn() {
+                Err(_) => "slot busy, descendant blocked",
+                Ok(mut child) => {
+                    child.wait().unwrap();
+                    "descendant ran"
+                }
+            };
+            fs::write(root.join("completed"), result).unwrap();
+        }
         _ => {}
     }
 }

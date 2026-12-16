@@ -124,9 +124,14 @@ impl Profiles {
     }
 
     fn dispatch(&mut self, args: &str) -> (&'static str, Reply) {
+        let mut words = args.split_ascii_whitespace();
+        let operation = words.next();
+        #[cfg(windows)]
+        if operation == Some("select") {
+            self.selected = None;
+        }
         if args.len() <= 256 {
-            let mut words = args.split_ascii_whitespace();
-            match (words.next(), words.next(), words.next(), words.next()) {
+            match (operation, words.next(), words.next(), words.next()) {
                 (None | Some("list"), None, None, None) => ("list", self.list()),
                 (Some("help"), None, None, None) => ("help", Reply::new("OK", help())),
                 (Some("status"), None, None, None) => ("status", self.selection()),
