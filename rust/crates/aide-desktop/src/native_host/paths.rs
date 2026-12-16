@@ -40,17 +40,18 @@ pub(super) fn wide(value: &OsStr) -> Vec<u16> {
 
 pub(super) fn program_files() -> io::Result<PathBuf> {
     const PROGRAM_FILES: GUID = GUID::from_u128(0x905e63b6_c1bf_494e_b29c_65b732d3d21a);
-    const KF_FLAG_DEFAULT_PATH: u32 = 0x400;
+    known_folder(&PROGRAM_FILES, 0x400)
+}
+
+pub(super) fn user_profile() -> io::Result<PathBuf> {
+    const PROFILE: GUID = GUID::from_u128(0x5e6c858f_0e22_4760_9afe_ea3317b67173);
+    known_folder(&PROFILE, 0)
+}
+
+fn known_folder(folder: &GUID, flags: u32) -> io::Result<PathBuf> {
     let mut result = std::ptr::null_mut();
     // The known folder API allocates the NUL-terminated result with the COM task allocator.
-    let status = unsafe {
-        SHGetKnownFolderPath(
-            &PROGRAM_FILES,
-            KF_FLAG_DEFAULT_PATH,
-            std::ptr::null_mut(),
-            &mut result,
-        )
-    };
+    let status = unsafe { SHGetKnownFolderPath(folder, flags, std::ptr::null_mut(), &mut result) };
     let path = if status >= 0 && !result.is_null() {
         let units = unsafe {
             let length = (0..).find(|&index| *result.add(index) == 0).unwrap();
@@ -59,7 +60,7 @@ pub(super) fn program_files() -> io::Result<PathBuf> {
         Ok(PathBuf::from(OsString::from_wide(units)))
     } else {
         Err(io::Error::other(format!(
-            "Program Files lookup returned HRESULT {status:#x}"
+            "Known folder lookup returned HRESULT {status:#x}"
         )))
     };
     unsafe { CoTaskMemFree(result.cast()) };

@@ -396,3 +396,53 @@ fn junction_workspace_is_refused_before_powershell_launch() {
     terminal.until("NATIVE_WORKSPACE_REFUSED");
     assert_eq!(terminal.exit_code(), 70);
 }
+
+#[test]
+fn native_developer_tools_are_session_only_and_tools_stays_minimal() {
+    let fixture = Fixture::new(true);
+    fs::copy(
+        env!("CARGO_BIN_EXE_aide-cli"),
+        fixture.workspace.join("git.exe"),
+    )
+    .unwrap();
+    fs::copy(
+        env!("CARGO_BIN_EXE_aide-cli"),
+        fixture.workspace.join("pwsh.exe"),
+    )
+    .unwrap();
+    let mut terminal = fixture.open(&fixture.workspace);
+    terminal.until("exit to close.");
+    terminal.send("Write-Output ('DEFAULT' + ':' + [bool](Get-Command git -ErrorAction SilentlyContinue) + ':' + [bool](Get-Command dotnet -ErrorAction SilentlyContinue) + ':' + [bool](Get-Command node -ErrorAction SilentlyContinue))\r");
+    terminal.until("DEFAULT:True:True:True");
+    terminal.send(
+        "git init --quiet; git status --porcelain; Write-Output ('GIT' + ':' + $LASTEXITCODE)\r",
+    );
+    terminal.until("GIT:0");
+    terminal.send("aide-dev unexpected\r");
+    terminal.until("NATIVE_DEV_ARGUMENTS");
+    terminal.send("aide-dev\r");
+    terminal.until("NATIVE_DEV_READY");
+    terminal.send("Write-Output ('ISOLATED' + ':' + (-not $env:AIDE_TEST_CREDENTIAL) + ':' + ($env:CARGO_HOME -like ($env:USERPROFILE + '*')) + ':' + (-not ($script:AideHostEnvironment.PATH -match 'cargo|Git|dotnet|nodejs')))\r");
+    terminal.until("ISOLATED:True:True:True");
+    terminal.send("Write-Output ('HISTORY' + ':' + (Get-PSReadLineOption).HistorySaveStyle + ':' + (-not $script:AideHostEnvironment.ContainsKey('RUSTUP_HOME')) + ':' + ((Get-Command git).Source -eq (Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Git/cmd/git.exe')))\r");
+    terminal.until("HISTORY:SaveNothing:True:True");
+    fs::create_dir(fixture.workspace.join("src")).unwrap();
+    // Copy only known repository Cargo inputs, never a user's Cargo home/config.
+    let core = Path::new(env!("CARGO_MANIFEST_DIR")).join("../aide-core");
+    fs::copy(core.join("Cargo.toml"), fixture.workspace.join("Cargo.toml")).unwrap();
+    fs::copy(core.join("src/lib.rs"), fixture.workspace.join("src/lib.rs")).unwrap();
+    terminal.send("cargo metadata --offline --no-deps --format-version 1 > $null; Write-Output ('CARGO' + ':' + $LASTEXITCODE)\r");
+    terminal.until("CARGO:0");
+    // Inject absent discovery state without touching the installed user toolchain.
+    terminal.send("Set-Variable -Scope Script -Name AideDevBin -Value '' -Force; aide-dev\r");
+    terminal.until("NATIVE_DEV_UNAVAILABLE");
+    terminal.until("then reopen and run aide-dev.");
+    terminal.send("exit\r");
+    assert_eq!(terminal.exit_code(), 0);
+    let mut fresh = fixture.open(&fixture.workspace);
+    fresh.until("exit to close.");
+    fresh.send("Write-Output ('FRESH' + ':' + (-not $env:RUSTUP_HOME) + ':' + (-not (Get-Command cargo -ErrorAction SilentlyContinue)))\r");
+    fresh.until("FRESH:True:True");
+    fresh.send("exit\r");
+    assert_eq!(fresh.exit_code(), 0);
+}

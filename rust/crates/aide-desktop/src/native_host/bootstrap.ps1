@@ -15,6 +15,32 @@ foreach ($name in 'APPDATA', 'COMSPEC', 'LOCALAPPDATA', 'PATH', 'PATHEXT',
 Set-Variable -Scope Script -Name AideHostEnvironment -Value $aideEnvironment -Option ReadOnly
 Remove-Variable aideEnvironment
 
+# These host-validated paths are deliberately applied AFTER the Tools snapshot.
+Set-Variable -Scope Script -Name AideDevBin -Value $env:AIDE_HOST_DEV_BIN -Option ReadOnly
+Set-Variable -Scope Script -Name AideRustupHome -Value $env:AIDE_HOST_RUSTUP_HOME -Option ReadOnly
+if ($env:AIDE_HOST_INTERACTIVE_PATH) {
+    $env:PATH += [IO.Path]::PathSeparator + $env:AIDE_HOST_INTERACTIVE_PATH
+}
+Remove-Item Env:AIDE_HOST_INTERACTIVE_PATH, Env:AIDE_HOST_DEV_BIN, Env:AIDE_HOST_RUSTUP_HOME -ErrorAction SilentlyContinue
+
+function global:aide-dev {
+    if ($args.Count -ne 0) {
+        [Console]::Error.WriteLine('aide-desktop: NATIVE_DEV_ARGUMENTS: Use aide-dev without arguments. It enables Rust for this shell session only.')
+        return
+    }
+    if (-not $script:AideDevBin -or -not $script:AideRustupHome) {
+        [Console]::Error.WriteLine('aide-desktop: NATIVE_DEV_UNAVAILABLE: Install Rust with rustup.exe in your OS profile .cargo/bin and a toolchain in .rustup, then reopen and run aide-dev. Tools remain isolated.')
+        return
+    }
+    if (-not $env:RUSTUP_HOME) { $env:PATH += [IO.Path]::PathSeparator + $script:AideDevBin }
+    $env:RUSTUP_HOME = $script:AideRustupHome
+    $env:RUSTUP_AUTO_INSTALL = '0'
+    $env:RUSTUP_NO_UPDATE_CHECK = '1'
+    # Never reuse user Cargo configuration, registry credentials or history.
+    $env:CARGO_HOME = Join-Path $env:USERPROFILE 'cargo'
+    [Console]::WriteLine('aide-desktop: NATIVE_DEV_READY: Rust enabled for this shell session only; Cargo uses empty session configuration. Tools remain isolated.')
+}
+
 function global:aide-tools {
     if ($args.Count -eq 1 -and $args[0] -in '--help', '-Help', '-h') {
         Write-Host 'aide-tools [--data DIR] [--entries DIR] [--evidence DIR]'
@@ -109,3 +135,4 @@ catch {
     Write-Host 'aide-desktop: PSReadLine session setup was unavailable. Use the aide-tools command.'
 }
 Write-Host "AI-DE | PowerShell. Type aide$shortcut for Tools, aide-tools --help for options, or exit to close."
+Write-Host 'Git, dotnet and node use validated Program Files installs when present. Type aide-dev to enable installed Rust for this session.'

@@ -1,0 +1,44 @@
+{
+  "binary": "aide-desktop.exe",
+  "sha256": "ea789a7fb86fa2c5121cebb23d0cab395373cd62ea054990bcb52bed0f460083",
+  "count": 3,
+  "method": "ConPTY 120x30 then 92x33, new processes, uncontrolled OS cache",
+  "stats": {
+    "ready_ms": {
+      "p50": 515.9253000165336,
+      "p95": 549.8542999848723
+    },
+    "echo_ms": {
+      "p50": 9.135400003287941,
+      "p95": 13.62640003208071
+    },
+    "private_bytes": {
+      "p50": 48726016,
+      "p95": 48824320
+    },
+    "tool_focus_ms": {
+      "p50": 4.64479997754097,
+      "p95": 6.203899974934757
+    }
+  },
+  "samples": [
+    {
+      "ready_ms": 425.9197000064887,
+      "echo_ms": 9.135400003287941,
+      "private_bytes": 48824320,
+      "tool_focus_ms": 4.64479997754097
+    },
+    {
+      "ready_ms": 515.9253000165336,
+      "echo_ms": 13.62640003208071,
+      "private_bytes": 48726016,
+      "tool_focus_ms": 3.0732000013813376
+    },
+    {
+      "ready_ms": 549.8542999848723,
+      "echo_ms": 8.221999974921346,
+      "private_bytes": 47484928,
+      "tool_focus_ms": 6.203899974934757
+    }
+  ]
+}
