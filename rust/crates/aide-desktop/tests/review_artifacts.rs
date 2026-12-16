@@ -103,6 +103,90 @@ fn trx_real_xml_has_retries_assertion_and_separate_not_run() {
 }
 
 #[test]
+fn producer_fields_and_cumulative_branch_expansion_are_bounded() {
+    let f = Fixture::new();
+    let coverage = r#"<coverage><class filename="a.rs"><lines><line number="1" hits="1" branch="true" condition-coverage="0% (0/1200)"/><line number="2" hits="1" branch="true" condition-coverage="0% (0/1200)"/></lines></class></coverage>"#;
+    let mut report = f.report("cov", "cobertura", &coverage.replacen("0/1200", "0/0", 1));
+    report["scope"] = json!("x".repeat(4096));
+    f.manifest(vec![report]);
+    assert!(run(&mut f.open(), "b1 coverage cov").contains("eligible: 1200"));
+    for (key, size) in [("scope", 4096), ("cohort", 65536), ("producer", 65536)] {
+        let mut report = f.report(
+            "cov",
+            "cobertura",
+            if size == 4096 {
+                coverage
+            } else {
+                "<coverage/>"
+            },
+        );
+        report[key] = json!("x".repeat(size));
+        f.manifest(vec![report]);
+        let output = run(&mut f.open(), "b1 coverage cov");
+        assert!(
+            output.starts_with("REFUSED review:") && output.contains("bound"),
+            "{key}"
+        );
+    }
+}
+
+#[test]
+fn nested_results_cannot_multiply_assertion_storage() {
+    let f = Fixture::new();
+    let results = (0..18)
+        .map(|i| {
+            format!(
+                r#"<UnitTestResult testId="a" testName="retry" executionId="{i}" outcome="Passed">"#
+            )
+        })
+        .collect::<String>();
+    f.report(
+        "nested",
+        "trx",
+        &format!(
+            r#"<TestRun id="run">{results}{}{}</TestRun>"#,
+            "x".repeat(1_000_000),
+            "</UnitTestResult>".repeat(18)
+        ),
+    );
+    assert!(run(&mut f.open(), "trx nested.dat").starts_with("REFUSED review: projection"));
+}
+
+#[test]
+fn projection_cost_is_checked_before_cloning_attempts() {
+    let f = Fixture::new();
+    let trx = format!(r#"<TestRun id="{}">{}</TestRun>"#, "i".repeat(4096),
+        (0..2200).map(|i| format!(r#"<UnitTestResult testId="a" testName="retry" executionId="{i}" outcome="Passed"/>"#)).collect::<String>());
+    f.report("attempts", "trx", &trx);
+    assert!(run(&mut f.open(), "trx attempts.dat").starts_with("REFUSED review: projection"));
+}
+
+#[test]
+fn sample_budget_precedes_external_evidence_reads() {
+    let f = Fixture::new();
+    let samples = (0..2200)
+        .map(|i| json!({"id":i.to_string(),"cohort":"v1","result":"passed","evidence":"missing"}))
+        .collect::<Vec<_>>();
+    let report = f.report("eval","evals",&json!({"dataset":"d".repeat(4096),"input":"i","route":"local","rubric":"r","budget":"b","samples":samples}).to_string());
+    f.manifest(vec![report]);
+    assert!(run(&mut f.open(), "b1 evals eval").starts_with("REFUSED review: projection"));
+}
+
+#[test]
+fn quadratic_case_projection_is_bounded_even_without_attempts() {
+    let f = Fixture::new();
+    let cases = (0..6000)
+        .map(|i| format!(r#"<UnitTest id="{i}"/>"#))
+        .collect::<String>();
+    f.report(
+        "declared",
+        "trx",
+        &format!(r#"<TestRun id="run">{cases}</TestRun>"#),
+    );
+    assert!(run(&mut f.open(), "trx declared.dat").starts_with("REFUSED review: projection"));
+}
+
+#[test]
 fn all_metrics_drill_to_producers_and_never_authorize_release() {
     let f = Fixture::new();
     let cov=f.report("cov","cobertura",r#"<coverage><packages><package><classes><class filename="a.rs"><lines><line number="2" hits="1" branch="true" condition-coverage="50% (1/2)"/></lines></class></classes></package></packages></coverage>"#);

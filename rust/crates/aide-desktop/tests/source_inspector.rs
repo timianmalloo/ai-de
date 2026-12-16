@@ -241,6 +241,78 @@ fn traversal_refuses_links_and_terminal_controls_are_escaped() {
         .unwrap();
 }
 
+#[test]
+fn cached_edges_graph_and_source_require_live_public_ancestors() {
+    let root = Root::new();
+    let body = "fn run() { self::secret(); }\nfn secret() { let retained = 1; }";
+    root.put("workspace/pkg/src/lib.rs", body);
+    let mut inspector = Inspector::new(&root.0.join("workspace"));
+    let captured = call(&mut inspector, "inspect pkg/src/lib.rs");
+    let edge = relationship(&captured, "lib.rs:1-", "lib.rs:2-");
+    let source = format!("source {} {edge}", snapshot(&captured));
+    let check = |inspector: &mut Inspector| {
+        for command in ["graph latest pkg/src/lib.rs", "edges latest", &source] {
+            let output = call(inspector, command);
+            assert!(
+                output.starts_with("Refused")
+                    && !output.contains("secret")
+                    && !output.contains("Snapshot:"),
+                "{output}"
+            );
+        }
+    };
+    for marker in ["workspace/pkg/store.lock", "store.lock"] {
+        root.put(marker, "");
+        check(&mut inspector);
+        for command in ["inspect pkg/src/lib.rs", "secret pkg/src"] {
+            assert!(call(&mut inspector, command).starts_with("Refused"));
+        }
+        fs::remove_file(root.0.join(marker)).unwrap();
+    }
+    root.put("workspace/pkg/src/lib.rs", "fn changed() {}");
+    assert!(call(&mut inspector, &source).contains("retained"));
+
+    let path = root.0.join("workspace/pkg");
+    let moved = root.0.join("moved");
+    fs::rename(&path, &moved).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&moved, &path).unwrap();
+    #[cfg(windows)]
+    assert!(
+        process::Command::new("cmd.exe")
+            .args(["/C", "mklink", "/J"])
+            .arg(&path)
+            .arg(&moved)
+            .status()
+            .unwrap()
+            .success()
+    );
+    check(&mut inspector);
+    assert!(call(&mut inspector, "inspect pkg/src/lib.rs").starts_with("Refused"));
+}
+
+#[test]
+fn filtered_graph_checks_the_other_endpoint_too() {
+    let root = Root::new();
+    root.put("src/lib.rs", "mod child;\nfn run() { child::secret(); }");
+    root.put("src/child/mod.rs", "pub fn secret() {}");
+    let mut inspector = Inspector::new(&root.0);
+    let captured = call(&mut inspector, "inspect src");
+    let edge = relationship(&captured, "lib.rs:2-", "mod.rs:1-");
+    root.put("src/child/store.lock", "");
+    for command in [
+        "graph latest src/lib.rs",
+        "edges latest",
+        &format!("source latest {edge}"),
+    ] {
+        let output = call(&mut inspector, command);
+        assert!(
+            output.starts_with("Refused") && !output.contains("secret"),
+            "{output}"
+        );
+    }
+}
+
 fn fixture_line(root: &Path, path: &str, marker: &str) -> usize {
     let text = fs::read_to_string(root.join(path)).unwrap();
     let mut lines = text

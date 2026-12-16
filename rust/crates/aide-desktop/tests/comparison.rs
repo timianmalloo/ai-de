@@ -506,6 +506,78 @@ fn private_context_is_refused_at_selection_and_rechecked_before_send() {
     assert!(!fixture.seen("alpha"));
 }
 
+fn assert_private_status(compare: &mut Comparison) {
+    for command in ["status 1", "status"] {
+        let output = call(compare, command);
+        contains(&output, "COMPARISON_SCOPE");
+        for secret in [
+            "Exact UTF-8 stdin",
+            "private-draft",
+            "cafe",
+            "stdout",
+            "stderr",
+            "reported model=",
+            "AIDE_COMPARE_RECEIPT",
+            "Input sha256=",
+            "requested model=",
+            "executable=",
+        ] {
+            assert!(!output.contains(secret), "{output}");
+        }
+    }
+}
+
+#[test]
+fn status_rechecks_context_before_and_after_receipt_without_erasing_history() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    let parent = fixture.root.join("nested");
+    fs::create_dir(&parent).unwrap();
+    let input = parent.join("data");
+    fs::write(&input, [0xca, 0xfe]).unwrap();
+    call(&mut compare, "draft private-draft");
+    call(&mut compare, "context nested/data");
+    contains(&call(&mut compare, "preview alpha beta"), "cafe");
+    let marker = parent.join("store.lock");
+    fs::write(&marker, "").unwrap();
+    assert_private_status(&mut compare);
+    fs::remove_file(&marker).unwrap();
+    call(&mut compare, "grant 1 alpha");
+    contains(&call(&mut compare, "run 1 alpha"), "Started");
+    let receipt = status(&mut compare, "alpha completed");
+    contains(&receipt, "AIDE_COMPARE_RECEIPT");
+    fs::write(&marker, "").unwrap();
+    assert_private_status(&mut compare);
+    fs::remove_file(&marker).unwrap();
+    fs::write(&input, "dirty").unwrap();
+    assert_eq!(call(&mut compare, "status 1"), receipt);
+    let moved = fixture.root.join("moved");
+    fs::rename(&parent, &moved).unwrap();
+    assert!(
+        std::process::Command::new("cmd.exe")
+            .args(["/C", "mklink", "/J"])
+            .arg(&parent)
+            .arg(&moved)
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert_private_status(&mut compare);
+}
+
+#[test]
+fn workspace_marker_alone_blocks_preview_and_retained_status() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    call(&mut compare, "draft private-draft");
+    contains(&call(&mut compare, "preview alpha beta"), "Preview 1");
+    fs::write(fixture.root.join("store.lock"), "").unwrap();
+    let preview = call(&mut compare, "preview alpha beta");
+    contains(&preview, "COMPARISON_SCOPE");
+    assert!(!preview.contains("private-draft"));
+    assert_private_status(&mut compare);
+}
+
 #[test]
 fn replaced_workspace_is_stale_even_with_no_attachments() {
     let fixture = Fixture::new();
@@ -520,6 +592,7 @@ fn replaced_workspace_is_stale_even_with_no_attachments() {
     fs::rename(&workspace, fixture.root.join("old-workspace")).unwrap();
     fs::create_dir(&workspace).unwrap();
     fs::write(workspace.join(".fixture"), "").unwrap();
+    assert_private_status(&mut compare);
     contains(&call(&mut compare, "run 1 alpha"), "COMPARISON_STALE");
     assert!(!workspace.join("alpha.received").exists());
 }

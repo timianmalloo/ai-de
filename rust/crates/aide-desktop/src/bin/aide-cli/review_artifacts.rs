@@ -42,6 +42,44 @@ const LIMIT: u64 = 16 * 1024 * 1024;
 const ROW_LIMIT: usize = 250_000;
 type Result<T> = std::result::Result<T, String>;
 
+// Bound expanded observations independently of the encoded file and row limits.
+// Charge two owned copies (adapter and core), with space for indexes and
+// allocation overhead. Coverage also renders the projected references in Debug.
+struct ProjectionBudget(usize);
+
+impl ProjectionBudget {
+    fn new() -> Self {
+        Self(16 * 1024 * 1024)
+    }
+
+    fn charge<T>(&mut self, count: usize, fields: usize, rendered: usize) -> Result<()> {
+        let per_row = 2 * (size_of::<T>() + fields + 128) + rendered;
+        self.0 = self
+            .0
+            .checked_sub(count.saturating_mul(per_row))
+            .ok_or("projection byte bound exceeded")?;
+        Ok(())
+    }
+}
+
+fn metadata_bytes(fields: &[&str]) -> Result<usize> {
+    if fields.iter().any(|s| s.len() > 4096) {
+        return Err("projection metadata bound exceeded".into());
+    }
+    Ok(fields.iter().map(|s| s.len()).sum())
+}
+
+// Core checks each declared identity against its predecessors and scans the
+// population for each declaration. Limit both comparisons and repeated bytes.
+fn check_scans(count: usize, comparisons: usize, bytes: usize) -> Result<()> {
+    if count.saturating_mul(comparisons) > 32_000_000
+        || count.saturating_mul(bytes) > 2 * 1024 * 1024 * 1024
+    {
+        return Err("projection work bound exceeded".into());
+    }
+    Ok(())
+}
+
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 struct FilePin {
@@ -164,6 +202,7 @@ impl Review {
         let mut ids = BTreeSet::new();
         for r in &m.reports {
             token(&r.id)?;
+            metadata_bytes(&[&r.scope, &r.producer, &r.cohort])?;
             if !ids.insert(&r.id)
                 || r.baseline != m.baseline
                 || r.scope.is_empty()
@@ -240,17 +279,18 @@ impl Review {
 const HELP: &str = "review evidence: trx RELATIVE-PATH [CASE]; BASELINE tests|coverage|evals|proofs [REPORT [DETAIL]]; BASELINE hold|readiness\nManifest EVIDENCE/BASELINE.json version=1: workspace=canonical absolute workspace, baseline=BASELINE, files=[{path,sha256}], reports=[{id,kind,path,sha256,baseline,producer,scope,cohort}]. All paths relative, all digests lowercase SHA256. Kind trx|cobertura|evals|proofs. Files declare the content scope; completeness is not inferred. Changed scope is historical; changed manifests/reports refuse. Raw trx is unbound and grants no readiness.\nEvals JSON: {dataset,input,route,rubric,budget,samples:[{id,result,cohort,evidence,evidence_sha256}]}; result passed|failed|ungraded|skipped|not_run. Each sample must match report cohort. Evidence is a relative retained file. evidence_sha256 is required unless evidence is the report itself.\nProofs JSON: {claim,revision,verifier,version,policy,policy_revision,artifact:{path,sha256},observations:[{id,order,baseline,workspace,content_digest,artifact_sha256,claim,revision,verifier,version,policy,policy_revision,outcome}]}; outcome verified|disproven|not_verified. content_digest=SHA256 of manifest-order path=sha256 plus newline entries. A reference alone is PresentNotVerified. No observation is synthesized.\nTRX DETAIL is testId; coverage DETAIL is filename:line; eval DETAIL is sample id; proof DETAIL is observation id. Hold/readiness never accept, waive, authorize or release. No files are written. Limits: 16 MiB/file, 250000 nodes/rows, depth 64. Paths/IDs are whitespace-delimited tokens.";
 
 fn safe(s: &str) -> String {
-    s.chars()
-        .flat_map(|c| {
-            if (c.is_control() && c != '\n' && c != '\t')
-                || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}')
-            {
-                format!("\\u{{{:x}}}", c as u32).chars().collect::<Vec<_>>()
-            } else {
-                vec![c]
-            }
-        })
-        .collect()
+    use std::fmt::Write as _;
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        if (c.is_control() && c != '\n' && c != '\t')
+            || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}')
+        {
+            write!(out, "\\u{{{:x}}}", c as u32).expect("writing to String");
+        } else {
+            out.push(c);
+        }
+    }
+    out
 }
 fn hash(b: &[u8]) -> String {
     format!("{:x}", Sha256::digest(b))
@@ -371,6 +411,18 @@ fn xml(b: &[u8]) -> Result<Vec<Node>> {
     reader.config_mut().expand_empty_elements = true;
     let mut nodes: Vec<Node> = Vec::new();
     let mut stack: Vec<usize> = Vec::new();
+    let mut remaining_text = LIMIT as usize;
+    let mut append = |nodes: &mut [Node], stack: &[usize], text: &str| -> Result<()> {
+        for &i in stack {
+            if nodes[i].name == "UnitTestResult" {
+                remaining_text = remaining_text
+                    .checked_sub(text.len())
+                    .ok_or("projection assertion text bound exceeded")?;
+                nodes[i].text.push_str(text);
+            }
+        }
+        Ok(())
+    };
     loop {
         match reader.read_event().map_err(|_| "malformed XML")? {
             Event::Start(e) | Event::Empty(e) => {
@@ -404,27 +456,15 @@ fn xml(b: &[u8]) -> Result<Vec<Node>> {
             }
             Event::Text(e) => {
                 let t = quick_xml::escape::unescape(e.as_ref()).map_err(|_| "invalid XML text")?;
-                for i in &stack {
-                    if nodes[*i].name == "UnitTestResult" {
-                        nodes[*i].text.push_str(&t);
-                    }
-                }
+                append(&mut nodes, &stack, &t)?;
             }
             Event::CData(e) => {
-                for i in &stack {
-                    if nodes[*i].name == "UnitTestResult" {
-                        nodes[*i].text.push_str(e.as_ref());
-                    }
-                }
+                append(&mut nodes, &stack, e.as_ref())?;
             }
             Event::GeneralRef(e) => {
                 let raw = format!("&{};", e.as_ref());
                 let t = quick_xml::escape::unescape(&raw).map_err(|_| "invalid XML entity")?;
-                for i in &stack {
-                    if nodes[*i].name == "UnitTestResult" {
-                        nodes[*i].text.push_str(&t);
-                    }
-                }
+                append(&mut nodes, &stack, &t)?;
             }
             Event::DocType(_) => return Err("DTD/entity declarations refused".into()),
             Event::Eof => break,
@@ -449,6 +489,8 @@ fn trx(b: &[u8], baseline: &str, producer: &str, detail: Option<&str>) -> Result
         return Err("expected TRX TestRun".into());
     }
     let invocation = attr(&nodes[0], "id")?;
+    let common = metadata_bytes(&[producer, invocation, baseline])?;
+    let mut budget = ProjectionBudget::new();
     let mut declared = BTreeSet::new();
     let mut attempts = Vec::new();
     let mut text = String::new();
@@ -457,10 +499,18 @@ fn trx(b: &[u8], baseline: &str, producer: &str, detail: Option<&str>) -> Result
     let mut case_names: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
     for n in &nodes {
         if n.name == "UnitTestResult" {
+            let fields = metadata_bytes(&[
+                attr(n, "testId")?,
+                attr(n, "testName")?,
+                attr(n, "executionId")?,
+            ])?;
+            budget.charge::<TestAttemptObservation>(1, common + 2 * fields + 4, 0)?;
             case_names
                 .entry(attr(n, "testId")?)
                 .or_default()
                 .insert(attr(n, "testName")?);
+        } else if n.name == "UnitTest" {
+            budget.charge::<String>(1, metadata_bytes(&[attr(n, "id")?])?, 0)?;
         }
     }
     for n in &nodes {
@@ -521,6 +571,13 @@ fn trx(b: &[u8], baseline: &str, producer: &str, detail: Option<&str>) -> Result
         return Err("case not recorded".into());
     }
     let cases: Vec<_> = declared.iter().map(String::as_str).collect();
+    let case_bytes: usize = cases.iter().map(|s| s.len()).sum();
+    let attempt_bytes: usize = attempts.iter().map(|a| common + a.case.len()).sum();
+    check_scans(
+        cases.len(),
+        cases.len() + attempts.len(),
+        case_bytes + attempt_bytes,
+    )?;
     let summary = project_test_invocation_summary(
         &TestInvocationSummarySelector {
             producer,
@@ -546,12 +603,22 @@ fn coverage(b: &[u8], r: &Report, detail: Option<&str>) -> Result<String> {
     if nodes[0].name != "coverage" {
         return Err("expected Cobertura coverage".into());
     }
-    let mut file = String::new();
-    let mut rows = Vec::new();
+    let common = metadata_bytes(&[
+        &r.producer,
+        &r.id,
+        &r.baseline,
+        &r.scope,
+        &r.cohort,
+        &r.path,
+    ])?;
+    let mut budget = ProjectionBudget::new();
+    let mut file = "";
+    let mut lines = Vec::new();
+    let mut count = 0;
     for n in &nodes {
         if n.name == "class" {
-            file = attr(n, "filename")?.into();
-            relative(&file)?;
+            file = attr(n, "filename")?;
+            relative(file)?;
         }
         if n.name != "line" {
             continue;
@@ -574,6 +641,37 @@ fn coverage(b: &[u8], r: &Report, detail: Option<&str>) -> Result<String> {
         let hits = attr(n, "hits")?
             .parse::<u64>()
             .map_err(|_| "invalid coverage hits")?;
+        let (covered, total) = if n.attrs.get("branch").is_some_and(|v| v == "true") {
+            let counts = attr(n, "condition-coverage")?
+                .split('(')
+                .nth(1)
+                .and_then(|v| v.strip_suffix(')'))
+                .ok_or("missing branch denominator")?;
+            let (covered, total) = counts.split_once('/').ok_or("invalid branch denominator")?;
+            (
+                covered
+                    .parse::<usize>()
+                    .map_err(|_| "invalid branch count")?,
+                total.parse::<usize>().map_err(|_| "invalid branch count")?,
+            )
+        } else {
+            (0, 0)
+        };
+        if covered > total || total >= ROW_LIMIT - count {
+            return Err("invalid/over-bound branch count".into());
+        }
+        count += total + 1;
+        // Include the decimal line and aggregate slot suffix in every opportunity.
+        let opportunity = file.len() + 64;
+        budget.charge::<CoverageObservation>(
+            total + 1,
+            common + opportunity,
+            160 + 6 * (opportunity + r.path.len()),
+        )?;
+        lines.push((file, line, hits, covered, total));
+    }
+    let mut rows = Vec::with_capacity(count);
+    for (file, line, hits, covered, total) in lines {
         let id = format!("{file}:{line}");
         let mut add = |metric_kind, opportunity, covered| {
             rows.push(CoverageObservation {
@@ -593,38 +691,13 @@ fn coverage(b: &[u8], r: &Report, detail: Option<&str>) -> Result<String> {
             })
         };
         add(CoverageMetricKind::Line, id.clone(), hits > 0);
-        if n.attrs.get("branch").is_some_and(|v| v == "true") {
-            let count = attr(n, "condition-coverage")?
-                .split('(')
-                .nth(1)
-                .and_then(|v| v.strip_suffix(')'))
-                .ok_or("missing branch denominator")?;
-            let (covered, total) = count.split_once('/').ok_or("invalid branch denominator")?;
-            let covered = covered
-                .parse::<usize>()
-                .map_err(|_| "invalid branch count")?;
-            let total = total.parse::<usize>().map_err(|_| "invalid branch count")?;
-            if covered > total || total > ROW_LIMIT || rows.len() + total > ROW_LIMIT {
-                return Err("invalid/over-bound branch count".into());
-            }
-            // Cobertura aggregates do not identify which individual branches were hit.
-            for i in 0..total {
-                rows.push(CoverageObservation {
-                    producer: r.producer.clone(),
-                    report: r.id.clone(),
-                    baseline: r.baseline.clone(),
-                    scope: r.scope.clone(),
-                    metric_kind: CoverageMetricKind::Branch,
-                    policy: r.cohort.clone(),
-                    opportunity: format!("{id}:aggregate-slot-{i}"),
-                    classification: if i < covered {
-                        CoverageClassification::Covered
-                    } else {
-                        CoverageClassification::Uncovered
-                    },
-                    source: r.path.clone(),
-                });
-            }
+        // Cobertura aggregates do not identify which individual branches were hit.
+        for i in 0..total {
+            add(
+                CoverageMetricKind::Branch,
+                format!("{id}:aggregate-slot-{i}"),
+                i < covered,
+            );
         }
     }
     let mut out = String::from(
@@ -687,7 +760,29 @@ fn evals(b: &[u8], r: &Report, detail: Option<&str>, root: &Path) -> Result<Stri
     let route = field(&v, "route")?;
     let rubric = field(&v, "rubric")?;
     let budget = field(&v, "budget")?;
-    for sample in array(&v, "samples")? {
+    let samples = array(&v, "samples")?;
+    let common = metadata_bytes(&[
+        &r.producer,
+        &r.cohort,
+        &r.baseline,
+        &r.baseline,
+        dataset,
+        input,
+        route,
+        rubric,
+        budget,
+        &r.path,
+    ])?;
+    let mut costs = ProjectionBudget::new();
+    let mut name_bytes = 0;
+    for sample in samples {
+        let name = field(sample, "id")?;
+        name_bytes += name.len();
+        let fields = metadata_bytes(&[name, field(sample, "evidence")?])?;
+        costs.charge::<EvaluationObservation>(1, common + fields, fields + 64)?;
+    }
+    check_scans(samples.len(), 3 * samples.len(), 3 * name_bytes)?;
+    for sample in samples {
         if field(sample, "cohort")? != r.cohort {
             return Err("incompatible evaluation cohort".into());
         }
@@ -791,6 +886,31 @@ fn proofs(b: &[u8], r: &Report, detail: Option<&str>, m: &Manifest, root: &Path)
     let artifact = v.get("artifact").ok_or("missing proof artifact pin")?;
     let artifact_path = field(artifact, "path")?;
     let artifact_hash = field(artifact, "sha256")?;
+    let common = metadata_bytes(&[
+        artifact_path,
+        artifact_path,
+        artifact_hash,
+        &m.workspace,
+        field(&v, "claim")?,
+        field(&v, "verifier")?,
+        field(&v, "version")?,
+        field(&v, "policy")?,
+        &r.path,
+    ])?;
+    let observations = array(&v, "observations")?;
+    let mut costs = ProjectionBudget::new();
+    for o in observations {
+        let fields = metadata_bytes(&[
+            field(o, "id")?,
+            field(o, "baseline")?,
+            field(o, "content_digest")?,
+        ])?;
+        costs.charge::<ProofVerificationObservation>(
+            1,
+            common + fields,
+            fields + r.path.len() + 64,
+        )?;
+    }
     valid_hash(artifact_hash)?;
     if hash(&read_bound(root, artifact_path)?) != artifact_hash {
         return Err("proof artifact digest mismatch".into());
@@ -831,7 +951,7 @@ fn proofs(b: &[u8], r: &Report, detail: Option<&str>, m: &Manifest, root: &Path)
         evidence_reference: evidence.clone(),
     };
     let mut rows = Vec::new();
-    for o in array(&v, "observations")? {
+    for o in observations {
         if field(o, "workspace")? != m.workspace
             || field(o, "artifact_sha256")? != artifact_hash
             || field(o, "claim")? != selector.claim.claim

@@ -171,8 +171,9 @@ impl Inspector {
             "inspect" => self.inspect(rest, out),
             "edges" | "graph" => {
                 let (id, path) = split_word(rest);
-                let Some(snapshot) = self.get(id) else {
-                    return writeln!(out, "Unavailable: unknown snapshot; run inspect");
+                let snapshot = match self.get(id) {
+                    Ok(snapshot) => snapshot,
+                    Err(message) => return writeln!(out, "{message}"),
                 };
                 let filter = match relative_path(path) {
                     Ok(path) => path,
@@ -193,8 +194,9 @@ impl Inspector {
             }
             "source" => {
                 let (id, edge) = split_word(rest);
-                let Some(snapshot) = self.get(id) else {
-                    return writeln!(out, "Unavailable: unknown snapshot; run inspect");
+                let snapshot = match self.get(id) {
+                    Ok(snapshot) => snapshot,
+                    Err(message) => return writeln!(out, "{message}"),
                 };
                 snapshot.source(edge, out)
             }
@@ -202,12 +204,17 @@ impl Inspector {
         }
     }
 
-    fn get(&self, id: &str) -> Option<&Snapshot> {
-        if matches!(id, "" | "latest") {
+    fn get(&self, id: &str) -> Result<&Snapshot, &'static str> {
+        let snapshot = if matches!(id, "" | "latest") {
             self.snapshots.back()
         } else {
             self.snapshots.iter().find(|snapshot| snapshot.id == id)
         }
+        .ok_or("Unavailable: unknown snapshot; run inspect")?;
+        // A filtered edge can disclose a target outside the filter. The
+        // snapshot header and omission census also describe the entire scope.
+        Scanner::new(&self.root).authorize(&snapshot.scope, &snapshot.inputs)?;
+        Ok(snapshot)
     }
 
     fn load(&self, path: &str, out: &mut dyn Write) -> io::Result<Option<(PathBuf, Inputs)>> {
@@ -239,7 +246,10 @@ impl Inspector {
             self.snapshots.pop_front();
         }
         self.snapshots.push_back(snapshot);
-        let snapshot = self.snapshots.back().unwrap();
+        let snapshot = match self.get("latest") {
+            Ok(snapshot) => snapshot,
+            Err(message) => return writeln!(out, "{message}"),
+        };
         snapshot.render(&snapshot.scope, false, out)
     }
 
@@ -247,9 +257,12 @@ impl Inspector {
         if query.len() > MAX_NAME {
             return writeln!(out, "Refused: text query exceeds {MAX_NAME} bytes");
         }
-        let Some((_, inputs)) = self.load(path, out)? else {
+        let Some((scope, inputs)) = self.load(path, out)? else {
             return Ok(());
         };
+        if let Err(message) = Scanner::new(&self.root).authorize(&scope, &inputs) {
+            return writeln!(out, "{message}");
+        }
         writeln!(out, "Text search: {}", escape(query))?;
         let mut rendered = LimitedOutput::new(out);
         let mut matches = 0;
@@ -439,19 +452,41 @@ impl<'a> Scanner<'a> {
         Ok(self.inputs)
     }
 
+    fn authorize(&self, scope: &Path, inputs: &Inputs) -> Result<(), &'static str> {
+        const REFUSED: &str = "Refused: captured scope is no longer available for disclosure";
+        self.validate(scope).map_err(|_| REFUSED)?;
+        for dir in &inputs.directories {
+            if !self.validate(dir).is_ok_and(|meta| meta.is_dir()) {
+                return Err(REFUSED);
+            }
+        }
+        // Reopen for permission only. Never substitute current bytes for a
+        // captured span or invalidate an authorized snapshot on a dirty edit.
+        for file in &inputs.files {
+            self.open_source(&file.path).map_err(|_| REFUSED)?;
+        }
+        Ok(())
+    }
+
     fn validate(&self, path: &Path) -> Result<fs::Metadata, &'static str> {
-        let mut absolute = self.root.to_owned();
-        let mut metadata = checked_metadata(&absolute)?;
-        for part in path.components() {
-            if !metadata.is_dir() {
+        // Do not canonicalize away a junction above a selected workspace.
+        let absolute = std::path::absolute(self.root)
+            .map_err(|_| "unreadable")?
+            .join(path);
+        let parents: Vec<_> = absolute
+            .ancestors()
+            .skip(1)
+            .filter(|p| p.has_root())
+            .collect();
+        for parent in parents.into_iter().rev() {
+            if !checked_metadata(parent)?.is_dir() {
                 return Err("not a directory");
             }
-            if state_store(&absolute)? {
+            if state_store(parent)? {
                 return Err("state-store");
             }
-            absolute.push(part);
-            metadata = checked_metadata(&absolute)?;
         }
+        let metadata = checked_metadata(&absolute)?;
         if metadata.is_dir() && state_store(&absolute)? {
             return Err("state-store");
         }
@@ -536,29 +571,10 @@ impl<'a> Scanner<'a> {
         if meta.len() > self.bytes_left as u64 || self.bytes_left == 0 {
             return self.inputs.omit(path, "total-byte-limit");
         }
-        // Recheck all descendants of the workspace immediately before opening.
-        match self.validate(path) {
-            Ok(meta) if meta.is_file() => {}
-            Ok(_) => return self.inputs.omit(path, "unsupported-entry"),
+        let file = match self.open_source(path) {
+            Ok(file) => file,
             Err(reason) => return self.inputs.omit(path, reason),
-        }
-        let mut options = fs::OpenOptions::new();
-        options.read(true);
-        #[cfg(windows)]
-        {
-            use std::os::windows::fs::OpenOptionsExt;
-            // FILE_FLAG_OPEN_REPARSE_POINT opens the leaf itself if it was replaced.
-            options.custom_flags(0x0020_0000);
-        }
-        let Ok(file) = options.open(self.root.join(path)) else {
-            return self.inputs.omit(path, "unreadable");
         };
-        if !file
-            .metadata()
-            .is_ok_and(|meta| meta.is_file() && !is_link(&meta))
-        {
-            return self.inputs.omit(path, "unsupported-entry");
-        }
         let budget = self.bytes_left.min(MAX_BYTES);
         let mut bytes = Vec::new();
         let result = file.take(budget as u64 + 1).read_to_end(&mut bytes);
@@ -580,6 +596,29 @@ impl<'a> Scanner<'a> {
                 bytes,
             });
         }
+    }
+    fn open_source(&self, path: &Path) -> Result<fs::File, &'static str> {
+        if !self.validate(path)?.is_file() {
+            return Err("unsupported-entry");
+        }
+        let mut options = fs::OpenOptions::new();
+        options.read(true);
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            // FILE_FLAG_OPEN_REPARSE_POINT opens the leaf itself if it was replaced.
+            options.custom_flags(0x0020_0000);
+        }
+        let file = options
+            .open(self.root.join(path))
+            .map_err(|_| "unreadable")?;
+        if !file
+            .metadata()
+            .is_ok_and(|meta| meta.is_file() && !is_link(&meta))
+        {
+            return Err("unsupported-entry");
+        }
+        Ok(file)
     }
 }
 

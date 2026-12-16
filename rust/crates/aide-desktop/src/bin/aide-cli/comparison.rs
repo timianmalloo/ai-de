@@ -309,8 +309,11 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                         )),
                     }
                 }
-                ("status", []) => Ok(self.list(out)),
-                ("status", [id]) => Ok(show_status(self.get_mut(id)?, out, true)),
+                ("status", []) => Ok(self.list(self.root()?, out)),
+                ("status", [id]) => {
+                    let root = self.root()?.to_owned();
+                    Ok(show_status(&root, self.get_mut(id)?, out, true))
+                }
                 _ => Err(usage("See compare help for command syntax.")),
             }
         }
@@ -503,7 +506,7 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                         } else {
                             "COMPARISON_CONTEXT"
                         };
-                        refuse(code, format!("{path:?}: {error}"))
+                        refuse(code, format!("Context unavailable: {error}"))
                     })?;
                 if attachments
                     .iter()
@@ -550,6 +553,9 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                 bytes: Arc::from(bytes),
                 routes: [Route::new(a.clone()), Route::new(b.clone())],
             };
+            // A marker may have appeared while another attachment was read.
+            let _disclosure = pin_disclosure(root, &preview)
+                .map_err(|_| refuse("COMPARISON_SCOPE", "Preview disclosure unavailable."))?;
             self.previews.push(preview);
             Ok(show_preview(self.previews.last().unwrap(), out))
         }
@@ -668,6 +674,7 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                         .map(|item| {
                             root.join(item.path.parent().expect("relative file has a parent path"))
                         })
+                        .chain(std::iter::once(root.clone()))
                         .collect(),
                     holds,
                 },
@@ -704,12 +711,24 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             }
         }
 
-        fn list(&self, out: &mut dyn Write) -> io::Result<()> {
-            for binding in self.bindings.values() {
-                show_binding(binding, out)?;
+        fn list(&self, root: &Path, out: &mut dyn Write) -> io::Result<()> {
+            let mut holds = Vec::new();
+            if windows::pin_workspace(root, &mut holds).is_err() {
+                return writeln!(out, "COMPARISON_SCOPE: Workspace unavailable.");
+            }
+            // Bindings are shared across previews. Withhold that section if
+            // any preview is private, but still show other authorized outcomes.
+            if self
+                .previews
+                .iter()
+                .all(|p| pin_disclosure(root, p).is_ok())
+            {
+                for binding in self.bindings.values() {
+                    show_binding(binding, out)?;
+                }
             }
             for preview in &self.previews {
-                show_status(preview, out, false)?;
+                show_status(root, preview, out, false)?;
             }
             if self.bindings.is_empty() && self.previews.is_empty() {
                 writeln!(out, "No bindings or previews. See compare help.")?;
@@ -746,7 +765,17 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
         writeln!(out, "Grant each route separately before running.")
     }
 
-    fn show_status(preview: &Preview, out: &mut dyn Write, detail: bool) -> io::Result<()> {
+    fn show_status(
+        root: &Path,
+        preview: &Preview,
+        out: &mut dyn Write,
+        detail: bool,
+    ) -> io::Result<()> {
+        // Guard the entire receipt, including receiver-controlled output. Keep
+        // the pins until the last write, without changing any attempt state.
+        let Ok(_disclosure) = pin_disclosure(root, preview) else {
+            return writeln!(out, "COMPARISON_SCOPE: Preview disclosure unavailable.");
+        };
         writeln!(
             out,
             "Preview {} {}. Input sha256={}",
@@ -830,6 +859,19 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             return Err(io::Error::other("bound executable changed; bind again"));
         }
         Ok(())
+    }
+
+    // Disclosure needs the same workspace and live public, readable paths.
+    // Byte and file identity freshness govern sends only, not historical reads.
+    fn pin_disclosure(root: &Path, preview: &Preview) -> io::Result<Vec<File>> {
+        let mut holds = Vec::new();
+        if windows::pin_workspace(root, &mut holds)? != preview.workspace {
+            return Err(io::Error::other("workspace directory identity changed"));
+        }
+        for attachment in &preview.attachments {
+            windows::pin_context(&root.join(&attachment.path), &mut holds)?;
+        }
+        Ok(holds)
     }
 
     fn validate(root: &Path, preview: &Preview) -> io::Result<Vec<File>> {
@@ -1133,6 +1175,7 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
 
         pub(super) fn pin_workspace(path: &Path, holds: &mut Vec<File>) -> io::Result<FileId> {
             pin_directory(path, holds)?;
+            require_public(path)?;
             file_id(
                 holds
                     .last()
