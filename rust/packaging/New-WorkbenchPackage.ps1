@@ -23,7 +23,7 @@ if ($signed) {
 }
 $rust = Split-Path $PSScriptRoot -Parent
 $target = Join-Path $rust target
-$binaries = @('aide-desktop','aide-cli','aide-mcp','aide-recover','aide-ollama')
+$binaries = @('aide-desktop','aide-cli','aide-mcp','aide-recover','aide-ollama','aide-daemon')
 $binArgs = foreach ($binary in $binaries) { '--bin'; $binary }
 cargo build --manifest-path "$rust/Cargo.toml" --target-dir $target --locked --offline --release @binArgs
 if ($LASTEXITCODE) { throw 'The candidate must contain all workbench entry points' }

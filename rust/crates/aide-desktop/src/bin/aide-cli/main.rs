@@ -1,7 +1,9 @@
 mod command_line;
 mod comparison;
+mod disposition;
 mod entries;
 mod local_models;
+mod notebook;
 mod review_artifacts;
 mod runtime;
 mod source_inspector;
@@ -47,6 +49,10 @@ Entries (opt in with --entries DIR): work new ID GOAL | OBLIGATION,\n\
           work open ID, investigate open ID, back,\n\
           promote SOURCE ID GOAL | OBLIGATION, confirm, cancel\n\
 Promotion previews are memory-only. Only confirm saves linked proposed work.\n\
+With --entries, use notebook help, disposition help and review runs [ID].\n\
+Notebook: new ENTRY, line TEXT, save, list ENTRY, open ENTRY REV, branch ENTRY REV,\n\
+          show. Use notebook prepare to copy a saved revision to the compare draft.\n\
+Comparison history records attempt metadata only. It never restores a grant.\n\
 Drafts are memory-only and never run until you enter `run`. Jobs execute a\n\
 local program directly in the workspace. `stop` ends only the direct child.\n\
 Quotes group arguments, including empty arguments. Backslash escapes quotes,\n\
@@ -219,12 +225,34 @@ fn run_workbench(
     let mut promotion: Option<PendingPromotion> = None;
     let mut inspector = source_inspector::Inspector::new(workspace);
     let mut comparison = comparison::Comparison::new(workspace);
+    let mut notebook = notebook::Notebook::new();
+    let mut disposition = disposition::Disposition::new();
+    let mut history_failed = match &entries {
+        Some(store) => match comparison.attach_history(store.history()) {
+            Ok(()) => false,
+            Err(error) => {
+                eprintln!(
+                    "Comparison history unavailable: {}",
+                    escape_terminal_controls(&error.to_string())
+                );
+                true
+            }
+        },
+        None => entries_dir.is_some(),
+    };
     let mut review = evidence_dir.map(|dir| review_artifacts::Review::open(workspace, dir));
     let mut views = views::Views::new(workspace, matches!(review, Some(Ok(_))), &store);
 
     println!("AI-DE local workbench — {}", workspace.display());
     println!("Data: {} | type `help` for commands", data_dir.display());
     loop {
+        if !history_failed && let Err(error) = comparison.sync_history() {
+            history_failed = true;
+            eprintln!(
+                "History write failed: {}. Reopen before another send.",
+                escape_terminal_controls(&error.to_string())
+            );
+        }
         print!("{}", views.current().prompt());
         io::stdout().flush()?;
         let mut line = String::new();
@@ -259,6 +287,44 @@ fn run_workbench(
         match verb {
             "help" => print!("{HELP}"),
             "workspace" => println!("{}", workspace.display()),
+            "notebook" => match &entries {
+                None => {
+                    println!("Notebook unavailable. Open a workspace history with --entries DIR.")
+                }
+                Some(_) if rest.trim() == "prepare" => match notebook.prepared() {
+                    Ok(text) => render_tool("Compare", |out| {
+                        comparison.handle(&format!("draft {text}"), out)
+                    }),
+                    Err(error) => {
+                        eprintln!("Notebook: {}", escape_terminal_controls(&error.to_string()))
+                    }
+                },
+                Some(store) => render_tool("Notebook", |out| notebook.handle(store, rest, out)),
+            },
+            "disposition" => match &entries {
+                None => {
+                    println!("Dispositions require a workspace history. Open with --entries DIR.")
+                }
+                Some(store) => render_tool("Disposition", |out| {
+                    disposition.handle(
+                        store,
+                        review.as_mut().and_then(|r| r.as_mut().ok()),
+                        rest,
+                        out,
+                    )
+                }),
+            },
+            "compare" if history_failed && matches!(split_once_word(rest).0, "grant" | "run") => {
+                println!(
+                    "Comparison send disabled. Reopen the requested history before granting a route."
+                );
+            }
+            "review" if split_once_word(rest).0 == "runs" => {
+                let (_, id) = split_once_word(rest);
+                render_tool("Review runs", |out| {
+                    comparison.handle(&format!("history {id}"), out)
+                });
+            }
             "view" => {
                 if let Err(error) = views.handle(rest, &mut store) {
                     eprintln!(
@@ -571,6 +637,9 @@ fn run_workbench(
             _ => println!("Unknown command `{verb}`. Type `help`."),
         }
     }
+    if !history_failed {
+        comparison.sync_history()?;
+    }
     Ok(())
 }
 
@@ -877,7 +946,7 @@ fn render_tool(name: &str, run: impl FnOnce(&mut dyn Write) -> io::Result<()>) {
         println!("{}", escape_terminal_controls(line));
     }
     eprintln!(
-        "event=tool name={name} elapsed_us={} bytes={} success={}",
+        "event=tool name={name:?} elapsed_us={} bytes={} handler_returned_ok={}",
         started.elapsed().as_micros(),
         bytes.len(),
         result.is_ok()
