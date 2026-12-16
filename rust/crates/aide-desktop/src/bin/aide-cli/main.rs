@@ -13,6 +13,7 @@ mod review_artifacts;
 mod runtime;
 mod source_inspector;
 mod store;
+mod terminal;
 mod views;
 
 use entries::{Entry, EntryKind, EntryStore};
@@ -37,7 +38,7 @@ Usage: aide-cli [--workbench] [--data DIR] [--entries DIR] [--evidence DIR] [--h
 By default, `pwsh -NoProfile` opens first. Exit PowerShell to enter the workbench.\n\
 Use --workbench to bypass PowerShell. In the workbench, `shell` opens PowerShell\n\
 in the workspace and returns here on exit.\n\
-Commands: help, shell, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
+Commands: help, shell, terminal help, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
           draft <COMMAND>, preview, run, status, stop, changes, note <TEXT>,\n\
           restore, review, workspace, quit\n\
 Views: view list|source|review|factory|back|save. Use . ARGS in a selected tool.\n\
@@ -154,13 +155,7 @@ fn main() -> ExitCode {
                 }
             };
             if !options.workbench {
-                let status = match Command::new("pwsh")
-                    .arg("-NoProfile")
-                    .stdin(Stdio::inherit())
-                    .stdout(Stdio::inherit())
-                    .stderr(Stdio::inherit())
-                    .status()
-                {
+                let status = match terminal::inline(&workspace) {
                     Ok(status) => status,
                     Err(error) => {
                         eprintln!("aide-cli: could not start pwsh -NoProfile: {error}");
@@ -239,6 +234,7 @@ fn run_workbench(
     let mut inspector = source_inspector::Inspector::new(workspace);
     let mut comparison = comparison::Comparison::new(workspace);
     let mut context = active_context::Context::new();
+    let mut terminal = terminal::Terminal::default();
     let mut notebook = notebook::Notebook::new();
     let mut disposition = disposition::Disposition::new();
     let mut history_failed = match &entries {
@@ -480,21 +476,13 @@ fn run_workbench(
                     }
                 }
             },
-            "shell" => {
-                match Command::new("pwsh")
-                    .arg("-NoProfile")
-                    .current_dir(workspace)
-                    .stdin(Stdio::inherit())
-                    .stdout(Stdio::inherit())
-                    .stderr(Stdio::inherit())
-                    .status()
-                {
-                    Ok(status) => println!(
-                        "PowerShell returned with {status}; the Factory draft is still available."
-                    ),
-                    Err(error) => eprintln!("Could not start pwsh -NoProfile: {error}"),
-                }
-            }
+            "terminal" => render_tool("Terminal", |out| terminal.handle(workspace, rest, out)),
+            "shell" => match terminal::inline(&workspace) {
+                Ok(status) => println!(
+                    "PowerShell returned with {status}; the Factory draft is still available."
+                ),
+                Err(error) => eprintln!("Could not start pwsh -NoProfile: {error}"),
+            },
             "files" => match safe_relative(rest.trim(), true) {
                 Ok(path) => match validate_relative_path(workspace, &path)
                     .map_err(|message| io::Error::new(io::ErrorKind::InvalidInput, message))
