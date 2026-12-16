@@ -41,20 +41,44 @@ fn revision(entries: &EntryStore, work: u64, rev: u64) -> io::Result<()> {
     Notebook::new().handle(entries, &format!("open {work} {rev}"), &mut io::sink())
 }
 
-fn attempt_available(entries: &EntryStore, attempt: u64) -> io::Result<bool> {
+enum Association {
+    Operator,
+    Bound,
+}
+
+fn attempt_available(
+    entries: &EntryStore,
+    attempt: u64,
+    work: u64,
+    rev: u64,
+) -> io::Result<Option<Association>> {
     // Match the comparison reader's private-state boundary. Only metadata is
     // probed; a marker, link or inability to establish absence withholds the ID.
     if aide_desktop::scan_scope::require_public_directory(entries.workspace()).is_err() {
-        return Ok(false);
+        return Ok(None);
     }
     let facts = entries.history().read(Stream::Attempt)?;
-    let prepared = facts.iter().any(|(seq, v)| {
-        *seq == attempt && v["version"] == 2 && v["kind"] == "prepared" && v["has_context"] == false
+    let prepared = facts.iter().find_map(|(seq, v)| {
+        if *seq != attempt || v["has_context"] != false {
+            return None;
+        }
+        if v["version"] == 2 && v["kind"] == "prepared" {
+            Some(Association::Operator)
+        } else if v["version"] == 3
+            && v["kind"] == "prepared_revision"
+            && v["entry"] == work
+            && v["revision"] == rev
+            && rev < attempt
+        {
+            Some(Association::Bound)
+        } else {
+            None
+        }
     });
     let revoked = facts
         .iter()
         .any(|(_, v)| v["preview"].as_u64() == Some(attempt) && v["kind"] == "revoked");
-    Ok(prepared && !revoked)
+    Ok(prepared.filter(|_| !revoked))
 }
 
 impl ActiveContext {
@@ -90,6 +114,9 @@ impl ActiveContext {
             ["pin", rev, baseline, attempt] => {
                 let rev = id(rev)?;
                 revision(entries, work, rev)?;
+                if aide_core::privacy::contains_sensitive(baseline.as_bytes()) {
+                    return Err(invalid());
+                }
                 let baseline = (*baseline != "-").then(|| baseline.to_string());
                 let evidence = baseline
                     .as_deref()
@@ -106,7 +133,7 @@ impl ActiveContext {
                     Some(id(attempt)?)
                 };
                 if let Some(a) = attempt {
-                    if !attempt_available(entries, a)? {
+                    if attempt_available(entries, a, work, rev)?.is_none() {
                         return Err(invalid());
                     }
                 }
@@ -167,20 +194,26 @@ impl ActiveContext {
                     let current = review
                         .as_deref_mut()
                         .and_then(|r| r.disposition_pin(entries.workspace(), &b).ok());
-                    if current.is_some() && current == pin.evidence {
+                    if !aide_core::privacy::contains_sensitive(b.as_bytes())
+                        && current.is_some()
+                        && current == pin.evidence
+                    {
                         writeln!(out, "Baseline {b}.")?;
                     } else {
                         writeln!(out, "Baseline withheld: stale or inaccessible.")?;
                     }
                 }
                 if let Some(a) = pin.attempt {
-                    if attempt_available(entries, a)? {
-                        writeln!(
+                    match attempt_available(entries, a, work, rev)? {
+                        Some(Association::Bound) => writeln!(
+                            out,
+                            "Attempt {a}. Bound to revision {rev}. See compare status {a} or review runs {a}."
+                        )?,
+                        Some(Association::Operator) => writeln!(
                             out,
                             "Attempt {a}. Operator association only. Originating revision unverified."
-                        )?;
-                    } else {
-                        writeln!(out, "Attempt withheld: disclosure unavailable.")?;
+                        )?,
+                        None => writeln!(out, "Attempt withheld: disclosure unavailable.")?,
                     }
                 }
                 Ok(())
@@ -229,6 +262,12 @@ mod tests {
             let hash = format!("{:x}", Sha256::digest(b"original"));
             let manifest = serde_json::json!({"version":1,"workspace":workspace.canonicalize().unwrap(),"baseline":"b1","files":[{"path":"scope.txt","sha256":hash}],"reports":[]});
             fs::write(evidence.join("b1.json"), manifest.to_string()).unwrap();
+            let sentinel = "aide-sentinel-credential-v1";
+            fs::write(
+                evidence.join(format!("{sentinel}.json")),
+                manifest.to_string().replace("b1", sentinel),
+            )
+            .unwrap();
         }
         let mut entries = EntryStore::open(&root.join("entries"), &workspace).unwrap();
         let mut review = crate::review_artifacts::Review::open(&workspace, &evidence).unwrap();
@@ -245,6 +284,18 @@ mod tests {
             for cmd in ["new 7", "line saved", "save", "line draft remains"] {
                 notebook.handle(&entries, cmd, &mut output).unwrap();
             }
+            assert!(
+                context
+                    .handle(
+                        &entries,
+                        Some(7),
+                        Some(&mut review),
+                        "pin 3 aide-sentinel-credential-v1 -",
+                        &mut output
+                    )
+                    .is_err()
+            );
+            assert!(entries.history().read(Stream::Context).unwrap().is_empty());
             let attempt = entries
                 .history()
                 .append(

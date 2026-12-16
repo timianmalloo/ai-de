@@ -17,6 +17,7 @@ use std::rc::Rc;
 
 const LEGACY_VERSION: u64 = 1;
 const VERSION: u64 = 2;
+const LINKED_VERSION: u64 = 3;
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -97,6 +98,11 @@ pub(super) struct Observation {
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum Fact {
+    PreparedRevision {
+        has_context: bool,
+        entry: u64,
+        revision: u64,
+    },
     Prepared {
         has_context: bool,
     },
@@ -120,6 +126,7 @@ pub(super) enum Fact {
 }
 
 pub(super) struct Run {
+    origin: Option<(u64, u64)>,
     pub(super) requires_live_context: bool,
     left: Route,
     right: Route,
@@ -141,6 +148,7 @@ enum Route {
 impl Run {
     fn new(requires_live_context: bool) -> Self {
         Self {
+            origin: None,
             requires_live_context,
             left: Route::default(),
             right: Route::default(),
@@ -152,6 +160,9 @@ impl Run {
             out,
             "Comparison {id}. Provider qualification: unestablished."
         )?;
+        if let Some((entry, revision)) = self.origin {
+            writeln!(out, "Origin entry {entry} revision {revision}.")?;
+        }
         for ((slot, route), active) in Slot::BOTH
             .into_iter()
             .zip([&self.left, &self.right])
@@ -259,10 +270,25 @@ impl Journal {
                     previews.insert(sequence, Run::new(true));
                     continue;
                 }
-                Some(LEGACY_VERSION) | Some(VERSION) => {}
+                Some(LINKED_VERSION)
+                    if object.get("kind").and_then(Value::as_str) == Some("prepared_revision") => {}
+                Some(LEGACY_VERSION) | Some(VERSION)
+                    if object.get("kind").and_then(Value::as_str) != Some("prepared_revision") => {}
                 _ => return Err(invalid()),
             }
             match serde_json::from_value(value).map_err(|_| invalid())? {
+                Fact::PreparedRevision {
+                    has_context,
+                    entry,
+                    revision,
+                } => {
+                    if entry == 0 || revision == 0 || revision >= sequence {
+                        return Err(invalid());
+                    }
+                    let mut run = Run::new(has_context);
+                    run.origin = Some((entry, revision));
+                    previews.insert(sequence, run);
+                }
                 Fact::Prepared { has_context } => {
                     previews.insert(sequence, Run::new(has_context));
                 }
@@ -317,8 +343,13 @@ impl Journal {
         if self.failed {
             return Err(unavailable());
         }
+        let version = if matches!(fact, Fact::PreparedRevision { .. }) {
+            LINKED_VERSION
+        } else {
+            VERSION
+        };
         let mut value = serde_json::to_value(fact).map_err(io::Error::other)?;
-        value["version"] = Value::from(VERSION);
+        value["version"] = Value::from(version);
         match self.log.append(Stream::Attempt, &value) {
             Ok(sequence) if sequence > self.last => {
                 self.last = sequence;

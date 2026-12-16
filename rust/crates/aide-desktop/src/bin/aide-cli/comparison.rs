@@ -123,6 +123,7 @@ History with attached context requires the original live preview to check visibi
     }
 
     struct Preview {
+        origin: Option<(u64, u64)>,
         id: u64,
         workspace: windows::FileId,
         stale: Option<&'static str>,
@@ -240,6 +241,7 @@ History with attached context requires the original live preview to check visibi
     pub struct Comparison {
         root: io::Result<PathBuf>,
         draft: Option<String>,
+        origin: Option<(u64, u64)>,
         selected: Vec<PathBuf>,
         bindings: BTreeMap<String, Binding>,
         previews: Vec<Preview>,
@@ -251,6 +253,7 @@ History with attached context requires the original live preview to check visibi
             Self {
                 root: std::path::absolute(root),
                 draft: None,
+                origin: None,
                 selected: Vec::new(),
                 bindings: BTreeMap::new(),
                 previews: Vec::new(),
@@ -471,7 +474,47 @@ History with attached context requires the original live preview to check visibi
             ))
         }
 
+        pub fn prepare_revision(
+            &mut self,
+            origin: (u64, u64),
+            text: &str,
+            out: &mut dyn Write,
+        ) -> io::Result<()> {
+            match self.edit("draft", text) {
+                Ok(message) => {
+                    self.origin = Some(origin);
+                    writeln!(
+                        out,
+                        "{message} Origin entry {} revision {}.",
+                        origin.0, origin.1
+                    )
+                }
+                Err(Refusal(code, message)) => writeln!(out, "{code}: {message}"),
+            }
+        }
+
+        pub fn disclosure_failed(&mut self) {
+            self.invalidate("Comparison disclosure failed.");
+        }
+
+        pub fn invalidate_revision(&mut self, origin: (u64, u64)) {
+            if self.origin == Some(origin) {
+                self.draft = None;
+                self.origin = None;
+            }
+            for preview in &mut self.previews {
+                if preview.origin == Some(origin) {
+                    preview
+                        .stale
+                        .get_or_insert("Notebook changed. Save and prepare again.");
+                }
+            }
+        }
+
         fn edit(&mut self, verb: &str, text: &str) -> Result<&'static str> {
+            if self.origin.take().is_some() {
+                self.invalidate("Draft origin changed.");
+            }
             let append_to = if verb == "append" {
                 Some(
                     self.draft
@@ -616,6 +659,16 @@ History with attached context requires the original live preview to check visibi
                     format!("Program unavailable: {error}"),
                 )
             })?;
+            if program
+                .to_str()
+                .is_none_or(|path| aide_core::privacy::contains_sensitive(path.as_bytes()))
+            {
+                self.invalidate_sensitive_binding(name);
+                return Err(refuse(
+                    "COMPARISON_SENSITIVE",
+                    "Resolved route destination cannot be disclosed.",
+                ));
+            }
             let executable = executable(&program, &mut Vec::new()).map_err(|error| {
                 refuse(
                     "COMPARISON_UNAVAILABLE",
@@ -741,6 +794,7 @@ History with attached context requires the original live preview to check visibi
                 return Err(refuse("COMPARISON_LIMIT", "Encoded input exceeds 1 MiB."));
             }
             let mut preview = Preview {
+                origin: self.origin,
                 id: self.previews.len() as u64 + 1,
                 workspace,
                 stale: None,
@@ -755,16 +809,34 @@ History with attached context requires the original live preview to check visibi
             let _after_commit;
             if let Some(journal) = &mut self.journal {
                 preview.id = journal
-                    .record(Fact::Prepared {
-                        has_context: !preview.attachments.is_empty(),
+                    .record(match preview.origin {
+                        Some((entry, revision)) => Fact::PreparedRevision {
+                            entry,
+                            revision,
+                            has_context: !preview.attachments.is_empty(),
+                        },
+                        None => Fact::Prepared {
+                            has_context: !preview.attachments.is_empty(),
+                        },
                     })
                     .map_err(history_refusal)?;
                 // Recheck after journal I/O, which may outlast a policy change.
                 _after_commit = pin_disclosure(&root, &preview)
                     .map_err(|_| refuse("COMPARISON_SCOPE", "Preview disclosure unavailable."))?;
             }
+            let mut rendered = Vec::new();
+            let result = show_preview(&preview, &mut rendered).and_then(|()| {
+                if aide_core::privacy::contains_sensitive(&rendered) {
+                    return Err(io::Error::other("COMPARISON_SENSITIVE: Preview withheld."));
+                }
+                out.write_all(&rendered)?;
+                out.flush()
+            });
+            if result.is_err() {
+                preview.stale = Some("Preview disclosure failed.");
+            }
             self.previews.push(preview);
-            Ok(show_preview(self.previews.last().unwrap(), out))
+            Ok(result)
         }
 
         fn binding(&self, name: &str) -> Result<&Binding> {
@@ -1046,6 +1118,9 @@ History with attached context requires the original live preview to check visibi
             preview.bytes.len(),
             preview.digest
         )?;
+        if let Some((entry, revision)) = preview.origin {
+            writeln!(out, "Origin entry {entry} revision {revision}.")?;
+        }
         // Debug escapes protect the console and preserve every byte of the JSON line.
         writeln!(
             out,
@@ -1076,6 +1151,9 @@ History with attached context requires the original live preview to check visibi
             preview.summary(),
             preview.digest
         )?;
+        if let Some((entry, revision)) = preview.origin {
+            writeln!(out, "Origin entry {entry} revision {revision}.")?;
+        }
         if let Some(reason) = preview.stale {
             writeln!(out, "{reason} Preview again to send.")?;
         }
@@ -2340,6 +2418,16 @@ impl Comparison {
         Ok(())
     }
 
+    pub fn prepare_revision(
+        &mut self,
+        _: (u64, u64),
+        _: &str,
+        out: &mut dyn std::io::Write,
+    ) -> std::io::Result<()> {
+        self.handle("", out)
+    }
+    pub fn disclosure_failed(&mut self) {}
+    pub fn invalidate_revision(&mut self, _: (u64, u64)) {}
     pub fn invalidate_context(&mut self, _: impl Fn(&std::path::Path) -> bool) {}
 
     pub fn invalidate_sensitive_binding(&mut self, _: &str) {}

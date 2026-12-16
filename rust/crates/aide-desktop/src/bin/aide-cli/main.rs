@@ -340,9 +340,13 @@ fn run_workbench(
             },
             "suggest" => match &entries {
                 None => println!("Suggestions require --entries DIR."),
-                Some(store) => render_tool("Suggest", |out| {
+                Some(_) => render_tool("Suggest", |out| {
                     if let Some(text) = suggestions.handle(&inspector, rest, out)? {
-                        notebook.handle(store, &format!("line {text}"), out)?;
+                        let before = notebook.prepared_origin();
+                        notebook.insert_suggestion(&text, out)?;
+                        if let Some(origin) = before {
+                            comparison.invalidate_revision(origin);
+                        }
                     }
                     Ok(())
                 }),
@@ -371,13 +375,26 @@ fn run_workbench(
                 }
                 Some(_) if rest.trim() == "prepare" => match notebook.prepared() {
                     Ok(text) => render_tool("Compare", |out| {
-                        comparison.handle(&format!("draft {text}"), out)
+                        let origin = notebook
+                            .prepared_origin()
+                            .ok_or_else(|| io::Error::other("No saved revision"))?;
+                        comparison.prepare_revision(origin, &text, out)
                     }),
                     Err(error) => {
                         eprintln!("Notebook: {}", escape_terminal_controls(&error.to_string()))
                     }
                 },
-                Some(store) => render_tool("Notebook", |out| notebook.handle(store, rest, out)),
+                Some(store) => render_tool("Notebook", |out| {
+                    let before = notebook.prepared_origin();
+                    let result = notebook.handle(store, rest, out);
+                    if let Some(origin) = before
+                        && notebook.prepared_origin() != before
+                        && !matches!(split_once_word(rest).0, "open" | "resume")
+                    {
+                        comparison.invalidate_revision(origin);
+                    }
+                    result
+                }),
             },
             "disposition" => match &entries {
                 None => {
@@ -500,7 +517,13 @@ fn run_workbench(
                 });
             }
             "compare" => {
-                render_tool("Compare", |out| comparison.handle(rest, out));
+                if !render_tool_to(
+                    "Compare",
+                    |out| comparison.handle(rest, out),
+                    &mut io::stdout(),
+                ) {
+                    comparison.disclosure_failed();
+                }
             }
             "review" if split_once_word(rest).0 == "evidence" => {
                 let (_, args) = split_once_word(rest);
@@ -1595,4 +1618,34 @@ fn no_client_authority_is_implied_by_a_tools_directory() {
         client.handle(service, command, &mut out).unwrap();
         assert_eq!(String::from_utf8(out).unwrap().trim(), "NOT_ATTACHED");
     }
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn failed_preview_write_never_grants_delivery() {
+    struct Broken;
+    impl std::io::Write for Broken {
+        fn write(&mut self, _: &[u8]) -> io::Result<usize> {
+            Err(io::Error::other("offline"))
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let root = std::env::temp_dir().join(format!("aide-failed-write-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let mut c = comparison::Comparison::new(&root);
+    for cmd in [
+        "bind left a cmd.exe /d /c mkdir delivered",
+        "bind right b cmd.exe /d /c mkdir other",
+        "draft hello",
+    ] {
+        c.handle(cmd, &mut io::sink()).unwrap();
+    }
+    assert!(c.handle("preview", &mut Broken).is_err());
+    let mut out = Vec::new();
+    c.handle("grant 1 left", &mut out).unwrap();
+    let result = String::from_utf8(out).unwrap();
+    fs::remove_dir(&root).unwrap();
+    assert!(!result.contains("Granted"), "{result}");
 }

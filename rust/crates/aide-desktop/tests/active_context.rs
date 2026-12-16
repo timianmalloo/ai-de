@@ -73,3 +73,23 @@ fn work_return_restores_references_only() {
     let (out, err) = root.session("work open 7\ncontext show\nexit\n");
     assert!(!out.contains("Context work"), "{out} {err}");
 }
+
+#[cfg(windows)]
+#[test]
+fn a_comparison_remembers_its_saved_origin_without_carrying_authority() {
+    let root = Scratch::new();
+    let (out,err)=root.session("work new 7 goal | proof\nwork open 7\nnotebook new 7\nnotebook line saved\nnotebook save\nnotebook prepare\ncompare bind one a cmd.exe /d /c mkdir sent\ncompare bind two b cmd.exe /d /c mkdir other\ncompare preview\ncontext pin 2 - 3\nnotebook line edit\ncompare grant 3 one\ncompare run 3 one\nquit\n");
+    assert!(
+        out.contains("Origin entry 7 revision 2") && out.contains("Context pinned for work 7."),
+        "{out} {err}"
+    );
+    assert!(
+        !root.0.join("workspace/sent").exists(),
+        "edited origin kept send authority"
+    );
+    let (out, err) = root.session("work open 7\ncompare history 3\nquit\n");
+    assert!(
+        out.contains("Origin entry 7 revision 2") && out.contains("Attempt 3. Bound to revision 2"),
+        "{out} {err}"
+    );
+}
