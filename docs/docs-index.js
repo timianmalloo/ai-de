@@ -19752,6 +19752,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "4d26e1215d4085bedfe0e6379c72568b62dc387550764381f304269bcfbb6919"
     },
     {
+      "id": "coordination-cli-live",
+      "path": "docs/coordination/cli-live.md",
+      "title": "Native tools and live workspace observation",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retain a working native shell while making workspace changes, real board queries and copy-backed notebook reads available.",
+      "tags": [
+        "rust",
+        "coordination",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-activity",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "45810b5636f398a1b6fe4c4b26a545e695516f1abf217608b395ef920797bf1b"
+    },
+    {
       "id": "coordination-rust-cli-entries",
       "path": "docs/coordination/rust-cli-entries.md",
       "title": "Rust CLI++ work, investigations and direct execution",
@@ -27538,5 +27567,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "60b6fab20d88eb98a5497d6aa57a5f908be253d725f2b35d3234e32f3e771391"
+  "graphSha256": "0972b2b21be576d64ecde3546d140148211deb9b4459bd431e4efd7298627e29"
 };

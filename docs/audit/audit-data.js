@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T02:01:37Z",
+  "generated": "2026-12-16T02:29:40Z",
   "audit": [
     {
       "actor": null,
@@ -29616,6 +29616,35 @@ window.AUDIT_DATA = {
       },
       "started_at": "2026-12-16T01:58:46Z",
       "duration_seconds": 171.0
+    },
+    {
+      "id": "al-01M9YAY6X2J36WGAYXGJ16BR3W",
+      "shortname": "live-workspace-plan",
+      "datetime": "2026-12-16T02:29:40Z",
+      "session": "waves-live",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Bounded real execution paths. IDE defaults must not resolve personal Rust tools before opt-in.",
+      "kind": "skill",
+      "skill": "prepare-for-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-live.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Enable live updates, CLI clients and explicit Rust opt-in",
+      "done_when": "Contracts and tests assigned across independent process families",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T02:27:54Z",
+      "duration_seconds": 106.0
     }
   ],
   "changes": [

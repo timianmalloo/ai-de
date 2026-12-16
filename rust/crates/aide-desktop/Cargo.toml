@@ -6,6 +6,7 @@ publish = false
 
 [dependencies]
 aide-core = { path = "../aide-core" }
+notify = { version = "8.2", default-features = false }
 quick-xml = "0.42"
 rusqlite = { version = "0.44.0", default-features = false, features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
