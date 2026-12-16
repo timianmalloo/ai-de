@@ -1,5 +1,14 @@
 //! Shell-first Windows console host. The job owns process lifetime. PowerShell owns input.
+mod helper;
 mod paths;
+
+pub(super) fn helper_requested() -> bool {
+    helper::requested()
+}
+
+pub(super) fn run_helper() -> u8 {
+    helper::run()
+}
 mod process;
 
 use std::env;
@@ -29,7 +38,10 @@ pub fn run() -> Result<u8, String> {
         })?;
     let windows =
         windows_directory().map_err(|error| format!("NATIVE_WINDOWS_DIRECTORY_FAILED: {error}"))?;
-    let cli = sibling_tools();
+    let desktop = env::current_exe()
+        .and_then(|path| PinnedPath::executable(&path))
+        .map_err(|error| format!("NATIVE_DESKTOP_PATH_REFUSED: {error}"))?;
+    let cli = sibling_tools(&desktop);
     let scratch = Scratch::new().map_err(|error| {
         format!(
             "NATIVE_SESSION_DATA_FAILED: Cannot create a temporary session directory ({error})."
@@ -39,6 +51,7 @@ pub fn run() -> Result<u8, String> {
         .map_err(|error| format!("NATIVE_ENVIRONMENT_FAILED: {error}"))?;
     // Keep every validated executable pinned for the lifetime of the interactive shell.
     let mut environment = environment;
+    environment.push(("AIDE_HOST_DESKTOP", desktop.path().into()));
     let mut developer_tools = Vec::new();
     if let Ok(root) = program_files() {
         for relative in ["Git/cmd/git.exe", "dotnet/dotnet.exe", "nodejs/node.exe"] {
@@ -68,11 +81,8 @@ pub fn run() -> Result<u8, String> {
     Ok(u8::try_from(status).unwrap_or(70))
 }
 
-fn sibling_tools() -> Option<PinnedPath> {
-    let result = env::current_exe().and_then(|desktop| {
-        let desktop = PinnedPath::executable(&desktop)?;
-        PinnedPath::executable(&desktop.path().with_file_name("aide-cli.exe"))
-    });
+fn sibling_tools(desktop: &PinnedPath) -> Option<PinnedPath> {
+    let result = PinnedPath::executable(&desktop.path().with_file_name("aide-cli.exe"));
     match result {
         Ok(cli) => Some(cli),
         Err(error) => {

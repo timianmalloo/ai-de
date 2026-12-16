@@ -1,3 +1,4 @@
+use std::env;
 use std::ffi::{OsStr, OsString, c_void};
 use std::io;
 use std::mem::size_of;
@@ -5,6 +6,7 @@ use std::os::windows::ffi::OsStrExt;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::Path;
 use std::ptr::{null, null_mut};
+use std::time::{Duration, Instant};
 
 use windows_sys::Win32::Foundation::{
     DUPLICATE_SAME_ACCESS, DuplicateHandle, HANDLE, INVALID_HANDLE_VALUE, WAIT_OBJECT_0,
@@ -14,16 +16,21 @@ use windows_sys::Win32::System::Console::{
     STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, SetConsoleCtrlHandler,
 };
 use windows_sys::Win32::System::JobObjects::{
-    CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
-    JobObjectExtendedLimitInformation, SetInformationJobObject,
+    CreateJobObjectW, IsProcessInJob, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    JOBOBJECT_BASIC_ACCOUNTING_INFORMATION, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+    JobObjectBasicAccountingInformation, JobObjectExtendedLimitInformation,
+    QueryInformationJobObject, SetInformationJobObject, TerminateJobObject,
 };
 use windows_sys::Win32::System::Threading::{
-    CREATE_UNICODE_ENVIRONMENT, CreateProcessW, DeleteProcThreadAttributeList,
+    CREATE_NEW_CONSOLE, CREATE_UNICODE_ENVIRONMENT, CreateProcessW, DeleteProcThreadAttributeList,
     EXTENDED_STARTUPINFO_PRESENT, GetCurrentProcess, GetExitCodeProcess, INFINITE,
     InitializeProcThreadAttributeList, LPPROC_THREAD_ATTRIBUTE_LIST,
     PROC_THREAD_ATTRIBUTE_HANDLE_LIST, PROC_THREAD_ATTRIBUTE_JOB_LIST, PROCESS_INFORMATION,
-    STARTF_USESTDHANDLES, STARTUPINFOEXW, UpdateProcThreadAttribute, WaitForSingleObject,
+    STARTF_USESTDHANDLES, STARTUPINFOEXW, STARTUPINFOW, UpdateProcThreadAttribute,
+    WaitForSingleObject,
 };
+
+use windows_sys::Win32::Storage::FileSystem::{FILE_TYPE_PIPE, GetFileType};
 
 use super::paths::wide;
 
@@ -108,7 +115,131 @@ impl Console {
             return Err(io::Error::last_os_error());
         }
         check(unsafe { GetExitCodeProcess(child.as_raw_handle(), &mut exit_code) })?;
+        drain_job(&job)?;
         Ok(exit_code)
+    }
+}
+
+pub(super) fn in_job_with_piped_io() -> bool {
+    let mut in_job = 0;
+    // The private entry point requires a job and redirected streams before reading a request.
+    unsafe {
+        IsProcessInJob(GetCurrentProcess(), null_mut(), &mut in_job) != 0
+            && in_job != 0
+            && GetFileType(GetStdHandle(STD_INPUT_HANDLE)) == FILE_TYPE_PIPE
+            && GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) == FILE_TYPE_PIPE
+    }
+}
+
+pub(super) fn start_side_console(
+    executable: &Path,
+    workspace: &Path,
+    args: &[&str],
+    mut startup: STARTUPINFOW,
+) -> io::Result<(u32, OwnedHandle)> {
+    let mut command = Vec::new();
+    for (i, arg) in args.iter().enumerate() {
+        if arg.contains('\0') {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        if i != 0 {
+            command.push(u16::from(b' '));
+        }
+        quote_windows_arg(arg, &mut command);
+    }
+    command.push(0);
+    let application = wide(executable.as_os_str());
+    let directory = wide(workspace.as_os_str());
+    let environment: Vec<_> = [
+        "APPDATA",
+        "COMSPEC",
+        "LOCALAPPDATA",
+        "PATH",
+        "PATHEXT",
+        "POWERSHELL_TELEMETRY_OPTOUT",
+        "POWERSHELL_UPDATECHECK",
+        "PSModulePath",
+        "SystemRoot",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR",
+    ]
+    .into_iter()
+    .filter_map(|name| env::var_os(name).map(|value| (name, value)))
+    .collect();
+    let environment = environment_block(&environment);
+    startup.cb = size_of::<STARTUPINFOW>() as u32;
+    let mut process = PROCESS_INFORMATION::default();
+    // The explicit application bypasses shell lookup. The new console supplies its own
+    // standard handles, and absent breakaway flags the child inherits the host's job.
+    check(unsafe {
+        CreateProcessW(
+            application.as_ptr(),
+            command.as_mut_ptr(),
+            null(),
+            null(),
+            0,
+            CREATE_NEW_CONSOLE | CREATE_UNICODE_ENVIRONMENT,
+            environment.as_ptr().cast(),
+            directory.as_ptr(),
+            &startup,
+            &mut process,
+        )
+    })?;
+    drop(owned(process.hThread)?);
+    Ok((process.dwProcessId, owned(process.hProcess)?))
+}
+
+fn quote_windows_arg(arg: &str, command: &mut Vec<u16>) {
+    const QUOTE: u16 = b'"' as u16;
+    const SLASH: u16 = b'\\' as u16;
+    command.push(QUOTE);
+    let mut slashes = 0;
+    for unit in arg.encode_utf16() {
+        if unit == SLASH {
+            slashes += 1;
+            continue;
+        }
+        let escaped = if unit == QUOTE {
+            slashes * 2 + 1
+        } else {
+            slashes
+        };
+        command.extend(std::iter::repeat_n(SLASH, escaped));
+        command.push(unit);
+        slashes = 0;
+    }
+    command.extend(std::iter::repeat_n(SLASH, slashes * 2));
+    command.push(QUOTE);
+}
+
+fn drain_job(job: &OwnedHandle) -> io::Result<()> {
+    let handle = job.as_raw_handle();
+    // Stop any side console or interactive descendant still alive before scratch is removed.
+    check(unsafe { TerminateJobObject(handle, 70) })?;
+    let deadline = Instant::now() + Duration::from_secs(3);
+    loop {
+        let mut accounting = JOBOBJECT_BASIC_ACCOUNTING_INFORMATION::default();
+        check(unsafe {
+            QueryInformationJobObject(
+                handle,
+                JobObjectBasicAccountingInformation,
+                (&mut accounting as *mut JOBOBJECT_BASIC_ACCOUNTING_INFORMATION).cast(),
+                size_of::<JOBOBJECT_BASIC_ACCOUNTING_INFORMATION>() as u32,
+                null_mut(),
+            )
+        })?;
+        if accounting.ActiveProcesses == 0 {
+            return Ok(());
+        }
+        if Instant::now() >= deadline {
+            return Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                "native job did not drain",
+            ));
+        }
+        std::thread::sleep(Duration::from_millis(10));
     }
 }
 
@@ -233,6 +364,9 @@ fn environment_block(environment: &[(&str, OsString)]) -> Vec<u16> {
         block.extend(name.encode_utf16());
         block.push(u16::from(b'='));
         block.extend(value.encode_wide());
+        block.push(0);
+    }
+    if block.is_empty() {
         block.push(0);
     }
     block.push(0);
