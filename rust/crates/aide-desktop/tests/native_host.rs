@@ -146,6 +146,9 @@ impl Terminal {
             ("APPDATA", fake.clone().into_os_string()),
             ("PATH", fake.clone().into_os_string()),
             ("ProgramFiles", fake.into_os_string()),
+            ("USERPROFILE", root.join("fake").into_os_string()),
+            ("CARGO_HOME", root.join("fake").into_os_string()),
+            ("RUSTUP_HOME", root.join("fake").into_os_string()),
             ("SystemRoot", env::var_os("SystemRoot").unwrap()),
             ("TEMP", root.into()),
             ("TMP", root.into()),
@@ -229,6 +232,7 @@ impl Terminal {
     fn until(&mut self, expected: &str) {
         let deadline = Instant::now() + DEADLINE;
         loop {
+            self.pending = terminal_text(&self.pending);
             if let Some(index) = self
                 .pending
                 .windows(expected.len())
@@ -268,6 +272,49 @@ impl Terminal {
         assert_ne!(unsafe { GetExitCodeProcess(handle, &mut code) }, 0);
         code
     }
+}
+
+// ConPTY may split an echoed word with cursor/style sequences at any byte.
+// Retain unfinished sequences until the next read instead of matching raw VT bytes.
+fn terminal_text(bytes: &[u8]) -> Vec<u8> {
+    let mut text = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] != 0x1b {
+            text.push(bytes[i]);
+            i += 1;
+            continue;
+        }
+        let start = i;
+        let Some(&kind) = bytes.get(i + 1) else {
+            text.extend_from_slice(&bytes[start..]);
+            break;
+        };
+        i += 2;
+        if kind == b'[' {
+            while i < bytes.len() && !(0x40..=0x7e).contains(&bytes[i]) {
+                i += 1;
+            }
+            if i == bytes.len() {
+                text.extend_from_slice(&bytes[start..]);
+                break;
+            }
+            i += 1;
+        } else if kind == b']' {
+            while i < bytes.len()
+                && bytes[i] != 7
+                && !(bytes[i] == 0x1b && bytes.get(i + 1) == Some(&b'\\'))
+            {
+                i += 1;
+            }
+            if i == bytes.len() {
+                text.extend_from_slice(&bytes[start..]);
+                break;
+            }
+            i += if bytes[i] == 7 { 1 } else { 2 };
+        }
+    }
+    text
 }
 
 impl Drop for Terminal {
@@ -400,6 +447,14 @@ fn junction_workspace_is_refused_before_powershell_launch() {
 #[test]
 fn native_developer_tools_are_session_only_and_tools_stays_minimal() {
     let fixture = Fixture::new(true);
+    let fake_profile = fixture.root.join("fake");
+    fs::create_dir_all(fake_profile.join(".cargo/bin")).unwrap();
+    fs::create_dir(fake_profile.join(".rustup")).unwrap();
+    fs::copy(
+        env!("CARGO_BIN_EXE_aide-cli"),
+        fake_profile.join(".cargo/bin/rustup.exe"),
+    )
+    .unwrap();
     fs::copy(
         env!("CARGO_BIN_EXE_aide-cli"),
         fixture.workspace.join("git.exe"),
@@ -412,12 +467,16 @@ fn native_developer_tools_are_session_only_and_tools_stays_minimal() {
     .unwrap();
     let mut terminal = fixture.open(&fixture.workspace);
     terminal.until("exit to close.");
+    terminal.send("Write-Output ('DEFERRED' + ':' + (-not (Test-Path (Join-Path $env:USERPROFILE 'rust-bin'))) + ':' + (-not $env:RUSTUP_HOME))\r");
+    terminal.until("DEFERRED:True:True");
     terminal.send("Write-Output ('DEFAULT' + ':' + [bool](Get-Command git -ErrorAction SilentlyContinue) + ':' + [bool](Get-Command dotnet -ErrorAction SilentlyContinue) + ':' + [bool](Get-Command node -ErrorAction SilentlyContinue))\r");
     terminal.until("DEFAULT:True:True:True");
     terminal.send(
         "git init --quiet; git status --porcelain; Write-Output ('GIT' + ':' + $LASTEXITCODE)\r",
     );
     terminal.until("GIT:0");
+    terminal.send("dotnet --version; Write-Output ('DOTNET' + ':' + $LASTEXITCODE)\r");
+    terminal.until("DOTNET:0");
     terminal.send("aide-dev unexpected\r");
     terminal.until("NATIVE_DEV_ARGUMENTS");
     terminal.send("aide-dev\r");
@@ -429,14 +488,32 @@ fn native_developer_tools_are_session_only_and_tools_stays_minimal() {
     fs::create_dir(fixture.workspace.join("src")).unwrap();
     // Copy only known repository Cargo inputs, never a user's Cargo home/config.
     let core = Path::new(env!("CARGO_MANIFEST_DIR")).join("../aide-core");
-    fs::copy(core.join("Cargo.toml"), fixture.workspace.join("Cargo.toml")).unwrap();
-    fs::copy(core.join("src/lib.rs"), fixture.workspace.join("src/lib.rs")).unwrap();
+    fs::copy(
+        core.join("Cargo.toml"),
+        fixture.workspace.join("Cargo.toml"),
+    )
+    .unwrap();
+    fs::copy(
+        core.join("src/lib.rs"),
+        fixture.workspace.join("src/lib.rs"),
+    )
+    .unwrap();
     terminal.send("cargo metadata --offline --no-deps --format-version 1 > $null; Write-Output ('CARGO' + ':' + $LASTEXITCODE)\r");
     terminal.until("CARGO:0");
-    // Inject absent discovery state without touching the installed user toolchain.
-    terminal.send("Set-Variable -Scope Script -Name AideDevBin -Value '' -Force; aide-dev\r");
-    terminal.until("NATIVE_DEV_UNAVAILABLE");
-    terminal.until("then reopen and run aide-dev.");
+    terminal.send("aide\r");
+    terminal.until("aide>");
+    terminal.send("quit\r");
+    terminal.until("PS ");
+    terminal.send("cargo metadata --offline --no-deps --format-version 1 > $null; Write-Output ('RETURN' + ':' + $LASTEXITCODE)\r");
+    terminal.until("RETURN:0");
+    terminal.send("aide-dev; Write-Output ('REPEAT' + ':' + (@($env:PATH.Split(';') | Where-Object { $_ -eq [Aide.SessionRust]::Bin }).Count))\r");
+    terminal.until("REPEAT:1");
+    terminal.send("Write-Output ('SLEEP' + '-READY'); Start-Sleep -Seconds 60\r");
+    terminal.until("SLEEP-READY");
+    terminal.send("\x03");
+    terminal.until("PS ");
+    terminal.send("Write-Output ('INTERRUPTED' + ':' + (Test-Path ([Aide.SessionRust]::Bin + '/cargo.exe')))\r");
+    terminal.until("INTERRUPTED:True");
     terminal.send("exit\r");
     assert_eq!(terminal.exit_code(), 0);
     let mut fresh = fixture.open(&fixture.workspace);
@@ -445,4 +522,37 @@ fn native_developer_tools_are_session_only_and_tools_stays_minimal() {
     fresh.until("FRESH:True:True");
     fresh.send("exit\r");
     assert_eq!(fresh.exit_code(), 0);
+}
+
+#[test]
+fn terminal_matching_handles_split_vt_sequences() {
+    assert_eq!(terminal_text(b"ab\x1b[?25hcd"), b"abcd");
+    assert_eq!(terminal_text(b"ab\x1b[?25"), b"ab\x1b[?25");
+    assert_eq!(terminal_text(b"\x1b]0;title\x07ready"), b"ready");
+    assert_eq!(terminal_text(b"\x1b]0;title\x1b\\ready"), b"ready");
+}
+
+#[test]
+fn rust_discovery_has_no_startup_call_site() {
+    let host = include_str!("../src/native_host/mod.rs");
+    assert!(!host.contains("user_profile"));
+    assert!(!host.contains("rustup.exe"));
+    let bootstrap = include_str!("../src/native_host/bootstrap.ps1");
+    let (startup, _) = bootstrap.split_once("function global:aide-dev {").unwrap();
+    assert!(!startup.contains("SHGetKnownFolderPath"));
+    assert!(!startup.contains(".cargo"));
+    assert!(!startup.contains(".rustup"));
+}
+
+#[test]
+fn rust_opt_in_refuses_existing_local_proxy_shadow() {
+    let fixture = Fixture::new(true);
+    let mut terminal = fixture.open(&fixture.workspace);
+    terminal.until("exit to close.");
+    terminal.send("New-Item -ItemType Directory (Join-Path $env:USERPROFILE 'rust-bin') > $null; Set-Content (Join-Path $env:USERPROFILE 'rust-bin/cargo.exe') 'fake'; aide-dev\r");
+    terminal.until("NATIVE_DEV_UNAVAILABLE");
+    terminal.send("Write-Output ('REFUSED' + ':' + (-not $env:RUSTUP_HOME) + ':' + (-not (Get-Command cargo -ErrorAction SilentlyContinue)))\r");
+    terminal.until("REFUSED:True:True");
+    terminal.send("exit\r");
+    assert_eq!(terminal.exit_code(), 0);
 }

@@ -43,11 +43,6 @@ pub(super) fn program_files() -> io::Result<PathBuf> {
     known_folder(&PROGRAM_FILES, 0x400)
 }
 
-pub(super) fn user_profile() -> io::Result<PathBuf> {
-    const PROFILE: GUID = GUID::from_u128(0x5e6c858f_0e22_4760_9afe_ea3317b67173);
-    known_folder(&PROFILE, 0)
-}
-
 fn known_folder(folder: &GUID, flags: u32) -> io::Result<PathBuf> {
     let mut result = std::ptr::null_mut();
     // The known folder API allocates the NUL-terminated result with the COM task allocator.

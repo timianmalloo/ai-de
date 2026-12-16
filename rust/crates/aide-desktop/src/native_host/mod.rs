@@ -55,27 +55,6 @@ pub fn run() -> Result<u8, String> {
         "AIDE_HOST_INTERACTIVE_PATH",
         env::join_paths(directories).map_err(|error| error.to_string())?,
     ));
-    let mut rust_proxy = None;
-    let mut rust_home = None;
-    if let Ok(profile) = paths::user_profile() {
-        rust_proxy = PinnedPath::executable(&profile.join(".cargo/bin/rustup.exe")).ok();
-        rust_home = PinnedPath::directory(&profile.join(".rustup")).ok();
-    }
-    if let (Some(proxy), Some(home)) = (&rust_proxy, &rust_home) {
-        // Rustup dispatches by executable name. Copy only the pinned executable, never
-        // user configuration or credentials; user cargo/rustc symlinks are not followed.
-        let bin = scratch.path().join("rust-bin");
-        let copied = std::fs::create_dir(&bin).and_then(|()| {
-            for name in ["cargo.exe", "rustc.exe", "rustup.exe"] {
-                std::fs::copy(proxy.path(), bin.join(name))?;
-            }
-            Ok(())
-        });
-        if copied.is_ok() {
-            environment.push(("AIDE_HOST_DEV_BIN", bin.into()));
-            environment.push(("AIDE_HOST_RUSTUP_HOME", home.path().into()));
-        }
-    }
     let started = Instant::now();
     let status = console
         .run(pwsh.path(), workspace.path(), BOOTSTRAP, &environment)
