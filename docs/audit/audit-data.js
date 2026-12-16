@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T03:11:42Z",
+  "generated": "2026-12-16T03:13:26Z",
   "audit": [
     {
       "actor": null,
@@ -29764,6 +29764,35 @@ window.AUDIT_DATA = {
       },
       "started_at": "2026-12-16T03:01:08Z",
       "duration_seconds": 633.0
+    },
+    {
+      "id": "al-01M9YDEB3JBWTCX9N2ZZ3EGA79",
+      "shortname": "cli-interop-plan",
+      "datetime": "2026-12-16T03:13:26Z",
+      "session": "waves-interop-plan",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Pinned genuine v2 and v3 clients, isolated protocol and storage authority, staged reference-only navigation",
+      "kind": "skill",
+      "skill": "prepare-for-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-interop.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Verify actual legacy clients and Rust mixed pairs",
+      "done_when": "Pin contracts and inventory real transferable evidence",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T03:13:24Z",
+      "duration_seconds": 2.0
     }
   ],
   "changes": [

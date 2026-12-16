@@ -19752,6 +19752,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "105109bbf0ab5b79d2c17d9bd7e1c8e3bbc89b092c6bc1e713cd5ddc0589045c"
     },
     {
+      "id": "coordination-cli-interop",
+      "path": "docs/coordination/cli-interop.md",
+      "title": "Interoperability and active-work return",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Exercise actual mixed-process peers and protect the single-writer boundary with separate storage and protocol evidence.",
+      "tags": [
+        "rust",
+        "coordination",
+        "ipc"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-completion",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "fff3f6dd2b0fb65b00c1a8ae214ab09eea1ecd0023914b97b21113985638c7d3"
+    },
+    {
       "id": "coordination-cli-live",
       "path": "docs/coordination/cli-live.md",
       "title": "Native tools and live workspace observation",
@@ -27634,5 +27663,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "260057c3c5f1b5881b074e57def3252fad957922b07632d6b91e6f83ba1ef507"
+  "graphSha256": "7f1de651dccaa6729f5226a414c12d39823f3e40b5b80571ac138847b7284544"
 };
