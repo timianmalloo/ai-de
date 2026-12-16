@@ -18,6 +18,7 @@ const HELP: &str = "\
 Notebook commands
   notebook new ENTRY          Start a notebook for a work item or investigation.
   notebook line TEXT          Append a line; spaces after the first separator are kept.
+  notebook prepare [section LINE | range FROM TO]   Copy saved source using 1-based LINE[:COL], end exclusive.
   notebook save               Save a revision. Unsaved drafts stay in this session.
   notebook list ENTRY         List saved revisions, parents and SHA-256 digests.
   notebook open ENTRY REV     Open a saved revision. Editing history requires a branch to save.
@@ -261,6 +262,34 @@ impl Notebook {
             .as_ref()
             .filter(|active| active.editor.saved())?;
         Some((active.owner, active.parent?))
+    }
+
+    pub fn selection(&self, args: &str) -> io::Result<(String, Option<[usize; 2]>)> {
+        let body = self.prepared()?;
+        let fields = args.split_whitespace().collect::<Vec<_>>();
+        let (start, end) = match fields.as_slice() {
+            [] => return Ok((body, None)),
+            ["range", a, b] => (editor::offset(&body, a)?, editor::offset(&body, b)?),
+            ["section", a] => {
+                let line = a
+                    .parse::<usize>()
+                    .map_err(|_| input_error("Expected heading or code fence line"))?;
+                let end = Document::read(&body).section_end(line)?;
+                (
+                    editor::offset(&body, a)?,
+                    body.split_inclusive('\n').take(end).map(str::len).sum(),
+                )
+            }
+            _ => {
+                return Err(input_error(
+                    "Use notebook prepare [section LINE | range FROM TO]",
+                ));
+            }
+        };
+        if end <= start {
+            return Err(input_error("Choose a nonempty forward range"));
+        }
+        Ok((body[start..end].to_owned(), Some([start, end])))
     }
 
     pub fn discard_preview(&mut self) {

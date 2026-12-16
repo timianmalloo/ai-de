@@ -346,7 +346,7 @@ fn position(prefix: &str) -> Position {
     position
 }
 
-fn offset(body: &str, address: &str) -> io::Result<usize> {
+pub(super) fn offset(body: &str, address: &str) -> io::Result<usize> {
     let invalid = || input_error("NOTEBOOK_POSITION: use an existing line[:column], starting at 1");
     let (line, column) = address.split_once(':').unwrap_or((address, "1"));
     let line = line

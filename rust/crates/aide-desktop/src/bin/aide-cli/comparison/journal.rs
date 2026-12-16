@@ -29,7 +29,7 @@ pub(super) enum Slot {
 impl Slot {
     pub(super) const BOTH: [Self; 2] = [Self::Left, Self::Right];
 
-    fn name(self) -> &'static str {
+    pub(super) fn name(self) -> &'static str {
         match self {
             Self::Left => "left",
             Self::Right => "right",
@@ -95,10 +95,41 @@ pub(super) struct Observation {
     pub(super) model_digest: Evidence,
 }
 
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Link {
+    pub(super) parent: u64,
+    pub(super) slot: Slot,
+    pub(super) retry: bool,
+}
+
+impl Link {
+    pub(super) fn show(self, out: &mut dyn Write) -> io::Result<()> {
+        writeln!(
+            out,
+            "{} {} {}. Fresh grant required. Earlier effects may persist.",
+            if self.retry {
+                "Retry of"
+            } else {
+                "Queued after"
+            },
+            self.parent,
+            self.slot.name()
+        )
+    }
+}
+
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum Fact {
+    Related {
+        range: Option<[usize; 2]>,
+        has_context: bool,
+        origin: Option<(u64, u64)>,
+        link: Link,
+    },
     PreparedRevision {
+        range: Option<[usize; 2]>,
         has_context: bool,
         entry: u64,
         revision: u64,
@@ -126,6 +157,8 @@ pub(super) enum Fact {
 }
 
 pub(super) struct Run {
+    range: Option<[usize; 2]>,
+    link: Option<Link>,
     origin: Option<(u64, u64)>,
     pub(super) requires_live_context: bool,
     left: Route,
@@ -149,6 +182,8 @@ impl Run {
     fn new(requires_live_context: bool) -> Self {
         Self {
             origin: None,
+            range: None,
+            link: None,
             requires_live_context,
             left: Route::default(),
             right: Route::default(),
@@ -160,6 +195,12 @@ impl Run {
             out,
             "Comparison {id}. Provider qualification: unestablished."
         )?;
+        if let Some(link) = self.link {
+            link.show(out)?;
+        }
+        if let Some([start, end]) = self.range {
+            writeln!(out, "Selected UTF-8 bytes {start}..{end} (end exclusive).")?;
+        }
         if let Some((entry, revision)) = self.origin {
             writeln!(out, "Origin entry {entry} revision {revision}.")?;
         }
@@ -271,13 +312,50 @@ impl Journal {
                     continue;
                 }
                 Some(LINKED_VERSION)
-                    if object.get("kind").and_then(Value::as_str) == Some("prepared_revision") => {}
+                    if matches!(
+                        object.get("kind").and_then(Value::as_str),
+                        Some("prepared_revision" | "related")
+                    ) => {}
                 Some(LEGACY_VERSION) | Some(VERSION)
-                    if object.get("kind").and_then(Value::as_str) != Some("prepared_revision") => {}
+                    if !matches!(
+                        object.get("kind").and_then(Value::as_str),
+                        Some("prepared_revision" | "related")
+                    ) => {}
                 _ => return Err(invalid()),
             }
             match serde_json::from_value(value).map_err(|_| invalid())? {
+                Fact::Related {
+                    range,
+                    has_context,
+                    origin,
+                    link,
+                } => {
+                    if origin.is_some_and(|(e, r)| e == 0 || r == 0 || r >= sequence) {
+                        return Err(invalid());
+                    }
+                    let parent = previews.get(&link.parent).ok_or_else(invalid)?;
+                    if (parent.requires_live_context && !has_context)
+                        || (link.retry && (parent.origin != origin || parent.range != range))
+                    {
+                        return Err(invalid());
+                    }
+                    if matches!(
+                        route_at(&mut previews, link.parent, link.slot)?,
+                        Route::Unattempted | Route::Revoked
+                    ) {
+                        return Err(invalid());
+                    }
+                    if range.is_some_and(|[a, b]| b <= a || b > 128 * 1024) {
+                        return Err(invalid());
+                    }
+                    let mut run = Run::new(has_context);
+                    run.range = range;
+                    run.link = Some(link);
+                    run.origin = origin;
+                    previews.insert(sequence, run);
+                }
                 Fact::PreparedRevision {
+                    range,
                     has_context,
                     entry,
                     revision,
@@ -285,7 +363,11 @@ impl Journal {
                     if entry == 0 || revision == 0 || revision >= sequence {
                         return Err(invalid());
                     }
+                    if range.is_some_and(|[a, b]| b <= a || b > 128 * 1024) {
+                        return Err(invalid());
+                    }
                     let mut run = Run::new(has_context);
+                    run.range = range;
                     run.origin = Some((entry, revision));
                     previews.insert(sequence, run);
                 }
@@ -343,7 +425,7 @@ impl Journal {
         if self.failed {
             return Err(unavailable());
         }
-        let version = if matches!(fact, Fact::PreparedRevision { .. }) {
+        let version = if matches!(fact, Fact::PreparedRevision { .. } | Fact::Related { .. }) {
             LINKED_VERSION
         } else {
             VERSION
@@ -367,6 +449,9 @@ impl Journal {
 
 fn route_at(previews: &mut BTreeMap<u64, Run>, id: u64, slot: Slot) -> io::Result<&mut Route> {
     let run = previews.get_mut(&id).ok_or_else(invalid)?;
+    if run.link.is_some_and(|link| link.slot.name() != slot.name()) {
+        return Err(invalid());
+    }
     Ok(match slot {
         Slot::Left => &mut run.left,
         Slot::Right => &mut run.right,

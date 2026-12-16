@@ -396,17 +396,20 @@ fn run_workbench(
                 None => {
                     println!("Notebook unavailable. Open a workspace history with --entries DIR.")
                 }
-                Some(_) if rest.trim() == "prepare" => match notebook.prepared() {
-                    Ok(text) => render_tool("Compare", |out| {
-                        let origin = notebook
-                            .prepared_origin()
-                            .ok_or_else(|| io::Error::other("No saved revision"))?;
-                        comparison.prepare_revision(origin, &text, out)
-                    }),
-                    Err(error) => {
-                        eprintln!("Notebook: {}", escape_terminal_controls(&error.to_string()))
+                Some(_) if split_once_word(rest).0 == "prepare" => {
+                    match notebook.selection(split_once_word(rest).1) {
+                        Ok((text, range)) => render_tool("Compare", |out| {
+                            let origin = notebook
+                                .prepared_origin()
+                                .ok_or_else(|| io::Error::other("No saved revision"))?;
+                            comparison.prepare_revision(origin, range, &text, out)
+                        }),
+                        Err(error) => {
+                            comparison.disclosure_failed();
+                            eprintln!("Notebook: {}", escape_terminal_controls(&error.to_string()))
+                        }
                     }
-                },
+                }
                 Some(store) => {
                     if !render_tool_to(
                         "Notebook",
