@@ -8,11 +8,11 @@ use std::{
     path::PathBuf,
     sync::atomic::{AtomicU64, Ordering},
 };
-struct Fixture {
-    root: PathBuf,
+pub(super) struct Fixture {
+    pub(super) root: PathBuf,
 }
 impl Fixture {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let root = std::env::temp_dir().join(format!(
             "aide-disposition-{}-{}",
@@ -26,7 +26,7 @@ impl Fixture {
         fs::write(root.join("evidence/b1.json"), manifest.to_string()).unwrap();
         Self { root }
     }
-    fn entries(&self) -> EntryStore {
+    pub(super) fn entries(&self) -> EntryStore {
         let mut s = EntryStore::open(&self.root.join("entries"), &self.root).unwrap();
         s.save(1, EntryKind::Work, "deliver", Some("mandatory proof"))
             .unwrap();
@@ -34,7 +34,7 @@ impl Fixture {
             .unwrap();
         s
     }
-    fn review(&self) -> Review {
+    pub(super) fn review(&self) -> Review {
         Review::open(&self.root, &self.root.join("evidence")).unwrap()
     }
 }

@@ -1,7 +1,6 @@
-//! Grain: one terminal-confirmed Hold/Defer for one immutable Work obligation,
-//! exact manifest, workspace and policy. Ruling 177: no mandatory gap is covered.
-//! Preview is memory-only. History never restores authority. No raw identity,
-//! reason, followup or personal path is stored: only scoped digests.
+//! Append-only facts for exact Work obligations. Ruling 177 leaves mandatory gaps open.
+//! Local review decisions and their acceptance have separate facts and live confirmations.
+mod local;
 use crate::{
     entries::{EntryKind, EntryStore},
     review_artifacts::Review,
@@ -68,13 +67,18 @@ struct Pending {
 }
 pub struct Disposition {
     pending: Option<Pending>,
+    local: local::LocalDecision,
 }
 impl Disposition {
     pub fn new() -> Self {
-        Self { pending: None }
+        Self {
+            pending: None,
+            local: local::LocalDecision::default(),
+        }
     }
     pub fn clear_pending(&mut self) {
         self.pending = None;
+        self.local.clear();
     }
 
     pub fn handle(
@@ -93,7 +97,7 @@ impl Disposition {
         let message = match result {
             Ok(s) => s,
             Err(e) => {
-                self.pending = None;
+                self.clear_pending();
                 format!(
                     "REFUSED disposition: {}",
                     aide_core::privacy::safe_text(&e.to_string())
@@ -106,7 +110,7 @@ impl Disposition {
             start.elapsed().as_micros()
         );
         if result.is_err() {
-            self.pending = None;
+            self.clear_pending();
         }
         result
     }
@@ -121,8 +125,15 @@ impl Disposition {
         }
         let a: Vec<_> = args.split_whitespace().collect();
         if a.is_empty() || a == ["help"] {
+            self.clear_pending();
+            return Ok(format!("{HELP}\n{}", local::HELP));
+        }
+        if local::is_command(a[0]) {
             self.pending = None;
-            return Ok(HELP.into());
+            return self.local.execute(entries, review, &a);
+        }
+        if a[0] != "list" {
+            self.local.clear();
         }
         match a[0] {
             "cancel" if a.len() == 1 => {
@@ -209,13 +220,17 @@ impl Disposition {
                     "Disposition history; acceptance=blocked; mandatory gaps remain unsatisfied\n",
                 );
                 let mut count = 0;
-                for (seq, r) in records(entries)? {
+                let history = records(entries)?;
+                for (seq, r) in &history.prior {
                     if r.binding.work == id {
                         count += 1;
                         out.push_str(&format!("seq={seq} work={id} kind={} actor={} baseline={} basis={} obligation={} policy={} reason_digest={} followup_digest={}\n",r.kind,r.actor,r.binding.baseline,r.binding.basis,r.binding.obligation,r.binding.policy,r.reason_digest,r.followup_digest));
                     }
                 }
-                if count == 0 {
+                let decisions = history
+                    .local
+                    .render(entries, review, &history.prior, id, &mut out);
+                if count + decisions == 0 {
                     out.push_str("Not recorded\n");
                 }
                 Ok(out)
@@ -265,38 +280,52 @@ fn bind(
         policy: hash(POLICY.as_bytes()),
     })
 }
-fn records(entries: &EntryStore) -> io::Result<Vec<(u64, Record)>> {
-    let mut out = Vec::new();
+#[derive(Default)]
+struct Records {
+    prior: Vec<(u64, Record)>,
+    local: local::LocalHistory,
+}
+
+fn validate_binding(entries: &EntryStore, b: &Binding, policy: &str) -> io::Result<()> {
+    let e = work(entries, b.work)?;
+    if !token(&b.baseline)
+        || !digest(&b.basis)
+        || b.workspace != hash(entries.workspace().as_os_str().as_encoded_bytes())
+        || b.policy != policy
+        || b.work_digest != hash(e.text.as_bytes())
+        || b.obligation != hash(e.obligation.as_deref().unwrap().as_bytes())
+    {
+        return Err(err("DISPOSITION_HISTORY_MISMATCH"));
+    }
+    Ok(())
+}
+
+fn records(entries: &EntryStore) -> io::Result<Records> {
+    let mut out = Records::default();
     let mut last = 0;
+    let prior_policy = hash(POLICY.as_bytes());
     for (seq, v) in entries.history().read(Stream::Disposition)? {
-        let r: Record = serde_json::from_value(v).map_err(|_| err("DISPOSITION_HISTORY_SCHEMA"))?;
-        let b = &r.binding;
-        let e = work(entries, b.work)?;
-        if seq <= last
-            || r.version != 1
-            || !matches!(r.kind.as_str(), "HOLD" | "DEFER")
-            || !token(&b.baseline)
-            || [
-                &b.work_digest,
-                &b.obligation,
-                &b.workspace,
-                &b.basis,
-                &b.policy,
-                &r.reason_digest,
-                &r.followup_digest,
-                &r.actor,
-            ]
-            .into_iter()
-            .any(|s| !digest(s))
-            || b.workspace != hash(entries.workspace().as_os_str().as_encoded_bytes())
-            || b.policy != hash(POLICY.as_bytes())
-            || b.work_digest != hash(e.text.as_bytes())
-            || b.obligation != hash(e.obligation.as_deref().unwrap().as_bytes())
-        {
+        if seq <= last {
             return Err(err("DISPOSITION_HISTORY_MISMATCH"));
         }
         last = seq;
-        out.push((seq, r));
+        match v["version"].as_u64() {
+            Some(1) => {
+                let r: Record =
+                    serde_json::from_value(v).map_err(|_| err("DISPOSITION_HISTORY_SCHEMA"))?;
+                validate_binding(entries, &r.binding, &prior_policy)?;
+                if !matches!(r.kind.as_str(), "HOLD" | "DEFER")
+                    || [&r.reason_digest, &r.followup_digest, &r.actor]
+                        .into_iter()
+                        .any(|s| !digest(s))
+                {
+                    return Err(err("DISPOSITION_HISTORY_MISMATCH"));
+                }
+                out.prior.push((seq, r));
+            }
+            Some(2) => out.local.replay(entries, &out.prior, seq, v)?,
+            _ => return Err(err("DISPOSITION_HISTORY_SCHEMA")),
+        }
     }
     Ok(out)
 }
