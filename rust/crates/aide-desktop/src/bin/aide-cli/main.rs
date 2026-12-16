@@ -55,7 +55,7 @@ Entries (opt in with --entries DIR): work new ID GOAL | OBLIGATION,\n\
           work open ID, investigate open ID, back,\n\
           promote SOURCE ID GOAL | OBLIGATION, confirm, cancel\n\
 Promotion previews are memory-only. Only confirm saves linked proposed work.\n\
-With --entries, use context help, notebook help, disposition help and review runs [ID].\n\
+With --entries, use suggest help, context help, notebook help, disposition help and review runs [ID].\n\
 Notebook: new ENTRY, line TEXT, save, list ENTRY, open ENTRY REV, branch ENTRY REV,\n\
           show. Use notebook prepare to copy a saved revision to the compare draft.\n\
 Comparison history records attempt metadata only. It never restores a grant.\n\
@@ -232,6 +232,7 @@ fn run_workbench(
     let mut job_results: Vec<JobResult> = Vec::new();
     let mut navigation: Vec<(EntryKind, u64)> = Vec::new();
     let mut promotion: Option<PendingPromotion> = None;
+    let mut suggestions = source_inspector::suggestions::Suggestions::default();
     let mut inspector = source_inspector::Inspector::new(workspace);
     let mut comparison = comparison::Comparison::new(workspace);
     let mut context = active_context::Context::new();
@@ -336,6 +337,15 @@ fn run_workbench(
                     }
                 }
                 _ => println!("Usage: watch status|restart"),
+            },
+            "suggest" => match &entries {
+                None => println!("Suggestions require --entries DIR."),
+                Some(store) => render_tool("Suggest", |out| {
+                    if let Some(text) = suggestions.handle(&inspector, rest, out)? {
+                        notebook.handle(store, &format!("line {text}"), out)?;
+                    }
+                    Ok(())
+                }),
             },
             "context" => match &entries {
                 None => println!("Context requires --entries DIR."),
