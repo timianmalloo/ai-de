@@ -36,7 +36,7 @@ def write_audit_fixture(cwd: Path, *entries: dict | str) -> Path:
     log = cwd / 'docs/audit/audit-log.jsonl'
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(''.join((row if isinstance(row, str) else json.dumps(row)) + '\n'
-                           for row in entries), encoding='utf-8')
+                           for row in entries), encoding='utf-8', newline='\n')
     return log
 
 
