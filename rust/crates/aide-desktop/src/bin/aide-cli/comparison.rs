@@ -1,14 +1,27 @@
-//! Session-local comparison of two explicitly bound Windows processes.
+//! Comparison of two explicitly bound Windows processes.
+//!
+//! With an attached workspace writer, reopen metadata using compare history
+//! [ID]. The CLI's review runs [ID] delegates to the same history command.
+//! IDs are the global sequence of the prepared fact. Left/right refer to
+//! preview order. Pending intent is unknown after restart; history never
+//! re-opens a binding, restores a grant, or resumes an attempt.
+
+#[cfg(windows)]
+#[path = "comparison/journal.rs"]
+mod journal;
 
 #[cfg(windows)]
 mod local {
+    use super::journal::{self, Evidence, Fact, Journal, Observation, Outcome, Slot};
     use crate::command_line;
+    use aide_desktop::history::History;
     use serde::{Deserialize, Serialize};
     use sha2::{Digest, Sha256};
     use std::collections::BTreeMap;
     use std::fs::File;
     use std::io::{self, Read, Write};
     use std::path::{Component, Path, PathBuf};
+    use std::rc::Rc;
     use std::sync::Arc;
     use std::time::{Duration, Instant};
 
@@ -34,13 +47,17 @@ compare grant ID ROUTE [SECONDS]        Approve one send (default 60s, maximum 3
 compare run ID ROUTE                    Start only the approved route; never auto-retry.
 compare revoke ID ROUTE                 Withdraw unsent approval.
 compare stop ID ROUTE                   Stop only this owned attempt.
-compare status [ID]                     List bindings and previews or inspect one receipt.
+compare status [ID]                     List bindings and previews or inspect a live-session receipt.
+compare history [ID]                    Inspect journaled route states and redacted evidence.
+review runs [ID]                        Open the same journaled run view from Review.
 
 Each receiver gets the same UTF-8 JSON line on stdin: draft and context [{path, bytes_hex}].
 A receiver may report a model and verified input digest on stdout using one line:
 AIDE_COMPARE_RECEIPT {\"model\":\"name\",\"input_sha256\":\"64 lowercase hex digits\"}
 Reports are receiver claims. Missing evidence leaves the outcome unknown.
-Processes have a 30s deadline and a 64 KiB limit per output stream. History is session-local.";
+Processes have a 30s deadline and a 64 KiB limit per output stream.
+History uses stable preview IDs and left/right slots when a workspace writer is attached.
+After restart an intent without an observation is unknown. History cannot authorize a send.";
 
     struct Refusal(&'static str, String);
     type Result<T> = std::result::Result<T, Refusal>;
@@ -104,7 +121,7 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
     }
 
     struct Preview {
-        id: usize,
+        id: u64,
         workspace: windows::FileId,
         stale: Option<&'static str>,
         attachments: Vec<Attachment>,
@@ -224,6 +241,7 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
         selected: Vec<PathBuf>,
         bindings: BTreeMap<String, Binding>,
         previews: Vec<Preview>,
+        journal: Option<Journal>,
     }
 
     impl Comparison {
@@ -234,11 +252,68 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                 selected: Vec::new(),
                 bindings: BTreeMap::new(),
                 previews: Vec::new(),
+                journal: None,
             }
         }
 
+        /// Attach once, before preparing a preview. A failed read leaves
+        /// journaled dispatch disabled for the rest of the session.
+        pub fn attach_history(&mut self, log: Rc<dyn History>) -> io::Result<()> {
+            if self.journal.is_some() {
+                return Err(io::Error::other("attempt history is already attached"));
+            }
+            let mut journal = Journal::new(log);
+            let result = if self.previews.is_empty() {
+                journal.read().map(|_| ())
+            } else {
+                journal.disable();
+                Err(io::Error::other(
+                    "attach attempt history before preparing a preview",
+                ))
+            };
+            self.journal = Some(journal);
+            result
+        }
+
+        /// Poll actual receipts and commit new observations on the command
+        /// thread. A lost or uncommitted result remains unknown on reopen.
+        pub fn sync_history(&mut self) -> io::Result<()> {
+            for preview in &mut self.previews {
+                for (route, slot) in preview.routes.iter_mut().zip(Slot::BOTH) {
+                    if let Attempt::Running(live) = &mut route.attempt
+                        && let Some(receipt) = live.poll()
+                    {
+                        if receipt.context_was_refused() {
+                            preview
+                                .stale
+                                .get_or_insert("Context became private before transfer.");
+                        }
+                        // Keep the observed receipt in memory even if durable
+                        // recording has failed, including a surviving sibling.
+                        let _ = record_observation(
+                            &mut self.journal,
+                            preview.id,
+                            slot,
+                            route,
+                            &receipt,
+                        );
+                        route.attempt = Attempt::Finished(receipt);
+                    }
+                }
+            }
+            if self.journal.as_ref().is_some_and(Journal::failed) {
+                return Err(journal::unavailable());
+            }
+            Ok(())
+        }
+
         pub fn handle(&mut self, args: &str, out: &mut dyn Write) -> io::Result<()> {
-            self.refresh();
+            if self.sync_history().is_err() {
+                writeln!(
+                    out,
+                    "COMPARISON_HISTORY: Journal unavailable for writes. New sends are disabled."
+                )?;
+            }
             match self.command(args.trim_start(), out) {
                 Ok(result) => result,
                 Err(Refusal(code, message)) => writeln!(out, "{code}: {message}"),
@@ -300,30 +375,12 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                         "Started preview {id} route {name} (pid {pid})."
                     ))
                 }
-                ("revoke", [id, name]) => {
-                    let preview = self.get_mut(id)?;
-                    let index = preview.index_of(name)?;
-                    let route = &mut preview.routes[index];
-                    route.unused()?;
-                    route.authority = Authority::Revoked;
-                    Ok(writeln!(out, "Revoked preview {id} route {name}."))
-                }
-                ("stop", [id, name]) => {
-                    let preview = self.get_mut(id)?;
-                    let index = preview.index_of(name)?;
-                    match &preview.routes[index].attempt {
-                        Attempt::Running(live) => {
-                            live.stop();
-                            Ok(writeln!(
-                                out,
-                                "Stop requested for preview {id} route {name}."
-                            ))
-                        }
-                        _ => Err(refuse(
-                            "COMPARISON_NOT_RUNNING",
-                            "No running attempt for this route.",
-                        )),
-                    }
+                ("revoke", [id, name]) => self.revoke(id, name, out),
+                ("stop", [id, name]) => self.stop(id, name, out),
+                ("history", []) => Ok(self.show_history(None, out)),
+                ("history", [id]) => {
+                    let id = id.parse::<u64>().map_err(|_| usage("Use history [ID]."))?;
+                    Ok(self.show_history(Some(id), out))
                 }
                 ("status", []) => Ok(self.list(self.root()?, out)),
                 ("status", [id]) => {
@@ -343,12 +400,73 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             })
         }
 
-        fn get_mut(&mut self, id: &str) -> Result<&mut Preview> {
-            id.parse::<usize>()
+        fn preview_index(&self, id: &str) -> Result<usize> {
+            id.parse::<u64>()
                 .ok()
-                .and_then(|id| id.checked_sub(1))
-                .and_then(|index| self.previews.get_mut(index))
-                .ok_or_else(|| refuse("COMPARISON_PREVIEW", "Unknown preview ID."))
+                .and_then(|id| self.previews.iter().position(|preview| preview.id == id))
+                .ok_or_else(|| refuse("COMPARISON_PREVIEW", "Unknown active preview ID."))
+        }
+
+        fn get_mut(&mut self, id: &str) -> Result<&mut Preview> {
+            let index = self.preview_index(id)?;
+            Ok(&mut self.previews[index])
+        }
+
+        fn revoke(&mut self, id: &str, name: &str, out: &mut dyn Write) -> Result<io::Result<()>> {
+            let preview = self.preview_index(id)?;
+            let preview = &mut self.previews[preview];
+            let index = preview.index_of(name)?;
+            let route = &mut preview.routes[index];
+            route.unused()?;
+            if !matches!(route.authority, Authority::Revoked) {
+                // Local withdrawal remains effective even if the write fails.
+                route.authority = Authority::Revoked;
+                if let Some(journal) = &mut self.journal {
+                    journal
+                        .record(Fact::Revoked {
+                            preview: preview.id,
+                            route: Slot::BOTH[index],
+                        })
+                        .map_err(history_refusal)?;
+                }
+            }
+            Ok(writeln!(out, "Revoked preview {id} route {name}."))
+        }
+
+        fn stop(&mut self, id: &str, name: &str, out: &mut dyn Write) -> Result<io::Result<()>> {
+            let preview = self.preview_index(id)?;
+            let preview = &self.previews[preview];
+            let index = preview.index_of(name)?;
+            let Attempt::Running(live) = &preview.routes[index].attempt else {
+                return Err(refuse(
+                    "COMPARISON_NOT_RUNNING",
+                    "No running attempt for this route.",
+                ));
+            };
+            if !live.stopping() {
+                let recorded = self
+                    .journal
+                    .as_mut()
+                    .map(|journal| {
+                        journal.record(Fact::StopRequested {
+                            preview: preview.id,
+                            route: Slot::BOTH[index],
+                        })
+                    })
+                    .transpose();
+                // Journal failure cannot disable cancellation of an owned process.
+                live.stop();
+                if recorded.is_err() {
+                    return Ok(writeln!(
+                        out,
+                        "COMPARISON_HISTORY: Stop requested locally; durable acknowledgment unavailable."
+                    ));
+                }
+            }
+            Ok(writeln!(
+                out,
+                "Stop requested for preview {id} route {name}."
+            ))
         }
 
         fn edit(&mut self, verb: &str, text: &str) -> Result<&'static str> {
@@ -499,8 +617,8 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                 ));
             }
             let mut holds = Vec::new();
-            let root = self.root()?;
-            let workspace = windows::pin_workspace(root, &mut holds).map_err(|error| {
+            let root = self.root()?.to_owned();
+            let workspace = windows::pin_workspace(&root, &mut holds).map_err(|error| {
                 refuse(
                     "COMPARISON_SCOPE",
                     format!("Workspace unavailable: {error}"),
@@ -519,7 +637,7 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             let mut remaining = CONTEXT_LIMIT;
             for path in &self.selected {
                 let (identity, bytes) =
-                    context_bytes(root, path, remaining, &mut holds).map_err(|error| {
+                    context_bytes(&root, path, remaining, &mut holds).map_err(|error| {
                         let code = if error.kind() == io::ErrorKind::PermissionDenied {
                             "COMPARISON_SCOPE"
                         } else {
@@ -563,8 +681,8 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             if bytes.len() > INPUT_LIMIT {
                 return Err(refuse("COMPARISON_LIMIT", "Encoded input exceeds 1 MiB."));
             }
-            let preview = Preview {
-                id: self.previews.len() + 1,
+            let mut preview = Preview {
+                id: self.previews.len() as u64 + 1,
                 workspace,
                 stale: None,
                 attachments,
@@ -573,8 +691,15 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                 routes: [Route::new(a.clone()), Route::new(b.clone())],
             };
             // A marker may have appeared while another attachment was read.
-            let _disclosure = pin_disclosure(root, &preview)
+            let _disclosure = pin_disclosure(&root, &preview)
                 .map_err(|_| refuse("COMPARISON_SCOPE", "Preview disclosure unavailable."))?;
+            let _after_commit;
+            if let Some(journal) = &mut self.journal {
+                preview.id = journal.record(Fact::Prepared {}).map_err(history_refusal)?;
+                // Recheck after journal I/O, which may outlast a policy change.
+                _after_commit = pin_disclosure(&root, &preview)
+                    .map_err(|_| refuse("COMPARISON_SCOPE", "Preview disclosure unavailable."))?;
+            }
             self.previews.push(preview);
             Ok(show_preview(self.previews.last().unwrap(), out))
         }
@@ -622,6 +747,9 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
         }
 
         fn run(&mut self, id: &str, name: &str) -> Result<u32> {
+            if self.journal.as_ref().is_some_and(Journal::failed) {
+                return Err(history_refusal(journal::unavailable()));
+            }
             let active = self
                 .previews
                 .iter()
@@ -629,7 +757,8 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                 .filter(|route| matches!(route.attempt, Attempt::Running(_)))
                 .count();
             let root = self.root()?.to_owned();
-            let preview = self.get_mut(id)?;
+            let preview = self.preview_index(id)?;
+            let preview = &mut self.previews[preview];
             let index = preview.index_of(name)?;
             let route = &preview.routes[index];
             route.unused()?;
@@ -681,6 +810,17 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             }
             let route = &mut preview.routes[index];
             route.authority = Authority::Used;
+            let slot = Slot::BOTH[index];
+            if let Some(journal) = &mut self.journal {
+                // A committed intent is a prerequisite for even starting the
+                // guarded receiver. The same pinned bytes flow to the pipe.
+                journal
+                    .record(Fact::Intent {
+                        preview: preview.id,
+                        route: slot,
+                    })
+                    .map_err(history_refusal)?;
+            }
             match windows::Live::start(
                 &root,
                 &route.binding,
@@ -704,7 +844,11 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                     Ok(pid)
                 }
                 Err(error) => {
-                    route.attempt = Attempt::Finished(windows::Receipt::launch_error(&error));
+                    let receipt = windows::Receipt::launch_error(&error);
+                    let recorded =
+                        record_observation(&mut self.journal, preview.id, slot, route, &receipt);
+                    route.attempt = Attempt::Finished(receipt);
+                    recorded.map_err(history_refusal)?;
                     Err(refuse(
                         "COMPARISON_LAUNCH",
                         format!("{error}. No retry was made."),
@@ -713,21 +857,54 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             }
         }
 
-        fn refresh(&mut self) {
-            for preview in &mut self.previews {
-                for route in &mut preview.routes {
-                    if let Attempt::Running(live) = &mut route.attempt
-                        && let Some(receipt) = live.poll()
-                    {
-                        if receipt.context_was_refused() {
-                            preview
-                                .stale
-                                .get_or_insert("Context became private before transfer.");
-                        }
-                        route.attempt = Attempt::Finished(receipt);
-                    }
-                }
+        fn show_history(&mut self, id: Option<u64>, out: &mut dyn Write) -> io::Result<()> {
+            let Some(journal) = &mut self.journal else {
+                return writeln!(
+                    out,
+                    "COMPARISON_HISTORY: A workspace history writer is required."
+                );
+            };
+            let Ok(runs) = journal.read() else {
+                return writeln!(
+                    out,
+                    "COMPARISON_HISTORY: Attempt history unavailable or invalid."
+                );
+            };
+            let mut workspace_pins = Vec::new();
+            let Ok(root) = self.root.as_deref() else {
+                return writeln!(out, "COMPARISON_SCOPE: Workspace unavailable.");
+            };
+            if windows::pin_workspace(root, &mut workspace_pins).is_err() {
+                return writeln!(out, "COMPARISON_SCOPE: Workspace disclosure unavailable.");
             }
+            if id.is_some_and(|id| !runs.contains_key(&id)) {
+                return writeln!(out, "COMPARISON_PREVIEW: Unknown journaled comparison ID.");
+            }
+            if runs.is_empty() {
+                return writeln!(out, "No journaled comparisons.");
+            }
+            for (key, run) in runs {
+                if id.is_some_and(|id| id != key) {
+                    continue;
+                }
+                let mut active = [false; 2];
+                let _disclosure;
+                if let Some(preview) = self.previews.iter().find(|preview| preview.id == key) {
+                    let Ok(pins) = pin_disclosure(root, preview) else {
+                        writeln!(out, "COMPARISON_SCOPE: Preview disclosure unavailable.")?;
+                        continue;
+                    };
+                    _disclosure = pins;
+                    active = preview
+                        .routes
+                        .each_ref()
+                        .map(|route| matches!(route.attempt, Attempt::Running(_)));
+                }
+                // Reopened records only contain redacted metadata: attachment
+                // identities and paths are intentionally unavailable to this view.
+                run.show(key, active, out)?;
+            }
+            Ok(())
         }
 
         fn list(&self, root: &Path, out: &mut dyn Write) -> io::Result<()> {
@@ -754,6 +931,30 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             }
             Ok(())
         }
+    }
+
+    fn history_refusal(_: io::Error) -> Refusal {
+        refuse(
+            "COMPARISON_HISTORY",
+            "Attempt history unavailable for writes. New sends are disabled.",
+        )
+    }
+
+    fn record_observation(
+        journal: &mut Option<Journal>,
+        preview: u64,
+        slot: Slot,
+        route: &Route,
+        receipt: &windows::Receipt,
+    ) -> io::Result<()> {
+        if let Some(journal) = journal {
+            journal.record(Fact::Observed {
+                preview,
+                route: slot,
+                receipt: receipt.observation(&route.binding),
+            })?;
+        }
+        Ok(())
     }
 
     fn show_binding(binding: &Binding, out: &mut dyn Write) -> io::Result<()> {
@@ -1721,14 +1922,14 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                 }
             }
 
-            pub(super) fn state(&self, binding: &Binding) -> &'static str {
+            pub(super) fn outcome(&self, binding: &Binding) -> Outcome {
                 if self.stop_acknowledged {
-                    "stopped"
+                    Outcome::Stopped
                 } else if let Some(report) = &self.report {
                     if report.model != binding.model || !self.input_matches {
-                        "contradicted"
+                        Outcome::Contradicted
                     } else if binding.model_digest().is_some() && report.model_sha256.is_none() {
-                        "unknown"
+                        Outcome::Unknown
                     } else if binding
                         .model_digest()
                         .zip(report.model_sha256.as_deref())
@@ -1736,16 +1937,51 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                             !expected.eq_ignore_ascii_case(observed)
                         })
                     {
-                        "contradicted"
+                        Outcome::Contradicted
                     } else if self.problem.is_none()
                         && self.exit.is_some_and(|status| status.success())
                     {
-                        "completed"
+                        Outcome::Completed
                     } else {
-                        "unknown"
+                        Outcome::Unknown
                     }
                 } else {
-                    "unknown"
+                    Outcome::Unknown
+                }
+            }
+
+            pub(super) fn state(&self, binding: &Binding) -> &'static str {
+                self.outcome(binding).label()
+            }
+
+            pub(super) fn observation(&self, binding: &Binding) -> Observation {
+                let report = self.report.as_ref();
+                Observation {
+                    outcome: self.outcome(binding),
+                    elapsed_ms: self
+                        .elapsed
+                        .and_then(|elapsed| elapsed.as_millis().try_into().ok()),
+                    stdin_bytes: self
+                        .evidence
+                        .transfer
+                        .as_ref()
+                        .and_then(|transfer| transfer.written.try_into().ok()),
+                    output_bytes: self
+                        .evidence
+                        .stdout
+                        .as_ref()
+                        .zip(self.evidence.stderr.as_ref())
+                        .and_then(|(stdout, stderr)| {
+                            (stdout.bytes.len() + stderr.bytes.len()).try_into().ok()
+                        }),
+                    model: Evidence::compare(report.map(|report| report.model == binding.model)),
+                    input_digest: Evidence::compare(report.map(|_| self.input_matches)),
+                    model_digest: Evidence::compare(
+                        binding
+                            .model_digest()
+                            .zip(report.and_then(|report| report.model_sha256.as_deref()))
+                            .map(|(expected, actual)| expected.eq_ignore_ascii_case(actual)),
+                    ),
                 }
             }
 
@@ -2000,6 +2236,17 @@ pub struct Comparison;
 impl Comparison {
     pub fn new(_: &std::path::Path) -> Self {
         Self
+    }
+
+    pub fn attach_history(
+        &mut self,
+        _: std::rc::Rc<dyn aide_desktop::history::History>,
+    ) -> std::io::Result<()> {
+        Ok(())
+    }
+
+    pub fn sync_history(&mut self) -> std::io::Result<()> {
+        Ok(())
     }
 
     pub fn handle(&mut self, _: &str, out: &mut dyn std::io::Write) -> std::io::Result<()> {
