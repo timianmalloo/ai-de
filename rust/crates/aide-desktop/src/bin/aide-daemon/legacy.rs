@@ -93,6 +93,8 @@ struct Response {
     payload: Option<Value>,
     error_code: Option<String>,
     reason: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    supported_versions: Option<Vec<i32>>,
 }
 
 impl Response {
@@ -102,12 +104,15 @@ impl Response {
             payload: Some(payload),
             error_code: None,
             reason: None,
+            supported_versions: None,
         }
     }
 
     fn refusal(code: &str) -> Self {
         let reason = match code {
-            VERSION => "supported wire majors are 2 and 3; keep one major per connection",
+            VERSION => {
+                "wire major is unsupported on this endpoint or differs from the connection major"
+            }
             WORKSPACE => "this daemon serves a different workspace",
             STALE => "workspace epoch is stale",
             DENIED => "the operation is not authorized",
@@ -125,6 +130,7 @@ impl Response {
             payload: None,
             error_code: Some(code.to_owned()),
             reason: Some(reason.to_owned()),
+            supported_versions: None,
         }
     }
 }
@@ -314,13 +320,12 @@ pub fn serve(path: &Path, workspace: &str, endpoint: &str, allow_writes: bool) -
         candidate,
     };
     let (mut pipe, name) = Pipe::listen_legacy(endpoint, &owner, allow_writes)?;
-    let versions: &[u32] = if allow_writes { &[3] } else { &[2, 3] };
     let mut out = io::stdout().lock();
     write_json(
         &mut out,
         &json!({
             "pid": std::process::id(), "endpoint": endpoint,
-            "pipeName": name, "versions": versions
+            "pipeName": name, "versions": scope.supported_versions()
         }),
     )?;
     out.flush().map_err(|_| "OUTPUT_FAILED")?;
@@ -362,6 +367,16 @@ struct Scope<'a> {
     candidate: Option<writes::Candidate>,
 }
 
+impl Scope<'_> {
+    fn supported_versions(&self) -> &'static [i32] {
+        if self.candidate.is_some() {
+            &[Major::Three as i32]
+        } else {
+            &[Major::Two as i32, Major::Three as i32]
+        }
+    }
+}
+
 fn connection(pipe: &mut Pipe, scope: &Scope<'_>) -> Result<()> {
     let expires = Instant::now() + CONNECTION_TIMEOUT;
     let mut session = None;
@@ -380,7 +395,10 @@ fn connection(pipe: &mut Pipe, scope: &Scope<'_>) -> Result<()> {
             Err("PEER_DISCONNECTED") => return Ok(()),
             Err(code) => return Err(code),
         };
-        let response = response.unwrap_or_else(Response::refusal);
+        let response = response.unwrap_or_else(|code| Response {
+            supported_versions: (code == VERSION).then(|| scope.supported_versions().to_vec()),
+            ..Response::refusal(code)
+        });
         let deadline = (Instant::now() + FRAME_TIMEOUT).min(expires);
         if let Err(code) = send(pipe, &response, deadline) {
             if code != LIMIT {
@@ -401,11 +419,13 @@ fn handle(
     let epoch = scope.epoch;
     let request = message.request;
     let major = match request.version {
-        2 if scope.candidate.is_none() => Major::Two,
+        2 => Major::Two,
         3 => Major::Three,
         _ => return Err(VERSION),
     };
-    if session.as_ref().is_some_and(|s| s.major != major) {
+    if !scope.supported_versions().contains(&request.version)
+        || session.as_ref().is_some_and(|s| s.major != major)
+    {
         return Err(VERSION);
     }
     validate_id(&request.command_id)?;
@@ -566,6 +586,7 @@ pub fn client(
     // echoes the handshake token is also outside the read contract.
     if reply.error_code.is_some()
         || reply.reason.is_some()
+        || reply.supported_versions.is_some()
         || value.to_string().contains(&opened.capability)
     {
         return Err("INVALID_RESPONSE".into());

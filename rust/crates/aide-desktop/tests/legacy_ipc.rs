@@ -265,6 +265,11 @@ fn connection_pins_wire_workspace_epoch_and_capability_and_keeps_reads_available
         frame(&mut pipe, b"{")["errorCode"],
         "ipc.malformed_envelope"
     );
+    let refused = exchange(&mut pipe, message(1, "open", "open", 0, None));
+    assert_eq!(refused["ok"], false);
+    assert_eq!(refused["errorCode"], "ipc.unsupported_version");
+    assert_eq!(refused["supportedVersions"], json!([2, 3]));
+    assert!(refused["payload"].is_null());
     let opened = exchange(&mut pipe, message(3, "open", "open", 0, None));
     let capability = opened["payload"]["capability"].as_str().unwrap();
     let epoch = opened["payload"]["epoch"].as_i64().unwrap();
@@ -283,6 +288,11 @@ fn connection_pins_wire_workspace_epoch_and_capability_and_keeps_reads_available
         assert_eq!(reply["errorCode"], code);
         assert!(reply["payload"].is_null());
         assert!(!reply.to_string().contains(capability));
+        if code == "ipc.unsupported_version" {
+            assert_eq!(reply["supportedVersions"], json!([2, 3]));
+        } else {
+            assert!(reply["supportedVersions"].is_null());
+        }
     }
     assert_eq!(
         exchange(

@@ -337,13 +337,6 @@ fn v3_writes_round_trip_and_retry_after_restart() {
     );
     let hello = Peer::hello(&fixture.workspace, 3);
     assert!(frame(&mut server.connect(SECURITY_ANONYMOUS), hello).is_err());
-    {
-        let mut old = server.connect(SECURITY_IDENTIFICATION);
-        refused(
-            frame(&mut old, Peer::hello(&fixture.workspace, 2)).unwrap(),
-            "ipc.unsupported_version",
-        );
-    }
     let mut peer = Peer::open(&server, &fixture);
     assert_eq!(peer.epoch, 2);
     let op = "notebook.open";
@@ -397,7 +390,6 @@ fn v3_writes_round_trip_and_retry_after_restart() {
         )),
         json!({"notebookId":"legacy","journeyId":null}),
     );
-    assert_eq!(fixture.bytes(), before);
     let opened = payload(peer.invoke(op, "open", notebook.clone()));
     assert_eq!(
         opened,
@@ -426,7 +418,6 @@ fn v3_writes_round_trip_and_retry_after_restart() {
         payload(peer.invoke("notebook.revision.latest", "read", id.clone())),
         json!({"revision":null})
     );
-    assert_eq!(fixture.bytes(), after_open);
     let body = "first\r\n雪";
     let first = payload(peer.save("save-1", body, None));
     assert_eq!(first["revisionNo"], 1);
@@ -525,7 +516,112 @@ fn v3_writes_round_trip_and_retry_after_restart() {
     ).unwrap();
     assert_eq!(
         facts,
-        (1, 1, 2, "Original title".into(), 3, body.into(), 11)
+        (1, 1, 2, "Original title".into(), 3, body.into(), 13)
+    );
+    fixture.unchanged_source();
+}
+
+#[test]
+fn write_listener_advertises_only_v3() {
+    let fixture = Fixture::new();
+    fixture.phase("upgrade");
+    let before = fixture.bytes();
+    let server = fixture.start("legacy-write-serve", "aide-legacy-write-qa-");
+    let mut file = server.connect(SECURITY_IDENTIFICATION);
+    for major in [2, 4] {
+        let reply = frame(&mut file, Peer::hello(&fixture.workspace, major)).unwrap();
+        assert_eq!(reply["supportedVersions"], json!([3]));
+        refused(reply, "ipc.unsupported_version");
+    }
+    drop(file);
+    let mut peer = Peer::open(&server, &fixture);
+    assert_eq!(payload(peer.invoke("ping", "ping", Value::Null)), "pong");
+    assert_eq!(fixture.bytes(), before);
+}
+
+#[test]
+fn open_existing_reserves_request_and_replays_without_staging() {
+    let fixture = Fixture::new();
+    fixture.phase("upgrade");
+    let before = fixture.bytes();
+    let server = fixture.start("legacy-write-serve", "aide-legacy-write-qa-");
+    let mut peer = Peer::open(&server, &fixture);
+    let op = "notebook.open";
+    let command = "existing-legacy";
+    let request = json!({"notebookId":"legacy","journeyTitle":"Unused"});
+    let changed_title = json!({"notebookId":"legacy","journeyTitle":"Different"});
+    let result = json!({"notebookId":"legacy","journeyId":null});
+
+    let pending = fixture.root.join("pending.db");
+    fs::write(&pending, b"unpublished").unwrap();
+    let pin = OpenOptions::new()
+        .read(true)
+        .share_mode(FILE_SHARE_READ)
+        .open(&pending)
+        .unwrap();
+    refused(
+        peer.invoke(op, command, request.clone()),
+        "LEGACY_WRITE_FAILED",
+    );
+    assert_eq!(before, fixture.bytes());
+    drop(pin);
+    fs::remove_file(&pending).unwrap();
+
+    assert_eq!(payload(peer.invoke(op, command, request.clone())), result);
+    let reserved = fixture.bytes();
+    assert_ne!(reserved, before);
+    refused(
+        peer.invoke(op, command, changed_title.clone()),
+        "LEGACY_COMMAND_CONFLICT",
+    );
+    assert_eq!(payload(peer.invoke(op, command, request.clone())), result);
+    assert_eq!(fixture.bytes(), reserved);
+    drop(peer);
+    drop(server);
+
+    // Append a later owner to the synthetic copy between daemon lifetimes.
+    // An exact replay must still read the version recorded by the first open.
+    let db = Connection::open(fixture.root.join("recovery.db")).unwrap();
+    db.execute_batch(
+        "BEGIN IMMEDIATE;
+         UPDATE core_state SET ingress_seq=ingress_seq+1 WHERE id=1;
+         INSERT INTO notebook_dim
+         SELECT 'legacy', 2, 'journey-terminal-drafts', 1, '2026-07-03T00:00:00Z', ingress_seq
+         FROM core_state WHERE id=1;
+         COMMIT;",
+    )
+    .unwrap();
+    drop(db);
+    let changed = fixture.bytes();
+    fs::write(&pending, b"unpublished").unwrap();
+    let pin = OpenOptions::new()
+        .read(true)
+        .share_mode(FILE_SHARE_READ)
+        .open(&pending)
+        .unwrap();
+    let server = fixture.start("legacy-write-serve", "aide-legacy-write-qa-");
+    let mut peer = Peer::open(&server, &fixture);
+    refused(
+        peer.invoke(op, command, changed_title),
+        "LEGACY_COMMAND_CONFLICT",
+    );
+    refused(
+        peer.invoke(
+            op,
+            command,
+            json!({"notebookId":"other","journeyTitle":"Unused"}),
+        ),
+        "LEGACY_COMMAND_CONFLICT",
+    );
+    assert_eq!(payload(peer.invoke(op, command, request.clone())), result);
+    assert_eq!(fixture.bytes(), changed);
+    assert_eq!(fs::read(&pending).unwrap(), b"unpublished");
+    drop(pin);
+    fs::remove_file(&pending).unwrap();
+
+    assert_eq!(
+        payload(peer.invoke(op, "fresh-open", request)),
+        json!({"notebookId":"legacy","journeyId":"journey-terminal-drafts"}),
     );
     fixture.unchanged_source();
 }

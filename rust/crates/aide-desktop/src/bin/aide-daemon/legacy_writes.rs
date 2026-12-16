@@ -47,6 +47,24 @@ struct Receipt {
     revision: i32,
 }
 
+#[derive(Deserialize, Serialize)]
+struct OpenReceipt {
+    fingerprint: String,
+    // The immutable dimension version is the outcome pointer, including an ownerless notebook.
+    notebook_version: i64,
+}
+
+struct OpenedNotebook {
+    version: i64,
+    journey_id: Option<String>,
+}
+
+impl OpenedNotebook {
+    fn response(self, notebook: &str) -> Value {
+        json!({"notebookId": notebook, "journeyId": self.journey_id})
+    }
+}
+
 pub(super) enum Mutation {
     Open(OpenNotebook),
     Save(SaveRevision),
@@ -127,17 +145,9 @@ impl Candidate {
             }
             match &operation {
                 Mutation::Open(input) => {
-                    if let Some(prior) =
-                        read_receipt(db, workspace, &self.principal, OPEN_KIND, command_id)?
-                    {
-                        if prior != input.fingerprint(epoch)? {
-                            return Err(CONFLICT);
-                        }
-                        return lookup_notebook(db, &input.notebook_id)?
-                            .map(Some)
-                            .ok_or(WRITE_FAILED);
-                    }
-                    lookup_notebook(db, &input.notebook_id)
+                    read_receipt(db, workspace, &self.principal, OPEN_KIND, command_id)?
+                        .map(|prior| input.replay(db, epoch, &prior))
+                        .transpose()
                 }
                 Mutation::Save(input) => {
                     replay(db, workspace, &self.principal, command_id, epoch, input)
@@ -159,15 +169,26 @@ impl Candidate {
                 }
                 match operation {
                     Mutation::Open(input) => {
-                        let fingerprint = input.fingerprint(epoch)?;
-                        let (result, sequence) = open(db, state.ingress_sequence, input)?;
+                        let (notebook, sequence) = open(db, state.ingress_sequence, &input)?;
+                        let outcome = serde_json::to_string(&OpenReceipt {
+                            fingerprint: input.fingerprint(epoch)?,
+                            notebook_version: notebook.version,
+                        })
+                        .map_err(|_| WRITE_FAILED)?;
+                        let result = notebook.response(&input.notebook_id);
+                        let response =
+                            serde_json::to_vec(&super::Response::success(result.clone()))
+                                .map_err(|_| WRITE_FAILED)?;
+                        if response.len() > FRAME_LIMIT {
+                            return Err(LIMIT);
+                        }
                         insert_receipt(
                             db,
                             workspace,
                             &self.principal,
                             OPEN_KIND,
                             command_id,
-                            &fingerprint,
+                            &outcome,
                             sequence,
                         )?;
                         Ok((result, true))
@@ -190,21 +211,32 @@ fn write_code(code: &'static str) -> &'static str {
     }
 }
 
-fn lookup_notebook(db: &Connection, notebook: &str) -> Result<Option<Value>> {
-    let existing: Option<Option<String>> = db
-        .query_row(
-            "SELECT owner_journey_id FROM notebook_dim WHERE notebook_id=?1
-             ORDER BY version_no DESC LIMIT 1",
-            [notebook],
-            |row| row.get(0),
-        )
-        .optional()
-        .map_err(|_| WRITE_FAILED)?;
-    Ok(existing.map(|journey| json!({"notebookId": notebook, "journeyId": journey})))
+fn lookup_notebook(
+    db: &Connection,
+    notebook: &str,
+    version: Option<i64>,
+) -> Result<Option<OpenedNotebook>> {
+    db.query_row(
+        "SELECT version_no, owner_journey_id FROM notebook_dim
+         WHERE notebook_id=?1 AND (?2 IS NULL OR version_no=?2)
+         ORDER BY version_no DESC LIMIT 1",
+        params![notebook, version],
+        |row| {
+            Ok(OpenedNotebook {
+                version: row.get(0)?,
+                journey_id: row.get(1)?,
+            })
+        },
+    )
+    .optional()
+    .map_err(|_| WRITE_FAILED)
 }
 
-fn open(db: &Connection, base: i64, input: OpenNotebook) -> Result<(Value, i64)> {
-    let notebook = input.notebook_id;
+fn open(db: &Connection, base: i64, input: &OpenNotebook) -> Result<(OpenedNotebook, i64)> {
+    let notebook = &input.notebook_id;
+    if let Some(existing) = lookup_notebook(db, notebook, None)? {
+        return Ok((existing, base));
+    }
     let journey = format!("journey-{notebook}");
     let exists: bool = db
         .query_row(
@@ -230,7 +262,10 @@ fn open(db: &Connection, base: i64, input: OpenNotebook) -> Result<(Value, i64)>
         params![notebook, journey, sequence],
     ).map_err(|_| WRITE_FAILED)?;
     Ok((
-        json!({"notebookId": notebook, "journeyId": journey}),
+        OpenedNotebook {
+            version: 1,
+            journey_id: Some(journey),
+        },
         sequence,
     ))
 }
@@ -368,6 +403,32 @@ impl OpenNotebook {
         let bytes = serde_json::to_vec(&(epoch, &self.notebook_id, &self.journey_title))
             .map_err(|_| WRITE_FAILED)?;
         Ok(format!("{:x}", Sha256::digest(bytes)))
+    }
+
+    fn replay(&self, db: &Connection, epoch: i64, encoded: &str) -> Result<Value> {
+        let receipt = match serde_json::from_str::<OpenReceipt>(encoded) {
+            Ok(receipt) => receipt,
+            Err(_)
+                if encoded.len() == 64
+                    && encoded
+                        .bytes()
+                        .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)) =>
+            {
+                // The previous receipt format stored only the fingerprint for a new notebook.
+                // That command always returned the first immutable notebook version.
+                OpenReceipt {
+                    fingerprint: encoded.to_owned(),
+                    notebook_version: 1,
+                }
+            }
+            Err(_) => return Err(WRITE_FAILED),
+        };
+        if receipt.fingerprint != self.fingerprint(epoch)? {
+            return Err(CONFLICT);
+        }
+        let notebook = lookup_notebook(db, &self.notebook_id, Some(receipt.notebook_version))?
+            .ok_or(WRITE_FAILED)?;
+        Ok(notebook.response(&self.notebook_id))
     }
 }
 

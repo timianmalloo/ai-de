@@ -28,13 +28,16 @@ function Stop-Server($Server) {
     }
 }
 
-function Start-Server {
+function Start-Server([switch] $ReadOnly) {
+    $mode = if ($ReadOnly) { 'legacy-serve' } else { 'legacy-write-serve' }
+    $pipePrefix = if ($ReadOnly) { 'aide-legacy-qa-' } else { 'aide-legacy-write-qa-' }
+    $versions = if ($ReadOnly) { '2,3' } else { '3' }
     $info = [Diagnostics.ProcessStartInfo]::new($daemon)
     $info.UseShellExecute = $false
     $info.CreateNoWindow = $true
     $info.RedirectStandardOutput = $true
     $info.RedirectStandardError = $true
-    foreach ($argument in @('legacy-write-serve', $root, $workspace, $nonce)) {
+    foreach ($argument in @($mode, $root, $workspace, $nonce)) {
         $info.ArgumentList.Add($argument)
     }
     $process = [Diagnostics.Process]::Start($info)
@@ -43,8 +46,8 @@ function Start-Server {
     $line = $process.StandardOutput.ReadLineAsync().WaitAsync([TimeSpan]::FromSeconds(8)).GetAwaiter().GetResult()
     if (!$line) { throw "No readiness: $($errors.GetAwaiter().GetResult())" }
     $ready = ConvertFrom-Json $line -AsHashtable
-    if ($ready.pid -ne $process.Id -or $ready.pipeName -ne "aide-legacy-write-qa-$nonce" -or
-        $ready.versions.Count -ne 1 -or $ready.versions[0] -ne 3) { throw 'Invalid readiness' }
+    if ($ready.pid -ne $process.Id -or $ready.pipeName -ne "$pipePrefix$nonce" -or
+        ($ready.versions -join ',') -ne $versions) { throw 'Invalid readiness' }
     @{ Process = $process; Pipe = $ready.pipeName }
 }
 
@@ -98,7 +101,15 @@ try {
     if ($upgraded.phase -ne 'candidate' -or $upgraded.epoch -ne 2 -or $upgraded.workspace -ne $seed.identity) {
         throw 'Unexpected upgrade receipt'
     }
+    $beforeVersions = (Get-FileHash -LiteralPath $candidate).Hash
+    $readServer = Start-Server -ReadOnly
+    $readVersions = Invoke-Json 'dotnet' @($fixture, 'versions', $workspace, $readServer.Pipe)
+    Stop-Server $readServer.Process
     $firstServer = Start-Server
+    $writeVersions = Invoke-Json 'dotnet' @($fixture, 'versions', $workspace, $firstServer.Pipe)
+    if ((Get-FileHash -LiteralPath $candidate).Hash -ne $beforeVersions) {
+        throw 'Version exchanges changed the candidate'
+    }
     $write = Invoke-Json 'dotnet' @($fixture, 'write', $workspace, $firstServer.Pipe)
     Stop-Server $firstServer.Process
     $beforeReplay = (Get-FileHash -LiteralPath $candidate).Hash
@@ -128,6 +139,8 @@ try {
         sourceSha256 = $sourceHash
         candidateSha256 = $afterReplay
         upgradedEpoch = $upgraded.epoch
+        readVersions = $readVersions
+        writeVersions = $writeVersions
         wire = $write
         replay = $replay
         readback = $readback
