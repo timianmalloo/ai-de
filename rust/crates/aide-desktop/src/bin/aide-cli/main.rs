@@ -1,3 +1,4 @@
+mod active_context;
 mod clients;
 mod command_line;
 mod comparison;
@@ -54,7 +55,7 @@ Entries (opt in with --entries DIR): work new ID GOAL | OBLIGATION,\n\
           work open ID, investigate open ID, back,\n\
           promote SOURCE ID GOAL | OBLIGATION, confirm, cancel\n\
 Promotion previews are memory-only. Only confirm saves linked proposed work.\n\
-With --entries, use notebook help, disposition help and review runs [ID].\n\
+With --entries, use context help, notebook help, disposition help and review runs [ID].\n\
 Notebook: new ENTRY, line TEXT, save, list ENTRY, open ENTRY REV, branch ENTRY REV,\n\
           show. Use notebook prepare to copy a saved revision to the compare draft.\n\
 Comparison history records attempt metadata only. It never restores a grant.\n\
@@ -233,6 +234,7 @@ fn run_workbench(
     let mut promotion: Option<PendingPromotion> = None;
     let mut inspector = source_inspector::Inspector::new(workspace);
     let mut comparison = comparison::Comparison::new(workspace);
+    let mut context = active_context::Context::new();
     let mut notebook = notebook::Notebook::new();
     let mut disposition = disposition::Disposition::new();
     let mut history_failed = match &entries {
@@ -334,6 +336,24 @@ fn run_workbench(
                     }
                 }
                 _ => println!("Usage: watch status|restart"),
+            },
+            "context" => match &entries {
+                None => println!("Context requires --entries DIR."),
+                Some(store) => render_tool("Context", |out| {
+                    let work = navigation
+                        .last()
+                        .and_then(|(kind, id)| (*kind == EntryKind::Work).then_some(*id));
+                    if work.is_none() && rest.trim() == "show" {
+                        return writeln!(out, "Open a work item first with work open ID.");
+                    }
+                    context.handle(
+                        store,
+                        work,
+                        review.as_mut().and_then(|r| r.as_mut().ok()),
+                        rest,
+                        out,
+                    )
+                }),
             },
             "notebook" => match &entries {
                 None => {
@@ -642,7 +662,21 @@ fn run_workbench(
             "work" | "investigate" | "back" | "promote" | "confirm" | "cancel" => {
                 match entries.as_mut() {
                     Some(entries) => {
-                        entry_command(entries, &mut navigation, &mut promotion, verb, rest)
+                        let previous = navigation.len();
+                        entry_command(entries, &mut navigation, &mut promotion, verb, rest);
+                        if navigation.len() != previous {
+                            if let Some(&(EntryKind::Work, work)) = navigation.last() {
+                                render_tool("Context", |out| {
+                                    context.handle(
+                                        entries,
+                                        Some(work),
+                                        review.as_mut().and_then(|r| r.as_mut().ok()),
+                                        "show",
+                                        out,
+                                    )
+                                });
+                            }
+                        }
                     }
                     None => println!(
                         "Entries disabled. Restart with --entries DIR to save work and investigations."
