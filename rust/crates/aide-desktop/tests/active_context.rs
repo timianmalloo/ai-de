@@ -108,3 +108,27 @@ fn resumed_scratch_supersedes_saved_send_permission() {
         "{out} {err}"
     );
 }
+
+#[test]
+#[cfg(windows)]
+fn selected_source_never_sends_unselected_surroundings() {
+    let root = Scratch::new();
+    let (out,err)=root.session("work new 7 goal | proof\nnotebook new 7\nnotebook line excluded-leading\nnotebook line # Topic\nnotebook line keep Δabc\nnotebook line # excluded-trailing\nnotebook save\ncompare bind one a cmd.exe\ncompare bind two b cmd.exe /d\nnotebook prepare section 2\ncompare preview\nnotebook prepare range 3:6 3:8\ncompare preview\nquit\n");
+    let inputs: Vec<_> = out
+        .lines()
+        .filter(|l| l.contains("Exact UTF-8 stdin"))
+        .collect();
+    assert_eq!(inputs.len(), 2, "{out} {err}");
+    assert!(
+        inputs[0].contains("# Topic")
+            && inputs[0].contains("keep Δabc")
+            && !inputs[0].contains("excluded"),
+        "{out}"
+    );
+    assert!(
+        inputs[1].contains("Δa") && !inputs[1].contains("keep") && !inputs[1].contains("bc"),
+        "{out}"
+    );
+    let (history, _) = root.session("review runs 4\nquit\n");
+    assert!(history.contains("Selected UTF-8 bytes"), "{history}");
+}

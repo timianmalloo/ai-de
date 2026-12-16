@@ -1,0 +1,74 @@
+Governed Work CLI handoff
+Session waves-intent, WI-0. Base 90596a1d. Window 2026-12-16 UTC.
+
+Contract
+
+Verb intent accepts help, template, prepare and checklist [COMPARISON].
+Integrate with intent::handle(entries, navigation.last().copied(), &mut notebook,
+&mut comparison, rest, out). Use the CLI's render_tool_to boundary and call
+comparison.disclosure_failed() if intent prepare fails terminal disclosure.
+Keep standard compare grant/run origin revalidation. Advertise intent help
+alongside notebook help when --entries is enabled.
+
+Template prefills Goal and Done when in the existing Work notebook. A review
+assignment also prefills its pinned baseline and base/head, its named deliverable,
+and exclusions. The operator edits the draft with notebook commands and saves.
+A saved revision has one Work owner and immutable content. No intent stream or
+per-prompt budget settings were added. Preparation passes the exact full text and
+verified current revision identity to Comparison::prepare_revision(origin, None,
+&text, out). The existing comparison preview renders live local limits, exact
+bytes and routes. A fresh request retains separate grants for each route.
+
+Checklist reads the Work obligation and notebook completion conditions. It
+shows each as an explicit evidence gap pending review. The comparison history
+reader supplies route execution evidence only after its own validation and
+disclosure. Currentness refers to the selected Work revision. Use context pin
+to deliberately attach references to an existing saved revision. Context keeps
+its recorded revision identity after later edits. Local review decisions and
+their acceptance remain in disposition.
+
+Verified receipts
+
+- The pre-implementation test target exited 101 with four failing CLI behavior
+  tests. The binary printed Unknown command on the governed Work entry points.
+- Inverting the review-assignment baseline check exited 101. The fixture observed
+  rejection of b1 and preparation of the altered b2. The restored comparison
+  prepared b1 and refused b2.
+- Removing the comparison disclosure check from the checklist exited 101. The
+  reopened protected-context fixture saw a currentness label despite withheld
+  history. With the check restored, the history and its currentness label were
+  withheld. This guards the defect class where an indirect reader leaks
+  metadata after the source reader refuses disclosure.
+- The real receiver got the exact JSON draft from Work 7 revision 2 through
+  comparison 3. The preview disclosed two active routes and 30 seconds each.
+  A run without a grant returned COMPARISON_GRANT_REQUIRED. The granted route
+  completed with input_sha256=matches. Editing to revision 8 returned
+  COMPARISON_STALE on the sibling run and produced no sibling side effect.
+  After reopening, the checklist showed revision 8 current and comparison 3
+  historical, with the original obligation still a gap.
+- A synthetic credential was refused. The test checked terminal output and
+  retained journal files for the sentinel.
+- The final offline gate with the temporary dispatcher exited 0. It reported
+  178 passed, 0 failed, 3 ignored. The intent target reported 7 passed,
+  including the subprocess receiver fixture. rustfmt --check passed.
+
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p aide-desktop --bin aide-cli --test intent --test notebook --test notebook_edit --test comparison --test active_context --test dispositions --test cli_journey --test cli_tools --test review_packet
+
+Gaps and ownership
+
+- Full workspace Cargo exited 101 on the inherited native_host target.
+  src/native_host/process.rs:34 imports super::environment, and the test
+  harness lacks that module. The same compile error reproduced on the isolated
+  native_host target after restoring the dispatcher. The worktree diff for
+  main.rs was empty against HEAD after restoration.
+- The coordinator owns permanent dispatch, independent acceptance review and
+  the audit, defect register and docs graph. There were zero agent spawns.
+- The preview shows the existing local comparison caps. Model budget remains
+  unrecorded. Compiler-derived tier and qualified external routes were outside
+  the inherited seam exercised here. Structured field validation detects
+  missing fields, duplicates, explicit scope/exclusion overlap and changes
+  to pinned assignment scope. Semantic consistency and obligation evidence
+  require review.
+- Doctor exited 1. The inherited merge drivers were effective, with no lease
+  overlap. It reported two owed derived artifacts and 861 historical untyped
+  requests. Those were left with the coordinator.

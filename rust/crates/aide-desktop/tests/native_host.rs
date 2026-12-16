@@ -2,6 +2,8 @@
 #![cfg(windows)]
 
 // Reuse the Windows launcher with hidden startup in the process-level console test.
+#[path = "../src/native_host/environment.rs"]
+mod environment;
 #[allow(dead_code)]
 #[path = "../src/native_host/paths.rs"]
 mod paths;
@@ -375,6 +377,16 @@ fn native_first_key_tools_round_trip_and_session_restore() {
     terminal.send("files\r");
     terminal.until("offline.fixture");
     terminal.until("aide>");
+    terminal.send("investigate new 7 Offline question\r");
+    terminal.until("Saved investigate 7");
+    terminal.until("aide>");
+    terminal.send("notebook new 7\r");
+    terminal.until("aide>");
+    terminal.send("notebook line session-only-scratch\r");
+    terminal.until("aide>");
+    terminal.send("notebook save\r");
+    terminal.until("Saved revision 2");
+    terminal.until("aide>");
     terminal.send("note retained-across-visits\r");
     terminal.until("aide>");
     terminal.send("quit\r");
@@ -387,6 +399,11 @@ fn native_first_key_tools_round_trip_and_session_restore() {
     terminal.until("aide>");
     terminal.send("restore\r");
     terminal.until("retained-across-visits");
+    terminal.until("aide>");
+    terminal.send("notebook open 7 2\r");
+    terminal.until("aide>");
+    terminal.send("notebook show\r");
+    terminal.until("session-only-scratch");
     terminal.until("aide>");
     terminal.send("quit\r");
     terminal.until("abcd");

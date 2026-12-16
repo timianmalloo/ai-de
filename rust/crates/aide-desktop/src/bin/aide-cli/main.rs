@@ -1,16 +1,23 @@
 mod active_context;
+mod assignments;
 mod clients;
+mod collaboration;
 mod command_line;
 mod comparison;
 mod disposition;
 mod entries;
+mod inquiry;
+mod intent;
 mod local_models;
 mod monitor;
 mod notebook;
+mod profiles;
+mod retention;
 mod review_artifacts;
 mod runtime;
 mod source_inspector;
 mod store;
+mod terminal;
 mod views;
 
 use entries::{Entry, EntryKind, EntryStore};
@@ -35,11 +42,11 @@ Usage: aide-cli [--workbench] [--data DIR] [--entries DIR] [--evidence DIR] [--h
 By default, `pwsh -NoProfile` opens first. Exit PowerShell to enter the workbench.\n\
 Use --workbench to bypass PowerShell. In the workbench, `shell` opens PowerShell\n\
 in the workspace and returns here on exit.\n\
-Commands: help, shell, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
+Commands: help, shell, terminal help, retention help, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
           draft <COMMAND>, preview, run, status, stop, changes, note <TEXT>,\n\
           restore, review, workspace, quit\n\
-Views: view list|source|review|factory|back|save. Use . ARGS in a selected tool.\n\
-Services: mcp help, daemon help. These clients only read from attached services.\n\
+Views: view help for keyboard layout controls. Use . ARGS in a selected tool.\n\
+Services: profiles help, coord help, mcp help, daemon help. These clients only read from attached services.\n\
 Live updates: watch status|restart. Notices appear at the next command boundary.\n\
               understand refresh captures a new snapshot without changing older IDs.\n\
 Source: understand inspect [PATH], understand edges latest, understand graph latest,\n\
@@ -55,7 +62,8 @@ Entries (opt in with --entries DIR): work new ID GOAL | OBLIGATION,\n\
           work open ID, investigate open ID, back,\n\
           promote SOURCE ID GOAL | OBLIGATION, confirm, cancel\n\
 Promotion previews are memory-only. Only confirm saves linked proposed work.\n\
-With --entries, use suggest help, context help, notebook help, disposition help and review runs [ID].\n\
+Review assignment: review assign ID BASELINE REPORT, then work open ID and review assignment.\n\
+With --entries, use intent help, inquiry help, suggest help, context help, notebook help, disposition help and review runs [ID].\n\
 Notebook: new ENTRY, line TEXT, save, list ENTRY, open ENTRY REV, branch ENTRY REV,\n\
           show. Use notebook prepare to copy a saved revision to the compare draft.\n\
 Comparison history records attempt metadata only. It never restores a grant.\n\
@@ -151,13 +159,7 @@ fn main() -> ExitCode {
                 }
             };
             if !options.workbench {
-                let status = match Command::new("pwsh")
-                    .arg("-NoProfile")
-                    .stdin(Stdio::inherit())
-                    .stdout(Stdio::inherit())
-                    .stderr(Stdio::inherit())
-                    .status()
-                {
+                let status = match terminal::inline(&workspace) {
                     Ok(status) => status,
                     Err(error) => {
                         eprintln!("aide-cli: could not start pwsh -NoProfile: {error}");
@@ -232,10 +234,14 @@ fn run_workbench(
     let mut job_results: Vec<JobResult> = Vec::new();
     let mut navigation: Vec<(EntryKind, u64)> = Vec::new();
     let mut promotion: Option<PendingPromotion> = None;
+    let mut profiles = profiles::Profiles::new();
+    let mut collaboration = collaboration::Collaboration::new(workspace);
     let mut suggestions = source_inspector::suggestions::Suggestions::default();
     let mut inspector = source_inspector::Inspector::new(workspace);
     let mut comparison = comparison::Comparison::new(workspace);
     let mut context = active_context::Context::new();
+    let mut retention = retention::Retention::new();
+    let mut terminal = terminal::Terminal::default();
     let mut notebook = notebook::Notebook::new();
     let mut disposition = disposition::Disposition::new();
     let mut history_failed = match &entries {
@@ -252,7 +258,12 @@ fn run_workbench(
         None => entries_dir.is_some(),
     };
     let mut review = evidence_dir.map(|dir| review_artifacts::Review::open(workspace, dir));
-    let mut views = views::Views::new(workspace, matches!(review, Some(Ok(_))), &store);
+    let mut views = views::Views::new(
+        workspace,
+        matches!(review, Some(Ok(_))),
+        entries.is_some(),
+        &store,
+    );
 
     println!("AI-DE local workbench — {}", workspace.display());
     println!("Data: {} | type `help` for commands", data_dir.display());
@@ -295,6 +306,12 @@ fn run_workbench(
             continue;
         }
         let (verb, rest) = split_once_word(line);
+        let from_view = verb == ".";
+        let verb = if from_view && views.current() == views::View::Notebook {
+            "notebook"
+        } else {
+            verb
+        };
         // No worker thread writes to the terminal or executes a draft. Poll
         // before handling the next command so stale approvals cannot cross it.
         if monitor.is_none() {
@@ -351,6 +368,64 @@ fn run_workbench(
                     Ok(())
                 }),
             },
+            "intent" => match &entries {
+                Some(store) => {
+                    let before = notebook.prepared_origin();
+                    let visible = render_tool_to(
+                        "Intent",
+                        |out| {
+                            if rest.trim() == "prepare"
+                                && let Some((EntryKind::Work, id)) = navigation.last().copied()
+                                && let Some(link) =
+                                    store.get(id).and_then(|e| e.assignment.as_ref())
+                            {
+                                let r = review.as_mut().and_then(|r| r.as_mut().ok()).ok_or_else(
+                                    || io::Error::other("ASSIGNMENT_EVIDENCE_UNAVAILABLE"),
+                                )?;
+                                disposition::checked_basis(store, r, id, &link.baseline)?;
+                            }
+                            intent::handle(
+                                store,
+                                navigation.last().copied(),
+                                &mut notebook,
+                                &mut comparison,
+                                rest,
+                                out,
+                            )
+                        },
+                        &mut io::stdout(),
+                    );
+                    if !visible && split_once_word(rest).0 == "prepare" {
+                        comparison.disclosure_failed();
+                    }
+                    if let Some(origin) = before
+                        && notebook.prepared_origin() != before
+                    {
+                        comparison.invalidate_revision(origin);
+                    }
+                }
+                None => println!("Work preparation requires --entries DIR."),
+            },
+            "inquiry" => match &entries {
+                Some(store) => render_tool("Inquiry", |out| {
+                    inquiry::handle(store, navigation.last().copied(), rest, out)
+                }),
+                None => println!("Inquiry requires --entries DIR."),
+            },
+            "review" if matches!(split_once_word(rest).0, "assign" | "assignment") => {
+                match &mut entries {
+                    Some(store) => render_tool("Review assignment", |out| {
+                        assignments::handle(
+                            store,
+                            navigation.last().copied(),
+                            review.as_mut().and_then(|r| r.as_mut().ok()),
+                            rest,
+                            out,
+                        )
+                    }),
+                    None => println!("Review assignments require --entries DIR."),
+                }
+            }
             "context" => match &entries {
                 None => println!("Context requires --entries DIR."),
                 Some(store) => render_tool("Context", |out| {
@@ -373,17 +448,20 @@ fn run_workbench(
                 None => {
                     println!("Notebook unavailable. Open a workspace history with --entries DIR.")
                 }
-                Some(_) if rest.trim() == "prepare" => match notebook.prepared() {
-                    Ok(text) => render_tool("Compare", |out| {
-                        let origin = notebook
-                            .prepared_origin()
-                            .ok_or_else(|| io::Error::other("No saved revision"))?;
-                        comparison.prepare_revision(origin, &text, out)
-                    }),
-                    Err(error) => {
-                        eprintln!("Notebook: {}", escape_terminal_controls(&error.to_string()))
+                Some(_) if split_once_word(rest).0 == "prepare" => {
+                    match notebook.selection(split_once_word(rest).1) {
+                        Ok((text, range)) => render_tool("Compare", |out| {
+                            let origin = notebook
+                                .prepared_origin()
+                                .ok_or_else(|| io::Error::other("No saved revision"))?;
+                            comparison.prepare_revision(origin, range, &text, out)
+                        }),
+                        Err(error) => {
+                            comparison.disclosure_failed();
+                            eprintln!("Notebook: {}", escape_terminal_controls(&error.to_string()))
+                        }
                     }
-                },
+                }
                 Some(store) => {
                     if !render_tool_to(
                         "Notebook",
@@ -398,7 +476,7 @@ fn run_workbench(
                             }
                             result
                         },
-                        &mut io::stdout(),
+                        &mut views.output(from_view && views::notebook_read(rest)),
                     ) {
                         notebook.discard_preview();
                     }
@@ -445,30 +523,62 @@ fn run_workbench(
                     );
                 }
             }
-            "." => match views.current() {
-                views::View::Factory => println!("Select a tool with view source or view review."),
-                views::View::Source => render_tool("Understand", |out| inspector.handle(rest, out)),
-                views::View::Review => {
-                    if let Some(Ok(reader)) = &mut review {
-                        render_tool("Review", |out| reader.handle(rest, out));
+            "." => {
+                let Some(args) = views.scoped_args(rest) else {
+                    continue;
+                };
+                let mut output = views.output(true);
+                match views.current() {
+                    views::View::Source => {
+                        render_tool_to(
+                            "Understand",
+                            |out| inspector.handle(&args, out),
+                            &mut output,
+                        );
                     }
-                }
-            },
-            "shell" => {
-                match Command::new("pwsh")
-                    .arg("-NoProfile")
-                    .current_dir(workspace)
-                    .stdin(Stdio::inherit())
-                    .stdout(Stdio::inherit())
-                    .stderr(Stdio::inherit())
-                    .status()
-                {
-                    Ok(status) => println!(
-                        "PowerShell returned with {status}; the Factory draft is still available."
-                    ),
-                    Err(error) => eprintln!("Could not start pwsh -NoProfile: {error}"),
+                    views::View::Review => {
+                        if let Some(Ok(reader)) = &mut review {
+                            render_tool_to("Review", |out| reader.handle(&args, out), &mut output);
+                        }
+                    }
+                    views::View::Execution => {
+                        if !render_tool_to(
+                            "Compare",
+                            |out| comparison.handle(&args, out),
+                            &mut output,
+                        ) {
+                            comparison.disclosure_failed();
+                        }
+                    }
+                    views::View::Checklist => {
+                        render_tool_to(
+                            "Checklist",
+                            |out| {
+                                views::checklist(
+                                    entries.as_ref(),
+                                    navigation.last().copied(),
+                                    &args,
+                                    out,
+                                )
+                            },
+                            &mut output,
+                        );
+                    }
+                    views::View::Factory | views::View::Notebook => {}
                 }
             }
+            "profiles" => render_tool("Profiles", |out| profiles.handle(rest, out)),
+            "coord" => render_tool("Coordination", |out| collaboration.handle(rest, out)),
+            "retention" => render_tool("Retention", |out| {
+                retention.handle(entries.as_ref(), rest, out)
+            }),
+            "terminal" => render_tool("Terminal", |out| terminal.handle(workspace, rest, out)),
+            "shell" => match terminal::inline(&workspace) {
+                Ok(status) => println!(
+                    "PowerShell returned with {status}; the Factory draft is still available."
+                ),
+                Err(error) => eprintln!("Could not start pwsh -NoProfile: {error}"),
+            },
             "files" => match safe_relative(rest.trim(), true) {
                 Ok(path) => match validate_relative_path(workspace, &path)
                     .map_err(|message| io::Error::new(io::ErrorKind::InvalidInput, message))
@@ -527,9 +637,24 @@ fn run_workbench(
             "compare" => {
                 if matches!(split_once_word(rest).0, "grant" | "run") {
                     comparison.revalidate_origins(|entry, rev| {
-                        entries
-                            .as_ref()
-                            .is_some_and(|s| notebook::Notebook::current(s, entry, rev))
+                        entries.as_ref().is_some_and(|s| {
+                            notebook::Notebook::current(s, entry, rev)
+                                && s.get(entry).is_some_and(|e| {
+                                    e.assignment.as_ref().is_none_or(|link| {
+                                        review.as_mut().and_then(|r| r.as_mut().ok()).is_some_and(
+                                            |reader| {
+                                                disposition::checked_basis(
+                                                    s,
+                                                    reader,
+                                                    entry,
+                                                    &link.baseline,
+                                                )
+                                                .is_ok()
+                                            },
+                                        )
+                                    })
+                                })
+                        })
                     });
                 }
                 if !render_tool_to(

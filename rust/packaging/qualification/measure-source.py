@@ -17,10 +17,15 @@ def check_visit(binary, workspace, directory):
         "understand inspect src",
         "compare draft " + "x" * 100_000,
         "compare append second line",
+        "investigate new 7 Measure editor input",
+        "notebook new 7",
+        "notebook line " + "x" * 100_000,
+        'notebook insert "雪"',
+        "notebook save",
         "quit",
     ]
     proc = subprocess.run(
-        [str(binary), "--workbench", "--data", str(directory / "notes")],
+        [str(binary), "--workbench", "--data", str(directory / "notes"), "--entries", str(directory / "entries")],
         cwd=workspace,
         input=("\n".join(commands) + "\n").encode(),
         capture_output=True,
@@ -38,8 +43,11 @@ def check_visit(binary, workspace, directory):
     census = re.findall(r"(\d+) parsed / (\d+) captured files, (\d+) bound / (\d+) unbound calls, (\d+) omission", views)
     if len(census) != 4 or len(set(census)) != 1 or views.count("Draft updated.") != 2:
         raise ValueError("producer census or draft acknowledgment missing")
-    elapsed = re.findall(r'event=tool name="(Understand|Compare)" elapsed_us=(\d+) bytes=\d+ handler_returned_ok=true', diagnostic)
-    if [item[0] for item in elapsed] != ["Understand"] * 4 + ["Compare"] * 2:
+    expected = hashlib.sha256(("x" * 100_000 + "雪").encode()).hexdigest()
+    if f"Saved revision 2 for investigation 7 (sha256 {expected})" not in views:
+        raise ValueError("the editor did not preserve the exact 100k document and insertion")
+    elapsed = re.findall(r'event=tool name="(Understand|Compare|Notebook)" elapsed_us=(\d+) bytes=\d+ handler_returned_ok=true', diagnostic)
+    if [item[0] for item in elapsed] != ["Understand"] * 4 + ["Compare"] * 2 + ["Notebook"] * 4:
         raise ValueError("incomplete handler telemetry")
     return ids[0], list(map(int, census[0])), [int(item[1]) / 1000 for item in elapsed]
 
@@ -66,7 +74,9 @@ def main():
     if digest != hashlib.sha256(binary.read_bytes()).hexdigest():
         raise ValueError("executable changed")
     stats = {}
-    for index, name in enumerate(("initial", "filter", "graph", "recapture", "draft_100k", "append_100k")):
+    for index, name in enumerate(("initial", "filter", "graph", "recapture", "draft_100k", "append_100k",
+                                  "notebook_new", "notebook_line_100k", "notebook_insert_100k",
+                                  "notebook_save_100k")):
         timings = sorted(values[index] for _, _, values in samples)
         stats[name] = {f"p{p}": timings[math.ceil(len(timings)*p/100)-1] for p in (50, 95)}
     receipt = {

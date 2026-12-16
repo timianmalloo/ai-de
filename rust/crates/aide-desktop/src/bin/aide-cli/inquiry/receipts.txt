@@ -1,0 +1,121 @@
+waves-inquire / WI-0 / W4 delivery receipts
+
+Goal: durable local investigation question -> cited source -> findings,
+challenges and uncertainty -> revised conclusions, with deliberate work attachment.
+Done when owned implementation and real offline dispatcher tests are delivered.
+Excluded: dispatch, live legacy data, release, push, primary routing, registers,
+derived artifacts. Zero spawns. Assigned worktree C:/Projects/ai-de-waves-inquire.
+Tier T2 (persistence/privacy). Independent acceptance remains with coordinator.
+
+Contract
+pub fn handle(entries: &EntryStore, active: Option<(EntryKind,u64)>,
+              args: &str, out: &mut dyn std::io::Write) -> std::io::Result<()>
+Primary must add mod inquiry and route verb inquiry with navigation.last().copied().
+Actual local trial used:
+"inquiry" => match entries.as_ref() {
+    Some(entries) => render_tool("Inquiry", |out|
+        inquiry::handle(entries, navigation.last().copied(), rest, out)),
+    None => println!("Inquiry requires --entries DIR"),
+},
+This temporary main.rs edit is removed before commit, not claimed or delivered.
+Without primary routing, the process tests cannot pass in the committed tree.
+
+Model and surfaces
+Bounded context: investigation, referenced by existing immutable entry identity.
+One row = one explicit operator inquiry action, with global journal sequence ID.
+Rows are append-only facts, never replacement state. No stored derived counts or
+rates. No new dependency or migration/backfill. Version 1 fails closed on schema,
+purpose or reference errors. References target earlier facts in the same inquiry.
+Writer: handle -> History::append(Stream::Inquiry) -> existing workspace journal.
+Reader: journal replay -> typed validation -> show/source/attach/ask-from.
+Citations retain question identity, path, line range and whole-file SHA-256.
+Follow-ups reference that immutable citation, not a substituted current symbol.
+Source drill refuses changed bytes; source history remains inspectable.
+Question scope is operator-declared, not an indexed whole-repository coverage claim.
+Missing evidence leaves the question durable; help offers bounded local options.
+Findings and conclusions are operator statements, never model-verified facts.
+All original conclusions and open uncertainties remain visible after new input.
+Work attachment records a finding reference; Entry text and obligation are unchanged.
+Privacy: workspace and source ancestry revalidated before retained disclosure;
+links refused; source size capped at 1 MiB; sensitive content refused; output controls
+escaped. Windows uses existing held-directory and non-following file-open helpers.
+
+Execution graph (reasoning -> deterministic mechanics; all data dependencies)
+1 Ground contract/claim -> 2 red process tests -> 3 implement -> 4 offline gates
+-> 5 remove trial routing, commit owned paths, release claims.
+No independent-review worker: zero-spawn restriction; coordinator owns review.
+Before/after: 5 nodes, modeled span 5 nodes, no concurrent workers. No speed claim.
+Test loop variant: outstanding failing assertions; exit all selected checks pass.
+Budget cap: 75 calls / 45 minutes; cap is a handoff trigger, not acceptance.
+Operator measurements observed on normal dispatcher path: event=tool name=Inquiry
+elapsed_us, bytes, handler_returned_ok; journal open/append timing, records and bytes.
+No provider call or token expenditure is introduced. Distributed trace unavailable
+in this CLI seam; no claim of full observability-standard compliance.
+
+Actual receipts (2026-12-16)
+First command: audit-log.py start --session waves-inquire --skill implement.
+Doctor started as tool background session, without async flag. Exit 1:
+registry 12 patterns; effective merge drivers; no overlapping leases;
+2 derived artifacts OWED; leader waves-lead epoch 14; historical request and
+heartbeat warnings. Primary owns regeneration; worker did not run it.
+
+Red observed:
+Initial cargo test --manifest-path rust/Cargo.toml --locked --offline
+  -p aide-desktop --test inquiry: 0 passed / 3 failed (Unknown command).
+Nested-private citation test: 3 passed / 1 failed, retained statement disclosed.
+Sensitive-input test: 0 passed / 1 failed, input appended instead of refused.
+All were corrected and rerun through the actual CLI process.
+The follow-up/range test was added after implementation, no isolated red recorded.
+
+Final dispatcher gate with temporary local routing:
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p aide-desktop
+  --test inquiry --test notebook --test cli_journey --lib --bin aide-cli
+Exit 0; desktop library 7 passed; CLI 79 passed / 3 ignored;
+cli_journey 9 passed; inquiry 6 passed; notebook 2 passed.
+Total 103 passed / 0 failed / 3 ignored. No gate failure masked.
+Inquiry suite finished in 0.11 seconds in that run (not a performance budget).
+Existing CLI helper ignores are not presented as executed tests.
+
+Proof mapping (Verified means observed local test assertions, not product acceptance)
+AC-J01b / S01a,c: real investigation entry remains distinct across processes;
+test inquiry_reopen_retains_questions_challenges_conclusions_and_explicit_attachment.
+S01b / S02b: missing citation and invalid references fail while question survives;
+test inquiry_refuses_wrong_journey_references_and_unavailable_source_without_losing_question.
+S02a: pinned source drill and Ask follow-up identity/baseline;
+test inquiry_followup_keeps_citation_baseline_and_refuses_cross_investigation_and_ranges.
+S02c / S03a,b,c: original finding, challenge, uncertainty and both conclusion
+statuses appear after reopen; same reopen test. These are operator assertions.
+B02b: attachment deliberately created from work, original work goal/obligation
+read back in real CLI; no notebook revision, grant or attempt is created here.
+Privacy source_changed/private: source_revalidates_private_and_changed_sources;
+nested_private_citation_withholds_retained_findings_and_attachments;
+sensitive_notes_and_source_are_refused_without_disclosure.
+No-dispatch oracle includes shell-looking question and absence of its marker directory.
+
+Class -> sweep -> derive -> prevent (primary must register, worker cannot edit register)
+1 Shared journal IDs are mistaken for per-feature IDs: initial attachment assertion
+expected 9, actual 10 because work creation consumed a journal record. Swept inquiry
+expectations; corrected attachment ID and retained interleaved work/inquiry test.
+2 Retained derived statements outlive source privacy: swept show, attachment,
+follow-up and drill paths; ancestry checks now precede any inquiry display.
+Nested private-marker test observed red then green in investigation and work views.
+3 Rendering protection is mistaken for safe persistence: sensitive question was
+stored although outer CLI display redacted it. New boundary uses existing core
+privacy detector before append; source reader also refuses sensitive bytes.
+Sensitive-input test observed red then green. Pattern detector is not exhaustive.
+4 Unsupported coordinator CLI verb: attempted coord status; argparse exit 2 (tool
+block exit 1). No state changed. Future state reads should use documented doctor,
+claim/check or targeted subcommand help, never invent a status verb.
+
+Remaining / gaps
+Primary must wire routing/help, integrate/retest, perform independent Rust, data,
+security and Test Architect review, write audit/graph/lesson/proof records.
+No docs/proof artifact was authorized here, so no Proof Pack capture claim is made.
+AIDE_CONTRACT_LOG/AIDE_SESSION were absent in the observed environment inventory.
+No loomkeeper event was fabricated. Receipts live here for primary's proof pack.
+No production UI/visualizer, model answer generation, runtime relationship inference,
+external index refresh or unsupported language import was implemented or claimed.
+No hostile portable filesystem race guarantee; portable helper documents cooperative
+edits. UI craft/accessibility acceptance and full property/mutation campaign remain
+unverified. Existing store crash/corruption tests passed; new stream-specific crash
+cutpoints were not added. No release, push or live legacy data access.

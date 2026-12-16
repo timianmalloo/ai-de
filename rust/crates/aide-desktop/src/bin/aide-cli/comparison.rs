@@ -13,7 +13,7 @@ mod journal;
 
 #[cfg(windows)]
 mod local {
-    use super::journal::{self, Evidence, Fact, Journal, Observation, Outcome, Slot};
+    use super::journal::{self, Evidence, Fact, Journal, Link, Observation, Outcome, Slot};
     use crate::command_line;
     use aide_desktop::history::History;
     use serde::{Deserialize, Serialize};
@@ -44,10 +44,14 @@ compare bind NAME MODEL PROGRAM [ARGS]  Bind a trusted local .exe and literal ar
 compare draft [TEXT] / append [TEXT]    Replace the draft or append a line (blank allowed).
 compare context PATH / context --clear  Select workspace-relative files or clear selection.
 compare preview [LEFT RIGHT]            Freeze input for two distinct bindings; send nothing.
+compare retry ID ROUTE                  Preview the same live input again after inspecting its outcome.
+compare queue ID ROUTE                  Prepare a later draft. Grant only after the original ends.
+compare steer ID ROUTE                  Unsupported. Local routes cannot amend running requests.
 compare grant ID ROUTE [SECONDS]        Approve one send (default 60s, maximum 300s).
 compare run ID ROUTE                    Start only the approved route; never auto-retry.
 compare revoke ID ROUTE                 Withdraw unsent approval.
 compare stop ID ROUTE                   Stop only this owned attempt.
+compare follow ID                       Wait up to one second for a finished stream. Repeat to refresh.
 compare status [ID]                     List bindings and previews or inspect a live-session receipt.
 compare history [ID]                    Inspect journaled route states and redacted evidence.
 review runs [ID]                        Open the same journaled run view from Review.
@@ -123,7 +127,9 @@ History with attached context requires the original live preview to check visibi
     }
 
     struct Preview {
+        link: Option<Link>,
         origin: Option<(u64, u64)>,
+        range: Option<[usize; 2]>,
         id: u64,
         workspace: windows::FileId,
         stale: Option<&'static str>,
@@ -206,10 +212,21 @@ History with attached context requires the original live preview to check visibi
             self.routes
                 .iter()
                 .position(|r| r.binding.name == route)
+                .filter(|i| {
+                    self.link
+                        .is_none_or(|link| link.slot.name() == Slot::BOTH[*i].name())
+                })
                 .ok_or_else(|| refuse("COMPARISON_ROUTE", "Route does not belong to this preview."))
         }
 
         fn summary(&self) -> &'static str {
+            if let Some(link) = self.link {
+                return self.routes[match link.slot {
+                    Slot::Left => 0,
+                    Slot::Right => 1,
+                }]
+                .state(self.stale.is_some());
+            }
             let [left, right] = self
                 .routes
                 .each_ref()
@@ -242,6 +259,7 @@ History with attached context requires the original live preview to check visibi
         root: io::Result<PathBuf>,
         draft: Option<String>,
         origin: Option<(u64, u64)>,
+        range: Option<[usize; 2]>,
         selected: Vec<PathBuf>,
         bindings: BTreeMap<String, Binding>,
         previews: Vec<Preview>,
@@ -254,6 +272,7 @@ History with attached context requires the original live preview to check visibi
                 root: std::path::absolute(root),
                 draft: None,
                 origin: None,
+                range: None,
                 selected: Vec::new(),
                 bindings: BTreeMap::new(),
                 previews: Vec::new(),
@@ -361,9 +380,39 @@ History with attached context requires the original live preview to check visibi
                     let mut names = self.bindings.keys().cloned();
                     let left = names.next().unwrap();
                     let right = names.next().unwrap();
-                    self.preview(&left, &right, out)
+                    self.preview(&left, &right, None, out)
                 }
-                ("preview", [left, right]) => self.preview(left, right, out),
+                ("preview", [left, right]) => self.preview(left, right, None, out),
+                ("steer", [_, _]) => Err(refuse(
+                    "COMPARISON_UNSUPPORTED",
+                    "No steering on local routes. Use queue for a separate follow-up.",
+                )),
+                ("retry" | "queue", [id, name]) => {
+                    let p = &self.previews[self.preview_index(id)?];
+                    let i = p.index_of(name)?;
+                    let retry = verb == "retry";
+                    if !matches!(
+                        (&p.routes[i].attempt, retry),
+                        (Attempt::Finished(_), true) | (Attempt::Running(_), false)
+                    ) {
+                        return Err(refuse(
+                            "COMPARISON_PARENT",
+                            "Retry needs a finished local attempt. Queue needs a live one.",
+                        ));
+                    }
+                    if retry {
+                        p.current()?;
+                    }
+                    let _pins = pin_disclosure(self.root()?, p)
+                        .map_err(|_| refuse("COMPARISON_SCOPE", "Original attempt unavailable."))?;
+                    let names = p.routes.each_ref().map(|route| route.binding.name.clone());
+                    let link = Link {
+                        parent: p.id,
+                        slot: Slot::BOTH[i],
+                        retry,
+                    };
+                    self.preview(&names[0], &names[1], Some(link), out)
+                }
                 ("grant", [id, name]) => self.grant(id, name, GRANT_SECONDS, out),
                 ("grant", [id, name, seconds]) => {
                     let seconds = seconds
@@ -386,6 +435,27 @@ History with attached context requires the original live preview to check visibi
                 ("history", [id]) => {
                     let id = id.parse::<u64>().map_err(|_| usage("Use history [ID]."))?;
                     Ok(self.show_history(Some(id), out))
+                }
+                ("follow", [id]) => {
+                    // Never print from a worker or move the user's selection.
+                    // Disclose output only after the complete stream passes privacy checks.
+                    let index = self.preview_index(id)?;
+                    let pending = |p: &Preview| {
+                        p.routes
+                            .iter()
+                            .filter(|r| matches!(r.attempt, Attempt::Running(_)))
+                            .count()
+                    };
+                    let before = pending(&self.previews[index]);
+                    let start = Instant::now();
+                    while before != 0
+                        && before == pending(&self.previews[index])
+                        && start.elapsed() < Duration::from_secs(1)
+                    {
+                        std::thread::sleep(Duration::from_millis(25));
+                        self.sync_history().map_err(history_refusal)?;
+                    }
+                    Ok(show_status(self.root()?, &self.previews[index], out, true))
                 }
                 ("status", []) => Ok(self.list(self.root()?, out)),
                 ("status", [id]) => {
@@ -477,12 +547,14 @@ History with attached context requires the original live preview to check visibi
         pub fn prepare_revision(
             &mut self,
             origin: (u64, u64),
+            range: Option<[usize; 2]>,
             text: &str,
             out: &mut dyn Write,
         ) -> io::Result<()> {
             match self.edit("draft", text) {
                 Ok(message) => {
                     self.origin = Some(origin);
+                    self.range = range;
                     writeln!(
                         out,
                         "{message} Origin entry {} revision {}.",
@@ -493,7 +565,7 @@ History with attached context requires the original live preview to check visibi
             }
         }
 
-        pub fn revalidate_origins(&mut self, current: impl Fn(u64, u64) -> bool) {
+        pub fn revalidate_origins(&mut self, mut current: impl FnMut(u64, u64) -> bool) {
             for preview in &mut self.previews {
                 if let Some((entry, revision)) = preview.origin
                     && preview.stale.is_none()
@@ -523,6 +595,7 @@ History with attached context requires the original live preview to check visibi
         }
 
         fn edit(&mut self, verb: &str, text: &str) -> Result<&'static str> {
+            self.range = None;
             if self.origin.take().is_some() {
                 self.invalidate("Draft origin changed.");
             }
@@ -712,6 +785,7 @@ History with attached context requires the original live preview to check visibi
             &mut self,
             left: &str,
             right: &str,
+            link: Option<Link>,
             out: &mut dyn Write,
         ) -> Result<io::Result<()>> {
             if self.previews.len() >= HISTORY_LIMIT {
@@ -805,7 +879,9 @@ History with attached context requires the original live preview to check visibi
                 return Err(refuse("COMPARISON_LIMIT", "Encoded input exceeds 1 MiB."));
             }
             let mut preview = Preview {
+                link,
                 origin: self.origin,
+                range: self.range,
                 id: self.previews.len() as u64 + 1,
                 workspace,
                 stale: None,
@@ -814,6 +890,32 @@ History with attached context requires the original live preview to check visibi
                 bytes: Arc::from(bytes),
                 routes: [Route::new(a.clone()), Route::new(b.clone())],
             };
+            if let Some(link) = link {
+                let parent = &self.previews[self.preview_index(&link.parent.to_string())?];
+                if parent
+                    .routes
+                    .iter()
+                    .zip(&preview.routes)
+                    .any(|(a, b)| a.binding != b.binding)
+                    || parent.attachments.len() != preview.attachments.len()
+                    || parent
+                        .attachments
+                        .iter()
+                        .zip(&preview.attachments)
+                        .any(|(a, b)| {
+                            a.identity != b.identity || a.path != b.path || a.bytes != b.bytes
+                        })
+                    || (link.retry
+                        && (preview.origin != parent.origin
+                            || preview.range != parent.range
+                            || preview.bytes != parent.bytes))
+                {
+                    return Err(refuse(
+                        "COMPARISON_STALE",
+                        "Parent input, scope or route changed. Prepare a separate request.",
+                    ));
+                }
+            }
             // A marker may have appeared while another attachment was read.
             let _disclosure = pin_disclosure(&root, &preview)
                 .map_err(|_| refuse("COMPARISON_SCOPE", "Preview disclosure unavailable."))?;
@@ -821,9 +923,16 @@ History with attached context requires the original live preview to check visibi
             if let Some(journal) = &mut self.journal {
                 preview.id = journal
                     .record(match preview.origin {
+                        origin if link.is_some() => Fact::Related {
+                            origin,
+                            link: link.unwrap(),
+                            range: preview.range,
+                            has_context: !preview.attachments.is_empty(),
+                        },
                         Some((entry, revision)) => Fact::PreparedRevision {
                             entry,
                             revision,
+                            range: preview.range,
                             has_context: !preview.attachments.is_empty(),
                         },
                         None => Fact::Prepared {
@@ -863,6 +972,18 @@ History with attached context requires the original live preview to check visibi
             seconds: u64,
             out: &mut dyn Write,
         ) -> Result<io::Result<()>> {
+            if let Some(link) = self.previews[self.preview_index(id)?].link {
+                let p = &self.previews[self.preview_index(&link.parent.to_string())?];
+                if p.routes.iter().zip(Slot::BOTH).any(|(route, slot)| {
+                    slot.name() == link.slot.name()
+                        && !matches!(route.attempt, Attempt::Finished(_))
+                }) {
+                    return Err(refuse(
+                        "COMPARISON_WAIT",
+                        "Parent has not ended. Inspect status before granting this separate request.",
+                    ));
+                }
+            }
             let preview = self.get_mut(id)?;
             let index = preview.index_of(name)?;
             preview.routes[index].unused()?;
@@ -1129,15 +1250,43 @@ History with attached context requires the original live preview to check visibi
             preview.bytes.len(),
             preview.digest
         )?;
+        if let Some(link) = preview.link {
+            link.show(out)?;
+        }
+        if let Some([start, end]) = preview.range {
+            writeln!(out, "Selected UTF-8 bytes {start}..{end} (end exclusive).")?;
+        }
         if let Some((entry, revision)) = preview.origin {
             writeln!(out, "Origin entry {entry} revision {revision}.")?;
         }
+        writeln!(
+            out,
+            "Local limits: {ACTIVE_LIMIT} active routes, {} s each, {INPUT_LIMIT} input bytes and {STREAM_LIMIT} retained bytes per stream. Model budget not recorded.",
+            RUN_LIMIT.as_secs()
+        )?;
+        writeln!(
+            out,
+            "Included files: {}. Document links are literal. Include files explicitly with compare context PATH.",
+            preview.attachments.len()
+        )?;
         // Debug escapes protect the console and preserve every byte of the JSON line.
         writeln!(
             out,
             "Exact UTF-8 stdin: {:?}",
             String::from_utf8_lossy(&preview.bytes)
         )?;
+        if let Some(link) = preview.link {
+            let target = match link.slot {
+                Slot::Left => &preview.routes[0],
+                Slot::Right => &preview.routes[1],
+            };
+            show_binding(&target.binding, out)?;
+            return writeln!(
+                out,
+                "Only {} is eligible for this separate request.",
+                target.binding.name
+            );
+        }
         for route in &preview.routes {
             show_binding(&route.binding, out)?;
         }
@@ -1162,6 +1311,12 @@ History with attached context requires the original live preview to check visibi
             preview.summary(),
             preview.digest
         )?;
+        if let Some(link) = preview.link {
+            link.show(out)?;
+        }
+        if let Some([start, end]) = preview.range {
+            writeln!(out, "Selected UTF-8 bytes {start}..{end} (end exclusive).")?;
+        }
         if let Some((entry, revision)) = preview.origin {
             writeln!(out, "Origin entry {entry} revision {revision}.")?;
         }
@@ -1212,7 +1367,13 @@ History with attached context requires the original live preview to check visibi
                 String::from_utf8_lossy(&preview.bytes)
             )?;
         }
-        for route in &preview.routes {
+        for (route, slot) in preview.routes.iter().zip(Slot::BOTH) {
+            if preview
+                .link
+                .is_some_and(|link| link.slot.name() != slot.name())
+            {
+                continue;
+            }
             writeln!(
                 out,
                 "  {} {}; requested model={:?}",
@@ -2207,6 +2368,10 @@ History with attached context requires the original live preview to check visibi
                     |transfer| transfer.written.to_string(),
                 );
                 writeln!(out, "    stdin bytes written={written}")?;
+                writeln!(
+                    out,
+                    "    Tool events, permission requests and reasoning summary: not recorded by the local protocol. Evaluation, usage and cost not recorded. Inspect retained output separately."
+                )?;
                 show_capture(out, "stdout", self.evidence.stdout.as_ref())?;
                 show_capture(out, "stderr", self.evidence.stderr.as_ref())
             }
@@ -2432,12 +2597,13 @@ impl Comparison {
     pub fn prepare_revision(
         &mut self,
         _: (u64, u64),
+        _: Option<[usize; 2]>,
         _: &str,
         out: &mut dyn std::io::Write,
     ) -> std::io::Result<()> {
         self.handle("", out)
     }
-    pub fn revalidate_origins(&mut self, _: impl Fn(u64, u64) -> bool) {}
+    pub fn revalidate_origins(&mut self, _: impl FnMut(u64, u64) -> bool) {}
     pub fn disclosure_failed(&mut self) {}
     pub fn invalidate_revision(&mut self, _: (u64, u64)) {}
     pub fn invalidate_context(&mut self, _: impl Fn(&std::path::Path) -> bool) {}

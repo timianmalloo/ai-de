@@ -9,6 +9,7 @@ pub enum Stream {
     Disposition,
     Attempt,
     Context,
+    Inquiry,
 }
 
 pub trait History {

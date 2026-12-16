@@ -151,6 +151,57 @@ impl Editor {
         self.write_caret(out)
     }
 
+    pub(super) fn preview_paste(
+        &mut self,
+        id: u64,
+        text: &str,
+        out: &mut dyn Write,
+    ) -> io::Result<()> {
+        let caret = self.draft.caret;
+        let len = replacement_len(self.text().len(), 1, text.len())?;
+        writeln!(
+            out,
+            "Preview {id}: plain Unicode text only. Formatting and other formats excluded. Original clipboard unchanged."
+        )?;
+        self.render_edit(id, std::iter::once((caret, caret)), text, len, out)
+    }
+
+    pub(super) fn ranges(&mut self, id: u64, args: &str, out: &mut dyn Write) -> io::Result<()> {
+        self.preview = None;
+        let usage =
+            || input_error("NOTEBOOK_RANGES: use up to 64 disjoint FROM..TO ranges and | JSON");
+        let (addresses, text) = args.split_once('|').ok_or_else(usage)?;
+        let replacement = decode_one(text.trim())?;
+        validate_body(&replacement)?;
+        let mut ranges = Vec::new();
+        for address in addresses.split_whitespace() {
+            let (a, b) = address.split_once("..").ok_or_else(usage)?;
+            let start = offset(self.text(), a)?;
+            let end = offset(self.text(), b)?;
+            if start >= end || ranges.len() >= 64 {
+                return Err(usage());
+            }
+            ranges.push((start, end));
+        }
+        if ranges.is_empty() {
+            return Err(usage());
+        }
+        ranges.sort_unstable();
+        if ranges.windows(2).any(|pair| pair[0].1 > pair[1].0) {
+            return Err(input_error(
+                "NOTEBOOK_OVERLAP: choose nonoverlapping selections",
+            ));
+        }
+        let removed = ranges.iter().map(|(a, b)| b - a).sum::<usize>();
+        let len = replacement_len(self.text().len() - removed, ranges.len(), replacement.len())?;
+        writeln!(
+            out,
+            "Preview {id}: {} selected ranges. UTF-8 bytes, end exclusive.",
+            ranges.len()
+        )?;
+        self.render_edit(id, ranges.into_iter(), &replacement, len, out)
+    }
+
     pub(super) fn preview(
         &mut self,
         id: u64,
@@ -158,45 +209,61 @@ impl Editor {
         replacement: &str,
         out: &mut dyn Write,
     ) -> io::Result<()> {
+        self.preview = None;
         validate_query(find)?;
         validate_body(replacement)?;
-        let body = self.text();
-        let count = body.match_indices(find).count();
+        let count = self.text().match_indices(find).count();
         if count == 0 {
-            self.preview = None;
             return writeln!(out, "0 match(es). No edit to apply.");
         }
-        let len = replacement_len(body.len() - count * find.len(), count, replacement.len())?;
-        let mut candidate = String::with_capacity(len);
-        let mut previous = 0;
-        let mut caret = 0;
-        for (start, matched) in body.match_indices(find) {
-            candidate.push_str(&body[previous..start]);
-            candidate.push_str(replacement);
-            caret = candidate.len();
-            previous = start + matched.len();
-        }
-        candidate.push_str(&body[previous..]);
-        validate_body(&candidate)?;
-
-        let before = json(find)?;
-        let after = json(replacement)?;
+        let len = replacement_len(
+            self.text().len() - count * find.len(),
+            count,
+            replacement.len(),
+        )?;
         writeln!(
             out,
             "Preview {id}: {count} match(es). UTF-8 byte ranges, end exclusive."
         )?;
+        let positions = self
+            .text()
+            .match_indices(find)
+            .map(|(start, matched)| (start, start + matched.len()))
+            .collect::<Vec<_>>();
+        self.render_edit(id, positions.into_iter(), replacement, len, out)
+    }
+
+    fn render_edit(
+        &mut self,
+        id: u64,
+        ranges: impl Iterator<Item = (usize, usize)>,
+        replacement: &str,
+        len: usize,
+        out: &mut dyn Write,
+    ) -> io::Result<()> {
+        let body = self.text();
+        let mut candidate = String::with_capacity(len);
         let mut previous = 0;
-        let mut result_end = 0;
-        for (start, matched) in body.match_indices(find) {
-            let end = start + matched.len();
-            let result_start = result_end + start - previous;
-            result_end = result_start + replacement.len();
-            writeln!(
-                out,
-                "  before bytes {start}..{end} {before} -> after bytes {result_start}..{result_end} {after}"
-            )?;
+        let mut caret = 0;
+        let after = json(replacement)?;
+        let mut report = String::new();
+        for (start, end) in ranges {
+            candidate.push_str(&body[previous..start]);
+            let result_start = candidate.len();
+            candidate.push_str(replacement);
+            caret = candidate.len();
+            let before = json(&body[start..end])?;
+            writeln!(&mut report,"  before bytes {start}..{end} {before} -> after bytes {result_start}..{caret} {after}").map_err(io::Error::other)?;
+            if report.len() > 512 * 1024 {
+                return Err(input_error(
+                    "NOTEBOOK_PREVIEW_LIMIT: narrow the edit or select explicit ranges",
+                ));
+            }
             previous = end;
         }
+        candidate.push_str(&body[previous..]);
+        validate_body(&candidate)?;
+        out.write_all(report.as_bytes())?;
         writeln!(out, "Apply with notebook apply {id}.")?;
         self.preview = Some(Preview {
             id,
@@ -346,7 +413,7 @@ fn position(prefix: &str) -> Position {
     position
 }
 
-fn offset(body: &str, address: &str) -> io::Result<usize> {
+pub(super) fn offset(body: &str, address: &str) -> io::Result<usize> {
     let invalid = || input_error("NOTEBOOK_POSITION: use an existing line[:column], starting at 1");
     let (line, column) = address.split_once(':').unwrap_or((address, "1"));
     let line = line

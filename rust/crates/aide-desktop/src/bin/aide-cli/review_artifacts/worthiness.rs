@@ -1,12 +1,15 @@
 //! Grain: one consideration, source assertion, and claimed execution link.
-//! All links are producer observations, never independent assertion verification.
+//! Links alone are claims. Authorized exact-bound stdout traces are producer
+//! observations, never independent assertion verification.
 use super::*;
 
-pub(super) const HELP: &str = "BASELINE worthiness [REPORT [CONSIDERATION]]: manifest report kind=worthiness. JSON: {trx_report,environment,window,considerations:[{id,reason,assertions:[{id,test_id,source,line,oracle,executions:[executionId]}]}]}. Source is a manifest-pinned workspace path; line is 1-based. Environment/window are explicit producer declarations, not independently measured. TRX report must share producer/scope/cohort. Every link remains a producer claim; neither source text nor a matching TRX execution proves that the assertion ran. A missing mapping is not zero coverage. Redundant candidates are advisory and never deleted. Historical source bytes are not reconstructed from changed workspace files.";
+pub(super) const HELP: &str = "BASELINE worthiness [REPORT [CONSIDERATION]]: manifest report kind=worthiness. JSON: {trx_report,environment,window,authorized_trace_producers?:[producer],considerations:[{id,reason,assertions:[{id,test_id,source,line,oracle,executions:[executionId]}]}]}. Source is a manifest-pinned workspace path; line is 1-based. Environment/window are explicit producer declarations, not independently measured. TRX report must share producer/scope/cohort. A matching execution alone never qualifies. Optional direct UnitTestResult/Output/StdOut lines use AIDE_ASSERTION_V1 followed by JSON {producer,run_id,assertion_id,test_id,execution_id,source,sha256,line,oracle,environment,window,result,runtime_ns?:u64,cost_microusd?:u64}. Each line is at most 4096 bytes; at most 4096 traces/report. Producer must equal the report producer and be explicitly authorized in the pinned assessment. All identity/source/oracle/context fields must match exactly; result Passed|Failed must equal the attempt outcome. Duplicate qualifying traces refuse. Authorization policy and trace execution provenance remain producer declarations within the explicitly authorized evidence root, not independent attestation. Runtime is per oracle in ns, cost in microUSD; overlapping measurements are not additive and missing values are Not recorded. A missing mapping is not zero coverage. Redundant candidates are advisory and never deleted. Historical source bytes are not reconstructed from changed workspace files.";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Assessment {
+    #[serde(default)]
+    authorized_trace_producers: Vec<String>,
     trx_report: String,
     environment: String,
     window: String,
@@ -28,6 +31,114 @@ struct Assertion {
     line: usize,
     oracle: String,
     executions: Vec<String>,
+}
+
+// Grain: one oracle result observed by an explicitly authorized producer for
+// one exact attempt. Runtime and spend are per-result, never summed across
+// potentially overlapping assertions. Authorization is pinned input policy,
+// not cryptographic attestation or a permission granted by this reader.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Trace {
+    producer: String,
+    run_id: String,
+    assertion_id: String,
+    test_id: String,
+    execution_id: String,
+    source: String,
+    sha256: String,
+    line: usize,
+    oracle: String,
+    environment: String,
+    window: String,
+    result: String,
+    runtime_ns: Option<u64>,
+    cost_microusd: Option<u64>,
+}
+
+fn traces(bytes: &[u8]) -> Result<BTreeMap<String, Vec<Trace>>> {
+    // The shared parser already validates XML and resource bounds. Read only
+    // direct TRX attempt stdout: error messages and unrelated nested XML cannot
+    // substitute for the instrumentation channel.
+    let mut reader = Reader::from_str(std::str::from_utf8(bytes).map_err(|_| "invalid TRX UTF-8")?);
+    reader.config_mut().expand_empty_elements = true;
+    let mut stack = Vec::new();
+    let mut execution = String::new();
+    let mut stdout = String::new();
+    let mut result: BTreeMap<String, Vec<Trace>> = BTreeMap::new();
+    let mut count = 0;
+    loop {
+        match reader.read_event().map_err(|_| "invalid trace XML")? {
+            Event::Start(e) => {
+                let name = e.local_name().as_ref().to_string();
+                if name == "UnitTestResult" {
+                    for a in e.attributes() {
+                        let a = a.map_err(|_| "invalid trace attribute")?;
+                        if a.key.as_ref() == "executionId" {
+                            execution = a
+                                .normalized_value(quick_xml::XmlVersion::Implicit1_0)
+                                .map_err(|_| "invalid trace execution")?
+                                .into_owned();
+                        }
+                    }
+                }
+                stack.push(name);
+            }
+            Event::Text(e)
+                if stack == ["TestRun", "Results", "UnitTestResult", "Output", "StdOut"] =>
+            {
+                stdout.push_str(
+                    &quick_xml::escape::unescape(e.as_ref()).map_err(|_| "invalid trace text")?,
+                );
+            }
+            Event::CData(e)
+                if stack == ["TestRun", "Results", "UnitTestResult", "Output", "StdOut"] =>
+            {
+                stdout.push_str(e.as_ref())
+            }
+            Event::GeneralRef(e)
+                if stack == ["TestRun", "Results", "UnitTestResult", "Output", "StdOut"] =>
+            {
+                stdout.push_str(
+                    &quick_xml::escape::unescape(&format!("&{};", e.as_ref()))
+                        .map_err(|_| "invalid trace entity")?,
+                );
+            }
+            Event::End(_) => {
+                if stack == ["TestRun", "Results", "UnitTestResult", "Output", "StdOut"] {
+                    for line in stdout.lines() {
+                        if let Some(json) = line.strip_prefix("AIDE_ASSERTION_V1 ") {
+                            count += 1;
+                            if count > 4096 || json.len() > 4096 {
+                                return Err("assertion trace bound exceeded".into());
+                            }
+                            let t: Trace = serde_json::from_str(json)
+                                .map_err(|_| "invalid assertion trace")?;
+                            metadata_bytes(&[
+                                &t.producer,
+                                &t.run_id,
+                                &t.assertion_id,
+                                &t.test_id,
+                                &t.execution_id,
+                                &t.source,
+                                &t.sha256,
+                                &t.oracle,
+                                &t.environment,
+                                &t.window,
+                                &t.result,
+                            ])?;
+                            result.entry(execution.clone()).or_default().push(t);
+                        }
+                    }
+                    stdout.clear();
+                }
+                stack.pop();
+            }
+            Event::Eof => break,
+            _ => {}
+        }
+    }
+    Ok(result)
 }
 
 pub(super) fn project(
@@ -62,6 +173,14 @@ pub(super) fn project(
     // Reuse all existing TRX identity, outcome and resource checks.
     let summary = trx(&trx_bytes, &m.baseline, &report.producer, None)?;
     let nodes = xml(&trx_bytes)?;
+    if a.authorized_trace_producers.len() > 64 {
+        return Err("trace authorization bound exceeded".into());
+    }
+    for p in &a.authorized_trace_producers {
+        token(p)?;
+    }
+    let traces = traces(&trx_bytes)?;
+    let invocation = attr(&nodes[0], "id")?;
     let attempts: BTreeMap<_, _> = nodes
         .iter()
         .filter(|n| n.name == "UnitTestResult")
@@ -176,6 +295,45 @@ pub(super) fn project(
                         report.path
                     ));
                 }
+                let matching: Vec<_> = traces
+                    .get(e)
+                    .into_iter()
+                    .flatten()
+                    .filter(|t| {
+                        a.authorized_trace_producers.contains(&t.producer)
+                            && t.producer == report.producer
+                            && t.run_id == invocation
+                            && t.assertion_id == s.id
+                            && t.test_id == s.test_id
+                            && t.execution_id == *e
+                            && t.source == s.source
+                            && t.sha256 == pin.sha256
+                            && t.line == s.line
+                            && t.oracle == s.oracle
+                            && t.environment == a.environment
+                            && t.window == a.window
+                            && !["Not recorded", ""].contains(&a.environment.as_str())
+                            && !["Not recorded", ""].contains(&a.window.as_str())
+                            && ["Passed", "Failed"].contains(&t.result.as_str())
+                            && n.attrs.get("outcome") == Some(&t.result)
+                    })
+                    .collect();
+                if matching.len() > 1 {
+                    return Err("duplicate qualifying assertion trace".into());
+                }
+                if selected {
+                    if let Some(t) = matching.first() {
+                        out.push_str(&format!("observed assertion={} execution={} result={} trace_producer={} producer-policy=pinned-assessment evidence={} runtime_ns={} cost={} (producer-observed, not independently attested)\n",
+                            s.id, e, t.result, t.producer, report.path,
+                            t.runtime_ns.map(|v| v.to_string()).unwrap_or_else(|| "Not recorded".into()),
+                            t.cost_microusd.map(|v| format!("{v} microUSD")).unwrap_or_else(|| "Not recorded".into())));
+                        if t.runtime_ns.is_none() || t.cost_microusd.is_none() {
+                            out.push_str("efficiency concern: incomplete measurements; producer did not record runtime or monetary cost; overlapping oracle intervals are not additive\n");
+                        }
+                    } else {
+                        out.push_str("observed assertion execution=Not recorded: no authorized exact-bound oracle trace; matching test identity alone is insufficient; efficiency concern: no qualified runtime/cost\n");
+                    }
+                }
             }
             if s.executions.is_empty() && selected {
                 out.push_str("assertion execution=Not recorded\n");
@@ -190,6 +348,6 @@ pub(super) fn project(
             ));
         }
     }
-    out.push_str("Failure then retry success may suggest flakiness; established nondeterminism=Not recorded. Duration/cost measurements=Not recorded. Consideration census is declared, completeness not verified.\n");
+    out.push_str("Failure then retry success may suggest flakiness; established nondeterminism=Not recorded. Trace runtime/cost is producer-observed per oracle when present; TRX test duration is not oracle runtime. Consideration census is declared, completeness not verified.\n");
     Ok(out)
 }

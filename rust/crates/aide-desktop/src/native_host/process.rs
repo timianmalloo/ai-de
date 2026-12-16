@@ -2,7 +2,6 @@ use std::env;
 use std::ffi::{OsStr, OsString, c_void};
 use std::io;
 use std::mem::size_of;
-use std::os::windows::ffi::OsStrExt;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::Path;
 use std::ptr::{null, null_mut};
@@ -32,6 +31,7 @@ use windows_sys::Win32::System::Threading::{
 
 use windows_sys::Win32::Storage::FileSystem::{FILE_TYPE_PIPE, GetFileType};
 
+use super::environment::environment_block;
 use super::paths::wide;
 
 pub(super) struct Console([HANDLE; 3]);
@@ -354,23 +354,6 @@ fn check(ok: i32) -> io::Result<()> {
     } else {
         Ok(())
     }
-}
-
-fn environment_block(environment: &[(&str, OsString)]) -> Vec<u16> {
-    let mut entries: Vec<_> = environment.iter().collect();
-    entries.sort_unstable_by_key(|(name, _)| name.to_ascii_uppercase());
-    let mut block = Vec::new();
-    for (name, value) in entries {
-        block.extend(name.encode_utf16());
-        block.push(u16::from(b'='));
-        block.extend(value.encode_wide());
-        block.push(0);
-    }
-    if block.is_empty() {
-        block.push(0);
-    }
-    block.push(0);
-    block
 }
 
 // PowerShell requires base64 of UTF-16LE for -EncodedCommand. Only the static bootstrap enters it.

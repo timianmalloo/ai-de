@@ -1,4 +1,5 @@
 //! Explicit local authoring, with one immutable revision fact per committed save.
+mod clipboard;
 mod editor;
 mod projection;
 
@@ -18,6 +19,7 @@ const HELP: &str = "\
 Notebook commands
   notebook new ENTRY          Start a notebook for a work item or investigation.
   notebook line TEXT          Append a line; spaces after the first separator are kept.
+  notebook prepare [section LINE | range FROM TO]   Copy saved source using 1-based LINE[:COL], end exclusive.
   notebook save               Save a revision. Unsaved drafts stay in this session.
   notebook list ENTRY         List saved revisions, parents and SHA-256 digests.
   notebook open ENTRY REV     Open a saved revision. Editing history requires a branch to save.
@@ -33,8 +35,10 @@ Notebook commands
   notebook caret              Show the current line, column and UTF-8 byte offset.
   notebook fold LINE          Toggle a heading section or fenced code block.
   notebook search JSON        Find a literal and jump to its first match.
+  notebook paste text         Preview Windows clipboard text at the caret. Original formatting stays on the clipboard.
   notebook insert JSON        Insert at the caret.
   notebook replace END JSON   Replace from the caret to END (LINE[:COL], exclusive).
+  notebook ranges FROM..TO ... | JSON   Preview one replacement across selected ranges.
   notebook preview OLD NEW    Preview all non-overlapping literal matches (two JSON strings).
   notebook apply PREVIEW      Apply the numbered preview to this draft.
   notebook undo               Undo the most recent edit in this draft.
@@ -156,6 +160,20 @@ impl Notebook {
                 editor.replace(end, &editor::decode_one(quoted)?)?;
                 return editor.write_caret(out);
             }
+            "paste" if rest.trim() == "text" => {
+                self.next_preview += 1;
+                let id = self.next_preview;
+                let editor = self.editor()?;
+                editor.discard_preview();
+                let text = clipboard::read()?;
+                editor.preview_paste(id, &text, out)?;
+                return Ok(());
+            }
+            "ranges" => {
+                self.next_preview += 1;
+                let id = self.next_preview;
+                return self.editor()?.ranges(id, rest, out);
+            }
             "preview" => {
                 let (find, replacement) = editor::decode_pair(rest)?;
                 self.next_preview += 1;
@@ -261,6 +279,34 @@ impl Notebook {
             .as_ref()
             .filter(|active| active.editor.saved())?;
         Some((active.owner, active.parent?))
+    }
+
+    pub fn selection(&self, args: &str) -> io::Result<(String, Option<[usize; 2]>)> {
+        let body = self.prepared()?;
+        let fields = args.split_whitespace().collect::<Vec<_>>();
+        let (start, end) = match fields.as_slice() {
+            [] => return Ok((body, None)),
+            ["range", a, b] => (editor::offset(&body, a)?, editor::offset(&body, b)?),
+            ["section", a] => {
+                let line = a
+                    .parse::<usize>()
+                    .map_err(|_| input_error("Expected heading or code fence line"))?;
+                let end = Document::read(&body).section_end(line)?;
+                (
+                    editor::offset(&body, a)?,
+                    body.split_inclusive('\n').take(end).map(str::len).sum(),
+                )
+            }
+            _ => {
+                return Err(input_error(
+                    "Use notebook prepare [section LINE | range FROM TO]",
+                ));
+            }
+        };
+        if end <= start {
+            return Err(input_error("Choose a nonempty forward range"));
+        }
+        Ok((body[start..end].to_owned(), Some([start, end])))
     }
 
     pub fn discard_preview(&mut self) {

@@ -74,6 +74,17 @@ impl<'a> Document<'a> {
         Self { rows }
     }
 
+    pub(super) fn section_end(&self, line: usize) -> io::Result<usize> {
+        let row = line
+            .checked_sub(1)
+            .and_then(|n| self.rows.get(n))
+            .ok_or_else(not_foldable)?;
+        match row.kind {
+            Kind::Heading { .. } | Kind::CodeStart(_) => Ok(row.end),
+            _ => Err(not_foldable()),
+        }
+    }
+
     pub(super) fn outline(&self, out: &mut dyn Write) -> io::Result<()> {
         let mut found = false;
         for (index, row) in self.rows.iter().enumerate() {

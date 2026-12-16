@@ -1253,3 +1253,78 @@ fn comparison_rejects_a_credential_pair_in_route_fields() {
     assert!(output.contains("COMPARISON_SENSITIVE"));
     assert!(!output.contains("demo1234"));
 }
+
+#[test]
+fn linked_retry_preserves_unknown_delivery_and_requires_a_new_grant() {
+    let fixture = Fixture::new();
+    let journal = std::rc::Rc::new(TestJournal::new(&fixture.root));
+    let mut compare = fixture.comparison("receiver_unknown", "receiver_beta");
+    compare.attach_history(journal.clone()).unwrap();
+    call(&mut compare, "draft original");
+    contains(&call(&mut compare, "preview alpha beta"), "Preview 1");
+    contains(&call(&mut compare, "retry 1 alpha"), "COMPARISON_PARENT");
+    call(&mut compare, "grant 1 alpha");
+    call(&mut compare, "run 1 alpha");
+    status(&mut compare, "alpha unknown");
+    let retry = call(&mut compare, "retry 1 alpha");
+    contains(&retry, "Preview 7");
+    contains(&retry, "Retry of 1 left");
+    contains(
+        &call(&mut compare, "run 7 alpha"),
+        "COMPARISON_GRANT_REQUIRED",
+    );
+    contains(&call(&mut compare, "grant 7 beta"), "COMPARISON_ROUTE");
+    contains(&call(&mut compare, "grant 7 alpha"), "Granted");
+    contains(&call(&mut compare, "run 7 alpha"), "Started");
+    until(|| {
+        let result = call(&mut compare, "status 7");
+        result.contains("alpha unknown").then_some(result)
+    });
+    let mut reopened = Comparison::new(&fixture.root);
+    reopened.attach_history(journal).unwrap();
+    contains(&call(&mut reopened, "history 1"), "left unknown");
+    contains(&call(&mut reopened, "history 7"), "Retry of 1 left");
+    assert!(!fixture.seen("beta"));
+}
+
+#[test]
+fn queued_followup_cannot_steer_or_start_while_the_original_runs() {
+    let fixture = Fixture::new();
+    let mut c = fixture.comparison("receiver_blocked", "receiver_beta");
+    call(&mut c, "draft original");
+    call(&mut c, "preview alpha beta");
+    call(&mut c, "grant 1 alpha");
+    contains(&call(&mut c, "run 1 alpha"), "Started");
+    call(&mut c, "draft followup");
+    contains(&call(&mut c, "queue 1 alpha"), "Queued after 1 left");
+    contains(&call(&mut c, "grant 2 alpha"), "COMPARISON_WAIT");
+    contains(&call(&mut c, "steer 1 alpha"), "COMPARISON_UNSUPPORTED");
+    call(&mut c, "stop 1 alpha");
+    until(|| {
+        let s = call(&mut c, "grant 2 alpha");
+        s.contains("Granted").then_some(s)
+    });
+    contains(&call(&mut c, "status 2"), "granted");
+    assert!(!fixture.seen("beta"));
+}
+
+#[test]
+fn follow_reports_the_selected_attempt_without_dispatching_siblings() {
+    let fixture = Fixture::new();
+    let mut c = fixture.comparison("receiver_alpha", "receiver_beta");
+    call(&mut c, "draft existing");
+    call(&mut c, "preview alpha beta");
+    call(&mut c, "grant 1 alpha");
+    contains(&call(&mut c, "run 1 alpha"), "Started");
+    let view = until(|| {
+        let t = call(&mut c, "follow 1");
+        assert!(!t.contains("COMPARISON_USAGE"), "{t}");
+        t.contains("alpha completed").then_some(t)
+    });
+    contains(&view, "Preview 1");
+    contains(
+        &view,
+        "Tool events, permission requests and reasoning summary: not recorded",
+    );
+    assert!(!fixture.seen("beta"));
+}
