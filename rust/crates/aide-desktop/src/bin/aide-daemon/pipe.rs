@@ -10,13 +10,13 @@ use windows_sys::Win32::Foundation::{
 use windows_sys::Win32::Security::{
     ACL, ACL_REVISION, AddAccessAllowedAce, GetLengthSid, GetTokenInformation, InitializeAcl,
     InitializeSecurityDescriptor, IsValidSid, RevertToSelf, SECURITY_ATTRIBUTES,
-    SECURITY_DESCRIPTOR, SECURITY_MAX_SID_SIZE, SetSecurityDescriptorDacl, TOKEN_QUERY, TOKEN_USER,
-    TokenUser,
+    SECURITY_DESCRIPTOR, SECURITY_MAX_SID_SIZE, SetSecurityDescriptorDacl,
+    SetSecurityDescriptorOwner, TOKEN_QUERY, TOKEN_USER, TokenUser,
 };
 use windows_sys::Win32::Storage::FileSystem::{
-    CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED, FILE_READ_ATTRIBUTES,
-    FILE_READ_DATA, FILE_WRITE_DATA, OPEN_EXISTING, PIPE_ACCESS_DUPLEX, SECURITY_IDENTIFICATION,
-    SECURITY_SQOS_PRESENT, SYNCHRONIZE,
+    CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED, FILE_GENERIC_READ,
+    FILE_GENERIC_WRITE, FILE_READ_ATTRIBUTES, FILE_READ_DATA, FILE_WRITE_DATA, OPEN_EXISTING,
+    PIPE_ACCESS_DUPLEX, SECURITY_IDENTIFICATION, SECURITY_SQOS_PRESENT, SYNCHRONIZE,
 };
 use windows_sys::Win32::System::Threading::{
     CreateEventW, GetCurrentProcess, GetCurrentThread, INFINITE, OpenProcess, OpenProcessToken,
@@ -195,25 +195,39 @@ impl Pipe {
     }
 
     pub fn listen(endpoint: &str, owner: &Sid) -> Result<Self> {
-        let name = pipe_name(endpoint)?;
+        validate_suffix(endpoint)?;
+        Self::listen_name(&format!("aide-recovery-daemon-{endpoint}"), owner, false)
+    }
+
+    pub fn listen_legacy(endpoint: &str, owner: &Sid) -> Result<Self> {
+        validate_suffix(endpoint)?;
+        Self::listen_name(&format!("aide-legacy-qa-{endpoint}"), owner, true)
+    }
+
+    fn listen_name(name: &str, owner: &Sid, legacy: bool) -> Result<Self> {
+        let name = pipe_name(name);
         let mut acl = [0_u32; 32];
         let mut descriptor = SECURITY_DESCRIPTOR::default();
         // SAFETY: ACL/SID storage is aligned and lives through descriptor use.
-        // An explicit one-user DACL grants individual rights without the implicit
-        // FILE_CREATE_PIPE_INSTANCE bit in FILE_GENERIC_WRITE.
+        // .NET's legacy constructor requests generic read/write and checks the
+        // pipe owner. Grant those rights only on the private legacy name. Generic
+        // write includes FILE_CREATE_PIPE_INSTANCE, so the first instance and
+        // kernel limit of one are essential. V1 continues to use individual rights.
+        let access = if legacy {
+            FILE_GENERIC_READ | FILE_GENERIC_WRITE
+        } else {
+            CLIENT_ACCESS
+        };
+        let owner_sid = owner.words.as_ptr().cast_mut().cast::<std::ffi::c_void>();
         let handle = unsafe {
             let acl_size = size_of_val(&acl) as u32;
             let acl = acl.as_mut_ptr().cast::<ACL>();
             let raw_descriptor = (&mut descriptor as *mut SECURITY_DESCRIPTOR).cast();
             if InitializeAcl(acl, acl_size, ACL_REVISION) == 0
-                || AddAccessAllowedAce(
-                    acl,
-                    ACL_REVISION,
-                    CLIENT_ACCESS,
-                    owner.words.as_ptr().cast_mut().cast::<std::ffi::c_void>(),
-                ) == 0
+                || AddAccessAllowedAce(acl, ACL_REVISION, access, owner_sid) == 0
                 || InitializeSecurityDescriptor(raw_descriptor, SECURITY_DESCRIPTOR_REVISION) == 0
                 || SetSecurityDescriptorDacl(raw_descriptor, 1, acl, 0) == 0
+                || (legacy && SetSecurityDescriptorOwner(raw_descriptor, owner_sid, 0) == 0)
             {
                 return Err("PIPE_SECURITY_FAILED");
             }
@@ -259,7 +273,50 @@ impl Pipe {
     }
 
     pub fn connect(endpoint: &str, expected_pid: u32, owner: &Sid) -> Result<Self> {
-        let name = pipe_name(endpoint)?;
+        validate_suffix(endpoint)?;
+        let pipe = Self::open_name(&format!("aide-recovery-daemon-{endpoint}"))?;
+        pipe.verify_server_pid(expected_pid)?;
+        let _process = Self::owner_process(expected_pid, owner)?;
+        pipe.verify_server_pid(expected_pid)?;
+        Ok(pipe)
+    }
+
+    pub fn connect_legacy(name: &str, workspace: &str, pid: u32, owner: &Sid) -> Result<Self> {
+        if name != workspace {
+            validate_suffix(
+                name.strip_prefix("aide-legacy-qa-")
+                    .ok_or("INVALID_ENDPOINT")?,
+            )?;
+        }
+        // Keep the expected process object alive from before the open through
+        // the kernel check, so this PID cannot be recycled between the two.
+        let _process = Self::owner_process(pid, owner)?;
+        let pipe = Self::open_name(name)?;
+        pipe.verify_server_pid(pid)?;
+        Ok(pipe)
+    }
+
+    fn owner_process(pid: u32, owner: &Sid) -> Result<OwnedHandle> {
+        // SAFETY: the PID comes from the caller. Query its token before trusting it.
+        let process = own(
+            unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) },
+            "PEER_IDENTITY",
+        )?;
+        if Sid::from_process(process.as_raw_handle())? != *owner {
+            return Err("PEER_IDENTITY");
+        }
+        Ok(process)
+    }
+
+    fn verify_server_pid(&self, pid: u32) -> Result<()> {
+        if self.server_pid()? != pid {
+            return Err("PEER_IDENTITY");
+        }
+        Ok(())
+    }
+
+    fn open_name(name: &str) -> Result<Self> {
+        let name = pipe_name(name);
         let deadline = Instant::now() + Duration::from_secs(3);
         let handle = loop {
             // SAFETY: name is NUL-terminated. Identification QoS lets the peer
@@ -287,22 +344,7 @@ impl Pipe {
                 return Err("PIPE_UNAVAILABLE");
             }
         };
-        let pipe = Self::new(handle);
-        if pipe.server_pid()? != expected_pid {
-            return Err("PEER_IDENTITY");
-        }
-        // Hold the process object while checking its token and the PID returned
-        // by the kernel for this handle. The launch PID comes from the operator.
-        let process = own(
-            unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, expected_pid) },
-            "PEER_IDENTITY",
-        )?;
-        if Sid::from_process(process.as_raw_handle())? != *owner
-            || pipe.server_pid()? != expected_pid
-        {
-            return Err("PEER_IDENTITY");
-        }
-        Ok(pipe)
+        Ok(Self::new(handle))
     }
 
     fn server_pid(&self) -> Result<u32> {
@@ -342,7 +384,11 @@ impl Pipe {
         Ok(pid)
     }
 
-    pub fn read_exact(&mut self, mut bytes: &mut [u8], deadline: Instant) -> Result<()> {
+    pub fn read_exact(&mut self, bytes: &mut [u8], deadline: Instant) -> Result<()> {
+        self.read_until_full(bytes, deadline).map_err(v1_io_error)
+    }
+
+    pub fn read_until_full(&mut self, mut bytes: &mut [u8], deadline: Instant) -> Result<()> {
         while !bytes.is_empty() {
             // SAFETY: the destination lives through completion/cancellation.
             let count = self.operation(Some(deadline), false, |overlapped| unsafe {
@@ -366,15 +412,17 @@ impl Pipe {
     pub fn write_all(&mut self, mut bytes: &[u8], deadline: Instant) -> Result<()> {
         while !bytes.is_empty() {
             // SAFETY: the source lives through completion/cancellation.
-            let count = self.operation(Some(deadline), false, |overlapped| unsafe {
-                WriteFile(
-                    self.handle.as_raw_handle(),
-                    bytes.as_ptr(),
-                    bytes.len() as u32,
-                    null_mut(),
-                    overlapped,
-                )
-            })?;
+            let count = self
+                .operation(Some(deadline), false, |overlapped| unsafe {
+                    WriteFile(
+                        self.handle.as_raw_handle(),
+                        bytes.as_ptr(),
+                        bytes.len() as u32,
+                        null_mut(),
+                        overlapped,
+                    )
+                })
+                .map_err(v1_io_error)?;
             if count == 0 {
                 return Err("PIPE_IO_FAILED");
             }
@@ -410,7 +458,7 @@ impl Pipe {
                 return Ok(0);
             }
             if error != ERROR_IO_PENDING {
-                return Err(io_error(error, accepting));
+                return Err(io_error(error));
             }
         }
         let mut count = 0;
@@ -422,7 +470,7 @@ impl Pipe {
                 let error = GetLastError();
                 CancelIoEx(pipe, &overlapped);
                 GetOverlappedResult(pipe, &overlapped, &mut count, 1);
-                return Err(io_error(error, accepting));
+                return Err(io_error(error));
             }
         }
         // Windows leaves the transferred byte count undefined for ConnectNamedPipe.
@@ -430,13 +478,19 @@ impl Pipe {
     }
 }
 
-fn io_error(error: u32, accepting: bool) -> &'static str {
+fn io_error(error: u32) -> &'static str {
     match error {
         WAIT_TIMEOUT => "PIPE_TIMEOUT",
-        ERROR_BROKEN_PIPE | ERROR_NO_DATA | ERROR_PIPE_NOT_CONNECTED if accepting => {
-            "PEER_DISCONNECTED"
-        }
+        ERROR_BROKEN_PIPE | ERROR_NO_DATA | ERROR_PIPE_NOT_CONNECTED => "PEER_DISCONNECTED",
         _ => "PIPE_IO_FAILED",
+    }
+}
+
+fn v1_io_error(code: &'static str) -> &'static str {
+    if code == "PEER_DISCONNECTED" {
+        "PIPE_IO_FAILED"
+    } else {
+        code
     }
 }
 
@@ -455,7 +509,7 @@ fn remaining_ms(deadline: Instant) -> Result<u32> {
     Ok(remaining.as_millis().clamp(1, u128::from(INFINITE - 1)) as u32)
 }
 
-fn pipe_name(endpoint: &str) -> Result<Vec<u16>> {
+fn validate_suffix(endpoint: &str) -> Result<()> {
     if endpoint.is_empty()
         || endpoint.len() > 80
         || !endpoint
@@ -464,8 +518,12 @@ fn pipe_name(endpoint: &str) -> Result<Vec<u16>> {
     {
         return Err("INVALID_ENDPOINT");
     }
-    Ok(format!(r"\\.\pipe\aide-recovery-daemon-{endpoint}")
+    Ok(())
+}
+
+fn pipe_name(name: &str) -> Vec<u16> {
+    format!(r"\\.\pipe\{name}")
         .encode_utf16()
         .chain([0])
-        .collect())
+        .collect()
 }
