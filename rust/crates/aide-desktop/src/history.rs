@@ -8,6 +8,7 @@ pub enum Stream {
     Revision,
     Disposition,
     Attempt,
+    Context,
 }
 
 pub trait History {
