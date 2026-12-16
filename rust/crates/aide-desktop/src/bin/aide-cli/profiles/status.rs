@@ -1,7 +1,7 @@
 use super::native::{Candidate, Host, Output, Probe};
-use super::{Family, NATIVE_PROFILE, QUALIFICATION, Reply};
+use super::{Check, Family, NATIVE_PROFILE, QUALIFICATION, Reply, native_auth};
 
-pub(super) fn check(host: &Host, candidate: &Candidate) -> Reply {
+pub(super) fn check(host: &Host, candidate: &Candidate, mode: Check) -> Reply {
     let subject = format!(
         "{} / {}\n{NATIVE_PROFILE}",
         candidate.family.name(),
@@ -18,7 +18,7 @@ pub(super) fn check(host: &Host, candidate: &Candidate) -> Reply {
             );
         }
     };
-    let (code, evidence) = observe(candidate.family, |probe| host.run(&executable, probe));
+    let (code, evidence) = observe(candidate.family, mode, |probe| host.run(&executable, probe));
     Reply::new(
         code,
         format!(
@@ -29,21 +29,36 @@ pub(super) fn check(host: &Host, candidate: &Candidate) -> Reply {
 
 fn observe(
     family: Family,
+    mode: Check,
     mut run: impl FnMut(Probe) -> Result<Output, &'static str>,
 ) -> (&'static str, String) {
+    let native_command = match mode {
+        Check::Local => None,
+        Check::Native => match native_auth::StatusCommand::for_family(family) {
+            Some(command) => Some(command),
+            None => return native_auth::unsupported(),
+        },
+    };
     let version = match run(Probe::Version) {
         Ok(output) => match native_version(family, &output) {
             Some(version) => version.to_owned(),
             None => return (
                 "PROFILE_VERSION_UNRECOGNIZED",
-                "Version: Not recorded (unexpected native response)\nCached sign-in: Not recorded. Check this installation in its native tool.".into(),
+                "Version: Not recorded (unexpected native response)\nSign-in: Not recorded. Check this installation in its native tool.".into(),
             ),
         },
         Err(code) => return (
             code,
-            format!("Version: Not recorded ({code})\nCached sign-in: Not recorded. Inspect the selected installation before retrying."),
+            format!("Version: Not recorded ({code})\nSign-in: Not recorded. Inspect the selected installation before retrying."),
         ),
     };
+
+    let version_receipt =
+        format!("Version: {version} (--version)\nCapability observed: native version reporting");
+    if let Some(command) = native_command {
+        let (code, status) = command.observe(&version, run);
+        return (code, format!("{version_receipt}\n{status}"));
+    }
 
     // Codex rust-v0.100.0's run_login_status only loads stored auth and
     // distinguishes ChatGPT/API key/absent. Newer status implementations can
@@ -79,7 +94,7 @@ fn observe(
     (
         code,
         format!(
-            "Version: {version} (--version)\nCapability observed: native version reporting\nCached sign-in: {cached}\n{remedy}\nModel or policy recovery: inspect native model access and permission policy before any later dispatch."
+            "{version_receipt}\nCached sign-in: {cached}\n{remedy}\nModel or policy recovery: inspect native model access and permission policy before any later dispatch."
         ),
     )
 }
@@ -257,7 +272,7 @@ mod tests {
     #[test]
     fn only_the_audited_version_can_request_cached_sign_in() {
         for family in Family::ALL {
-            let (code, receipt) = observe(family, |probe| match probe {
+            let (code, receipt) = observe(family, Check::Local, |probe| match probe {
                 Probe::Version => Ok(output(
                     0,
                     match family {
@@ -272,7 +287,7 @@ mod tests {
                     },
                     "",
                 )),
-                Probe::CodexCachedSignIn => panic!("unsupported status probe"),
+                _ => panic!("unsupported status probe"),
             });
             assert_eq!(code, "PROFILE_AUTH_UNSUPPORTED");
             assert!(
@@ -280,19 +295,28 @@ mod tests {
                 "{receipt}"
             );
         }
-        let (code, receipt) = observe(Family::Codex, |probe| match probe {
+        let (code, receipt) = observe(Family::Codex, Check::Local, |probe| match probe {
             Probe::Version => Ok(output(0, "codex-cli 0.100.0", "")),
             Probe::CodexCachedSignIn => Ok(output(0, "", "Logged in using ChatGPT")),
+            _ => panic!("native status probe without explicit opt-in"),
         });
         assert_eq!(code, "PROFILE_CACHED_SIGN_IN");
         assert!(receipt.contains("expiry and account eligibility are unverified"));
     }
 
     #[test]
+    fn native_status_refuses_other_families_before_launch() {
+        let (code, _) = observe(Family::Copilot, Check::Native, |_| {
+            panic!("unsupported family launched a child")
+        });
+        assert_eq!(code, "PROFILE_NATIVE_AUTH_UNSUPPORTED");
+    }
+
+    #[test]
     fn unrecognized_version_prevents_auth_probe_and_never_echoes_output() {
-        let (code, receipt) = observe(Family::Codex, |probe| match probe {
+        let (code, receipt) = observe(Family::Codex, Check::Local, |probe| match probe {
             Probe::Version => Ok(output(0, "codex-cli 0.100.0-SECRET_SENTINEL", "")),
-            Probe::CodexCachedSignIn => panic!("unverified version was allowed"),
+            _ => panic!("unverified version was allowed"),
         });
         assert_eq!(code, "PROFILE_VERSION_UNRECOGNIZED");
         assert!(!receipt.contains("SECRET_SENTINEL"));

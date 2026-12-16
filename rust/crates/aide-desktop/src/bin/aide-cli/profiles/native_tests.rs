@@ -113,9 +113,11 @@ fn selected_bytes_must_match_before_status_can_launch() {
     file.set_times(fs::FileTimes::new().set_modified(metadata.modified().unwrap()))
         .unwrap();
     drop(file);
-    let receipt = call(&mut profiles, "check");
-    assert!(receipt.contains("PROFILE_CANDIDATE_CHANGED"), "{receipt}");
-    assert!(receipt.contains("Dispatch: blocked"), "{receipt}");
+    for command in ["check", "check-native --allow-network"] {
+        let receipt = call(&mut profiles, command);
+        assert!(receipt.contains("PROFILE_CANDIDATE_CHANGED"), "{receipt}");
+        assert!(receipt.contains("Dispatch: blocked"), "{receipt}");
+    }
 }
 
 fn fixture_run(fixture: &Fixture, name: &str, timeout: Duration) -> Result<Output, &'static str> {

@@ -73,6 +73,8 @@ impl Candidate {
 pub(super) enum Probe {
     Version,
     CodexCachedSignIn,
+    CodexNativeSignIn,
+    ClaudeNativeSignIn,
 }
 
 pub(super) struct Output {
@@ -215,10 +217,13 @@ impl Host {
             .env("SystemRoot", windows)
             .env("WINDIR", windows)
             .env("PATH", system)
-            .env("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1")
-            .env("DISABLE_TELEMETRY", "1")
-            .env("DO_NOT_TRACK", "1")
             .current_dir(system);
+        if matches!(probe, Probe::Version | Probe::CodexCachedSignIn) {
+            command
+                .env("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1")
+                .env("DISABLE_TELEMETRY", "1")
+                .env("DO_NOT_TRACK", "1");
+        }
         let _native_home;
         match probe {
             Probe::Version => {
@@ -239,6 +244,22 @@ impl Host {
                     .env("HOME", profile)
                     .env("CODEX_HOME", home)
                     .args(["login", "status"]);
+            }
+            Probe::CodexNativeSignIn | Probe::ClaudeNativeSignIn => {
+                let profile = self
+                    .profile
+                    .as_deref()
+                    .ok_or("PROFILE_NATIVE_HOME_UNAVAILABLE")?;
+                let (directory, args) = if matches!(probe, Probe::CodexNativeSignIn) {
+                    (".codex", ["login", "status"])
+                } else {
+                    (".claude", ["auth", "status"])
+                };
+                _native_home = pin_install_directory(&profile.join(directory))
+                    .map_err(|_| "PROFILE_NATIVE_HOME_UNAVAILABLE")?;
+                // Native defaults resolve through Windows. No provider variables,
+                // custom homes, proxies or config flags are set for this probe.
+                command.args(args);
             }
         }
         run(command, executable, PROBE_TIMEOUT)

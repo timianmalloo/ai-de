@@ -6,14 +6,25 @@ use std::time::Instant;
 #[path = "profiles/native.rs"]
 mod native;
 #[cfg(windows)]
+#[path = "profiles/native_auth.rs"]
+mod native_auth;
+#[cfg(windows)]
 #[path = "profiles/status.rs"]
 mod status;
 
-const HELP: &str = "profiles list | select FAMILY CANDIDATE | status | check | help";
+const HELP: &str = "profiles list | select FAMILY CANDIDATE | status | check | check-native [--allow-network] | help";
 const QUALIFICATION: &str = "Model access: Not recorded\nQuota and usage: Not recorded\nProfile concurrency: Not recorded\nInteractive write approval: unsupported\nDispatch: blocked";
 #[cfg(windows)]
-#[cfg(windows)]
 const NATIVE_PROFILE: &str = "Profile: native default for the current Windows user";
+
+const NATIVE_DISCLOSURE: &str =
+    "The vendor status command may contact the provider or refresh its native sign-in cache.";
+
+#[derive(Clone, Copy)]
+enum Check {
+    Local,
+    Native,
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Family {
@@ -119,7 +130,19 @@ impl Profiles {
                 (None | Some("list"), None, None, None) => ("list", self.list()),
                 (Some("help"), None, None, None) => ("help", Reply::new("OK", help())),
                 (Some("status"), None, None, None) => ("status", self.selection()),
-                (Some("check"), None, None, None) => ("check", self.check()),
+                (Some("check"), None, None, None) => ("check", self.check(Check::Local)),
+                (Some("check-native"), None, None, None) => (
+                    "check-native",
+                    Reply::new(
+                        "PROFILE_NETWORK_CONFIRMATION_REQUIRED",
+                        format!(
+                            "PROFILE_NETWORK_CONFIRMATION_REQUIRED: {NATIVE_DISCLOSURE}\nRun profiles check-native --allow-network to check the selected installation."
+                        ),
+                    ),
+                ),
+                (Some("check-native"), Some("--allow-network"), None, None) => {
+                    ("check-native", self.check(Check::Native))
+                }
                 (Some("select"), Some(family), Some(candidate), None) if valid_id(candidate) => {
                     if let Some(family) = Family::ALL.into_iter().find(|item| item.id() == family) {
                         return ("select", self.select(family, candidate));
@@ -238,7 +261,7 @@ impl Profiles {
             return Reply::new(
                 "OK",
                 format!(
-                    "Selected {} / {}\n{NATIVE_PROFILE}\nRun profiles check to inspect this selection.\nDispatch: blocked",
+                    "Selected {} / {}\n{NATIVE_PROFILE}\nRun profiles check for local evidence or profiles check-native for native status details.\nDispatch: blocked",
                     candidate.family.id(),
                     candidate.label()
                 ),
@@ -250,10 +273,10 @@ impl Profiles {
         )
     }
 
-    fn check(&self) -> Reply {
+    fn check(&self, _mode: Check) -> Reply {
         #[cfg(windows)]
         if let Some(candidate) = &self.selected {
-            return status::check(&self.host, candidate);
+            return status::check(&self.host, candidate, _mode);
         }
         Reply::new(
             "PROFILE_SELECTION_REQUIRED",
@@ -264,7 +287,7 @@ impl Profiles {
 
 fn help() -> String {
     format!(
-        "{HELP}\nReadiness checks use the selected installation and its default native profile.\nFor model or quota issues, inspect access and allowance in the native tool. If the profile is busy, wait for it to finish and recheck the same selection. Review permission policy in the native tool before choosing any write-capable route."
+        "{HELP}\nChecks use the selected installation and its default native profile. {NATIVE_DISCLOSURE} To opt in for one check, run profiles check-native --allow-network.\nFor model or quota issues, inspect access and allowance in the native tool. If the profile is busy, wait for it to finish and recheck the same selection. Review permission policy in the native tool before choosing any write-capable route."
     )
 }
 
