@@ -40,6 +40,8 @@ use std::{
 
 const LIMIT: u64 = 16 * 1024 * 1024;
 const ROW_LIMIT: usize = 250_000;
+#[path = "review_artifacts/worthiness.rs"]
+mod worthiness;
 type Result<T> = std::result::Result<T, String>;
 
 // Bound expanded observations independently of the encoded file and row limits.
@@ -149,7 +151,7 @@ impl Review {
     fn execute(&mut self, args: &str) -> Result<String> {
         let a: Vec<_> = args.split_whitespace().collect();
         if a.is_empty() || a == ["help"] {
-            return Ok(HELP.into());
+            return Ok(format!("{HELP}\n{}", worthiness::HELP));
         }
         if a[0] == "trx" {
             if !(2..=3).contains(&a.len()) {
@@ -214,7 +216,10 @@ impl Review {
                 || r.scope.is_empty()
                 || r.producer.is_empty()
                 || r.cohort.is_empty()
-                || !matches!(r.kind.as_str(), "trx" | "cobertura" | "evals" | "proofs")
+                || !matches!(
+                    r.kind.as_str(),
+                    "trx" | "cobertura" | "evals" | "proofs" | "worthiness"
+                )
             {
                 return Err("duplicate report or incompatible report kind/scope/baseline".into());
             }
@@ -259,7 +264,7 @@ impl Review {
                 return Ok(header
                     + "Hold: advisory only; mandatory obligations and disposition authority are not supplied to this read-only adapter");
             }
-            "tests" | "coverage" | "evals" | "proofs" => {}
+            "tests" | "coverage" | "evals" | "proofs" | "worthiness" => {}
             _ => {
                 return Err(
                     "no acceptance/disposition/release authority; use hold or readiness".into(),
@@ -293,6 +298,9 @@ impl Review {
             "cobertura" => coverage(&b, r, detail)?,
             "evals" => evals(&b, r, detail, &self.root)?,
             "proofs" => proofs(&b, r, detail, &m, &self.root)?,
+            "worthiness" => {
+                worthiness::project(&b, r, detail, &m, &self.root, &self.workspace, stale)?
+            }
             _ => unreachable!(),
         };
         Ok(format!(

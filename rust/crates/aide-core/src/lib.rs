@@ -1,3 +1,5 @@
+pub mod privacy;
+
 pub mod assurance {
     pub mod coverage;
     pub mod eval_samples;

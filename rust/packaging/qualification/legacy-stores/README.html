@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Readme</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from README.md</div><h1>W5 closed-copy store qualification</h1>
+<h2>Generate a fixture for peers</h2>
+<p>From the repository root on Windows with Python 3.12 or later, .NET SDK 10.0.303 and the pinned projects&#x27; NuGet packages already cached:</p>
+<pre><code class="language-powershell">python rust/packaging/qualification/legacy-stores/qualify.py fixture</code></pre>
+<p>The command prints one JSON object for local consumers. Its <code>root</code> is a fresh directory named <code>aide-recovery-*</code> directly under the Windows temporary directory. <code>root/legacy.db</code> is the closed schema-2 database. <code>workspace_path</code> is the original absolute ASCII identity used to derive <code>workspace_id</code>. Pass it exactly as returned. That path is an identity string for this rehearsal and is intentionally absent on disk. The database has no SQLite sidecars. The fixture&#x27;s SHA-256 covers the returned database bytes. Remove the disposable root after its last reader exits.</p>
+<p>The fixture is produced from a schema-1 store created by the wire-2 C# pin and migrated by the wire-3 C# pin. Both can be built from local Git objects when packaged historical binaries are unavailable. The generator exports only the pinned Core closure and its build files. It creates the fixture projects in temp, restores from the local NuGet cache against an empty source, and hashes each original <code>AiDe.Core.dll</code> loaded by the fixture. Each run gets its own workspace identity and timestamps.</p>
+<table><thead><tr><th>Fixture field</th><th>Value</th></tr></thead><tbody><tr><td>Notebook identity and head</td><td><code>w5-notebook</code>, revision 2</td></tr><tr><td>Revision 1</td><td>Sequence 2. Parent and body hash are null after the original migration. The body includes a blank line and non-ASCII text.</td></tr><tr><td>Revision 2</td><td>Sequence 6. Parent is 1 and body hash is recorded.</td></tr><tr><td>Unresolved attempt</td><td><code>w5-pending</code>, revision 1, sequence 3. Route and outcome are unrecorded.</td></tr><tr><td>Observed attempt</td><td><code>w5-observed</code>, revision 2, sequence 7, route <code>pty</code>. Outcomes are <code>DeliveryUnknown</code> then <code>PtyWriteAccepted</code>.</td></tr><tr><td>Notebook owner</td><td>Unrecorded. The original C# migration marks this notebook as legacy.</td></tr></tbody></table>
+<p>Use a separate fresh root per consumer and wait for the fixture process to exit before opening the database. For the wire-3 adapter, the read payloads are <code>{&quot;notebookId&quot;:&quot;w5-notebook&quot;}</code> for <code>notebook.revision.latest</code> and <code>{&quot;dispatchKey&quot;:&quot;w5-pending&quot;}</code> for <code>attempt.read</code>. Both operations are absent from the wire-2 pin. Wire numbers describe the IPC contracts. Store numbers describe SQLite schemas.</p>
+<h2>Run the closed-copy comparison</h2>
+<p>With the local Rust 1.98 toolchain and cached Cargo dependencies:</p>
+<pre><code class="language-powershell">python rust/packaging/qualification/legacy-stores/qualify.py qualify
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p aide-desktop --test recovery --test daemon</code></pre>
+<p>The runner checks the original schema-1 receipt, runs the original C# migration and verifies the result with the schema-2 C# reader. It builds Rust offline, imports the closed input, reads the notebook and export, checks that the original C# head oracle rejects the pre-append copy, upgrades, appends and retries revision 3, rolls back, and reads the new head with the original C# API on a separate closed copy. The candidate append receipt, Rust export, and original C# readback agree on the committed sequence. The v1 daemon then reads revision 1 and the latest revision over a private pipe using the PID from its ready line. The runner prints a scrubbed receipt and removes its temporary root.</p>
+<p>Original <code>WorkspaceStore.Open</code> advances the C# core epoch, so every original readback opens a separate disposable database. The schema-1 API exposes the dispatch receipt. Its revision and scope check uses independent read-only SQLite because the pin has no public notebook revision reader. All fixture writes use the original C# APIs. Every cross-store comparison uses the C# public record APIs.</p>
+<h3>Recorded arguments</h3>
+<pre><code class="language-text">git archive --format=tar -o &lt;ARCHIVE&gt; &lt;PIN&gt; -- global.json Directory.Build.props src/AiDe.Core [Directory.Build.rsp Directory.Packages.props]
+dotnet --version
+dotnet restore &lt;FIXTURE_PROJECT&gt; --source &lt;EMPTY_SOURCE&gt; --configfile &lt;OFFLINE_CONFIG&gt; -p:NuGetAudit=false -nodeReuse:false
+dotnet build &lt;FIXTURE_PROJECT&gt; -c Release --no-restore -nodeReuse:false -p:PathMap=&lt;EXPORTED_SOURCE&gt;=/_/
+dotnet &lt;FIXTURE_DLL&gt; seed schema1.db &lt;WORKSPACE_PATH&gt;
+dotnet &lt;FIXTURE_DLL&gt; migrate legacy.db &lt;WORKSPACE_PATH&gt;
+dotnet &lt;FIXTURE_DLL&gt; read &lt;CLOSED_COPY_LEAF&gt; &lt;WORKSPACE_PATH&gt;
+cargo build --manifest-path rust/Cargo.toml --locked --offline -p aide-desktop --bin aide-recover --bin aide-daemon --target-dir &lt;TARGET&gt;
+aide-recover import &lt;ROOT&gt; &lt;WRONG_WORKSPACE_PATH&gt;
+aide-recover import &lt;ROOT&gt; &lt;WORKSPACE_PATH&gt;
+aide-recover read &lt;ROOT&gt; &lt;WORKSPACE_PATH&gt; w5-notebook
+aide-recover export &lt;ROOT&gt; &lt;WORKSPACE_PATH&gt;
+aide-recover upgrade &lt;ROOT&gt; &lt;WORKSPACE_PATH&gt; &lt;FENCE&gt;
+aide-recover append &lt;ROOT&gt; &lt;WORKSPACE_PATH&gt; &lt;FENCE&gt; w5-notebook 3 &lt; &lt;SYNTHETIC_UTF8&gt;
+aide-recover rollback &lt;ROOT&gt; &lt;WORKSPACE_PATH&gt; &lt;FENCE&gt;
+aide-recover append &lt;ROOT&gt; &lt;WORKSPACE_PATH&gt; &lt;OLD_OR_RECOVERED_FENCE&gt; w5-notebook 4 &lt; &lt;SYNTHETIC_UTF8&gt;
+aide-daemon serve &lt;ROOT&gt; &lt;WORKSPACE_PATH&gt; &lt;RANDOM_ENDPOINT&gt;
+aide-daemon client &lt;RANDOM_ENDPOINT&gt; &lt;READY_PID&gt; &lt;WORKSPACE_PATH&gt; notebook.open w5-notebook 1|latest</code></pre>
+<h2>Observed receipts</h2>
+<p>Windows, Rust 1.98.1, .NET SDK 10.0.303. Source baseline <code>e6089418</code>.</p>
+<table><thead><tr><th>Original pin</th><th>Wire / schema</th><th>Observed SHA-256 of <code>AiDe.Core.dll</code></th></tr></thead><tbody><tr><td><code>f137c20e8b0840ead702005b0ebbf6f258f7f779</code></td><td>2 / 1</td><td><code>d0b0784eca6eb69e9121a311708a3403880608e7f6f8090fc6045ce71d568974</code></td></tr><tr><td><code>beae78d18daa6632374106b8905bb4ec1575963e</code></td><td>3 / 2</td><td><code>335b492cf8c4a397fc4130fa4957c4753584a95f1d1dff7ca17dc406ace8c03f</code></td></tr></tbody></table>
+<table><thead><tr><th>Gate</th><th>Observed result</th></tr></thead><tbody><tr><td>Red before import</td><td>Wrong scope returned exit 1 and <code>WRONG_WORKSPACE</code>. No recovery database was published.</td></tr><tr><td>Old copy</td><td>Rust and C# agreed on revisions 1 and 2, including full bodies, parent links, body hashes, attempts, unknowns and ingress order.</td></tr><tr><td>Red before append</td><td>Original C# readback of the imported copy failed the candidate-head oracle at the revision count.</td></tr><tr><td>Candidate</td><td>Appended revision 3 at sequence 10 with parent 2 and SHA-256 <code>8d5c100373d5aab3bb52e087ff58c2fc082cb25308e41ebd654bbc8242f462c4</code>. Exact retry returned sequence 10 with <code>replayed=true</code>.</td></tr><tr><td>Rollback</td><td>Epochs 1 → 2 → 3. Export counts 9 → 10 → 10. The imported prefix and candidate fact survived unchanged. The original database retained its SHA-256.</td></tr><tr><td>Fencing</td><td>Appending after rollback with the candidate fence returned exit 1 / <code>STALE_TOKEN</code>. The recovered fence returned exit 1 / <code>INVALID_PHASE</code>.</td></tr><tr><td>Independent readers</td><td>C# and Rust recovery read revisions 1, 2 and 3 at sequences 2, 6 and 10. Rust v1 <code>notebook.open</code> read exact revision 1 and latest revision 3.</td></tr><tr><td>Existing suites</td><td>4 recovery tests and 10 daemon tests passed.</td></tr></tbody></table>
+<p>The W2 mixed C#/Rust IPC matrix and the W0 peer process runs require their own receipts. The W5 daemon probe exercised the inherited v1 command interface. The tested store was the original C# schema-1 output migrated by the original C# schema-2 writer, followed by Rust recovery on a closed copy. Direct Rust import of an unmigrated schema-1 database was outside this matrix.</p></main></body></html>

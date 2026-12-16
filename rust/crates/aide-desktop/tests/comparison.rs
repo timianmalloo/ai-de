@@ -1198,3 +1198,58 @@ fn a_notified_change_blocks_an_approved_send_even_if_bytes_were_restored() {
     contains(&call(&mut c, "run 1 alpha"), "COMPARISON_STALE");
     assert!(!f.seen("alpha"));
 }
+
+#[test]
+fn sensitive_rebinding_revokes_the_old_grant_and_removes_the_binding() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    call(&mut compare, "draft harmless");
+    call(&mut compare, "preview alpha beta");
+    contains(&call(&mut compare, "grant 1 alpha"), "Granted");
+    let result = call(
+        &mut compare,
+        &format!(
+            "bind alpha model-a '{}' --client-\"secret\" demo1234",
+            fixture.program.display()
+        ),
+    );
+    contains(&result, "COMPARISON_SENSITIVE");
+    assert!(!result.contains("demo1234"));
+    assert!(!call(&mut compare, "status").contains("alpha requested model="));
+    contains(&call(&mut compare, "run 1 alpha"), "COMPARISON_STALE");
+    assert!(!fixture.seen("alpha"));
+    contains(
+        &call(&mut compare, "preview alpha beta"),
+        "COMPARISON_UNBOUND",
+    );
+}
+
+#[test]
+fn current_credential_context_withholds_display_and_blocks_send() {
+    let fixture = Fixture::new();
+    let mut compare = fixture.comparison("receiver_alpha", "receiver_beta");
+    let input = fixture.root.join("data");
+    fs::write(&input, [0xca, 0xfe]).unwrap();
+    call(&mut compare, "draft private-draft");
+    call(&mut compare, "context data");
+    contains(&call(&mut compare, "preview alpha beta"), "cafe");
+    contains(&call(&mut compare, "grant 1 alpha"), "Granted");
+    fs::write(input, "[sensitive] demo1234").unwrap();
+    assert_private_status(&mut compare);
+    contains(&call(&mut compare, "run 1 alpha"), "COMPARISON_STALE");
+    assert!(!fixture.seen("alpha"));
+}
+
+#[test]
+fn comparison_rejects_a_credential_pair_in_route_fields() {
+    let fixture = Fixture::new();
+    let mut compare = Comparison::new(&fixture.root);
+    let output = fixture.bind(
+        &mut compare,
+        "--client-secret",
+        "demo1234",
+        "receiver_alpha",
+    );
+    assert!(output.contains("COMPARISON_SENSITIVE"));
+    assert!(!output.contains("demo1234"));
+}

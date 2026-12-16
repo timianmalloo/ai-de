@@ -223,6 +223,7 @@ fn prefix(stream: Stream) -> &'static str {
         Stream::Revision => "event-v1:revision:",
         Stream::Disposition => "event-v1:disposition:",
         Stream::Attempt => "event-v1:attempt:",
+        Stream::Context => "event-v1:context:",
     }
 }
 
@@ -287,9 +288,14 @@ fn replay(records: &[(String, String)]) -> io::Result<Vec<Entry>> {
     let mut history_bytes = 0usize;
     for (i, (id, payload)) in records.iter().enumerate() {
         if id.starts_with("event-v1:") {
-            let valid = [Stream::Revision, Stream::Disposition, Stream::Attempt]
-                .into_iter()
-                .any(|kind| id.strip_prefix(prefix(kind)).and_then(decimal) == Some(i as u64 + 1));
+            let valid = [
+                Stream::Revision,
+                Stream::Disposition,
+                Stream::Attempt,
+                Stream::Context,
+            ]
+            .into_iter()
+            .any(|kind| id.strip_prefix(prefix(kind)).and_then(decimal) == Some(i as u64 + 1));
             history_bytes = history_bytes.saturating_add(payload.len());
             if !valid || history_bytes > MAX_HISTORY_BYTES {
                 return Err(io::Error::new(io::ErrorKind::InvalidData, "HISTORY_RECORD"));

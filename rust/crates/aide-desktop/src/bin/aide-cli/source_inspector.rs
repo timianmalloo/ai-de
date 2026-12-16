@@ -11,6 +11,8 @@ use std::{
 use tree_sitter::{Node, ParseOptions, Parser};
 #[path = "source_inspector/retained.rs"]
 mod retained;
+#[path = "source_inspector/suggestions.rs"]
+pub(crate) mod suggestions;
 
 const MAX_DEPTH: usize = 20;
 const MAX_ENTRIES: usize = 10_000;
@@ -41,6 +43,8 @@ struct Snapshot {
     scope: PathBuf,
     stale: bool,
     inputs: Inputs,
+    source_digest: String,
+    definitions: Vec<Definition>,
     parsed: usize,
     unbound: usize,
     edges: Vec<Edge>,
@@ -918,6 +922,7 @@ struct RustCall {
 
 impl Snapshot {
     fn capture(scope: PathBuf, mut inputs: Inputs) -> Self {
+        let source_digest = inputs.digest(&scope);
         let capture_deadline = Instant::now() + Duration::from_secs(5);
         let mut syntax_left = MAX_NODES;
         let mut facts_left = MAX_FACTS;
@@ -999,11 +1004,24 @@ impl Snapshot {
         edges.sort_by_key(|edge| (edge.call.file, edge.call.start, edge.call.end));
         inputs.omissions.sort();
         inputs.omissions.dedup();
+        let definitions = indexed
+            .into_values()
+            .flat_map(|facts| {
+                facts
+                    .cs_methods
+                    .into_iter()
+                    .map(|(_, d)| d)
+                    .chain(facts.rust_functions.into_iter().map(|(_, _, d)| d))
+                    .chain(facts.retained.definitions)
+            })
+            .collect();
         let id = inputs.digest(&scope);
         Self {
             id,
             scope,
             stale: false,
+            source_digest,
+            definitions,
             inputs,
             parsed,
             unbound,

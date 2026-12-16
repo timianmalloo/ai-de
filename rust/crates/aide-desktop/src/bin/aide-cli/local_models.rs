@@ -1,5 +1,6 @@
 //! Discover models only when the operator requests local comparison.
 use crate::comparison::Comparison;
+use aide_core::privacy::{contains_sensitive, contains_sensitive_arguments};
 use serde::Deserialize;
 use std::{
     env, fs,
@@ -20,34 +21,45 @@ struct Model {
     digest: String,
 }
 
-fn binding(exe: &Path, route: &str, name: &str, models: &[Model]) -> io::Result<String> {
+fn validate_route(route: &str) -> io::Result<()> {
     if route.is_empty()
+        || route.len() > 48
         || !route
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
     {
         return Err(io::Error::other("Use a simple route name."));
     }
-    let model = resolve(models, name)?;
-    direct_binding(exe, route, model)
+    Ok(())
 }
 
-fn resolve<'a>(models: &'a [Model], name: &str) -> io::Result<&'a Model> {
-    if name.is_empty()
-        || !name
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b"_.-/:".contains(&b))
+fn validate_name(name: &str) -> io::Result<()> {
+    let valid_part = |part: &str| {
+        !part.is_empty()
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+    };
+    let (path, tag) = name
+        .split_once(':')
+        .map_or((name, None), |(path, tag)| (path, Some(tag)));
+    if name.len() > 128
+        || path.split('/').count() > 3
+        || !path.split('/').all(valid_part)
+        || !tag.is_none_or(valid_part)
+        || contains_sensitive(name.as_bytes())
     {
         return Err(io::Error::other("Invalid model name."));
     }
+    Ok(())
+}
+
+fn resolve<'a>(models: &'a [Model], name: &str) -> io::Result<&'a Model> {
     let mut matches = models.iter().filter(|model| model.name == name);
     let model = matches.next().ok_or_else(|| {
         io::Error::other("Model not installed. Run compare local to list available models.")
     })?;
-    if matches.next().is_some()
-        || model.digest.len() != 64
-        || !model.digest.bytes().all(|b| b.is_ascii_hexdigit())
-    {
+    if matches.next().is_some() {
         return Err(io::Error::other("Model identity is missing or ambiguous."));
     }
     Ok(model)
@@ -89,24 +101,49 @@ fn adapter(exe: &Path) -> Command {
 }
 
 fn discover() -> io::Result<(PathBuf, Catalog)> {
-    let exe = env::current_exe()?.with_file_name(format!("aide-ollama{}", env::consts::EXE_SUFFIX));
+    let exe = env::current_exe()
+        .map_err(|_| io::Error::other("Cannot locate the local model adapter."))?
+        .with_file_name(format!("aide-ollama{}", env::consts::EXE_SUFFIX));
     let missing =
         || io::Error::other("Install the local adapter beside the CLI or build --bin aide-ollama.");
     if !fs::symlink_metadata(&exe).map_err(|_| missing())?.is_file() {
         return Err(missing());
     }
-    let result = adapter(&exe).arg("list").output()?;
-    if !result.status.success() {
-        return Err(io::Error::other(format!(
-            "Cannot list local models. Check Ollama. {}",
-            String::from_utf8_lossy(&result.stderr).trim()
-        )));
+    let unavailable =
+        || io::Error::other("Cannot list local models. Check the local Ollama service.");
+    let mut child = adapter(&exe)
+        .arg("list")
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|_| unavailable())?;
+    let output = crate::runtime::protected_capture(child.stdout.take().expect("piped stdout"));
+    if !child.wait().map_err(|_| unavailable())?.success() {
+        return Err(unavailable());
     }
-    let catalog: Catalog = serde_json::from_slice(&result.stdout)?;
-    Ok((exe, catalog))
+    Ok((exe, parse_catalog(&output)?))
+}
+
+fn parse_catalog(output: &str) -> io::Result<Catalog> {
+    let invalid = || io::Error::other("Invalid local model catalog.");
+    let catalog: Catalog = serde_json::from_str(output).map_err(|_| invalid())?;
+    if catalog.version.is_empty()
+        || catalog.version.len() > 128
+        || catalog.version.chars().any(char::is_control)
+        || contains_sensitive(catalog.version.as_bytes())
+        || catalog.models.iter().any(|model| {
+            validate_name(&model.name).is_err()
+                || model.digest.len() != 64
+                || !model.digest.bytes().all(|b| b.is_ascii_hexdigit())
+        })
+    {
+        return Err(invalid());
+    }
+    Ok(catalog)
 }
 
 pub fn warm(name: &str) -> io::Result<Command> {
+    validate_name(name)?;
     let (exe, catalog) = discover()?;
     let model = resolve(&catalog.models, name)?;
     let mut command = adapter(&exe);
@@ -119,10 +156,20 @@ pub fn handle(comparison: &mut Comparison, args: &str, out: &mut dyn Write) -> i
     if !matches!(fields.len(), 0 | 2) {
         return Err(io::Error::other("Usage: compare local [NAME MODEL]"));
     }
-    let (exe, catalog) = discover()?;
     if let [route, name] = fields.as_slice() {
-        return comparison.handle(&binding(&exe, route, name, &catalog.models)?, out);
+        if contains_sensitive_arguments(&fields) {
+            comparison.invalidate_sensitive_binding(route);
+            return Err(io::Error::other(
+                "Credentials cannot be local model arguments.",
+            ));
+        }
+        validate_route(route)?;
+        validate_name(name)?;
+        let (exe, catalog) = discover()?;
+        let model = resolve(&catalog.models, name)?;
+        return comparison.handle(&direct_binding(&exe, route, model)?, out);
     }
+    let (_, catalog) = discover()?;
     writeln!(
         out,
         "Ollama {} · {} local models",
@@ -143,19 +190,32 @@ mod tests {
     use super::*;
 
     #[test]
+    fn malformed_catalogs_have_a_fixed_diagnostic() {
+        for output in [
+            r#"{"version":"0.0-test","models":"demo1234"}"#,
+            r#"{"version":"demo1234","models":[{"name":"fixture:1","digest":"demo1234"}]}"#,
+        ] {
+            assert_eq!(
+                parse_catalog(output).err().unwrap().to_string(),
+                "Invalid local model catalog."
+            );
+        }
+    }
+
+    #[test]
     fn only_exact_unambiguous_bindings_cross_the_command_boundary() {
         let path = Path::new(r"C:\Program Files\AI-DE\aide-ollama.exe");
         let models = [Model {
             name: "alpha:3b".into(),
             digest: "a".repeat(64),
         }];
-        let command = binding(path, "one", "alpha:3b", &models).unwrap();
+        let command = direct_binding(path, "one", resolve(&models, "alpha:3b").unwrap()).unwrap();
         assert_eq!(
             crate::command_line::parse(&command).unwrap()[3],
             path.to_str().unwrap()
         );
-        assert!(binding(path, "one", "absent", &models).is_err());
-        assert!(binding(path, "one run", "alpha:3b", &models).is_err());
+        assert!(resolve(&models, "absent").is_err());
+        assert!(validate_route("one run").is_err());
         let duplicate = [
             models,
             [Model {
@@ -166,6 +226,6 @@ mod tests {
         .into_iter()
         .flatten()
         .collect::<Vec<_>>();
-        assert!(binding(path, "one", "alpha:3b", &duplicate).is_err());
+        assert!(resolve(&duplicate, "alpha:3b").is_err());
     }
 }

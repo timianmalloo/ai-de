@@ -123,6 +123,7 @@ History with attached context requires the original live preview to check visibi
     }
 
     struct Preview {
+        origin: Option<(u64, u64)>,
         id: u64,
         workspace: windows::FileId,
         stale: Option<&'static str>,
@@ -240,6 +241,7 @@ History with attached context requires the original live preview to check visibi
     pub struct Comparison {
         root: io::Result<PathBuf>,
         draft: Option<String>,
+        origin: Option<(u64, u64)>,
         selected: Vec<PathBuf>,
         bindings: BTreeMap<String, Binding>,
         previews: Vec<Preview>,
@@ -251,6 +253,7 @@ History with attached context requires the original live preview to check visibi
             Self {
                 root: std::path::absolute(root),
                 draft: None,
+                origin: None,
                 selected: Vec::new(),
                 bindings: BTreeMap::new(),
                 previews: Vec::new(),
@@ -471,7 +474,58 @@ History with attached context requires the original live preview to check visibi
             ))
         }
 
+        pub fn prepare_revision(
+            &mut self,
+            origin: (u64, u64),
+            text: &str,
+            out: &mut dyn Write,
+        ) -> io::Result<()> {
+            match self.edit("draft", text) {
+                Ok(message) => {
+                    self.origin = Some(origin);
+                    writeln!(
+                        out,
+                        "{message} Origin entry {} revision {}.",
+                        origin.0, origin.1
+                    )
+                }
+                Err(Refusal(code, message)) => writeln!(out, "{code}: {message}"),
+            }
+        }
+
+        pub fn revalidate_origins(&mut self, current: impl Fn(u64, u64) -> bool) {
+            for preview in &mut self.previews {
+                if let Some((entry, revision)) = preview.origin
+                    && preview.stale.is_none()
+                    && !current(entry, revision)
+                {
+                    preview.stale = Some("Saved revision was superseded or is unavailable.");
+                }
+            }
+        }
+
+        pub fn disclosure_failed(&mut self) {
+            self.invalidate("Comparison disclosure failed.");
+        }
+
+        pub fn invalidate_revision(&mut self, origin: (u64, u64)) {
+            if self.origin == Some(origin) {
+                self.draft = None;
+                self.origin = None;
+            }
+            for preview in &mut self.previews {
+                if preview.origin == Some(origin) {
+                    preview
+                        .stale
+                        .get_or_insert("Notebook changed. Save and prepare again.");
+                }
+            }
+        }
+
         fn edit(&mut self, verb: &str, text: &str) -> Result<&'static str> {
+            if self.origin.take().is_some() {
+                self.invalidate("Draft origin changed.");
+            }
             let append_to = if verb == "append" {
                 Some(
                     self.draft
@@ -483,10 +537,20 @@ History with attached context requires the original live preview to check visibi
             };
             let prior_len = append_to.map_or(0, |draft| draft.len() + 1);
             if prior_len.saturating_add(text.len()) > DRAFT_LIMIT {
+                self.draft = None;
+                self.invalidate("Draft refused.");
                 return Err(refuse("COMPARISON_LIMIT", "Draft exceeds 128 KiB."));
             }
             let next =
                 append_to.map_or_else(|| text.to_owned(), |draft| format!("{draft}\n{text}"));
+            if aide_core::privacy::contains_sensitive(next.as_bytes()) {
+                self.draft = None;
+                self.invalidate("Draft refused.");
+                return Err(refuse(
+                    "COMPARISON_SENSITIVE",
+                    "Remove sensitive text and prepare again.",
+                ));
+            }
             if self.draft.as_ref() != Some(&next) {
                 self.draft = Some(next);
                 self.invalidate("Draft changed.");
@@ -511,6 +575,29 @@ History with attached context requires the original live preview to check visibi
         }
 
         fn context(&mut self, path: &str) -> Result<()> {
+            if aide_core::privacy::contains_sensitive(path.as_bytes())
+                || Path::new(path).components().any(|part| {
+                    let name = part.as_os_str().to_string_lossy().to_ascii_lowercase();
+                    matches!(
+                        name.as_str(),
+                        ".env"
+                            | ".ssh"
+                            | ".aws"
+                            | ".npmrc"
+                            | ".git-credentials"
+                            | "credentials.json"
+                            | "auth.json"
+                    ) || name.starts_with(".env.")
+                        || name.ends_with(".pfx")
+                        || name.ends_with(".pem")
+                })
+            {
+                self.invalidate("Sensitive context refused.");
+                return Err(refuse(
+                    "COMPARISON_SENSITIVE",
+                    "Choose a public context file.",
+                ));
+            }
             if path == "--clear" {
                 if !self.selected.is_empty() {
                     self.selected.clear();
@@ -543,7 +630,21 @@ History with attached context requires the original live preview to check visibi
             Ok(())
         }
 
+        pub fn invalidate_sensitive_binding(&mut self, name: &str) {
+            self.bindings.remove(name);
+            self.invalidate("Sensitive binding refused.");
+        }
+
         fn bind(&mut self, name: &str, model: &str, program: &str, args: &[&str]) -> Result<()> {
+            if aide_core::privacy::contains_sensitive_arguments(&[name, model, program])
+                || aide_core::privacy::contains_sensitive_arguments(args)
+            {
+                self.invalidate_sensitive_binding(name);
+                return Err(refuse(
+                    "COMPARISON_SENSITIVE",
+                    "Credentials cannot be route arguments.",
+                ));
+            }
             if name.is_empty()
                 || name.len() > 48
                 || !name
@@ -569,6 +670,16 @@ History with attached context requires the original live preview to check visibi
                     format!("Program unavailable: {error}"),
                 )
             })?;
+            if program
+                .to_str()
+                .is_none_or(|path| aide_core::privacy::contains_sensitive(path.as_bytes()))
+            {
+                self.invalidate_sensitive_binding(name);
+                return Err(refuse(
+                    "COMPARISON_SENSITIVE",
+                    "Resolved route destination cannot be disclosed.",
+                ));
+            }
             let executable = executable(&program, &mut Vec::new()).map_err(|error| {
                 refuse(
                     "COMPARISON_UNAVAILABLE",
@@ -694,6 +805,7 @@ History with attached context requires the original live preview to check visibi
                 return Err(refuse("COMPARISON_LIMIT", "Encoded input exceeds 1 MiB."));
             }
             let mut preview = Preview {
+                origin: self.origin,
                 id: self.previews.len() as u64 + 1,
                 workspace,
                 stale: None,
@@ -708,16 +820,34 @@ History with attached context requires the original live preview to check visibi
             let _after_commit;
             if let Some(journal) = &mut self.journal {
                 preview.id = journal
-                    .record(Fact::Prepared {
-                        has_context: !preview.attachments.is_empty(),
+                    .record(match preview.origin {
+                        Some((entry, revision)) => Fact::PreparedRevision {
+                            entry,
+                            revision,
+                            has_context: !preview.attachments.is_empty(),
+                        },
+                        None => Fact::Prepared {
+                            has_context: !preview.attachments.is_empty(),
+                        },
                     })
                     .map_err(history_refusal)?;
                 // Recheck after journal I/O, which may outlast a policy change.
                 _after_commit = pin_disclosure(&root, &preview)
                     .map_err(|_| refuse("COMPARISON_SCOPE", "Preview disclosure unavailable."))?;
             }
+            let mut rendered = Vec::new();
+            let result = show_preview(&preview, &mut rendered).and_then(|()| {
+                if aide_core::privacy::contains_sensitive(&rendered) {
+                    return Err(io::Error::other("COMPARISON_SENSITIVE: Preview withheld."));
+                }
+                out.write_all(&rendered)?;
+                out.flush()
+            });
+            if result.is_err() {
+                preview.stale = Some("Preview disclosure failed.");
+            }
             self.previews.push(preview);
-            Ok(show_preview(self.previews.last().unwrap(), out))
+            Ok(result)
         }
 
         fn binding(&self, name: &str) -> Result<&Binding> {
@@ -999,6 +1129,9 @@ History with attached context requires the original live preview to check visibi
             preview.bytes.len(),
             preview.digest
         )?;
+        if let Some((entry, revision)) = preview.origin {
+            writeln!(out, "Origin entry {entry} revision {revision}.")?;
+        }
         // Debug escapes protect the console and preserve every byte of the JSON line.
         writeln!(
             out,
@@ -1029,6 +1162,9 @@ History with attached context requires the original live preview to check visibi
             preview.summary(),
             preview.digest
         )?;
+        if let Some((entry, revision)) = preview.origin {
+            writeln!(out, "Origin entry {entry} revision {revision}.")?;
+        }
         if let Some(reason) = preview.stale {
             writeln!(out, "{reason} Preview again to send.")?;
         }
@@ -1122,6 +1258,12 @@ History with attached context requires the original live preview to check visibi
         if bytes.len() > remaining {
             return Err(io::Error::other("context exceeds 128 KiB total"));
         }
+        if aide_core::privacy::contains_sensitive(&bytes) {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "sensitive context refused",
+            ));
+        }
         Ok((id, bytes))
     }
 
@@ -1151,8 +1293,10 @@ History with attached context requires the original live preview to check visibi
         if windows::pin_workspace(root, &mut holds)? != preview.workspace {
             return Err(io::Error::other("workspace directory identity changed"));
         }
+        let mut remaining = CONTEXT_LIMIT;
         for attachment in &preview.attachments {
-            windows::pin_context(&root.join(&attachment.path), &mut holds)?;
+            let (_, bytes) = context_bytes(root, &attachment.path, remaining, &mut holds)?;
+            remaining -= bytes.len();
         }
         Ok(holds)
     }
@@ -1810,11 +1954,21 @@ History with attached context requires the original live preview to check visibi
             let mut bytes = Vec::new();
             let result = stream.take(STREAM_LIMIT as u64 + 1).read_to_end(&mut bytes);
             let problem = if bytes.len() > STREAM_LIMIT {
-                bytes.truncate(STREAM_LIMIT);
                 Some("COMPARISON_OUTPUT_LIMIT")
             } else {
                 result.err().map(|_| "COMPARISON_OUTPUT_IO")
             };
+            // Never retain a prefix of a truncated credential or lossy text
+            // that can expose a reversible encoding of a protected field.
+            if problem.is_some()
+                || std::str::from_utf8(&bytes).is_err()
+                || aide_core::privacy::contains_sensitive(&bytes)
+            {
+                return Capture {
+                    bytes: aide_core::privacy::MARKER.as_bytes().to_vec(),
+                    problem: problem.or(Some("COMPARISON_OUTPUT_PROTECTED")),
+                };
+            }
             Capture { bytes, problem }
         }
 
@@ -2275,7 +2429,20 @@ impl Comparison {
         Ok(())
     }
 
+    pub fn prepare_revision(
+        &mut self,
+        _: (u64, u64),
+        _: &str,
+        out: &mut dyn std::io::Write,
+    ) -> std::io::Result<()> {
+        self.handle("", out)
+    }
+    pub fn revalidate_origins(&mut self, _: impl Fn(u64, u64) -> bool) {}
+    pub fn disclosure_failed(&mut self) {}
+    pub fn invalidate_revision(&mut self, _: (u64, u64)) {}
     pub fn invalidate_context(&mut self, _: impl Fn(&std::path::Path) -> bool) {}
+
+    pub fn invalidate_sensitive_binding(&mut self, _: &str) {}
 
     pub fn handle(&mut self, _: &str, out: &mut dyn std::io::Write) -> std::io::Result<()> {
         writeln!(

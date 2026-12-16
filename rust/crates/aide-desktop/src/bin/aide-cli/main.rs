@@ -1,3 +1,4 @@
+mod active_context;
 mod clients;
 mod command_line;
 mod comparison;
@@ -54,7 +55,7 @@ Entries (opt in with --entries DIR): work new ID GOAL | OBLIGATION,\n\
           work open ID, investigate open ID, back,\n\
           promote SOURCE ID GOAL | OBLIGATION, confirm, cancel\n\
 Promotion previews are memory-only. Only confirm saves linked proposed work.\n\
-With --entries, use notebook help, disposition help and review runs [ID].\n\
+With --entries, use suggest help, context help, notebook help, disposition help and review runs [ID].\n\
 Notebook: new ENTRY, line TEXT, save, list ENTRY, open ENTRY REV, branch ENTRY REV,\n\
           show. Use notebook prepare to copy a saved revision to the compare draft.\n\
 Comparison history records attempt metadata only. It never restores a grant.\n\
@@ -121,7 +122,7 @@ fn parse_options(args: impl IntoIterator<Item = OsString>) -> Result<Options, St
                     return Err(format!("provide {option} only once"));
                 }
             }
-            _ => return Err(format!("unsupported argument: {}", arg.to_string_lossy())),
+            _ => return Err("unsupported argument".into()),
         }
     }
     Ok(options)
@@ -231,8 +232,10 @@ fn run_workbench(
     let mut job_results: Vec<JobResult> = Vec::new();
     let mut navigation: Vec<(EntryKind, u64)> = Vec::new();
     let mut promotion: Option<PendingPromotion> = None;
+    let mut suggestions = source_inspector::suggestions::Suggestions::default();
     let mut inspector = source_inspector::Inspector::new(workspace);
     let mut comparison = comparison::Comparison::new(workspace);
+    let mut context = active_context::Context::new();
     let mut notebook = notebook::Notebook::new();
     let mut disposition = disposition::Disposition::new();
     let mut history_failed = match &entries {
@@ -335,32 +338,93 @@ fn run_workbench(
                 }
                 _ => println!("Usage: watch status|restart"),
             },
+            "suggest" => match &entries {
+                None => println!("Suggestions require --entries DIR."),
+                Some(_) => render_tool("Suggest", |out| {
+                    if let Some(text) = suggestions.handle(&inspector, rest, out)? {
+                        let before = notebook.prepared_origin();
+                        notebook.insert_suggestion(&text, out)?;
+                        if let Some(origin) = before {
+                            comparison.invalidate_revision(origin);
+                        }
+                    }
+                    Ok(())
+                }),
+            },
+            "context" => match &entries {
+                None => println!("Context requires --entries DIR."),
+                Some(store) => render_tool("Context", |out| {
+                    let work = navigation
+                        .last()
+                        .and_then(|(kind, id)| (*kind == EntryKind::Work).then_some(*id));
+                    if work.is_none() && rest.trim() == "show" {
+                        return writeln!(out, "Open a work item first with work open ID.");
+                    }
+                    context.handle(
+                        store,
+                        work,
+                        review.as_mut().and_then(|r| r.as_mut().ok()),
+                        rest,
+                        out,
+                    )
+                }),
+            },
             "notebook" => match &entries {
                 None => {
                     println!("Notebook unavailable. Open a workspace history with --entries DIR.")
                 }
                 Some(_) if rest.trim() == "prepare" => match notebook.prepared() {
                     Ok(text) => render_tool("Compare", |out| {
-                        comparison.handle(&format!("draft {text}"), out)
+                        let origin = notebook
+                            .prepared_origin()
+                            .ok_or_else(|| io::Error::other("No saved revision"))?;
+                        comparison.prepare_revision(origin, &text, out)
                     }),
                     Err(error) => {
                         eprintln!("Notebook: {}", escape_terminal_controls(&error.to_string()))
                     }
                 },
-                Some(store) => render_tool("Notebook", |out| notebook.handle(store, rest, out)),
+                Some(store) => {
+                    if !render_tool_to(
+                        "Notebook",
+                        |out| {
+                            let before = notebook.prepared_origin();
+                            let result = notebook.handle(store, rest, out);
+                            if let Some(origin) = before
+                                && notebook.prepared_origin() != before
+                                && split_once_word(rest).0 != "open"
+                            {
+                                comparison.invalidate_revision(origin);
+                            }
+                            result
+                        },
+                        &mut io::stdout(),
+                    ) {
+                        notebook.discard_preview();
+                    }
+                }
             },
             "disposition" => match &entries {
                 None => {
                     println!("Dispositions require a workspace history. Open with --entries DIR.")
                 }
-                Some(store) => render_tool("Disposition", |out| {
-                    disposition.handle(
-                        store,
-                        review.as_mut().and_then(|r| r.as_mut().ok()),
-                        rest,
-                        out,
-                    )
-                }),
+                Some(store) => {
+                    let displayed = render_tool_to(
+                        "Disposition",
+                        |out| {
+                            disposition.handle(
+                                store,
+                                review.as_mut().and_then(|r| r.as_mut().ok()),
+                                rest,
+                                out,
+                            )
+                        },
+                        &mut io::stdout(),
+                    );
+                    if !displayed {
+                        disposition.clear_pending();
+                    }
+                }
             },
             "compare" if history_failed && matches!(split_once_word(rest).0, "grant" | "run") => {
                 println!(
@@ -437,7 +501,10 @@ fn run_workbench(
                     continue;
                 }
                 let name = split_once_word(rest).1.trim();
-                match local_models::warm(name).and_then(|mut command| Job::spawn(&mut command)) {
+                match local_models::warm(name).and_then(|mut command| {
+                    Job::spawn_captured(&mut command)
+                        .map_err(|_| io::Error::other("Cannot start the local model adapter."))
+                }) {
                     Ok(process) => {
                         job = Some(ActiveJob {
                             process,
@@ -458,7 +525,20 @@ fn run_workbench(
                 });
             }
             "compare" => {
-                render_tool("Compare", |out| comparison.handle(rest, out));
+                if matches!(split_once_word(rest).0, "grant" | "run") {
+                    comparison.revalidate_origins(|entry, rev| {
+                        entries
+                            .as_ref()
+                            .is_some_and(|s| notebook::Notebook::current(s, entry, rev))
+                    });
+                }
+                if !render_tool_to(
+                    "Compare",
+                    |out| comparison.handle(rest, out),
+                    &mut io::stdout(),
+                ) {
+                    comparison.disclosure_failed();
+                }
             }
             "review" if split_once_word(rest).0 == "evidence" => {
                 let (_, args) = split_once_word(rest);
@@ -510,6 +590,13 @@ fn run_workbench(
             }
             "draft" => {
                 match command_line::parse(rest) {
+                    Ok(argv)
+                        if aide_core::privacy::contains_sensitive(rest.as_bytes())
+                            || aide_core::privacy::contains_sensitive_arguments(&argv) =>
+                    {
+                        draft = None;
+                        println!("Draft refused: sensitive arguments. Previous draft cleared.");
+                    }
                     Ok(_) => {
                         draft = Some(rest.to_owned());
                         println!(
@@ -557,7 +644,7 @@ fn run_workbench(
                     .args(&argv[1..])
                     .current_dir(workspace)
                     .stdin(Stdio::null());
-                match Job::spawn(&mut command) {
+                match Job::spawn_protected(&mut command) {
                     Ok(started) => {
                         job = Some(ActiveJob {
                             process: started,
@@ -642,7 +729,21 @@ fn run_workbench(
             "work" | "investigate" | "back" | "promote" | "confirm" | "cancel" => {
                 match entries.as_mut() {
                     Some(entries) => {
-                        entry_command(entries, &mut navigation, &mut promotion, verb, rest)
+                        let previous = navigation.len();
+                        entry_command(entries, &mut navigation, &mut promotion, verb, rest);
+                        if navigation.len() != previous {
+                            if let Some(&(EntryKind::Work, work)) = navigation.last() {
+                                render_tool("Context", |out| {
+                                    context.handle(
+                                        entries,
+                                        Some(work),
+                                        review.as_mut().and_then(|r| r.as_mut().ok()),
+                                        "show",
+                                        out,
+                                    )
+                                });
+                            }
+                        }
                     }
                     None => println!(
                         "Entries disabled. Restart with --entries DIR to save work and investigations."
@@ -682,7 +783,7 @@ fn run_workbench(
                     break;
                 }
             }
-            _ => println!("Unknown command `{verb}`. Type `help`."),
+            _ => println!("Unknown command. Type `help`."),
         }
     }
     if !history_failed {
@@ -1000,24 +1101,44 @@ fn start_monitor(root: &Path) -> Option<monitor::Monitor> {
 }
 
 fn render_tool(name: &str, run: impl FnOnce(&mut dyn Write) -> io::Result<()>) {
+    render_tool_to(name, run, &mut io::stdout());
+}
+
+fn render_tool_to(
+    name: &str,
+    run: impl FnOnce(&mut dyn Write) -> io::Result<()>,
+    terminal: &mut dyn Write,
+) -> bool {
     let started = std::time::Instant::now();
     let mut bytes = Vec::new();
     let result = run(&mut bytes);
-    for line in String::from_utf8_lossy(&bytes).lines() {
-        println!("{}", escape_terminal_controls(line));
-    }
+    let decoded = std::str::from_utf8(&bytes);
+    let withheld = decoded.is_err() || aide_core::privacy::contains_sensitive(&bytes);
+    let display = if withheld {
+        aide_core::privacy::MARKER
+    } else {
+        decoded.expect("checked UTF-8")
+    };
+    let written = display
+        .lines()
+        .try_for_each(|line| writeln!(terminal, "{}", escape_terminal_controls(line)))
+        .and_then(|()| terminal.flush());
     eprintln!(
         "event=tool name={name:?} elapsed_us={} bytes={} handler_returned_ok={}",
         started.elapsed().as_micros(),
         bytes.len(),
         result.is_ok()
     );
-    if let Err(error) = result {
+    if let Err(error) = &result {
         eprintln!(
             "{name} refused: {}",
             escape_terminal_controls(&error.to_string())
         );
     }
+    if written.is_err() {
+        eprintln!("{name} output unavailable.");
+    }
+    result.is_ok() && !withheld && written.is_ok()
 }
 
 fn split_once_word(text: &str) -> (&str, &str) {
@@ -1180,7 +1301,7 @@ fn search_source(root: &Path, query: &str) -> io::Result<(Vec<SourceMatch>, bool
             truncated = true;
             continue;
         }
-        if bytes.contains(&0) {
+        if bytes.contains(&0) || aide_core::privacy::contains_sensitive(&bytes) {
             continue;
         }
         let source = String::from_utf8_lossy(&bytes);
@@ -1202,7 +1323,8 @@ fn search_source(root: &Path, query: &str) -> io::Result<(Vec<SourceMatch>, bool
 }
 
 fn escape_terminal_controls(text: &str) -> String {
-    text.chars()
+    aide_core::privacy::safe_text(text)
+        .chars()
         .flat_map(|ch| {
             if ch.is_control() {
                 ch.escape_default().collect::<Vec<_>>()
@@ -1247,7 +1369,11 @@ fn print_notes(records: &[(String, String)]) {
         return;
     }
     for (id, text) in notes {
-        println!("{id}: {text}");
+        println!(
+            "{}: {}",
+            escape_terminal_controls(id),
+            escape_terminal_controls(text)
+        );
     }
 }
 
@@ -1259,6 +1385,13 @@ fn unique_stamp() -> u128 {
 }
 
 fn redact_secrets(text: &str) -> String {
+    let fallback = aide_core::privacy::MARKER;
+    if text.len() > 128 * 1024 {
+        return fallback.into();
+    }
+    if text.contains(['"', '\'']) && aide_core::privacy::contains_sensitive(text.as_bytes()) {
+        return fallback.into();
+    }
     let mut output = Vec::new();
     let words: Vec<_> = text.split_whitespace().collect();
     let mut index = 0;
@@ -1306,7 +1439,14 @@ fn redact_secrets(text: &str) -> String {
         output.push(word.to_owned());
         index += 1;
     }
-    output.join(" ")
+    let Ok((display, _)) = aide_core::privacy::redact_v1(&output.join(" ")) else {
+        return fallback.into();
+    };
+    if aide_core::privacy::contains_sensitive(display.as_bytes()) {
+        fallback.into()
+    } else {
+        display
+    }
 }
 
 fn is_secret_key(key: &str) -> bool {
@@ -1493,4 +1633,34 @@ fn no_client_authority_is_implied_by_a_tools_directory() {
         client.handle(service, command, &mut out).unwrap();
         assert_eq!(String::from_utf8(out).unwrap().trim(), "NOT_ATTACHED");
     }
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn failed_preview_write_never_grants_delivery() {
+    struct Broken;
+    impl std::io::Write for Broken {
+        fn write(&mut self, _: &[u8]) -> io::Result<usize> {
+            Err(io::Error::other("offline"))
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let root = std::env::temp_dir().join(format!("aide-failed-write-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let mut c = comparison::Comparison::new(&root);
+    for cmd in [
+        "bind left a cmd.exe /d /c mkdir delivered",
+        "bind right b cmd.exe /d /c mkdir other",
+        "draft hello",
+    ] {
+        c.handle(cmd, &mut io::sink()).unwrap();
+    }
+    assert!(c.handle("preview", &mut Broken).is_err());
+    let mut out = Vec::new();
+    c.handle("grant 1 left", &mut out).unwrap();
+    let result = String::from_utf8(out).unwrap();
+    fs::remove_dir(&root).unwrap();
+    assert!(!result.contains("Granted"), "{result}");
 }

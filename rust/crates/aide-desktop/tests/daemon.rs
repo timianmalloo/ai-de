@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
 use std::sync::mpsc::{Receiver, channel};
 use std::thread;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 const DDL: &str = include_str!("../../../../src/AiDe.Core/Store/WorkspaceSchema.cs");
 const WORKSPACE: &str = r"C:\Synthetic Labs\Daemon Fixture";
@@ -30,14 +30,7 @@ impl Fixture {
     }
 
     fn with_ingress(ingress: i64) -> Self {
-        let endpoint = format!(
-            "test-{}-{}",
-            std::process::id(),
-            SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        );
+        let endpoint = format!("test-{}-{}", std::process::id(), fixture::stamp());
         let root = std::env::temp_dir().join(format!("aide-recovery-{endpoint}"));
         fs::create_dir(&root).unwrap();
         let legacy_path = root.join("legacy.db");
@@ -811,3 +804,6 @@ fn opens_a_maximum_size_body_and_refuses_a_byte_more() {
         maximum.as_bytes()
     );
 }
+
+#[path = "support/fixture.rs"]
+mod fixture;

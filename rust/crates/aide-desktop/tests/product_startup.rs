@@ -3,18 +3,14 @@
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 struct Scratch(PathBuf);
 
 impl Scratch {
     fn new() -> Self {
-        let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
-        let path = std::env::temp_dir().join(format!(
-            "aide-native-test-{}-{}",
-            std::process::id(),
-            stamp.as_nanos()
-        ));
+        let stamp = fixture::stamp();
+        let path =
+            std::env::temp_dir().join(format!("aide-native-test-{}-{}", std::process::id(), stamp));
         fs::create_dir(&path).unwrap();
         Self(path)
     }
@@ -72,3 +68,6 @@ fn desktop_flags_are_rejected_before_console_or_workbench_checks() {
         assert!(String::from_utf8_lossy(&result.stderr).contains("unsupported arguments"));
     }
 }
+
+#[path = "support/fixture.rs"]
+mod fixture;

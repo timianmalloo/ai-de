@@ -1,4 +1,6 @@
 #[cfg(windows)]
+mod legacy;
+#[cfg(windows)]
 #[allow(
     dead_code,
     reason = "Shared with the offline recovery CLI, which owns import and transitions"
@@ -29,11 +31,22 @@ type Result<T> = std::result::Result<T, &'static str>;
 const HELP: &str = "\
 aide-daemon — local Windows notebook IPC for a disposable aide-recover copy
 
+  aide-daemon legacy-serve ROOT WORKSPACE_PATH ENDPOINT
+  aide-daemon legacy-write-serve ROOT WORKSPACE_PATH ENDPOINT
+  aide-daemon legacy-client MAJOR PIPE_NAME SERVER_PID WORKSPACE_PATH OPERATION [JSON_PAYLOAD]
   aide-daemon serve ROOT WORKSPACE_PATH ENDPOINT
   aide-daemon client ENDPOINT SERVER_PID WORKSPACE_PATH status
   aide-daemon client ENDPOINT SERVER_PID WORKSPACE_PATH notebook.save TOKEN COMMAND_ID NOTEBOOK PARENT < BODY
   aide-daemon client ENDPOINT SERVER_PID WORKSPACE_PATH command.get COMMAND_ID
   aide-daemon client ENDPOINT SERVER_PID WORKSPACE_PATH notebook.open NOTEBOOK latest|REVISION
+
+Legacy clients use wire 2 or 3 on a separate pipe. legacy-serve uses
+aide-legacy-qa-ENDPOINT and accepts only reads on a verified recovery copy.
+Both majors offer ping, epoch and describe. Wire 3 also offers
+notebook.revision.latest and attempt.read. JSON_PAYLOAD uses native JSON.
+legacy-write-serve uses the separate aide-legacy-write-qa-ENDPOINT pipe (v3 only)
+for notebook.open and notebook.revision.save on an owned, upgraded recovery copy.
+The Windows owner, connection capability and current copy epoch guard writes.
 
 Use aide-recover import and upgrade on a closed disposable v2 copy before saving.
 Start serve and use its readiness line for ENDPOINT and SERVER_PID. WORKSPACE_PATH
@@ -66,6 +79,9 @@ fn main() -> ExitCode {
     let mode = match args.first().and_then(|arg| arg.to_str()) {
         Some("serve") => "serve",
         Some("client") => "client",
+        Some("legacy-serve") => "legacy-serve",
+        Some("legacy-write-serve") => "legacy-write-serve",
+        Some("legacy-client") => "legacy-client",
         _ => "usage",
     };
     let result = run(mode, args.get(1..).unwrap_or_default());
@@ -105,6 +121,31 @@ fn run(mode: &str, args: &[OsString]) -> protocol::ClientResult<()> {
     }
 
     match (mode, args) {
+        ("legacy-serve" | "legacy-write-serve", [root, workspace, endpoint]) => Ok(legacy::serve(
+            Path::new(root),
+            &store::workspace_id(text(workspace)?)?,
+            text(endpoint)?,
+            mode == "legacy-write-serve",
+        )?),
+        ("legacy-client", [major, name, pid, workspace, operation, tail @ ..])
+            if tail.len() <= 1 =>
+        {
+            let major = legacy::Major::parse(text(major)?)?;
+            let pid = text(pid)?
+                .parse::<u32>()
+                .ok()
+                .filter(|pid| *pid != 0)
+                .ok_or("USAGE")?;
+            let payload = tail.first().map(text).transpose()?;
+            legacy::client(
+                major,
+                text(name)?,
+                pid,
+                &store::workspace_id(text(workspace)?)?,
+                text(operation)?,
+                payload,
+            )
+        }
         ("serve", [root, workspace, endpoint]) => Ok(protocol::serve(
             Path::new(root),
             &store::workspace_id(text(workspace)?)?,

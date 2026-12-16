@@ -422,3 +422,80 @@ fn warm_is_explicit_load_only_and_never_a_generation_receipt() {
             .is_err()
     );
 }
+
+#[test]
+fn protected_drafts_and_hex_attachments_never_reach_http() {
+    let sensitive = "aide-sentinel-credential-v1";
+    let hex = sensitive
+        .as_bytes()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<String>();
+    for input in [
+        json!({"draft":sensitive,"context":[]}),
+        json!({"draft":"inspect","context":[{"path":"note.md","bytes_hex":hex}]}),
+    ] {
+        let bytes = format!("{input}\n");
+        refuse(run(bytes.as_bytes(), &[]), "OLLAMA_SENSITIVE");
+    }
+}
+
+#[test]
+fn protected_model_response_is_not_retained_in_diagnostics() {
+    let mut replies = successful_replies();
+    let mut value = completion("llama3.2:3b:local");
+    value["response"] = json!("aide-sentinel-credential-v1");
+    replies[1].1 = ok(value);
+    let out = run(INPUT, &replies);
+    assert!(out.result.is_ok());
+    assert!(out.stderr.contains("[REDACTED]"));
+    assert!(!out.stderr.contains("aide-sentinel-credential-v1"));
+}
+
+#[test]
+fn standalone_catalog_does_not_disclose_protected_model_names() {
+    let outcome = call(
+        &["list"],
+        b"",
+        &[
+            ("/api/version", ok(json!({"version": "0.11.0"}))),
+            (
+                "/api/tags",
+                ok(json!({"models": [
+                    {"name": NAME, "digest": DIGEST},
+                    {"name": "aide-sentinel-credential-v1:latest", "digest": DIFFERENT},
+                    {"name": "access-token:demo1234", "digest": DIFFERENT}
+                ]})),
+            ),
+        ],
+    );
+    assert!(outcome.result.is_ok());
+    let catalog: Value = serde_json::from_str(&outcome.stdout).unwrap();
+    assert_eq!(catalog["models"], json!([{"name": NAME, "digest": DIGEST}]));
+}
+
+#[test]
+fn standalone_selector_declines_protected_names_before_requesting_a_model() {
+    for name in [
+        "aide-sentinel-credential-v1:latest",
+        "client-secret:demo1234",
+    ] {
+        let outcome = call(&["warm", name, "invalid-digest"], b"", &[]);
+        assert_eq!(outcome.result, Err("OLLAMA_NAME"));
+        assert!(outcome.stdout.is_empty() && outcome.stderr.is_empty());
+    }
+}
+
+#[test]
+fn standalone_catalog_declines_a_protected_version_before_writing() {
+    let outcome = call(
+        &["list"],
+        b"",
+        &[(
+            "/api/version",
+            ok(json!({"version": "client-secret:demo1234"})),
+        )],
+    );
+    assert_eq!(outcome.result, Err("OLLAMA_VERSION"));
+    assert!(outcome.stdout.is_empty());
+}
