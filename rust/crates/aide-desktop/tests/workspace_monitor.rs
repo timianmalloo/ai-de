@@ -63,6 +63,7 @@ fn observes_edits_renames_and_deletes_in_pinned_scope() {
     root.put("src/original.rs", "before");
     fs::create_dir(root.0.join("other")).unwrap();
     let mut monitor = Monitor::start(&root.0).unwrap();
+    assert!(monitor.subscribed());
     assert!(
         monitor.poll().is_none(),
         "a quiet watch has no change notice"
@@ -94,6 +95,7 @@ fn observes_edits_renames_and_deletes_in_pinned_scope() {
     // satisfy the deletion assertion.
     drop(monitor);
     let mut monitor = Monitor::start(&root.0).unwrap();
+    assert!(monitor.subscribed());
     fs::remove_file(root.0.join(renamed)).unwrap();
     let removal = await_notice(&mut monitor, |notice| notice.affected(renamed));
     assert!(!removal.stale());
@@ -107,6 +109,7 @@ fn quick_edits_in_distinct_scopes_are_all_observed() {
         root.put(path, "before");
     }
     let mut monitor = Monitor::start(&root.0).unwrap();
+    assert!(monitor.subscribed());
     for version in 0u32..4 {
         for path in names {
             fs::write(root.0.join(path), version.to_ne_bytes()).unwrap();
@@ -128,6 +131,7 @@ fn native_burst_overflow_invalidates_all_then_the_next_edit_is_seen() {
     let root = Root::new();
     root.put("next.rs", "before");
     let mut monitor = Monitor::start(&root.0).unwrap();
+    assert!(monitor.subscribed());
     for batch in 0..32 {
         for index in 0..16 {
             root.put(&format!("burst-{batch}-{index}.rs"), "new");
@@ -166,6 +170,7 @@ fn generated_and_private_edits_are_ignored_and_scope_changes_are_admitted() {
         root.put(path, "before");
     }
     let mut monitor = Monitor::start(&root.0).unwrap();
+    assert!(monitor.subscribed());
     for path in ignored {
         fs::write(root.0.join(path), "after").unwrap();
     }

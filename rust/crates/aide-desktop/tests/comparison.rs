@@ -1184,3 +1184,17 @@ fn attempt_privacy_withholds_version_one_records_with_unknown_context() {
     }
     contains(&call(&mut compare, "history"), "Comparison 5.");
 }
+
+#[test]
+fn a_notified_change_blocks_an_approved_send_even_if_bytes_were_restored() {
+    let f = Fixture::new();
+    let mut c = f.comparison("receiver_alpha", "receiver_beta");
+    fs::write(f.root.join("note.txt"), "original").unwrap();
+    call(&mut c, "draft inspect");
+    call(&mut c, "context note.txt");
+    call(&mut c, "preview alpha beta");
+    call(&mut c, "grant 1 alpha");
+    c.invalidate_context(|file| file == Path::new("note.txt"));
+    contains(&call(&mut c, "run 1 alpha"), "COMPARISON_STALE");
+    assert!(!f.seen("alpha"));
+}

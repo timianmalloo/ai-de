@@ -650,6 +650,7 @@ fn native_notice_stales_affected_captures_and_retains_only_authorized_history() 
     root.put("src/lib.rs", source);
     root.put("other/lib.rs", source);
     let mut monitor = monitor::Monitor::start(&root.0).unwrap();
+    assert!(monitor.subscribed());
     let mut inspector = Inspector::new(&root.0);
     let unaffected = call(&mut inspector, "inspect other");
     let first = call(&mut inspector, "inspect src");

@@ -1483,3 +1483,14 @@ mod tests {
         assert_eq!(escape_terminal_controls("line\nnext"), "line\\nnext");
     }
 }
+
+#[test]
+fn no_client_authority_is_implied_by_a_tools_directory() {
+    let root = std::env::temp_dir();
+    let mut client = clients::Clients::for_test(&root, &root);
+    for (service, command) in [("mcp", "whoami"), ("daemon", "status")] {
+        let mut out = Vec::new();
+        client.handle(service, command, &mut out).unwrap();
+        assert_eq!(String::from_utf8(out).unwrap().trim(), "NOT_ATTACHED");
+    }
+}
