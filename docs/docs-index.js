@@ -11077,7 +11077,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "d85c77fc92b4357eacf84fad8d8ab05d545210c2f2e4a9d6c1c4d28a8b045023"
+      "sourceSha256": "51c525d987a1200b1e6b7951b9087d07ec5f38f01ec1381171547bb9681cae68"
     },
     {
       "id": "design-session-profiler",
@@ -19778,7 +19778,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "fff3f6dd2b0fb65b00c1a8ae214ab09eea1ecd0023914b97b21113985638c7d3"
+      "sourceSha256": "ef909228dc76bae457da920c6f08e5015f31c4aee624ed076024db238d5d68f9"
     },
     {
       "id": "coordination-cli-live",
@@ -27663,5 +27663,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "7f1de651dccaa6729f5226a414c12d39823f3e40b5b80571ac138847b7284544"
+  "graphSha256": "7ac9a027fc4ff9f0e75175dc837efacd0478c7d7538c0f3e450b060b353ca55e"
 };

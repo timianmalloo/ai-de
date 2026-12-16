@@ -9271,3 +9271,16 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
 - **Sweep** — Both hosted Windows jobs showed success with failed application TRX results. PowerShell returned zero for a synthetic failure followed by success.
 - **Control** — Give each test command its own blocking workflow step. The Core partition still runs on application failure. Only two successful steps constitute a passing result. Preserve artifact upload.
 - **Status:** `partially-controlled` — exercise all four status pairs locally and require a hosted run before hosted closure.
+
+### DC-NEW-cli-disclosure — An indirect reader or a hidden preview bypasses disclosure checks
+
+- **Class and sweep** — A harmless-looking identifier may contain a credential. A successful handler may have written only to a buffer. Check pinned baselines, protected source files, decoded context, resolved destinations, argument pairs, model warm-up, command diagnostics and pending confirmations.
+- **Derivation** — Reuse the shared scanner before publication and after resolving references. Invalidate unspent permission when preparation, disclosure or the final terminal write fails. Bind saved revisions by identity even when their text matches.
+- **Control** — The context test presents a valid manifest with a credential sentinel in its identifier and checks that no fact is written. The broken-output test exercised an actual incorrectly granted preview before the fix. The process test edits a saved notebook after preparation and checks that the destination remains untouched and the old revision stays attributable on reopen. The private-directory and revoked-reference tests cover indirect reads.
+- **Status:** `partially-controlled`. Recheck new output paths and future route types individually.
+
+### DC-NEW-cli-fixture — An admissible temporary name can still collide
+
+- **Class and sweep** — A constrained recovery endpoint rejected an underscore. Independent parallel daemon tests also returned Windows error 183 when the same clock value named two directories. Six fixture families used time and PID alone.
+- **Derivation and control** — Use hexadecimal UUIDs in the peer runner and add a per-process atomic sequence to test directory names. Require exclusive creation. Check the allowed name grammar, process outputs and ordered replay in parallel. Keep protocol output separate from diagnostic output and reject a success flag with a malformed payload.
+- **Status:** `controlled` for the six Windows fixture families and pinned peer runner. The first complete rerun passed 349 tests. A separate integration host also caught an implicit dependency on a binary-only parsing helper. The source inspector now parses its bounded commands locally.
