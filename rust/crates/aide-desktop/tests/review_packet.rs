@@ -157,7 +157,7 @@ fn judgments_are_historical_producer_records_and_never_approval() {
 }
 
 #[test]
-fn real_cli_packet_question_readiness_and_source_drill() {
+fn packet_read_does_not_create_an_entry_store() {
     use std::{
         io::Write,
         process::{Command, Stdio},
@@ -195,6 +195,90 @@ fn real_cli_packet_question_readiness_and_source_drill() {
     assert!(!f.0.join("entries").exists());
     println!(
         "CLI receipt: exact base/head packet, cited question, mandatory privacy judgment, blocked acceptance, full retained diff; no assignment created"
+    );
+}
+
+#[test]
+fn real_cli_packet_question_readiness_and_source_drill() {
+    use std::{
+        io::Write,
+        process::{Command, Stdio},
+    };
+    let f = Fixture::new();
+    f.save(f.packet());
+    let mut child = Command::new(env!("CARGO_BIN_EXE_aide-cli"))
+        .current_dir(&f.0)
+        .args([
+            "--workbench",
+            "--evidence",
+            "evidence",
+            "--data",
+            "notes",
+            "--entries",
+            "entries",
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(b"investigate new 7 scope\ninvestigate open 7\nreview evidence b1 packet pr\nwork list\nreview assign 8 b1 pr\nwork open 8\nreview assignment\nreview evidence b1 question pr how\nreview evidence b1 readiness pr\nreview evidence b1 packet pr diff\nquit\n").unwrap();
+    let output = child.wait_with_output().unwrap();
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        output.status.success(),
+        "{text} {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    for expected in [
+        "local dispatch",
+        "dispatches locally",
+        "No saved work entries.",
+        "Review assignment 8",
+        "source=7",
+        "base=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "head=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "Packet current",
+        "category=privacy",
+        "acceptance=blocked",
+        "-old",
+        "+new",
+        "assignment=Not recorded",
+    ] {
+        assert!(text.contains(expected), "missing {expected}: {text}");
+    }
+    assert!(!text.contains("REFUSED"), "{text}");
+    fs::write(f.0.join("source.rs"), "dirty at same head").unwrap();
+    let mut reopened = Command::new(env!("CARGO_BIN_EXE_aide-cli"))
+        .current_dir(&f.0)
+        .args([
+            "--workbench",
+            "--evidence",
+            "evidence",
+            "--data",
+            "notes",
+            "--entries",
+            "entries",
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    reopened
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"work open 8\nreview assignment\nreview assign 9 b1 pr\nwork list\nquit\n")
+        .unwrap();
+    let result = reopened.wait_with_output().unwrap();
+    let text = String::from_utf8(result.stdout).unwrap();
+    assert!(
+        result.status.success()
+            && text.contains("Historical or unavailable")
+            && text.contains("source=7")
+            && !text.contains("work 9:"),
+        "{text}"
     );
 }
 

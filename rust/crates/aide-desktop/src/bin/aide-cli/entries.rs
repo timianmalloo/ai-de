@@ -21,8 +21,21 @@ pub enum EntryKind {
     Investigation,
 }
 
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Assignment {
+    pub source: u64,
+    pub baseline: String,
+    pub report: String,
+    pub base: String,
+    pub head: String,
+    pub manifest: String,
+    pub packet: String,
+}
+
 #[derive(Clone, Debug)]
 pub struct Entry {
+    pub assignment: Option<Assignment>,
     pub id: u64,
     pub kind: EntryKind,
     pub text: String,
@@ -66,6 +79,7 @@ impl EntryStore {
         obligation: Option<&str>,
     ) -> io::Result<Entry> {
         self.commit(Entry {
+            assignment: None,
             id,
             kind,
             text: text.to_owned(),
@@ -113,11 +127,31 @@ impl EntryStore {
         .map_err(|_| invalid_input("ENTRY_SOURCE_ID_REUSED"))?;
 
         self.commit(Entry {
+            assignment: None,
             id: proposal.id().value(),
             kind: EntryKind::Work,
             text: proposal.goal().to_owned(),
             obligation: Some(obligation.to_owned()),
             origin: Some(proposal.origin().investigation_id().value()),
+        })
+    }
+
+    pub fn assign(&mut self, id: u64, link: Assignment) -> io::Result<Entry> {
+        if self.get(link.source).is_none() || id == link.source {
+            return Err(invalid_input("ASSIGNMENT_SOURCE"));
+        }
+        self.commit(Entry {
+            id,
+            kind: EntryKind::Work,
+            text: format!(
+                "Review {} at {}..{} from entry {}",
+                link.report, link.base, link.head, link.source
+            ),
+            obligation: Some(
+                "Record a reasoned local review disposition at the pinned base and head.".into(),
+            ),
+            origin: None,
+            assignment: Some(link),
         })
     }
 
@@ -179,6 +213,14 @@ impl Entry {
             EntryKind::Work => "work",
             EntryKind::Investigation => "investigation",
         };
+        if let Some(link) = &self.assignment {
+            return format!(
+                "review-v1\n{}\n{}\n{}",
+                serde_json::to_string(link).expect("serializable assignment"),
+                self.obligation.as_deref().unwrap_or_default(),
+                self.text
+            );
+        }
         let origin = self.origin.unwrap_or(0);
         let obligation = self.obligation.as_deref().unwrap_or_default();
         format!(
@@ -190,7 +232,21 @@ impl Entry {
 
     fn decode(id: &str, payload: &str) -> Option<Self> {
         let mut parts = payload.splitn(4, '\n');
-        let kind = match parts.next()? {
+        let tag = parts.next()?;
+        if tag == "review-v1" {
+            let link: Assignment = serde_json::from_str(parts.next()?).ok()?;
+            let e = Self {
+                id: decimal(id)?,
+                assignment: Some(link),
+                kind: EntryKind::Work,
+                origin: None,
+                obligation: Some(parts.next()?.to_owned()),
+                text: parts.next()?.to_owned(),
+            };
+            e.validate().ok()?;
+            return Some(e);
+        }
+        let kind = match tag {
             "work" => EntryKind::Work,
             "investigation" => EntryKind::Investigation,
             _ => return None,
@@ -199,6 +255,7 @@ impl Entry {
         let len = usize::try_from(decimal(parts.next()?)?).ok()?;
         let (obligation, text) = parts.next()?.split_at_checked(len)?;
         let entry = Self {
+            assignment: None,
             id: decimal(id)?,
             kind,
             text: text.to_owned(),
@@ -307,6 +364,14 @@ fn replay(records: &[(String, String)]) -> io::Result<Vec<Entry>> {
         }
         let entry = Entry::decode(id, payload)
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "ENTRY_RECORD"))?;
+        if let Some(link) = &entry.assignment
+            && !entries.iter().any(|e: &Entry| e.id == link.source)
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "ASSIGNMENT_SOURCE",
+            ));
+        }
         if let Some(source) = entry.origin
             && (!investigations.contains(&source) || !promoted.insert(source))
         {

@@ -1,9 +1,11 @@
 mod active_context;
+mod assignments;
 mod clients;
 mod command_line;
 mod comparison;
 mod disposition;
 mod entries;
+mod inquiry;
 mod local_models;
 mod monitor;
 mod notebook;
@@ -55,7 +57,8 @@ Entries (opt in with --entries DIR): work new ID GOAL | OBLIGATION,\n\
           work open ID, investigate open ID, back,\n\
           promote SOURCE ID GOAL | OBLIGATION, confirm, cancel\n\
 Promotion previews are memory-only. Only confirm saves linked proposed work.\n\
-With --entries, use suggest help, context help, notebook help, disposition help and review runs [ID].\n\
+Review assignment: review assign ID BASELINE REPORT, then work open ID and review assignment.\n\
+With --entries, use inquiry help, suggest help, context help, notebook help, disposition help and review runs [ID].\n\
 Notebook: new ENTRY, line TEXT, save, list ENTRY, open ENTRY REV, branch ENTRY REV,\n\
           show. Use notebook prepare to copy a saved revision to the compare draft.\n\
 Comparison history records attempt metadata only. It never restores a grant.\n\
@@ -351,6 +354,26 @@ fn run_workbench(
                     Ok(())
                 }),
             },
+            "inquiry" => match &entries {
+                Some(store) => render_tool("Inquiry", |out| {
+                    inquiry::handle(store, navigation.last().copied(), rest, out)
+                }),
+                None => println!("Inquiry requires --entries DIR."),
+            },
+            "review" if matches!(split_once_word(rest).0, "assign" | "assignment") => {
+                match &mut entries {
+                    Some(store) => render_tool("Review assignment", |out| {
+                        assignments::handle(
+                            store,
+                            navigation.last().copied(),
+                            review.as_mut().and_then(|r| r.as_mut().ok()),
+                            rest,
+                            out,
+                        )
+                    }),
+                    None => println!("Review assignments require --entries DIR."),
+                }
+            }
             "context" => match &entries {
                 None => println!("Context requires --entries DIR."),
                 Some(store) => render_tool("Context", |out| {
