@@ -10925,7 +10925,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "569dca3bffd9f8e47a8ee6f592fa3a7f6df9ad6a8f461183fdb9206a6e3feb75"
+      "sourceSha256": "becace6e0e43e019b31c312ab1b9498eed83ccc46a6d6b371c543791a978adf1"
     },
     {
       "id": "design-session-profiler",
@@ -20978,6 +20978,32 @@ window.DOCS_INDEX = {
       "sourceSha256": "4a15a8ae4342546bf837f9d1a48dee8b71ecdb2f4a8eb2fdd0660ac0bb895e4d"
     },
     {
+      "id": "proof-hosted-mockup-render-integrity",
+      "path": "docs/proof/hosted-mockup-render-integrity.md",
+      "title": "Hosted mockup gate: render integrity",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-09",
+      "reviewSuggested": [],
+      "summary": "The mockup gate distinguishes missing or failed browser output from a real render, and requires the actual planted failure rather than an arbitrary error.",
+      "tags": [
+        "ci",
+        "browser",
+        "mockup",
+        "proof"
+      ],
+      "links": [
+        {
+          "to": "architecture",
+          "rel": "documents"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "cbc9221e209cb0df8dff1fa6b8f3640ce69f3e3ec1d58cd2f6ee464607aad966"
+    },
+    {
       "id": "proof-lane-pin-ruling-71",
       "path": "docs/proof/lane-pin-ruling-71.md",
       "title": "Proof Pack — Ruling 71's lane pin: the governed lane's session/new carries disallowedTools [\\\"Bash\\\"]",
@@ -26964,5 +26990,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "cd10194e9c197f506644d3fba691b0ad7118b002d1da990af51231a0bd6c0d57"
+  "graphSha256": "8d08cada2fc734cceec4f80499cf85bfbecb358db2d54f3450ef31a1b3aa35c2"
 };

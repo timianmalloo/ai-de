@@ -171,16 +171,24 @@ public sealed class TheRowsAttemptBindingSurvivesRestartAndSequenceTests : IDisp
                 window.Content = document;
                 _fixture.ConfigureStub(document);
 
-                document.Composer.Draft.SetFreeFormText("held words");
-                Assert.NotNull(document.Composer.Send());
-                await UntilAsync(window, () => model.Runs.AttemptOf(model.Thread.Current.Turns[0].Ordinal) is not null, () => "no receipt recorded");
-
                 string Help() => ThreadFixtures.Visuals<Expander>(document)
                     .Where(e => System.Windows.Automation.AutomationProperties.GetName(e).StartsWith("Provenance of", StringComparison.Ordinal))
                     .Select(System.Windows.Automation.AutomationProperties.GetHelpText).FirstOrDefault() ?? "no provenance disclosure yet";
-                await UntilAsync(window, () => Help().StartsWith("Sent from revision ", StringComparison.Ordinal), () => $"the row reads \"{Help()}\" with the receipt recorded");
-                _fixture.ReleaseRun();
-                window.Content = null;
+
+                try
+                {
+                    document.Composer.Draft.SetFreeFormText("held words");
+                    Assert.NotNull(document.Composer.Send());
+                    await UntilAsync(window, () => model.Runs.AttemptOf(model.Thread.Current.Turns[0].Ordinal) is not null, () => "no receipt recorded");
+                    await UntilAsync(window, () => Help().StartsWith("Sent from revision ", StringComparison.Ordinal), () => $"the row reads \"{Help()}\" with the receipt recorded");
+                    Assert.False(document.LastLaunch.IsCompleted, "The binding must be visible while the run is still held.");
+                }
+                finally
+                {
+                    _fixture.ReleaseRun();
+                    await document.LastLaunch.WaitAsync(NotebookFixture.Bound);
+                    window.Content = null;
+                }
             });
     }
 

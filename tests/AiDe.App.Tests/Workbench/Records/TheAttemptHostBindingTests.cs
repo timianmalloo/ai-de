@@ -151,7 +151,13 @@ public sealed class TheAttemptHostBindingTests : IDisposable
 
                 var attempt = (await host.ReadAsync(model.Runs.AttemptOf(ordinal)!.DispatchKey, CancellationToken.None))!;
                 Assert.Contains(attempt.Outcomes, o => o.State == DispatchState.StopRequested);
-                Assert.Equal((DispatchState.DeliveryUnknown, "stop_not_acknowledged"), (attempt.Terminal?.State, attempt.Terminal?.Cause));
+                var terminal = attempt.Terminal;
+                if (terminal is not { State: DispatchState.DeliveryUnknown, Cause: "stop_not_acknowledged" })
+                {
+                    Assert.Fail(
+                        $"Expected the stop deadline terminal. Observed: {terminal?.State}; code={terminal?.ErrorCode}; cause={terminal?.Cause}.\n" +
+                        $"Synthetic peer trace:\n{Conductor.StubAcpAdapter.Traces(_fixture.Root)}");
+                }
                 Assert.Equal(TurnState.DeliveryUnknown, model.Thread.Current.Turns[0].State);
                 window.Content = null;
             });
