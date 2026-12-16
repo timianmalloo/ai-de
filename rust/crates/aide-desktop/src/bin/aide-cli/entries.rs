@@ -224,6 +224,7 @@ fn prefix(stream: Stream) -> &'static str {
         Stream::Disposition => "event-v1:disposition:",
         Stream::Attempt => "event-v1:attempt:",
         Stream::Context => "event-v1:context:",
+        Stream::Inquiry => "event-v1:inquiry:",
     }
 }
 
@@ -293,6 +294,7 @@ fn replay(records: &[(String, String)]) -> io::Result<Vec<Entry>> {
                 Stream::Disposition,
                 Stream::Attempt,
                 Stream::Context,
+                Stream::Inquiry,
             ]
             .into_iter()
             .any(|kind| id.strip_prefix(prefix(kind)).and_then(decimal) == Some(i as u64 + 1));
