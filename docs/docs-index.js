@@ -10925,7 +10925,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "becace6e0e43e019b31c312ab1b9498eed83ccc46a6d6b371c543791a978adf1"
+      "sourceSha256": "14baefe4288bc1447f478add9ac4c907651c3ffb8cad4df67c905e934fc00e4d"
     },
     {
       "id": "design-session-profiler",
@@ -21001,7 +21001,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "cbc9221e209cb0df8dff1fa6b8f3640ce69f3e3ec1d58cd2f6ee464607aad966"
+      "sourceSha256": "98466eca7c429d724e4958e75dbd94ad055508befa0e12ff382c25fdafdf8f82"
     },
     {
       "id": "proof-lane-pin-ruling-71",
@@ -26990,5 +26990,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "8d08cada2fc734cceec4f80499cf85bfbecb358db2d54f3450ef31a1b3aa35c2"
+  "graphSha256": "73dd1dc133a7be4ee4fbbcb452012ef81f0e71a2334434858568850267fb98fb"
 };

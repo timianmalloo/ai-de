@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T16:44:39Z",
+  "generated": "2026-12-16T16:46:06Z",
   "audit": [
     {
       "actor": null,
@@ -28692,6 +28692,31 @@ window.AUDIT_DATA = {
       "skill": "implement",
       "summary": "Published diagnostics only with the unchanged manual workflow; hardened the mockup render control locally. Full hosted release remains blocked.",
       "tags": [],
+      "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [
+        "docs/proof/hosted-mockup-render-integrity.md"
+      ],
+      "datetime": "2026-12-10T21:51:21Z",
+      "done_when": "All required gates and separate Windows App/Core receipts are green, and local and remote agree.",
+      "fan_out": 2,
+      "goal": "Qualify one exact .NET 11 revision on GitHub Actions without native tests on the active desktop.",
+      "id": "al-01M9GZ0ZY3E7NG26MKHTBPK2NX",
+      "kind": "manual",
+      "outcome": "success",
+      "prompt": "you dont need to be stopping`nyou should continue autonomously until comlpete",
+      "session": "67c33b03-f882-472d-9cf9-77acbbdb3ffc",
+      "shortname": "hosted-net11-receipts",
+      "signals": {
+        "acceptance_met": false,
+        "verification_path": true
+      },
+      "skill": null,
+      "summary": "Read separate TRXs for a57d8a35: App 13 failed despite green Windows job; both Core gates passed. Recorded exact proof and observed remaining gates. Main unchanged; startup release blocked.",
+      "tags": [],
+      "tier": "T2",
       "tool": null
     }
   ],
