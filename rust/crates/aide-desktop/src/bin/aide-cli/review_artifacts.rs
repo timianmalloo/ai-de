@@ -42,6 +42,8 @@ const LIMIT: u64 = 16 * 1024 * 1024;
 const ROW_LIMIT: usize = 250_000;
 #[path = "review_artifacts/packet.rs"]
 mod packet;
+#[path = "review_artifacts/rigor.rs"]
+mod rigor;
 #[path = "review_artifacts/worthiness.rs"]
 mod worthiness;
 pub use packet::PacketBaseline;
@@ -154,7 +156,12 @@ impl Review {
     fn execute(&mut self, args: &str) -> Result<String> {
         let a: Vec<_> = args.split_whitespace().collect();
         if a.is_empty() || a == ["help"] {
-            return Ok(format!("{HELP}\n{}\n{}", worthiness::HELP, packet::HELP));
+            return Ok(format!(
+                "{HELP}\n{}\n{}\n{}",
+                worthiness::HELP,
+                packet::HELP,
+                rigor::HELP
+            ));
         }
         if a[0] == "trx" {
             if !(2..=3).contains(&a.len()) {
@@ -221,7 +228,7 @@ impl Review {
                 || r.cohort.is_empty()
                 || !matches!(
                     r.kind.as_str(),
-                    "trx" | "cobertura" | "evals" | "proofs" | "worthiness" | "packet"
+                    "trx" | "cobertura" | "evals" | "proofs" | "worthiness" | "packet" | "rigor"
                 )
             {
                 return Err("duplicate report or incompatible report kind/scope/baseline".into());
@@ -276,6 +283,9 @@ impl Review {
             if stale { "historical/stale" } else { "current" },
             m.files.len()
         );
+        if matches!(a[1], "drift" | "risks" | "summary") {
+            return rigor::project(a, m, &self.root).map(|s| header + &s);
+        }
         if matches!(a[1], "packet" | "question") || a[1] == "readiness" && a.len() >= 3 {
             return packet::project(a, m, &self.root, stale).map(|s| header + &s);
         }
