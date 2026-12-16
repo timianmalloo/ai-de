@@ -1,5 +1,7 @@
 #[path = "legacy_reads.rs"]
 mod reads;
+#[path = "legacy_writes.rs"]
+mod writes;
 
 use crate::pipe::{Pipe, Sid, random_id};
 use crate::{Result, paths::Root, store, write_json};
@@ -112,6 +114,10 @@ impl Response {
             CAPABILITY => "the capability is not known on this connection",
             LIMIT => "the payload exceeds the response limit",
             MALFORMED => "invalid envelope, payload or unknown operation",
+            writes::COLLISION => "the notebook derivation collides with an existing journey",
+            writes::REFERENCE => "the notebook or current parent is required",
+            writes::CONFLICT => "the command ID already names a different save",
+            writes::WRITE_FAILED => "the recovery write could not be completed",
             _ => "the read could not be completed",
         };
         Self {
@@ -291,17 +297,30 @@ fn send(pipe: &mut Pipe, value: &impl Serialize, deadline: Instant) -> Result<()
     pipe.write_all(&bytes, deadline)
 }
 
-pub fn serve(path: &Path, workspace: &str, endpoint: &str) -> Result<()> {
+pub fn serve(path: &Path, workspace: &str, endpoint: &str, allow_writes: bool) -> Result<()> {
     let owner = Sid::current()?;
     let root = Root::lock(path)?;
+    let candidate = if allow_writes {
+        Some(writes::Candidate::open(&root, workspace, &owner)?)
+    } else {
+        None
+    };
     let epoch = store::with_read(&root, workspace, |_, state| Ok(state.epoch))?;
-    let mut pipe = Pipe::listen_legacy(endpoint, &owner)?;
+    let scope = Scope {
+        owner: &owner,
+        root: &root,
+        workspace,
+        epoch,
+        candidate,
+    };
+    let (mut pipe, name) = Pipe::listen_legacy(endpoint, &owner, allow_writes)?;
+    let versions: &[u32] = if allow_writes { &[3] } else { &[2, 3] };
     let mut out = io::stdout().lock();
     write_json(
         &mut out,
         &json!({
             "pid": std::process::id(), "endpoint": endpoint,
-            "pipeName": format!("aide-legacy-qa-{endpoint}"), "versions": [2, 3]
+            "pipeName": name, "versions": versions
         }),
     )?;
     out.flush().map_err(|_| "OUTPUT_FAILED")?;
@@ -316,7 +335,7 @@ pub fn serve(path: &Path, workspace: &str, endpoint: &str) -> Result<()> {
             continue;
         }
         let start = Instant::now();
-        let result = connection(&mut pipe, &owner, &root, workspace, epoch);
+        let result = connection(&mut pipe, &scope);
         let _ = writeln!(
             io::stderr().lock(),
             r#"{{"event":"legacy_connection","code":"{}","elapsed_ms":{},"bytes_in":{},"bytes_out":{}}}"#,
@@ -335,13 +354,15 @@ struct Session {
     token: String,
 }
 
-fn connection(
-    pipe: &mut Pipe,
-    owner: &Sid,
-    root: &Root,
-    workspace: &str,
+struct Scope<'a> {
+    owner: &'a Sid,
+    root: &'a Root,
+    workspace: &'a str,
     epoch: i64,
-) -> Result<()> {
+    candidate: Option<writes::Candidate>,
+}
+
+fn connection(pipe: &mut Pipe, scope: &Scope<'_>) -> Result<()> {
     let expires = Instant::now() + CONNECTION_TIMEOUT;
     let mut session = None;
     loop {
@@ -349,11 +370,11 @@ fn connection(
         let message = receive::<Message>(pipe, deadline);
         let response = match message {
             Ok(message) => {
-                let pid = pipe.check_client(owner)?;
-                handle(message, pid, &mut session, root, workspace, epoch)
+                let pid = pipe.check_client(scope.owner)?;
+                handle(message, pid, &mut session, scope)
             }
             Err(MALFORMED) => {
-                pipe.check_client(owner)?;
+                pipe.check_client(scope.owner)?;
                 Err(MALFORMED)
             }
             Err("PEER_DISCONNECTED") => return Ok(()),
@@ -374,13 +395,13 @@ fn handle(
     message: Message,
     pid: u32,
     session: &mut Option<Session>,
-    root: &Root,
-    workspace: &str,
-    epoch: i64,
+    scope: &Scope<'_>,
 ) -> Result<Response> {
+    let workspace = scope.workspace;
+    let epoch = scope.epoch;
     let request = message.request;
     let major = match request.version {
-        2 => Major::Two,
+        2 if scope.candidate.is_none() => Major::Two,
         3 => Major::Three,
         _ => return Err(VERSION),
     };
@@ -426,11 +447,38 @@ fn handle(
         return Err(STALE);
     }
     let payload = major.decode(request.payload, true)?;
+    if let (Some(candidate), name @ ("notebook.open" | "notebook.revision.save")) =
+        (&scope.candidate, request.operation.as_str())
+    {
+        let start = Instant::now();
+        let mutation = if name == "notebook.open" {
+            decode_input(payload).map(writes::Mutation::Open)
+        } else {
+            decode_input(payload).map(writes::Mutation::Save)
+        };
+        let result = mutation.and_then(|mutation| {
+            candidate.execute(
+                scope.root,
+                workspace,
+                epoch,
+                scope.owner,
+                &request.command_id,
+                mutation,
+            )
+        });
+        let _ = writeln!(
+            io::stderr().lock(),
+            r#"{{"event":"legacy_write","major":3,"operation":"{name}","code":"{}","elapsed_ms":{}}}"#,
+            result.as_ref().err().unwrap_or(&"OK"),
+            start.elapsed().as_millis()
+        );
+        return result.map(Response::success);
+    }
     let operation = Operation::parse(major, &request.operation, payload)?;
     let name = operation.name();
     let start = Instant::now();
     let result = operation
-        .execute(root, workspace, epoch, major)
+        .execute(scope.root, workspace, epoch, major)
         .and_then(|payload| major.encode(payload, name == "describe"));
     let _ = writeln!(
         io::stderr().lock(),

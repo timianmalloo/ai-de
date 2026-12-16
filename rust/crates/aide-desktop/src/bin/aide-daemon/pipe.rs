@@ -8,10 +8,11 @@ use windows_sys::Win32::Foundation::{
     ERROR_PIPE_NOT_CONNECTED, GetLastError, HANDLE, INVALID_HANDLE_VALUE, WAIT_TIMEOUT,
 };
 use windows_sys::Win32::Security::{
-    ACL, ACL_REVISION, AddAccessAllowedAce, GetLengthSid, GetTokenInformation, InitializeAcl,
-    InitializeSecurityDescriptor, IsValidSid, RevertToSelf, SECURITY_ATTRIBUTES,
-    SECURITY_DESCRIPTOR, SECURITY_MAX_SID_SIZE, SetSecurityDescriptorDacl,
-    SetSecurityDescriptorOwner, TOKEN_QUERY, TOKEN_USER, TokenUser,
+    ACL, ACL_REVISION, AddAccessAllowedAce, EqualSid, GetKernelObjectSecurity, GetLengthSid,
+    GetSecurityDescriptorOwner, GetTokenInformation, InitializeAcl, InitializeSecurityDescriptor,
+    IsValidSid, OWNER_SECURITY_INFORMATION, RevertToSelf, SECURITY_ATTRIBUTES, SECURITY_DESCRIPTOR,
+    SECURITY_MAX_SID_SIZE, SetSecurityDescriptorDacl, SetSecurityDescriptorOwner, TOKEN_QUERY,
+    TOKEN_USER, TokenUser,
 };
 use windows_sys::Win32::Storage::FileSystem::{
     CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED, FILE_GENERIC_READ,
@@ -170,6 +171,31 @@ impl Sid {
         Ok(sid)
     }
 
+    pub fn owns(&self, handle: HANDLE) -> bool {
+        // Only the self-relative descriptor header and one bounded SID are requested.
+        let mut storage = [0_u32; 32];
+        let descriptor = storage.as_mut_ptr().cast();
+        let mut size = 0;
+        let mut owner = null_mut();
+        let mut defaulted = 0;
+        let sid = self.words.as_ptr().cast_mut().cast();
+        // SAFETY: storage is aligned and live for all calls. The returned owner
+        // points into that descriptor and EqualSid uses it before storage drops.
+        unsafe {
+            GetKernelObjectSecurity(
+                handle,
+                OWNER_SECURITY_INFORMATION,
+                descriptor,
+                size_of_val(&storage) as u32,
+                &mut size,
+            ) != 0
+                && GetSecurityDescriptorOwner(descriptor, &mut owner, &mut defaulted) != 0
+                && !owner.is_null()
+                && IsValidSid(owner) != 0
+                && EqualSid(owner, sid) != 0
+        }
+    }
+
     pub fn principal(&self) -> String {
         // SAFETY: from_token initialized the bytes and bounded the length to this array.
         let bytes =
@@ -199,9 +225,20 @@ impl Pipe {
         Self::listen_name(&format!("aide-recovery-daemon-{endpoint}"), owner, false)
     }
 
-    pub fn listen_legacy(endpoint: &str, owner: &Sid) -> Result<Self> {
+    pub fn listen_legacy(
+        endpoint: &str,
+        owner: &Sid,
+        allow_writes: bool,
+    ) -> Result<(Self, String)> {
         validate_suffix(endpoint)?;
-        Self::listen_name(&format!("aide-legacy-qa-{endpoint}"), owner, true)
+        let prefix = if allow_writes {
+            "aide-legacy-write-qa-"
+        } else {
+            "aide-legacy-qa-"
+        };
+        let name = format!("{prefix}{endpoint}");
+        let pipe = Self::listen_name(&name, owner, true)?;
+        Ok((pipe, name))
     }
 
     fn listen_name(name: &str, owner: &Sid, legacy: bool) -> Result<Self> {
