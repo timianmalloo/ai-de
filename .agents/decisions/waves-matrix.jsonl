@@ -1,0 +1,8 @@
+{"agent": "waves-matrix", "at": 1797392390.6285942, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/Peer.cs", "session": "waves-matrix", "wi": ""}
+{"agent": "waves-matrix", "at": 1797392390.6871068, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/README.html", "session": "waves-matrix", "wi": ""}
+{"agent": "waves-matrix", "at": 1797392390.752619, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/README.md", "session": "waves-matrix", "wi": ""}
+{"agent": "waves-matrix", "at": 1797392390.8126187, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/hashes-v2.json", "session": "waves-matrix", "wi": ""}
+{"agent": "waves-matrix", "at": 1797392390.8831332, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/hashes-v3.json", "session": "waves-matrix", "wi": ""}
+{"agent": "waves-matrix", "at": 1797392390.9421377, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/runner.py", "session": "waves-matrix", "wi": ""}
+{"agent": "waves-matrix", "at": 1797392391.0046482, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/same-major-receipts.json", "session": "waves-matrix", "wi": ""}
+{"agent": "waves-matrix", "at": 1797392391.0647056, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/legacy-peers/test_runner.py", "session": "waves-matrix", "wi": ""}

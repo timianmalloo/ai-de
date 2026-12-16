@@ -1,0 +1,12 @@
+{"agent": "waves-safety", "at": 1797392487.9312506, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.437163, "code": null, "kind": "allowed", "path": "rust/crates/aide-core/src/privacy.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.4866707, "code": null, "kind": "allowed", "path": "rust/crates/aide-core/tests/credential_boundaries.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.5396736, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.5901423, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.641146, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition/tests.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.690655, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/local_models.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.7461653, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.8021655, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.8576746, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/comparison.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.9106743, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "session": "waves-safety", "wi": ""}
+{"agent": "waves-safety", "at": 1797392703.9661844, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/protected_input.rs", "session": "waves-safety", "wi": ""}

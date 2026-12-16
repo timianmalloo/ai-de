@@ -1,0 +1,7 @@
+{"agent": "waves-legacy-write", "at": 1797393108.5600476, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/legacy.rs", "session": "waves-legacy-write", "wi": ""}
+{"agent": "waves-legacy-write", "at": 1797393108.6205783, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/legacy_writes.rs", "session": "waves-legacy-write", "wi": ""}
+{"agent": "waves-legacy-write", "at": 1797393108.6855834, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/main.rs", "session": "waves-legacy-write", "wi": ""}
+{"agent": "waves-legacy-write", "at": 1797393108.7470965, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/pipe.rs", "session": "waves-legacy-write", "wi": ""}
+{"agent": "waves-legacy-write", "at": 1797393108.810612, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/legacy_writes.rs", "session": "waves-legacy-write", "wi": ""}
+{"agent": "waves-legacy-write", "at": 1797393108.8716154, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/legacy_writes_peer/Program.cs", "session": "waves-legacy-write", "wi": ""}
+{"agent": "waves-legacy-write", "at": 1797393108.9381292, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/legacy_writes_peer/run.ps1", "session": "waves-legacy-write", "wi": ""}

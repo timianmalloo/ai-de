@@ -1,0 +1,9 @@
+{"agent": "waves-wire", "at": 1797391999.5499723, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/legacy.rs", "session": "waves-wire", "wi": ""}
+{"agent": "waves-wire", "at": 1797391999.6864336, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/legacy_ipc.rs", "session": "waves-wire", "wi": ""}
+{"agent": "waves-wire", "at": 1797392060.4498844, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/legacy-fixture.cs", "session": "waves-wire", "wi": ""}
+{"agent": "waves-wire", "at": 1797392060.4993963, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/legacy-fixture.ps1", "session": "waves-wire", "wi": ""}
+{"agent": "waves-wire", "at": 1797392060.5513966, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/legacy.rs", "session": "waves-wire", "wi": ""}
+{"agent": "waves-wire", "at": 1797392060.6009057, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/legacy_reads.rs", "session": "waves-wire", "wi": ""}
+{"agent": "waves-wire", "at": 1797392060.654905, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/main.rs", "session": "waves-wire", "wi": ""}
+{"agent": "waves-wire", "at": 1797392060.702415, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/pipe.rs", "session": "waves-wire", "wi": ""}
+{"agent": "waves-wire", "at": 1797392060.7534149, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/legacy_ipc.rs", "session": "waves-wire", "wi": ""}

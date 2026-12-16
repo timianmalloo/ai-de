@@ -1,0 +1,10 @@
+{"agent": "waves-decision", "at": 1797393276.155132, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition.rs", "session": "waves-decision", "wi": ""}
+{"agent": "waves-decision", "at": 1797393276.2926435, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition", "session": "waves-decision", "wi": ""}
+{"agent": "waves-decision", "at": 1797393276.4374373, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/local_decision.rs", "session": "waves-decision", "wi": ""}
+{"agent": "waves-decision", "at": 1797393935.9485571, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition/local.rs", "session": "waves-decision", "wi": ""}
+{"agent": "waves-decision", "at": 1797393936.112585, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition/local_tests.rs", "session": "waves-decision", "wi": ""}
+{"agent": "waves-decision", "at": 1797394002.497995, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition.rs", "session": "waves-decision", "wi": ""}
+{"agent": "waves-decision", "at": 1797394002.5506759, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition/local.rs", "session": "waves-decision", "wi": ""}
+{"agent": "waves-decision", "at": 1797394002.6067586, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition/local_tests.rs", "session": "waves-decision", "wi": ""}
+{"agent": "waves-decision", "at": 1797394002.6578047, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition/tests.rs", "session": "waves-decision", "wi": ""}
+{"agent": "waves-decision", "at": 1797394002.7127197, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/local_decision.rs", "session": "waves-decision", "wi": ""}

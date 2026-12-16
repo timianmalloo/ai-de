@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T03:55:55Z",
+  "generated": "2026-12-16T04:10:05Z",
   "audit": [
     {
       "actor": null,
@@ -29972,6 +29972,33 @@ window.AUDIT_DATA = {
         "speedup": 1.34,
         "peak_concurrency": 2
       }
+    },
+    {
+      "id": "al-01M9YGP2797V7FVQMT4E8JB2R6",
+      "shortname": "join-interop",
+      "datetime": "2026-12-16T04:10:04Z",
+      "session": "waves-lead",
+      "prompt": "the join of waves-context into feature/rust-cli-validation",
+      "summary": "Integrate Rust mixed-version IPC, rich notebook, work context, protected comparison and test evidence recount_seconds=654 (docs_only=False).",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Deliver the integrated Rust CLI++ experience across W0-W5",
+      "done_when": "Workspace, product and reference tests verified against the exact merged checkout",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T03:59:09Z",
+      "duration_seconds": 655.0
     }
   ],
   "changes": [
