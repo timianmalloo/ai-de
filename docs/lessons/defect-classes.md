@@ -9284,3 +9284,16 @@ Source: `ai-forward` `learnings/fleet-classes.jsonl`. Re-run `/apply-learnings` 
 - **Class and sweep** — A constrained recovery endpoint rejected an underscore. Independent parallel daemon tests also returned Windows error 183 when the same clock value named two directories. Six fixture families used time and PID alone.
 - **Derivation and control** — Use hexadecimal UUIDs in the peer runner and add a per-process atomic sequence to test directory names. Require exclusive creation. Check the allowed name grammar, process outputs and ordered replay in parallel. Keep protocol output separate from diagnostic output and reject a success flag with a malformed payload.
 - **Status:** `controlled` for the six Windows fixture families and pinned peer runner. The first complete rerun passed 349 tests. A separate integration host also caught an implicit dependency on a binary-only parsing helper. The source inspector now parses its bounded commands locally.
+
+### DC-NEW-cli-identity — A credential or command retains authority after its destination changes
+
+- **Class and sweep** — A profile selection failure could reuse the prior destination. A desktop draft resumed over a saved head could leave old grants active. A reused creation ID could create another notebook. A review packet could change while retaining its baseline name. Citation paths and launch-directory labels could outlive permission to disclose them.
+- **Derivation** — Recheck identity at each effect and read. Clear failed replacements, bind origin and command content, validate the current workspace and retained evidence, and report preparation separately from execution. On a profile timeout preserve process supervision until natural completion to avoid interrupting a vendor update.
+- **Controls** — Profile tests inspect the launch count after nine refused replacements, the delayed completion marker and the exclusive probe slot. The active-context and intent tests verify zero old-grant sends and no claim of an attempt from an undispatched preview. Recovery tests verify unchanged bytes on conflicting command reuse, failed staging and replay. The packet and inquiry tests replace a head or withdraw a cited file and verify refusal.
+- **Status:** `partially-controlled`. Forced shutdown can still interrupt a native probe. No local test confers release authority.
+
+### DC-NEW-cli-oracle — The test checks a different effect or host than the product
+
+- **Class and sweep** — A staging test sent a request before acquiring the simulated failure lock. A console test directly imported a launcher without its new environment sibling. Receipt checks initially conflated an attachment with a save, all payload files with executables, and a sparse sequence with an array index.
+- **Derivation and control** — Observe the resource at the effect boundary. Check the actual command reply, original reader, full workspace targets, executable inventory and retained sequence. Test the unselected route as well as the selected one. The Windows terminal checks cover the no-flag notebook and independent console.
+- **Status:** `controlled` for these fixtures. The retained WPF focus failure remains visible even if later process runs pass.
