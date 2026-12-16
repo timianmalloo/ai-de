@@ -56,6 +56,13 @@ foreach ($item in @{ App=44; Store=50; Tile=150 }.GetEnumerator()) {
         $bitmap.Save("$assets/$($item.Key).png",[Drawing.Imaging.ImageFormat]::Png)
     } finally { $pen.Dispose(); $canvas.Dispose(); $bitmap.Dispose() }
 }
+$inventory = @(foreach ($file in Get-ChildItem -LiteralPath $payload -File -Recurse) {
+    [pscustomobject]@{
+        Path = [IO.Path]::GetRelativePath($payload.FullName, $file.FullName)
+        SHA256 = (Get-FileHash -LiteralPath $file.FullName).Hash
+        Bytes = $file.Length
+    }
+})
 $package = Join-Path $root "$($manifest.Package.Identity.Name).msix"
 & $kit.FullName pack /d $payload.FullName /p $package /h SHA256 /no /l *> "$root/pack.log"
 if ($LASTEXITCODE) { Get-Content "$root/pack.log" -Tail 16; throw 'MakeAppx refused the candidate' }
@@ -65,19 +72,44 @@ if ($signed) {
     if ($LASTEXITCODE) { throw 'Signing failed' }
     & $sign verify /pa $package
     if ($LASTEXITCODE) { throw 'Publisher verification failed' }
-}
-& $kit.FullName unpack /p $package /d "$root/checked" /no *> "$root/unpack.log"
-if ($LASTEXITCODE) { throw 'Package readback failed' }
-$inventory = foreach ($file in Get-ChildItem -LiteralPath $payload -File -Recurse) {
-    $relative = [IO.Path]::GetRelativePath($payload.FullName, $file.FullName)
-    $digest = (Get-FileHash -LiteralPath $file.FullName).Hash
-    if ((Get-FileHash -LiteralPath "$root/checked/$relative").Hash -cne $digest) { throw "Changed payload $relative" }
-    [pscustomobject]@{ Path=$relative; SHA256=$digest; Bytes=$file.Length }
+    & $kit.FullName unpack /p $package /d "$root/checked" /no *> "$root/unpack.log"
+    if ($LASTEXITCODE) { throw 'Package readback failed' }
+    foreach ($file in $inventory) {
+        if ((Get-FileHash -LiteralPath "$root/checked/$($file.Path)").Hash -cne $file.SHA256) {
+            throw "Changed payload $($file.Path)"
+        }
+    }
 }
 $receipt = [pscustomobject]@{
-    Package=$package; SHA256=(Get-FileHash -LiteralPath $package).Hash
-    Bytes=(Get-Item -LiteralPath $package).Length; VerifiedPublisher=$signed
-    Payload=$inventory
+    Mode = if ($signed) { 'SignedBuild' } else { 'DevelopmentReadback' }
+    Package = $package
+    SHA256 = (Get-FileHash -LiteralPath $package).Hash
+    Bytes = (Get-Item -LiteralPath $package).Length
+    Identity = $manifest.Package.Identity.Name
+    Publisher = $manifest.Package.Identity.Publisher
+    Version = $manifest.Package.Identity.Version
+    Architecture = $manifest.Package.Identity.ProcessorArchitecture
+    SigningCheckPassed = $signed
+    VerifiedPublisher = $false
+    Payload = $inventory
 }
+if (!$signed) {
+    $pins = @{
+        Package = $receipt.Package
+        ExpectedSha256 = $receipt.SHA256
+        ExpectedIdentity = $receipt.Identity
+        ExpectedPublisher = $receipt.Publisher
+        ExpectedVersion = $receipt.Version
+        ExpectedPayload = $receipt.Payload
+        DevelopmentReadback = $true
+    }
+    $readback = & (Join-Path $PSScriptRoot 'Verify-WorkbenchPackage.ps1') @pins
+    $receipt | Add-Member -NotePropertyMembers @{
+        NativePackageCheck = $readback.NativePackageCheck
+        Executables = $readback.Executables
+        Aliases = $readback.Aliases
+    }
+}
+# Only the standalone verifier can return an independently pinned publisher result.
 $receipt | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath "$root/receipt.json"
 $receipt
