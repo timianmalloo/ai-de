@@ -11077,7 +11077,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "51c525d987a1200b1e6b7951b9087d07ec5f38f01ec1381171547bb9681cae68"
+      "sourceSha256": "98a3fd22118b9c98469c78199aa68492de747542611913ef2e0a436ec628326c"
     },
     {
       "id": "design-session-profiler",
@@ -19810,6 +19810,40 @@ window.DOCS_INDEX = {
       "sourceSha256": "b32d10d41084502e1567e25f217c4f1adede27af9634c2cb43db00fbf017d549"
     },
     {
+      "id": "coordination-cli-qualification",
+      "path": "docs/coordination/cli-qualification.md",
+      "title": "Rust CLI++ validation ledger and open release qualifications",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-15",
+      "reviewSuggested": [],
+      "summary": "Local product behavior, verification boundaries, task-level resource measurements and evidence needed to promote the Windows developer build.",
+      "tags": [
+        "rust",
+        "workbench",
+        "coordination",
+        "windows"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-interop",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "proof-cli-delivery",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "73af8c43ee1055731f13ae8613ec7ba9b8d33fef66672c140d3eb42f1a770292"
+    },
+    {
       "id": "coordination-rust-cli-entries",
       "path": "docs/coordination/rust-cli-entries.md",
       "title": "Rust CLI++ work, investigations and direct execution",
@@ -20664,7 +20698,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "77d60e47ebdd436c070de2649ba82783954bf7519fa1feab4d4e3f781b112fba"
+      "sourceSha256": "12764ba695157e1582b953d3592249f202941e0acee0dadd54469c0e8468e8bc"
     },
     {
       "id": "proof-cli-windows-workbench",
@@ -27663,5 +27697,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "7ac9a027fc4ff9f0e75175dc837efacd0478c7d7538c0f3e450b060b353ca55e"
+  "graphSha256": "a879075d0095d2df750af27dfadf6417b94d65efab11588f07cf082541d717c2"
 };

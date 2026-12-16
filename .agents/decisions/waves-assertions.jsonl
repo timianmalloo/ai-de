@@ -1,0 +1,2 @@
+{"agent": "waves-assertions", "at": 1797395516.5362704, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts/worthiness.rs", "session": "waves-assertions", "wi": ""}
+{"agent": "waves-assertions", "at": 1797395516.5917792, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/assertion_trace.rs", "session": "waves-assertions", "wi": ""}

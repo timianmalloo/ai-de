@@ -138,6 +138,40 @@ The isolated `local-review-v1` policy covers a declared decision about an eviden
 - `daemon help` describes the authenticated endpoint, status, exact notebook and receipt readbacks. The daemon operates on a disposable recovery copy. Its command receipt and revision share one transaction.
 - Use `aide-recover.exe --help` and `aide-daemon.exe --help` for supported commands. The copy workflow accepts closed synthetic v2 stores under a private temporary root. It protects the original and fences writes after rollback. Never treat the recovery token as authentication.
 
+## Windows x64 developer build · 16 December 2026
+
+This is an unsigned local validation build. Keep the six executables together. No live transfer, remote approval, automatic model dispatch or installer registration is part of this exercise. The portable folder adds the guide and the synthetic exercise script to the executable payload.
+
+| Observation | Result |
+|---|---|
+| Source identity | Git Rust tree `677f11e4b80d8cbdeba8657025757218c60aa469` |
+| CLI SHA-256 | `339D6079B542BDE7E60E6614CB3C084FD1EB03FDFB5C5BE959AE518E5454C6CE` |
+| Development MSIX | 7,907,337 bytes · `FA242FF3365C10D0C0878BC7A3D96415B768A7EB1A165D7A4D5BFF8F95CA8013` |
+| Offline synthetic exercise | All 15 commands passed. One bound Rust caller. Failed-first retry retained. The overflow consideration remained uncovered. |
+| On-device routes | Qwen 2.5 Coder 7B and Llama 3.2 3B reported identical effective input SHA-256 and 70 bytes each. Both slots reopened as completed on revision 2. |
+| Profile recovery | Seven installation candidates across six targets. Selecting a missing replacement cleared the old destination. The next check required a new selection. A timed-out native probe keeps running under supervision and can delay normal exit. |
+| Recovery | Mixed v2/v3 reads, v3 notebook creation and revision save on isolated upgraded copies, restart replay and original-reader rollback. The closed-store fixture replayed sequence 10 without another effect. |
+| Development install | MakeAppx unpack, portable upgrade, rollback, tamper rejection and removal passed. The publisher check rejected this unsigned package for production. |
+| Remaining requirements | Trusted signing, clean-machine rehearsal, approved live handoff, broader provider qualification, representative paired evaluation and remaining physical Windows input and display tests. |
+
+The final locked, offline Cargo run passed **466 tests** with zero failures. Of seven ignored entries, six are process helpers exercised by parent tests. The separate 3,123-case historical Core capture check passed. Formatting passed and Clippy completed with warnings. The Windows reference suite had one intermittent Open Log focus failure on an earlier run. The isolated App suite and fresh integration App run both passed all 1,275 executed cases, with four skipped.
+
+The source measurement used an isolated export of `src` on Windows 11 Pro build 26300, Intel Core Ultra 9 275HX, 24 logical processors and 127.4 GiB visible RAM. Thirty independent visits gave the same snapshot, 350 parsed of 375 captured files, 2,401 bound calls, 14,085 unbound calls and 27 omissions. Each editor visit verified the exact saved hash after a Unicode insertion into a 100,000-character notebook. Handler times include buffered rendering and exclude terminal paint and transport. The terminal measurements used 30 new ConPTY sessions. OS caches were uncontrolled.
+
+| Measurement | p50 ms | p95 ms |
+|---|---:|---:|
+| Desktop ready | 421.37 | 437.07 |
+| Native echo | 8.10 | 10.32 |
+| Tool focus | 6.22 | 6.37 |
+| Initial source handler | 805.12 | 1,061.33 |
+| Recapture | 804.92 | 1,129.30 |
+| Source filter | 15.20 | 22.49 |
+| Graph filter | 14.83 | 24.06 |
+| Notebook insert | 4.57 | 6.57 |
+| Notebook save | 7.44 | 11.07 |
+
+To build the portable exercise from source, run the release build and copy `rust/packaging/Start-WorkbenchExercise.ps1` beside the executables. The demo requires PowerShell 7.2 or later. Use `retention status` to inspect the scope of local copies.
+
 ## Earlier Windows qualification at 09bf374e
 
 Candidate `09bf374e28e4f94b40b9478199e18baf1010070b` has Rust tree `593221857b712200226c9d8143330d06c6df83ad`. The all-target offline suite passed 317 cases. Three OS-process helpers ran through parent tests. A fourth opt-in test, the dated 3,123-case Core receipt, passed separately. No write, selection or approval was inferred from a displayed label.

@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T04:10:05Z",
+  "generated": "2026-12-16T05:04:18Z",
   "audit": [
     {
       "actor": null,
@@ -29999,6 +29999,339 @@ window.AUDIT_DATA = {
       },
       "started_at": "2026-12-16T03:59:09Z",
       "duration_seconds": 655.0
+    },
+    {
+      "id": "al-01M9YJVBBW2CCPDJHRVE4WT8RK",
+      "shortname": "cli-journeys",
+      "datetime": "2026-12-16T04:47:55Z",
+      "session": "waves-outcomes",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Governed intent and retained inquiry and review journeys through real processes. One WPF focus failure on reference recount, followed by three passing isolated reruns. 459 Rust tests passed on the first combined tree.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "tier": "T2",
+      "fan_out": 3,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": false
+      },
+      "agent_runs": [
+        {
+          "agent": "inquire",
+          "started_at": "2026-12-16T03:50:40Z",
+          "ended_at": "2026-12-16T03:56:59Z",
+          "duration_seconds": 379.3,
+          "calls": 19,
+          "budget_calls": 75,
+          "over_budget": false
+        },
+        {
+          "agent": "pr",
+          "started_at": "2026-12-16T03:50:55Z",
+          "ended_at": "2026-12-16T03:55:30Z",
+          "duration_seconds": 274.5,
+          "calls": 12,
+          "budget_calls": 75,
+          "over_budget": false
+        },
+        {
+          "agent": "intent",
+          "started_at": "2026-12-16T04:19:09Z",
+          "ended_at": "2026-12-16T04:31:30Z",
+          "duration_seconds": 740.8,
+          "calls": 50,
+          "budget_calls": 68,
+          "over_budget": false
+        }
+      ],
+      "parallelism": {
+        "agent_seconds": 1394.6,
+        "span_seconds": 1120.1,
+        "speedup": 1.25,
+        "peak_concurrency": 2
+      }
+    },
+    {
+      "id": "al-01M9YJVBGQVRR4E21NZ2Z8VXYH",
+      "shortname": "cli-dispositions",
+      "datetime": "2026-12-16T04:47:55Z",
+      "session": "waves-owner-series",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Synthetic local confirmations, producer trace evidence and declared risk history. A decision never covers a mandatory proof gap.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "tier": "T2",
+      "fan_out": 3,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": false
+      },
+      "started_at": "2026-12-16T03:46:43Z",
+      "duration_seconds": 3672.0,
+      "agent_runs": [
+        {
+          "agent": "decision",
+          "started_at": "2026-12-16T03:52:52Z",
+          "ended_at": "2026-12-16T04:07:04Z",
+          "duration_seconds": 851.7,
+          "calls": 41,
+          "budget_calls": 85,
+          "over_budget": false
+        },
+        {
+          "agent": "rigor",
+          "started_at": "2026-12-16T03:56:13Z",
+          "ended_at": "2026-12-16T04:01:58Z",
+          "duration_seconds": 344.7,
+          "calls": 16,
+          "budget_calls": 70,
+          "over_budget": false
+        },
+        {
+          "agent": "assertions",
+          "started_at": "2026-12-16T04:26:52Z",
+          "ended_at": "2026-12-16T04:32:07Z",
+          "duration_seconds": 315.5,
+          "calls": 21,
+          "budget_calls": 55,
+          "over_budget": false
+        }
+      ],
+      "parallelism": {
+        "agent_seconds": 1511.9,
+        "span_seconds": 1167.3,
+        "speedup": 1.3,
+        "peak_concurrency": 2
+      }
+    },
+    {
+      "id": "al-01M9YJVBNHBWFTWJH1VQ7JWJMJ",
+      "shortname": "cli-views-retention",
+      "datetime": "2026-12-16T04:47:55Z",
+      "session": "waves-owner-interop",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Joined layout, coordination and explicit copy-only retention. Reported the actual coordination leader separately from unrecorded session signals.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "tier": "T2",
+      "fan_out": 3,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": false
+      },
+      "started_at": "2026-12-16T03:53:25Z",
+      "duration_seconds": 3270.0,
+      "agent_runs": [
+        {
+          "agent": "layout",
+          "started_at": "2026-12-16T04:14:16Z",
+          "ended_at": "2026-12-16T04:25:46Z",
+          "duration_seconds": 689.8,
+          "calls": 43,
+          "budget_calls": 75,
+          "over_budget": false
+        },
+        {
+          "agent": "collab",
+          "started_at": "2026-12-16T03:57:15Z",
+          "ended_at": "2026-12-16T04:15:47Z",
+          "duration_seconds": 1112.0,
+          "calls": 56,
+          "budget_calls": 70,
+          "over_budget": false
+        },
+        {
+          "agent": "retention",
+          "started_at": "2026-12-16T04:06:59Z",
+          "ended_at": "2026-12-16T04:13:59Z",
+          "duration_seconds": 420.6,
+          "calls": 25,
+          "budget_calls": 60,
+          "over_budget": false
+        }
+      ],
+      "parallelism": {
+        "agent_seconds": 2222.4,
+        "span_seconds": 1710.2,
+        "speedup": 1.3,
+        "peak_concurrency": 2
+      }
+    },
+    {
+      "id": "al-01M9YJVBTC6VX6G9YPTNV023NA",
+      "shortname": "cli-native-qualification",
+      "datetime": "2026-12-16T04:47:55Z",
+      "session": "waves-owner-accept",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Both installed native status commands reported signed in. A refused selection now submits no probe. Timeout preserves supervision until natural exit. Targeted follow-up tests passed with live release still held.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Complete the Rust CLI++ workbench through W5 with evidence and development delivery",
+      "done_when": "All applicable local and external acceptance obligations have verified receipts",
+      "tier": "T2",
+      "fan_out": 3,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": false
+      },
+      "started_at": "2026-12-16T04:45:11Z",
+      "duration_seconds": 164.0,
+      "agent_runs": [
+        {
+          "agent": "profiles",
+          "started_at": "2026-12-16T04:02:08Z",
+          "ended_at": "2026-12-16T04:31:00Z",
+          "duration_seconds": 1732.5,
+          "calls": 88,
+          "budget_calls": 120,
+          "over_budget": false
+        },
+        {
+          "agent": "statusfix",
+          "started_at": "2026-12-16T04:34:36Z",
+          "ended_at": "2026-12-16T04:44:32Z",
+          "duration_seconds": 595.1,
+          "calls": 24,
+          "budget_calls": 60,
+          "over_budget": false
+        }
+      ],
+      "parallelism": {
+        "agent_seconds": 2327.6,
+        "span_seconds": 2327.6,
+        "speedup": 1.0,
+        "peak_concurrency": 1
+      }
+    },
+    {
+      "id": "al-01M9YKEN4G2DR40EAZTHCBWH4J",
+      "shortname": "cli-qualification-windows",
+      "datetime": "2026-12-16T04:58:27Z",
+      "session": "waves-lead",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Final local tree passed 466 Rust tests plus the dated capture, verified two on-device routes with identical input, original C# peers and rollback, 30 native and source sessions, a signed-policy refusal, development upgrade and rollback and a fully read-back exercise ZIP. Production qualification not granted.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/proof/cli-delivery.md",
+        "docs/coordination/cli-qualification.md"
+      ],
+      "tags": [],
+      "outcome": "partial",
+      "compiled": false,
+      "goal": "Complete the Rust W0 through W5 product, prove its actual acceptance criteria and push for validation",
+      "done_when": "All required development and release conditions have direct evidence",
+      "tier": "T2",
+      "fan_out": 3,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": false
+      },
+      "started_at": "2026-12-16T04:49:24Z",
+      "duration_seconds": 543.0
+    },
+    {
+      "id": "al-01M9YKRMYC94DGADPG1S6W668E",
+      "shortname": "cli-reference-replay",
+      "datetime": "2026-12-16T05:03:55Z",
+      "session": "waves-owner-reference",
+      "prompt": "keep going until there is no more remaining in each wave, i dont know why you keep stopping",
+      "summary": "Initial WPF focus and Core journal failures retained as risks. The complete independent App and Core repeats passed, the original daemon graph passed separately and no-upward-drift succeeded for the 4402-case denominator. Remaining release work is recorded in the linked ledger.",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Verify the exact release candidate and retain failures independently of repeat runs",
+      "done_when": "Core, App, partition and no-drift results are observed with unchanged source",
+      "tier": "T2",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T05:01:48Z",
+      "duration_seconds": 127.0
+    },
+    {
+      "id": "al-01M9YKSAJ1PZ128XRQ2P4111YE",
+      "shortname": "join-validation-records",
+      "datetime": "2026-12-16T05:04:17Z",
+      "session": "waves-lead",
+      "prompt": "the join of the resolved merge into feature/rust-cli-validation",
+      "summary": "Record Windows development qualification following successful independent full Core and App recounts and no-drift check, with unchanged product and test sources recount_seconds=0 (docs_only=True).",
+      "kind": "skill",
+      "skill": "execute-with-coordination",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/coordination/cli-qualification.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Deliver the integrated Rust CLI++ experience across W0-W5",
+      "done_when": "Workspace, product and reference tests verified against the exact merged checkout",
+      "tier": "T1",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true,
+        "verification_executed": true,
+        "acceptance_met": true
+      },
+      "started_at": "2026-12-16T05:04:16Z",
+      "duration_seconds": 1.0
     }
   ],
   "changes": [

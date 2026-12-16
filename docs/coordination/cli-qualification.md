@@ -61,13 +61,23 @@ Functional, fault and privacy controls cover NFR-01, 03 and 06–12 on the suppo
 * The full run on `41b8561b` returned 459 passes and no failures. Six ignored test entries are process helpers invoked by parent tests. The seventh, a pinned copy of the dated 3,123-case Core result, passed separately. The Owner cleared the subsequent profile and evidence-currentness corrections after 141 focused passes.
 * The earlier reference run reported 1,275 App passes and 3,122 Core passes. Four App cases and one Core case were marked NotExecuted in the individual TRX rows. The 2,931 portable and 192 nonportable Core tests partition the 3,123 cases and must not be added again.
 
+## Final integrated developer checks
+
+The exact Rust tree 677f11e4b80d8cbdeba8657025757218c60aa469 passed 466 all-target tests. Seven entries were ignored by the default invocation, six of them parent-driven helpers. The remaining dated capture passed separately. The final release build also passed the mixed matrix and the 70-byte dual-model exercise from beginning to end. The portable installation exercised native package unpack, hash and alias verification, upgrade, rollback, changed-payload refusal and removal. See the operator guide for the build identifiers, timings and launch procedure.
+
+The local portable ZIP has SHA-256 B1D12119E482FC7F2B6FD0C08C976430EA599E35F037A0B8E8AB9CD6936226B7. All files matched after extraction. The exercise was repeated from the extracted folder. It resolved one typed Rust call, retained the missing overflow consideration and matched the pinned packet to assignment 8. The ZIP is local to the validation machine. Rebuilds can have different digests.
+
 ## Corrections and retests
 
 A profile replacement refusal once left its predecessor eligible. The corrected selector clears first. Nine rejected replacements submitted zero probes. A timed-out native status process now reports Not checked and keeps exclusive supervision through natural completion. A separate process confirmed the probe slot was busy. Normal CLI exit can wait indefinitely for a hung vendor executable. Forced OS or process shutdown can still interrupt it.
 
 The original checklist treated an undispatched preview as execution evidence. A recorded intent without an outcome, a preparation, a matching completed observation and historical evidence now have distinct labels. An assignment is checked against its own original base, head, manifest and packet before and after local confirmation. A packet replacement under the same baseline name is refused.
 
-The next full App run recorded 1,274 passes, four NotExecuted and one failure in the WPF Open Log focus assertion. Three separate process reruns of that exact case passed. The first result remains recorded. The verification runner counted all 1,279 cases even in the failed run, which is why the individual outcomes were read.
+The next full App run recorded 1,274 passes, four NotExecuted and one failure in the WPF Open Log focus assertion. Three separate process reruns of that exact case passed. The independent full rerun and subsequent integration App run each recorded 1,275 passes and four NotExecuted. The first result remains recorded. The verification runner counted all 1,279 cases even in the failed run, which is why the individual outcomes were read.
+
+The full Core reference run reported one failure in AJournalBeingRewritten_IsNeverObservedHalfWritten. It saw one null read. The implementation can return null for an absent file, a JSON error or an I/O error, so the cause is unresolved. The same case passed in the portable partition and in a fresh full Core run. The complete recount then passed the no-upward-drift check at merge d87098e2 without a source, test or threshold change.
+
+Across the final complete App and Core runs, 4,397 passed and five cases were skipped. A separate original-daemon projection over the exported repository passed the knowledge-mode check. Both foreground-gated WPF shortcuts declined to send input to a different window. The real Claude execution lane and Windows file symlink case remain unverified. Existing junction refusal is distinct from a file symlink. The signed package and live workspace remain outside the authority of these tests.
 
 ## Remaining release work
 
@@ -79,12 +89,12 @@ The next full App run recorded 1,274 passes, four NotExecuted and one failure in
 
 ## Measured execution costs
 
-These deltas cover the continuation beginning 2026-12-16 01:07 UTC and ending at the last available counter (2026-12-16T04:46:36.056Z). This snapshot supersedes earlier snapshots for the same interval. A row is one agent session, including cache reads. Shared integration and Owner reviews stay separate. No currency or per-command estimates are inferred. Tasks with restarted workers retain the earlier spend.
+These deltas cover the continuation beginning 2026-12-16 01:07 UTC and ending at the last available counter (2026-12-16T05:03:36.114Z). This snapshot supersedes earlier snapshots for the same interval. A row is one agent session, including cache reads. Shared integration and Owner reviews stay separate. No currency or per-command estimates are inferred. Tasks with restarted workers retain the earlier spend.
 
 | Wave and task | Session | Model | Calls | Total tokens | Cached input | Output |
 |---|---|---|---:|---:|---:|---:|
-| W0–W5 integration and tests | primary | gpt-6.3-astra | 1170 | 478,991,016 | 477,830,077 | 317,711 |
-| Owner decisions and independent review | owner | gpt-6.3-astra | 189 | 88,490,420 | 87,676,201 | 74,028 |
+| W0–W5 integration and tests | primary | gpt-6.3-astra | 1272 | 517,790,667 | 516,571,883 | 336,396 |
+| Owner decisions and independent review | owner | gpt-6.3-astra | 194 | 92,975,444 | 92,150,423 | 76,580 |
 | Coordination and acceptance inventory | coord | gpt-6.2-sol | 43 | 7,819,686 | 7,086,184 | 36,883 |
 | W2 initial index investigation | oldsource | gpt-6-luna | 34 | 2,096,378 | 2,007,968 | 11,454 |
 | W2 scope and typed relationships | source | gpt-6.2-sol | 27 | 2,037,337 | 1,935,834 | 29,622 |
@@ -128,4 +138,4 @@ These deltas cover the continuation beginning 2026-12-16 01:07 UTC and ending at
 | W3 governed work | intent | gpt-6.2-sol | 50 | 5,760,802 | 5,607,191 | 28,679 |
 | W4 assertion traces | assertions | gpt-6.1-sol | 21 | 1,385,681 | 1,317,524 | 10,766 |
 | W3 profile safety | statusfix | gpt-6.2-sol | 24 | 1,975,899 | 1,858,493 | 24,516 |
-| **Total** | | | 2,833 | 711,338,300 | 703,519,533 | 1,486,603 |
+| **Total** | | | 2,940 | 754,622,975 | 746,735,561 | 1,507,840 |

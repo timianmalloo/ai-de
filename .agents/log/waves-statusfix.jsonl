@@ -1,0 +1,12 @@
+{"agent": "waves-lead", "at": 1797395665.073628, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-statusfix", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-statusfix"}
+{"agent": "waves-statusfix", "at": 1797395769.5906878, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles.rs", "seq": 2, "session": "waves-statusfix", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-statusfix", "at": 1797395769.7925305, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native.rs", "seq": 3, "session": "waves-statusfix", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-statusfix", "at": 1797395769.9865792, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_tests.rs", "seq": 4, "session": "waves-statusfix", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-statusfix", "at": 1797395770.1876364, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/status.rs", "seq": 5, "session": "waves-statusfix", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-statusfix", "at": 1797395770.386283, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_auth.rs", "seq": 6, "session": "waves-statusfix", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "waves-statusfix", "at": 1797396256.0378804, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles.rs", "seq": 7, "session": "waves-statusfix", "wi": "WI-0"}
+{"agent": "waves-statusfix", "at": 1797396256.1238904, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native.rs", "seq": 8, "session": "waves-statusfix", "wi": "WI-0"}
+{"agent": "waves-statusfix", "at": 1797396256.2191916, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_tests.rs", "seq": 9, "session": "waves-statusfix", "wi": "WI-0"}
+{"agent": "waves-statusfix", "at": 1797396256.31137, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/status.rs", "seq": 10, "session": "waves-statusfix", "wi": "WI-0"}
+{"agent": "waves-statusfix", "at": 1797396256.3978171, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_auth.rs", "seq": 11, "session": "waves-statusfix", "wi": "WI-0"}
+{"agent": "waves-statusfix", "at": 1797396489.5239732, "kind": "session-end", "path": "-", "seq": 12, "session": "waves-statusfix", "wi": "WI-0", "worktree": "ai-de-waves-statusfix"}

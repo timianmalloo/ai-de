@@ -1,1 +1,5 @@
 {"agent": "waves-collab", "at": 1797394051.8472984, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/collaboration/records.rs", "session": "waves-collab", "wi": ""}
+{"agent": "waves-collab", "at": 1797394514.6092746, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/collaboration.rs", "session": "waves-collab", "wi": ""}
+{"agent": "waves-collab", "at": 1797394514.6727855, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/collaboration/records.rs", "session": "waves-collab", "wi": ""}
+{"agent": "waves-collab", "at": 1797394514.7407854, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/collaboration/store.rs", "session": "waves-collab", "wi": ""}
+{"agent": "waves-collab", "at": 1797394514.803297, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/collaboration.rs", "session": "waves-collab", "wi": ""}

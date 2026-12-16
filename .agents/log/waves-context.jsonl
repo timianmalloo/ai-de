@@ -11,3 +11,4 @@
 {"agent": "waves-context", "at": 1797391849.5016227, "kind": "release", "path": "rust/crates/aide-desktop/tests/active_context.rs", "seq": 11, "session": "waves-context", "wi": "WI-0"}
 {"agent": "waves-context", "at": 1797391849.5802577, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/entries.rs", "seq": 12, "session": "waves-context", "wi": "WI-0"}
 {"agent": "waves-context", "at": 1797391849.6577828, "kind": "release", "path": "rust/crates/aide-desktop/src/history.rs", "seq": 13, "session": "waves-context", "wi": "WI-0"}
+{"agent": "waves-context", "at": 1797396585.0995295, "kind": "session-end", "path": "-", "seq": 14, "session": "waves-context", "wi": "WI-0", "worktree": "ai-de-waves-context"}

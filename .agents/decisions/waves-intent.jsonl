@@ -1,0 +1,3 @@
+{"agent": "waves-intent", "at": 1797395468.9867067, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/intent.rs", "session": "waves-intent", "wi": ""}
+{"agent": "waves-intent", "at": 1797395469.0432205, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/intent/receipts.txt", "session": "waves-intent", "wi": ""}
+{"agent": "waves-intent", "at": 1797395469.1017568, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/intent.rs", "session": "waves-intent", "wi": ""}
