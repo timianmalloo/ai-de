@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-de",
-  "generated": "2026-12-16T16:51:46Z",
+  "generated": "2026-12-16T17:23:24Z",
   "audit": [
     {
       "actor": null,
@@ -31587,6 +31587,84 @@ window.AUDIT_DATA = {
       "tags": [],
       "tier": "T1",
       "tool": null
+    },
+    {
+      "actor": null,
+      "artifacts": [],
+      "datetime": "2026-12-16T16:41:39Z",
+      "id": "al-01M9ZVP7WW0JGQQ328P7TF7Y9H",
+      "kind": "prompt",
+      "outcome": "success",
+      "prompt": "clean up local worktrees\nensure you have fetched the latest from the work done on the other sessions on the other laptop\nthen integrate all to main \ndont stop until everything is merged and pushed and main is up to date",
+      "session": "prompt-log",
+      "shortname": "clean up local worktrees",
+      "skill": null,
+      "summary": "prompt logged for reuse",
+      "tags": [],
+      "tool": null
+    },
+    {
+      "id": "al-01M9ZWDY6H25N3SB1T6JE1X1QV",
+      "shortname": "dec16-main-goal",
+      "datetime": "2026-12-16T16:54:35Z",
+      "session": "prompt-log",
+      "prompt": "clean up local worktrees\nensure you have fetched the latest from the work done on the other sessions on the other laptop\nthen integrate all to main \ndont stop until everything is merged and pushed and main is up to date",
+      "summary": "Attach the declared goal to the original request without changing its text or record.",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "goal": "Integrate the latest published laptop work and clean only safe local worktrees.",
+      "done_when": "Remote and local main match the verified integration, and retained worktrees are accounted for.",
+      "tier": "T2",
+      "fan_out": 0,
+      "supersedes": "al-01M9ZVP7WW0JGQQ328P7TF7Y9H"
+    },
+    {
+      "id": "al-01M9ZXJ240R82W3DY8PH84AFZZ",
+      "shortname": "net11-migration-request-correction",
+      "datetime": "2026-12-16T17:14:19Z",
+      "session": "net11-67c33b03",
+      "prompt": "lets rev to target .net 11 and then do the migration\ni can then test after the migration",
+      "summary": "Integration correction: restore the goal and completion criteria recorded for the identical prompt in al-01M9ENYE5MTSEE4K26B0JEXX76. No historical verification or outcome inferred.",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "goal": "Retarget AI-DE to .NET 11 and leave a Release app for the operator to test.",
+      "done_when": "Current checkout has .NET 11 targets and usable Release artifacts; bounded headless and package checks pass, and the desktop is left for operator testing.",
+      "tier": "T2",
+      "fan_out": 2,
+      "supersedes": "al-01M9ENYDMQP2EB9EJTJFY44FC2"
+    },
+    {
+      "id": "al-01M9ZY29KTX00A98T5HQMHC8FF",
+      "shortname": "dec16-integration-blocked",
+      "datetime": "2026-12-16T17:23:11Z",
+      "session": "prompt-log",
+      "prompt": "clean up local worktrees\nensure you have fetched the latest from the work done on the other sessions on the other laptop\nthen integrate all to main \ndont stop until everything is merged and pushed and main is up to date",
+      "summary": "All 12 published December heads reachable in draft PR 19; two safe worktrees removed. Conductor stopped before promotion after seven App failures (Core: zero failures). Hosted run 49854289942 on 0a616384 failed audit capture, goal-state, UI craft and preservation policy. No promotion, skip or forced cleanup.",
+      "kind": "skill",
+      "skill": "optimize-graph",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "blocked",
+      "compiled": false,
+      "goal": "Integrate the latest published laptop work and clean only safe local worktrees.",
+      "done_when": "Remote and local main match the verified integration, and retained worktrees are accounted for.",
+      "tier": "T2",
+      "fan_out": 0,
+      "signals": {
+        "verification_path": true
+      }
     }
   ],
   "changes": [
