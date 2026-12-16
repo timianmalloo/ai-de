@@ -122,7 +122,7 @@ fn parse_options(args: impl IntoIterator<Item = OsString>) -> Result<Options, St
                     return Err(format!("provide {option} only once"));
                 }
             }
-            _ => return Err(format!("unsupported argument: {}", arg.to_string_lossy())),
+            _ => return Err("unsupported argument".into()),
         }
     }
     Ok(options)
@@ -383,14 +383,23 @@ fn run_workbench(
                 None => {
                     println!("Dispositions require a workspace history. Open with --entries DIR.")
                 }
-                Some(store) => render_tool("Disposition", |out| {
-                    disposition.handle(
-                        store,
-                        review.as_mut().and_then(|r| r.as_mut().ok()),
-                        rest,
-                        out,
-                    )
-                }),
+                Some(store) => {
+                    let displayed = render_tool_to(
+                        "Disposition",
+                        |out| {
+                            disposition.handle(
+                                store,
+                                review.as_mut().and_then(|r| r.as_mut().ok()),
+                                rest,
+                                out,
+                            )
+                        },
+                        &mut io::stdout(),
+                    );
+                    if !displayed {
+                        disposition.clear_pending();
+                    }
+                }
             },
             "compare" if history_failed && matches!(split_once_word(rest).0, "grant" | "run") => {
                 println!(
@@ -467,7 +476,10 @@ fn run_workbench(
                     continue;
                 }
                 let name = split_once_word(rest).1.trim();
-                match local_models::warm(name).and_then(|mut command| Job::spawn(&mut command)) {
+                match local_models::warm(name).and_then(|mut command| {
+                    Job::spawn_captured(&mut command)
+                        .map_err(|_| io::Error::other("Cannot start the local model adapter."))
+                }) {
                     Ok(process) => {
                         job = Some(ActiveJob {
                             process,
@@ -542,9 +554,7 @@ fn run_workbench(
                 match command_line::parse(rest) {
                     Ok(argv)
                         if aide_core::privacy::contains_sensitive(rest.as_bytes())
-                            || aide_core::privacy::contains_sensitive(
-                                argv.join(" ").as_bytes(),
-                            ) =>
+                            || aide_core::privacy::contains_sensitive_arguments(&argv) =>
                     {
                         draft = None;
                         println!("Draft refused: sensitive arguments. Previous draft cleared.");
@@ -735,7 +745,7 @@ fn run_workbench(
                     break;
                 }
             }
-            _ => println!("Unknown command `{verb}`. Type `help`."),
+            _ => println!("Unknown command. Type `help`."),
         }
     }
     if !history_failed {
@@ -1053,25 +1063,44 @@ fn start_monitor(root: &Path) -> Option<monitor::Monitor> {
 }
 
 fn render_tool(name: &str, run: impl FnOnce(&mut dyn Write) -> io::Result<()>) {
+    render_tool_to(name, run, &mut io::stdout());
+}
+
+fn render_tool_to(
+    name: &str,
+    run: impl FnOnce(&mut dyn Write) -> io::Result<()>,
+    terminal: &mut dyn Write,
+) -> bool {
     let started = std::time::Instant::now();
     let mut bytes = Vec::new();
     let result = run(&mut bytes);
-    let decoded = std::str::from_utf8(&bytes).unwrap_or(aide_core::privacy::MARKER);
-    for line in aide_core::privacy::safe_text(decoded).lines() {
-        println!("{}", escape_terminal_controls(line));
-    }
+    let decoded = std::str::from_utf8(&bytes);
+    let withheld = decoded.is_err() || aide_core::privacy::contains_sensitive(&bytes);
+    let display = if withheld {
+        aide_core::privacy::MARKER
+    } else {
+        decoded.expect("checked UTF-8")
+    };
+    let written = display
+        .lines()
+        .try_for_each(|line| writeln!(terminal, "{}", escape_terminal_controls(line)))
+        .and_then(|()| terminal.flush());
     eprintln!(
         "event=tool name={name:?} elapsed_us={} bytes={} handler_returned_ok={}",
         started.elapsed().as_micros(),
         bytes.len(),
         result.is_ok()
     );
-    if let Err(error) = result {
+    if let Err(error) = &result {
         eprintln!(
             "{name} refused: {}",
             escape_terminal_controls(&error.to_string())
         );
     }
+    if written.is_err() {
+        eprintln!("{name} output unavailable.");
+    }
+    result.is_ok() && !withheld && written.is_ok()
 }
 
 fn split_once_word(text: &str) -> (&str, &str) {
@@ -1234,7 +1263,7 @@ fn search_source(root: &Path, query: &str) -> io::Result<(Vec<SourceMatch>, bool
             truncated = true;
             continue;
         }
-        if bytes.contains(&0) {
+        if bytes.contains(&0) || aide_core::privacy::contains_sensitive(&bytes) {
             continue;
         }
         let source = String::from_utf8_lossy(&bytes);
