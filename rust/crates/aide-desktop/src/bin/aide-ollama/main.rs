@@ -84,6 +84,7 @@ struct Completion {
 #[derive(Serialize)]
 struct Receipt<'a> {
     model: &'a str,
+    model_sha256: &'a str,
     input_sha256: String,
 }
 
@@ -403,6 +404,7 @@ fn run(
         .map_err(|_| "OLLAMA_OUTPUT")?;
     let receipt = serde_json::to_string(&Receipt {
         model: name,
+        model_sha256: digest,
         input_sha256,
     })
     .map_err(|_| "OLLAMA_OUTPUT")?;

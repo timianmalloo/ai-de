@@ -62,6 +62,22 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
         executable: Executable,
     }
 
+    impl Binding {
+        fn model_digest(&self) -> Option<&str> {
+            let [verb, _, digest] = self.args.as_slice() else {
+                return None;
+            };
+            (self
+                .program
+                .file_name()?
+                .eq_ignore_ascii_case("aide-ollama.exe")
+                && verb == "run"
+                && digest.len() == 64
+                && digest.bytes().all(|b| b.is_ascii_hexdigit()))
+            .then_some(digest.as_str())
+        }
+    }
+
     #[derive(Clone, PartialEq, Eq)]
     struct Executable {
         identity: windows::FileId,
@@ -140,7 +156,7 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
 
         fn state(&self, stale: bool) -> &'static str {
             match &self.attempt {
-                Attempt::Finished(receipt) => receipt.state(&self.binding.model),
+                Attempt::Finished(receipt) => receipt.state(&self.binding),
                 Attempt::Running(live) if live.stopping() => "stop requested",
                 Attempt::Running(_) => "running",
                 Attempt::None if stale => "stale",
@@ -472,6 +488,9 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             let [a, b] = bindings;
             if left == right
                 || a.model.eq_ignore_ascii_case(&b.model)
+                || a.model_digest()
+                    .zip(b.model_digest())
+                    .is_some_and(|(a, b)| a.eq_ignore_ascii_case(b))
                 || (a.executable.identity == b.executable.identity && a.args == b.args)
             {
                 return Err(refuse(
@@ -789,7 +808,7 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
         if detail {
             let answers = preview.routes.each_ref().map(|route| {
                 if let Attempt::Finished(receipt) = &route.attempt
-                    && receipt.state(&route.binding.model) == "completed"
+                    && receipt.state(&route.binding) == "completed"
                 {
                     return receipt.reported_answer();
                 }
@@ -945,6 +964,7 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
     #[serde(deny_unknown_fields)]
     struct Report {
         model: String,
+        model_sha256: Option<String>,
         input_sha256: String,
     }
 
@@ -1701,11 +1721,21 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                 }
             }
 
-            pub(super) fn state(&self, model: &str) -> &'static str {
+            pub(super) fn state(&self, binding: &Binding) -> &'static str {
                 if self.stop_acknowledged {
                     "stopped"
                 } else if let Some(report) = &self.report {
-                    if report.model != model || !self.input_matches {
+                    if report.model != binding.model || !self.input_matches {
+                        "contradicted"
+                    } else if binding.model_digest().is_some() && report.model_sha256.is_none() {
+                        "unknown"
+                    } else if binding
+                        .model_digest()
+                        .zip(report.model_sha256.as_deref())
+                        .is_some_and(|(expected, observed)| {
+                            !expected.eq_ignore_ascii_case(observed)
+                        })
+                    {
                         "contradicted"
                     } else if self.problem.is_none()
                         && self.exit.is_some_and(|status| status.success())
@@ -1740,6 +1770,9 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                         "    reported model={:?} input_sha256={} expected_sha256={digest}",
                         report.model, report.input_sha256
                     )?;
+                    if let Some(weights) = &report.model_sha256 {
+                        writeln!(out, "    reported model_sha256={weights}")?;
+                    }
                 } else {
                     writeln!(out, "    reported model=unknown")?;
                 }
@@ -1798,6 +1831,9 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
             let line = candidates.next()?.strip_suffix(b"\n")?;
             let report: Report = serde_json::from_slice(line).ok()?;
             if candidates.next().is_some()
+                || report.model_sha256.as_ref().is_some_and(|digest| {
+                    digest.len() != 64 || !digest.bytes().all(|b| b.is_ascii_hexdigit())
+                })
                 || report.model.trim().is_empty()
                 || report.model.len() > 128
                 || report.model.chars().any(char::is_control)

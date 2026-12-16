@@ -195,7 +195,7 @@ fn draft_and_receipt_bind_exact_input_and_keep_output_and_metrics_separate() {
         "prompt": "  hello é\r\n  ", "stream": false, "raw": true, "truncate": false,
         "shift": false, "keep_alive": "30s", "options": {"temperature": 0, "seed": 0, "num_predict": 512, "num_ctx": 8192}})
     );
-    let expected = json!({"model": NAME, "input_sha256": format!("{:x}", Sha256::digest(INPUT))});
+    let expected = json!({"model": NAME, "model_sha256": DIGEST, "input_sha256": format!("{:x}", Sha256::digest(INPUT))});
     assert_eq!(outcome.stdout.lines().count(), 1);
     assert!(outcome.stdout.ends_with('\n'));
     let actual: Value = serde_json::from_str(outcome.stdout.strip_prefix(PREFIX).unwrap()).unwrap();

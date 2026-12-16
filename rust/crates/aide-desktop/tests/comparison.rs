@@ -712,3 +712,24 @@ fn completed_receivers_can_disagree_without_authorizing_either_answer() {
     let hidden = call(&mut compare, "status 1");
     assert!(!hidden.contains("reported:") && !hidden.contains("Conflicting integer answers"));
 }
+
+#[test]
+fn two_local_aliases_for_identical_weights_are_not_distinct_destinations() {
+    let fixture = Fixture::new();
+    let exe = fixture.root.join("aide-ollama.exe");
+    fs::copy(&fixture.program, &exe).unwrap();
+    let mut session = Comparison::new(&fixture.root);
+    for name in ["left", "right"] {
+        let command = format!(
+            "bind {name} {name} \"{}\" run {name} {}",
+            exe.display(),
+            "a".repeat(64)
+        );
+        contains(&call(&mut session, &command), "Bound");
+    }
+    call(&mut session, "draft check");
+    contains(
+        &call(&mut session, "preview left right"),
+        "COMPARISON_DUPLICATE",
+    );
+}
