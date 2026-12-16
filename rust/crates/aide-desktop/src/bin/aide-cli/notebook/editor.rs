@@ -151,6 +151,21 @@ impl Editor {
         self.write_caret(out)
     }
 
+    pub(super) fn preview_paste(
+        &mut self,
+        id: u64,
+        text: &str,
+        out: &mut dyn Write,
+    ) -> io::Result<()> {
+        let caret = self.draft.caret;
+        let len = replacement_len(self.text().len(), 1, text.len())?;
+        writeln!(
+            out,
+            "Preview {id}: plain Unicode text only. Formatting and other formats excluded. Original clipboard unchanged."
+        )?;
+        self.render_edit(id, std::iter::once((caret, caret)), text, len, out)
+    }
+
     pub(super) fn ranges(&mut self, id: u64, args: &str, out: &mut dyn Write) -> io::Result<()> {
         self.preview = None;
         let usage =

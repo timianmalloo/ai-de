@@ -1,4 +1,5 @@
 //! Explicit local authoring, with one immutable revision fact per committed save.
+mod clipboard;
 mod editor;
 mod projection;
 
@@ -34,6 +35,7 @@ Notebook commands
   notebook caret              Show the current line, column and UTF-8 byte offset.
   notebook fold LINE          Toggle a heading section or fenced code block.
   notebook search JSON        Find a literal and jump to its first match.
+  notebook paste text         Preview Windows clipboard text at the caret. Original formatting stays on the clipboard.
   notebook insert JSON        Insert at the caret.
   notebook replace END JSON   Replace from the caret to END (LINE[:COL], exclusive).
   notebook ranges FROM..TO ... | JSON   Preview one replacement across selected ranges.
@@ -157,6 +159,15 @@ impl Notebook {
                 let editor = self.editor()?;
                 editor.replace(end, &editor::decode_one(quoted)?)?;
                 return editor.write_caret(out);
+            }
+            "paste" if rest.trim() == "text" => {
+                self.next_preview += 1;
+                let id = self.next_preview;
+                let editor = self.editor()?;
+                editor.discard_preview();
+                let text = clipboard::read()?;
+                editor.preview_paste(id, &text, out)?;
+                return Ok(());
             }
             "ranges" => {
                 self.next_preview += 1;

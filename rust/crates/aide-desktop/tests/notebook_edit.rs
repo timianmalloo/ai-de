@@ -290,3 +290,29 @@ fn preview_disjoint_unicode_ranges_in_source_order_and_undo_as_one() {
         "{err}"
     );
 }
+
+#[test]
+#[cfg(windows)]
+fn redirected_input_cannot_request_clipboard_contents() {
+    let f = Scratch::new();
+    let (out, err) = f.run(
+        [
+            "investigate new 3 question",
+            "notebook new 3",
+            "notebook line original",
+            "notebook paste text",
+            "notebook apply 1",
+            "notebook source",
+            "quit",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect(),
+    );
+    assert!(
+        out.contains("original")
+            && err.contains("NOTEBOOK_INTERACTIVE_REQUIRED")
+            && err.contains("NOTEBOOK_STALE_PREVIEW"),
+        "{out} {err}"
+    );
+}
