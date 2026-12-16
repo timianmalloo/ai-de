@@ -1,7 +1,7 @@
 use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::{path::Path, time::Duration};
+use std::{io::Read, path::Path, time::Duration};
 pub struct Context {
     db: Option<Connection>,
     session: String,
@@ -57,12 +57,23 @@ impl Context {
             if !init && std::fs::symlink_metadata(&file)?.file_type().is_symlink() {
                 return Err("linked store refused".into());
             }
-            let flags = OpenFlags::SQLITE_OPEN_READ_WRITE
-                | if init {
-                    OpenFlags::SQLITE_OPEN_CREATE
-                } else {
-                    OpenFlags::empty()
-                };
+            // The local format uses rollback journals. Read-only SQLite WAL opens
+            // can create SHM/WAL sidecars; refuse that format before opening SQLite.
+            // Do not use immutable=1: it could hide a live writer's committed WAL.
+            if !init && !write {
+                let mut header = [0u8; 20];
+                std::fs::File::open(&file)?.read_exact(&mut header)?;
+                if header[18] != 1 || header[19] != 1 {
+                    return Err("read-only local store requires rollback journal format".into());
+                }
+            }
+            let flags = if init {
+                OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE
+            } else if write {
+                OpenFlags::SQLITE_OPEN_READ_WRITE
+            } else {
+                OpenFlags::SQLITE_OPEN_READ_ONLY
+            };
             let db = Connection::open_with_flags(file, flags)?;
             db.busy_timeout(Duration::from_secs(5))?;
             if init {
@@ -89,7 +100,11 @@ impl Context {
             ));
         };
         let result = (|| -> Result<String, Box<dyn std::error::Error>> {
-            let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            let tx = db.transaction_with_behavior(if self.write {
+                TransactionBehavior::Immediate
+            } else {
+                TransactionBehavior::Deferred
+            })?;
             let (session, generation): (String, i64) =
                 tx.query_row("SELECT session,generation FROM authority", [], |r| {
                     Ok((r.get(0)?, r.get(1)?))
@@ -103,6 +118,19 @@ impl Context {
                 return Ok(wrap(super::text(
                     "stale: launcher generation does not match local authority",
                 )));
+            }
+            // Readers neither consume writer IDs nor replay a prior writer's
+            // accepted mutation. The connection itself also forbids writes.
+            if !self.write {
+                let response = wrap(match tools_call(&tx, &session, generation, false, r) {
+                    Ok(v) => v,
+                    Err(e) => super::text(&format!("refused: {e}")),
+                });
+                return Ok(if response.len() > 2 * 1024 * 1024 {
+                    wrap(super::text("output bound exceeded; narrow limit"))
+                } else {
+                    response
+                });
             }
             let key = id.to_string();
             let digest = format!("{:x}", Sha256::digest(r.to_string().as_bytes()));
@@ -160,4 +188,42 @@ fn tools_call(
     r: &Value,
 ) -> Result<Value, String> {
     super::tools::call(tx, session, generation, write, &r["params"])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reader_connection_enforces_sqlite_readonly() {
+        let dir = std::env::temp_dir().join(format!("aide-mcp-readonly-{}", std::process::id()));
+        let path = dir.to_str().unwrap().to_string();
+        Context::open(&[
+            "--init-local".into(),
+            path.clone(),
+            "--session".into(),
+            "alice".into(),
+        ])
+        .unwrap();
+        let ctx = Context::open(&[
+            "--local".into(),
+            path,
+            "--session".into(),
+            "alice".into(),
+            "--generation".into(),
+            "1".into(),
+        ])
+        .unwrap();
+        let db = ctx.db.as_ref().unwrap();
+        assert!(db.is_readonly("main").unwrap());
+        let error = db
+            .execute("INSERT INTO events VALUES(1,'board','{}')", [])
+            .unwrap_err();
+        assert_eq!(
+            error.sqlite_error_code(),
+            Some(rusqlite::ErrorCode::ReadOnly)
+        );
+        drop(ctx);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

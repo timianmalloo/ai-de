@@ -8,10 +8,92 @@ tags: [rust, mcp, windows]
 links:
   - { to: spec-rust-workbench-execution-goal, rel: implements }
 review-by: 2027-01-15
-summary: Windows subprocess evidence for discovery, five tools, isolated local authority, durable replay and refusals. This is not legacy store or release qualification.
+summary: Windows subprocess evidence for read-only SQLite sessions without receipts or sidecars, isolated writer replay and refusals. No legacy store or release qualification.
 ---
 
 # Contract and evidence
+
+## Read-only follow-up (waves-mcp-read)
+
+Goal: without `--allow-write`, open SQLite read-only, leave database bytes and
+directory inventory unchanged, and never consume or replay writer request IDs.
+Done when those invariants and the existing writer replay semantics pass through
+the real subprocess entry point and the assigned paths are committed. Tier T2,
+zero spawns; budget 30 calls / 24k output / 20 minutes. No legacy live data,
+release, push, dependency, register or derived-index changes. Primary owns shared
+audit, graph, defect-register and integration work.
+
+Surface list: SQLite open flags and transaction → authority check → tool dispatch
+and response bounds → NDJSON stdout → subprocess assertions and direct SQLite
+counts. No persisted schema, client type or graphical UI changes. The store
+aggregate and append-only event grain below are unchanged. Reader responses are
+transient projections; writer receipts remain durable facts.
+
+Decision: reuse rusqlite read-only flags and deferred transactions, bypass the
+receipt ledger entirely for readers, and preserve the existing immediate writer
+transaction/savepoint path. A query-only pragma on a writable connection does not
+establish the required connection mode. `immutable=1` is unsuitable because it
+could ignore a concurrent writer's WAL. Read-only sessions reject non-rollback
+journal headers before SQLite open, avoiding WAL sidecar creation for that case.
+Initialized local stores use rollback journals. A trusted operator must not switch
+journal mode or replace the file during a reader's open; adversarial local file
+replacement and journal-mode races remain unqualified.
+
+Execution graph: inspect → red subprocess oracle → implement → offline gates →
+commit/handoff. All edges consume prior results. Five serial nodes before and
+after optimization, width one, no fan-out. Modeled work equals span (Inferred);
+no speedup or token estimate is asserted. Tests terminate over finite case lists.
+Testing triggers: persistence (D4), exposed tool contract (D5-provider), existing
+event payload preservation (D6), MCP deterministic checks (A2), plus D0. Real
+SQLite and actual subprocesses are used, with no substitutes or model calls.
+
+Commands actually executed from `C:/Projects/ai-de-waves-mcp`:
+
+```powershell
+python docs/ai-forward-pack/scripts/coord-core.py doctor
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p aide-desktop --test mcp_stdio readonly_reads_failures_and_denials_leave_no_receipts_across_restart -- --exact
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p aide-desktop --bin aide-mcp reader_connection_enforces_sqlite_readonly
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p aide-desktop --test mcp_stdio readonly_store_failures_preserve_bytes_and_writer_refusals_replay -- --exact
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p aide-desktop --bin aide-mcp --test mcp_stdio
+```
+
+Doctor ran in a background tool session without an async flag and completed with
+exit 0: 12 registry patterns, effective inherited drivers, no lease overlaps,
+855 historical untyped request warnings. This is not live harness qualification.
+Both authored path claims were granted before editing. No AIDE capture environment
+variables were present; no episode capture receipt can be claimed.
+
+| Current oracle | Observed red | Observed green / limits |
+|---|---|---|
+| Original DB bytes and complete directory filename/byte inventory after each read, validation failure, malformed frame, stale identity and denied mutation; each repeated in a fresh process | Original implementation changed bytes on whoami (exit 1) | Pass; no persistent receipts, events or sidecars added by those reader calls |
+| Reads under a reserved writer lock; reader IDs later accepted by writers; reader calls never replay accepted mutations | Covered by the regression that failed above; branches not separately mutated | Pass; writer events and receipts each exactly 9; fresh reader board total agrees |
+| SQLite connection read-only and direct INSERT returns ReadOnly | Replacing reader flags with READ_WRITE failed is_readonly assertion (exit 1) | Pass with READ_ONLY restored |
+| Failed stored-event projection, unsupported version and WAL refusal unchanged across restart | Bypassing WAL guard failed process-refusal assertion (exit 1) | Pass; other failure branches not individually mutated |
+| Writer orphan refusal survives missing-parent repair, changed-ID refusal, no duplicate event | Added against existing writer behavior, no red claimed | Pass; 2 receipts and 1 event before deliberate corrupt fixture insertion |
+
+Final offline suite: **1 connection test + 7 subprocess tests passed, 0 failed**.
+The subprocess suite includes the existing legacy discovery checker. Exact test
+execution duration varies and is not a product latency benchmark. No masked gate
+failure: the initial compile failure and each intentional red returned exit 1.
+
+Class → sweep → derive → prevent: read paths with hidden persistence → inspect
+connection flags, transactions, receipt lookup/insertion and all five tools →
+separate read-only storage and transient responses → byte/inventory subprocess
+regression plus direct read-only connection test. Writer-ID poisoning → sweep
+accepted and denied reader paths and old writer responses → readers bypass the
+ledger → reuse each reader ID for a writer mutation and deny reader replay of it.
+WAL sidecar creation → inspect journal lifecycle → refuse WAL before SQLite open →
+restarted WAL refusal/inventory test. Test type ambiguity was caught at compile
+time and fixed with an explicit inventory type. An ambiguous mutation-restoration
+hunk was caught by immediate source inspection before execution and corrected with
+branch context; the final connection and writer gates exercise both branches.
+
+Remaining: independent owner review, primary integration/audit/graph/register
+updates and evidence placement under `docs/proof/` for capture scoring. The source
+proof remains here under the authorized scope and its HTML companion is refreshed.
+No live-store, release, disk-full, power-loss or non-Windows result is claimed.
+
+## Original implementation evidence and updated operating contract
 
 Assigned contract: mcp W3/F8, T2, fan-out zero. No nested agents, dependency changes,
 legacy data access, network calls, credentials, or authority transfer. Authored surfaces:
@@ -33,21 +115,24 @@ directory or launcher. Environment variables and JSON client identity confer no 
 Requests cannot select directories, repositories, identities, generations or permissions.
 An evidence path is retained as text and is never opened.
 
-The aggregate invariant is that an effect and its exact JSON-RPC response commit together.
-One requests row is one accepted session request ID, normalized request digest and response.
+The writer aggregate invariant is that an effect and its exact JSON-RPC response commit together.
+One requests row is one writer-mode tool request ID, normalized request digest and response.
 One events row is one immutable board or episode event; seq establishes order. Measures
 are derived counts, not stored totals. The authority row is an immutable local binding.
 `BEGIN IMMEDIATE`, savepoints, SQLite FULL synchronization and the request primary key
-serialize concurrent processes. A failed tool rolls its effects back before its refusal
-is cached. Unsupported store versions refuse; no migrations or legacy imports are provided.
+serialize concurrent writer processes. A failed writer-mode tool rolls its effects back before its refusal
+is cached. Readers use deferred transactions on a read-only connection, without receipts.
+Unsupported store versions refuse; no migrations or legacy imports are provided.
 Repeated open records an explicit Superseded close and a new open in the same transaction.
 Whoami projects the latest episode event; board reads project bounded ascending pages.
 
 Bounds: input 65,536 bytes including delimiter; text 4,096 bytes; board limit clamped
 1..200, default 50; evidence 32 relative pointers of 512 bytes each; response 2 MiB;
 10,000 request records and at most 10,000 event records. Capacity refuses instead of
-evicting replay history. Use new request IDs for fresh reads. Restarting with the same
-tool request ID returns its prior exact response. Reusing it for changed input refuses.
+evicting replay history. In writer mode, use new request IDs for fresh reads. Restarting
+in writer mode with the same tool request ID returns its prior exact response.
+Reusing it for changed input refuses. Read-only mode always projects current data;
+it neither consults nor reserves writer IDs and denies every mutation.
 Discovery is stateless. Malformed framing returns a JSON-RPC error; valid notifications
 are silent. Tool refusals use MCP text results, matching the legacy refusal channel.
 All local board text is conservatively injection-flagged and retained as untrusted data.
@@ -69,7 +154,7 @@ Observed on Windows with rustc 1.98.1 and cargo 1.98.1. The existing committed
 cargo test --offline --locked --manifest-path rust/Cargo.toml -p aide-desktop --test mcp_stdio
 ```
 
-Result: five passed, zero failed. Final observed test execution: 0.18 seconds (not an
+Original implementation result: five passed, zero failed. Original observed test execution: 0.18 seconds (not an
 end-to-end latency benchmark). Each process test uses new disposable temporary
 directories. The Python checker ran from a test against captured real stdout.
 
@@ -114,7 +199,8 @@ rust/target/debug/aide-mcp.exe --local C:/Temp/aide-mcp-demo-new --session demo 
 ```
 
 The final command takes NDJSON on stdin and returns NDJSON on stdout. Omitting
-`--allow-write` denies domain writes. With no arguments, discovery still works and tool
+`--allow-write` opens SQLite read-only, denies domain writes, and stores no receipts.
+Read-only mode refuses WAL stores. With no arguments, discovery still works and tool
 calls report missing local authority. No AIDE environment values are consumed.
 
 Remaining: owner review (no independent agent permitted), shared audit/defect/derived
