@@ -51,6 +51,7 @@ compare grant ID ROUTE [SECONDS]        Approve one send (default 60s, maximum 3
 compare run ID ROUTE                    Start only the approved route; never auto-retry.
 compare revoke ID ROUTE                 Withdraw unsent approval.
 compare stop ID ROUTE                   Stop only this owned attempt.
+compare follow ID                       Wait up to one second for a finished stream. Repeat to refresh.
 compare status [ID]                     List bindings and previews or inspect a live-session receipt.
 compare history [ID]                    Inspect journaled route states and redacted evidence.
 review runs [ID]                        Open the same journaled run view from Review.
@@ -434,6 +435,27 @@ History with attached context requires the original live preview to check visibi
                 ("history", [id]) => {
                     let id = id.parse::<u64>().map_err(|_| usage("Use history [ID]."))?;
                     Ok(self.show_history(Some(id), out))
+                }
+                ("follow", [id]) => {
+                    // Never print from a worker or move the user's selection.
+                    // Disclose output only after the complete stream passes privacy checks.
+                    let index = self.preview_index(id)?;
+                    let pending = |p: &Preview| {
+                        p.routes
+                            .iter()
+                            .filter(|r| matches!(r.attempt, Attempt::Running(_)))
+                            .count()
+                    };
+                    let before = pending(&self.previews[index]);
+                    let start = Instant::now();
+                    while before != 0
+                        && before == pending(&self.previews[index])
+                        && start.elapsed() < Duration::from_secs(1)
+                    {
+                        std::thread::sleep(Duration::from_millis(25));
+                        self.sync_history().map_err(history_refusal)?;
+                    }
+                    Ok(show_status(self.root()?, &self.previews[index], out, true))
                 }
                 ("status", []) => Ok(self.list(self.root()?, out)),
                 ("status", [id]) => {
@@ -2346,6 +2368,10 @@ History with attached context requires the original live preview to check visibi
                     |transfer| transfer.written.to_string(),
                 );
                 writeln!(out, "    stdin bytes written={written}")?;
+                writeln!(
+                    out,
+                    "    Tool events, permission requests and reasoning summary: not recorded by the local protocol. Evaluation, usage and cost not recorded. Inspect retained output separately."
+                )?;
                 show_capture(out, "stdout", self.evidence.stdout.as_ref())?;
                 show_capture(out, "stderr", self.evidence.stderr.as_ref())
             }

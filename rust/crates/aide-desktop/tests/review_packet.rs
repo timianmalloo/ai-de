@@ -248,6 +248,35 @@ fn real_cli_packet_question_readiness_and_source_drill() {
         assert!(text.contains(expected), "missing {expected}: {text}");
     }
     assert!(!text.contains("REFUSED"), "{text}");
+    let mut changed = f.packet();
+    changed["head"] = json!("c".repeat(40));
+    f.save(changed);
+    let mut check = Command::new(env!("CARGO_BIN_EXE_aide-cli"))
+        .current_dir(&f.0)
+        .args([
+            "--workbench",
+            "--evidence",
+            "evidence",
+            "--data",
+            "notes",
+            "--entries",
+            "entries",
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    check.stdin.take().unwrap().write_all(b"work open 8\nreview assignment\ndisposition preview 8 b1 HOLD reason | followup\nquit\n").unwrap();
+    let result = check.wait_with_output().unwrap();
+    let text = String::from_utf8(result.stdout).unwrap();
+    assert!(
+        result.status.success()
+            && text.contains("Historical or unavailable")
+            && text.contains("ASSIGNMENT_CHANGED")
+            && !text.contains("PREVIEW work=8"),
+        "{text}"
+    );
     fs::write(f.0.join("source.rs"), "dirty at same head").unwrap();
     let mut reopened = Command::new(env!("CARGO_BIN_EXE_aide-cli"))
         .current_dir(&f.0)

@@ -146,3 +146,23 @@ fn inquiry_sensitive_notes_and_source_are_refused_without_disclosure() {
     assert!(out.contains("INQUIRY_SENSITIVE"), "{out}");
     assert!(!out.contains("synthetic-source-private"), "{out}");
 }
+
+#[test]
+fn unavailable_citation_withholds_dependent_content_and_blocks_followup() {
+    let s = Scratch::new();
+    let sentinel = "aide-sentinel-credential-v1";
+    fs::write(s.0.join("workspace").join(sentinel), "safe").unwrap();
+    let out=s.run("investigate new 8 inspect\ninvestigate open 8\ninquiry ask src | why\ninquiry cite 2 aide-sentinel-credential-v1 1 1\ninquiry cite 2 source.rs 1 1\ninquiry finding 2 3 | withdrawn answer\nquit\n");
+    assert!(
+        out.contains("INQUIRY_SENSITIVE") && out.contains("Inquiry event 4 saved"),
+        "{out}"
+    );
+    fs::remove_file(s.0.join("workspace/source.rs")).unwrap();
+    let out = s.run("investigate open 8\ninquiry show\ninquiry ask-from 3 | why now\nquit\n");
+    assert!(
+        !out.contains("withdrawn answer")
+            && !out.contains("event 5 saved")
+            && out.contains("INQUIRY_SOURCE_UNAVAILABLE"),
+        "{out}"
+    );
+}

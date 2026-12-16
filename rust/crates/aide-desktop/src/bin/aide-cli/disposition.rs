@@ -257,6 +257,30 @@ fn work(entries: &EntryStore, id: u64) -> io::Result<&crate::entries::Entry> {
         })
         .ok_or_else(|| err("DISPOSITION_EXPLICIT_WORK_REQUIRED"))
 }
+pub(super) fn checked_basis(
+    entries: &EntryStore,
+    review: &mut Review,
+    id: u64,
+    baseline: &str,
+) -> io::Result<(String, String)> {
+    if aide_core::privacy::contains_sensitive(baseline.as_bytes()) {
+        return Err(err("DISPOSITION_BASELINE"));
+    }
+    let basis = review.disposition_pin(entries.workspace(), baseline)?;
+    if let Some(link) = &work(entries, id)?.assignment {
+        if link.baseline != baseline
+            || link.manifest != basis.1
+            || crate::assignments::pin(review, entries, link.source, baseline, &link.report)
+                .as_ref()
+                .ok()
+                != Some(link)
+        {
+            return Err(err("ASSIGNMENT_CHANGED"));
+        }
+    }
+    Ok(basis)
+}
+
 fn bind(
     entries: &EntryStore,
     review: Option<&mut Review>,
@@ -267,9 +291,12 @@ fn bind(
     if !token(baseline) {
         return Err(err("DISPOSITION_BASELINE"));
     }
-    let (workspace, basis) = review
-        .ok_or_else(|| err("DISPOSITION_EVIDENCE_OPT_IN"))?
-        .disposition_pin(entries.workspace(), baseline)?;
+    let (workspace, basis) = checked_basis(
+        entries,
+        review.ok_or_else(|| err("DISPOSITION_EVIDENCE_OPT_IN"))?,
+        id,
+        baseline,
+    )?;
     Ok(Binding {
         work: id,
         work_digest: hash(e.text.as_bytes()),

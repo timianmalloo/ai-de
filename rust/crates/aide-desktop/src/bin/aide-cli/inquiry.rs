@@ -197,6 +197,9 @@ fn validate(entries: &EntryStore, old: &[(u64, Event)], e: &Event) -> io::Result
     Ok(())
 }
 fn relative(path: &str) -> io::Result<()> {
+    if aide_core::privacy::contains_sensitive(path.as_bytes()) {
+        return Err(invalid("INQUIRY_SENSITIVE"));
+    }
     if path.is_empty()
         || !Path::new(path)
             .components()
@@ -289,13 +292,28 @@ pub fn handle(
             }
         }
     }
+    // Reauthorize each distinct cited file, not just its containing directory.
+    let mut checked = std::collections::BTreeSet::new();
     for (_, e) in &events {
         if visible.contains(&e.investigation) {
             if let Action::Cite { path, .. } = &e.action {
+                if !checked.insert(path) {
+                    continue;
+                }
+                if checked.len() > 128 {
+                    return Err(invalid("INQUIRY_SCOPE_LIMIT"));
+                }
                 let full = entries.workspace().join(path);
                 let parent = full.parent().ok_or_else(|| invalid("INQUIRY_PATH"))?;
                 scan_scope::require_public_directory(parent)
                     .map_err(|_| invalid("INQUIRY_PRIVATE"))?;
+                source(entries, path).map_err(|e| {
+                    if e.to_string() == "INQUIRY_SENSITIVE" {
+                        e
+                    } else {
+                        invalid("INQUIRY_SOURCE_UNAVAILABLE")
+                    }
+                })?;
             }
         }
     }

@@ -222,7 +222,13 @@ mod windows {
                 c.pid,
                 if c.running()? { "running" } else { "exited" },
                 if c.hidden { "hidden" } else { "visible" },
-                c.pins.directory.path().display()
+                if aide_desktop::scan_scope::require_public_directory(c.pins.directory.path())
+                    .is_ok()
+                {
+                    c.pins.directory.path().display().to_string()
+                } else {
+                    "[withheld]".to_string()
+                }
             )
         }
     }

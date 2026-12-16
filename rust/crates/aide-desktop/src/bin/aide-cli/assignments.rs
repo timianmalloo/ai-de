@@ -5,7 +5,7 @@ use crate::{
 };
 use std::io::{self, Write};
 
-fn pin(
+pub(super) fn pin(
     review: &mut Review,
     entries: &EntryStore,
     source: u64,

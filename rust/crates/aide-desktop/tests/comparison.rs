@@ -1307,3 +1307,24 @@ fn queued_followup_cannot_steer_or_start_while_the_original_runs() {
     contains(&call(&mut c, "status 2"), "granted");
     assert!(!fixture.seen("beta"));
 }
+
+#[test]
+fn follow_reports_the_selected_attempt_without_dispatching_siblings() {
+    let fixture = Fixture::new();
+    let mut c = fixture.comparison("receiver_alpha", "receiver_beta");
+    call(&mut c, "draft existing");
+    call(&mut c, "preview alpha beta");
+    call(&mut c, "grant 1 alpha");
+    contains(&call(&mut c, "run 1 alpha"), "Started");
+    let view = until(|| {
+        let t = call(&mut c, "follow 1");
+        assert!(!t.contains("COMPARISON_USAGE"), "{t}");
+        t.contains("alpha completed").then_some(t)
+    });
+    contains(&view, "Preview 1");
+    contains(
+        &view,
+        "Tool events, permission requests and reasoning summary: not recorded",
+    );
+    assert!(!fixture.seen("beta"));
+}

@@ -313,7 +313,7 @@ impl LocalHistory {
             } else if d.intent(entries, u64::MAX).is_err() {
                 "historical"
             } else if let Some(review) = review.as_deref_mut() {
-                match review.disposition_pin(entries.workspace(), &b.baseline) {
+                match super::checked_basis(entries, review, b.work, &b.baseline) {
                     Ok((workspace, basis)) if workspace == b.workspace && basis == b.basis => {
                         "current"
                     }
@@ -508,7 +508,7 @@ fn authorize(
             .map_err(|_| err("DISPOSITION_BINDING_CHANGED"))?;
         let body = d.intent(entries, u64::MAX)?;
         let (workspace, basis) =
-            review.disposition_pin(entries.workspace(), &d.binding.baseline)?;
+            super::checked_basis(entries, review, d.binding.work, &d.binding.baseline)?;
         if hash(body.as_bytes()) != d.revision_digest
             || workspace != d.binding.workspace
             || basis != d.binding.basis

@@ -1,6 +1,7 @@
 mod active_context;
 mod assignments;
 mod clients;
+mod collaboration;
 mod command_line;
 mod comparison;
 mod disposition;
@@ -9,6 +10,8 @@ mod inquiry;
 mod local_models;
 mod monitor;
 mod notebook;
+mod profiles;
+mod retention;
 mod review_artifacts;
 mod runtime;
 mod source_inspector;
@@ -38,11 +41,11 @@ Usage: aide-cli [--workbench] [--data DIR] [--entries DIR] [--evidence DIR] [--h
 By default, `pwsh -NoProfile` opens first. Exit PowerShell to enter the workbench.\n\
 Use --workbench to bypass PowerShell. In the workbench, `shell` opens PowerShell\n\
 in the workspace and returns here on exit.\n\
-Commands: help, shell, terminal help, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
+Commands: help, shell, terminal help, retention help, files [PATH], search <TEXT> [PATH], understand <TEXT> [PATH],\n\
           draft <COMMAND>, preview, run, status, stop, changes, note <TEXT>,\n\
           restore, review, workspace, quit\n\
 Views: view list|source|review|factory|back|save. Use . ARGS in a selected tool.\n\
-Services: mcp help, daemon help. These clients only read from attached services.\n\
+Services: profiles help, coord help, mcp help, daemon help. These clients only read from attached services.\n\
 Live updates: watch status|restart. Notices appear at the next command boundary.\n\
               understand refresh captures a new snapshot without changing older IDs.\n\
 Source: understand inspect [PATH], understand edges latest, understand graph latest,\n\
@@ -230,10 +233,13 @@ fn run_workbench(
     let mut job_results: Vec<JobResult> = Vec::new();
     let mut navigation: Vec<(EntryKind, u64)> = Vec::new();
     let mut promotion: Option<PendingPromotion> = None;
+    let mut profiles = profiles::Profiles::new();
+    let mut collaboration = collaboration::Collaboration::new(workspace);
     let mut suggestions = source_inspector::suggestions::Suggestions::default();
     let mut inspector = source_inspector::Inspector::new(workspace);
     let mut comparison = comparison::Comparison::new(workspace);
     let mut context = active_context::Context::new();
+    let mut retention = retention::Retention::new();
     let mut terminal = terminal::Terminal::default();
     let mut notebook = notebook::Notebook::new();
     let mut disposition = disposition::Disposition::new();
@@ -476,6 +482,11 @@ fn run_workbench(
                     }
                 }
             },
+            "profiles" => render_tool("Profiles", |out| profiles.handle(rest, out)),
+            "coord" => render_tool("Coordination", |out| collaboration.handle(rest, out)),
+            "retention" => render_tool("Retention", |out| {
+                retention.handle(entries.as_ref(), rest, out)
+            }),
             "terminal" => render_tool("Terminal", |out| terminal.handle(workspace, rest, out)),
             "shell" => match terminal::inline(&workspace) {
                 Ok(status) => println!(

@@ -126,7 +126,7 @@ function global:aide-tools {
         Write-Host 'aide-tools [--side] [--data DIR] [--entries DIR] [--evidence DIR]'
         Write-Host 'Use --side to open a separate console while continuing in PowerShell.'
         Write-Host 'Uses the starting workspace. Type quit in Tools to return to PowerShell.'
-        Write-Host 'Inline and side Tools use separate session data by default. Use --data to keep state across desktop sessions.'
+        Write-Host 'Inline and side Tools use separate session data by default. Use --data DIR for persistent notes and --entries DIR for persistent notebooks.'
         return
     }
     if (-not $script:AideHostCli) {
@@ -156,6 +156,11 @@ function global:aide-tools {
         $options[$flag] = [string]$args[$index]
     }
 
+    if (-not $seen.ContainsKey('--entries') -and -not $seen.ContainsKey('--data')) {
+        $entryName = if ($side) { 'entries-side' } else { 'entries-inline' }
+        $options['--entries'] = Join-Path $script:AideHostSession $entryName
+        Write-Host 'Session notebooks are temporary. Closing this desktop removes them. Use --entries DIR for persistent work.'
+    }
     if ($side) {
         if (-not $seen.ContainsKey('--data')) {
             $options['--data'] = Join-Path $script:AideHostSession 'workbench-side'
