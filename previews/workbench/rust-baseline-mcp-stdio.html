@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Baseline Mcp Stdio</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from rust-baseline-mcp-stdio.md</div><h1>Legacy MCP stdio discovery: source-run baseline</h1>
+<p><strong>Verified:</strong> At <code>2026-12-11T02:16:38Z</code>, the existing Windows Debug build of <code>AiDe.Mcp.dll</code> answered two requests. It identified itself as <code>aide</code> version <code>0.1.0</code>, returned protocol <code>2024-11-05</code>, and advertised the five tools below. The child exited <code>0</code> in 93 ms. This was discovery without a registered session, not execution of an advertised tool.</p>
+<h2>What ran</h2>
+<table><thead><tr><th>Item</th><th>Observed identity</th></tr></thead><tbody><tr><td>Admitted contract / checkout</td><td><code>al-01M9HDN8Q3AYE44FZC5PRFY2T0</code> / <code>cf511322efa05dd11f1c04f4f5aa7f83b32584c5</code></td></tr><tr><td>Legacy baseline</td><td><code>beae78d18daa6632374106b8905bb4ec1575963e</code></td></tr><tr><td>Entry assembly</td><td><code>[REDACTED:checkout]</code>; SHA-256 <code>9c662397964dc243cc84026d9dcf7ba5ca5ffb1d714bb712a4e218b03004bfd1</code></td></tr><tr><td>Adjacent <code>AiDe.Core.dll</code></td><td>SHA-256 <code>312486861376516694c02fe9e771c9396e5985dc8270859c4b84879e718e116f</code></td></tr><tr><td>Embedded product version, both DLLs</td><td><code>1.0.0+148366dd4bd6cdbcd9f914c5448df093292ca79d</code> (distinct from the MCP server version)</td></tr><tr><td>Host</td><td>Private <code>dotnet-sdk-10.0.303\dotnet.exe</code>; <code>--list-sdks</code> reported <code>10.0.303</code>; host SHA-256 <code>ab1b71fd3dd71062e074c9fab8312081a81b7f2b3e0327c48c4d249c8d1a3135</code></td></tr></tbody></table>
+<p><code>Get-FileHash</code> supplied the entry DLL digest. A separate Python client recomputed and asserted it immediately before and after the child ran. Git comparisons from the baseline to <strong>each</strong> of the embedded revision and admitted checkout returned no diff for <code>src</code>, <code>tests</code>, <code>global.json</code>, <code>Directory.Build.props</code>, <code>Directory.Build.rsp</code>, <code>Directory.Packages.props</code>, or the compared target, project, NuGet, lock and solution files. The full changed-path lists contained only <code>DESIGN.md</code>, files in <code>docs</code>, <code>previews</code> and <code>site</code>, and <code>tools/verify-prompt-shell.py</code>. <code>src/AiDe.Mcp/AiDe.Mcp.csproj</code> references <code>AiDe.Core</code>; both projects&#x27; tracked source and build inputs therefore match across the three revisions. This identifies the file tested and the matching Git inputs; it is <strong>not</strong> a reproducible-build attestation.</p>
+<h2>Wire evidence and oracle</h2>
+<p>The private host launched the entry DLL with no server arguments from the neutral coordinator session directory, not from either worktree. Only <code>AIDE_*</code> variables were removed from the child environment. The client wrote these three UTF-8 JSON lines, then EOF, on redirected stdin:</p>
+<pre><code class="language-jsonl">{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;initialize&quot;,&quot;params&quot;:{&quot;protocolVersion&quot;:&quot;2024-11-05&quot;,&quot;capabilities&quot;:{},&quot;clientInfo&quot;:{&quot;name&quot;:&quot;w0-stdio-observer&quot;,&quot;version&quot;:&quot;1&quot;}}}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;method&quot;:&quot;notifications/initialized&quot;}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;method&quot;:&quot;tools/list&quot;,&quot;params&quot;:{}}</code></pre>
+<table><thead><tr><th>Response</th><th>Independent client assertion</th></tr></thead><tbody><tr><td>Integer ID <code>1</code></td><td>JSON-RPC <code>2.0</code>, no <code>error</code>, <code>result.protocolVersion == &quot;2024-11-05&quot;</code>, and <code>result.serverInfo</code> exactly <code>{&quot;name&quot;:&quot;aide&quot;,&quot;version&quot;:&quot;0.1.0&quot;}</code>.</td></tr><tr><td>Notification (no ID)</td><td>Exactly two stdout lines total, both valid UTF-8 JSON replies with integer IDs <code>[1, 2]</code>, in that order. No notification reply or diagnostic appeared on stdout.</td></tr><tr><td>Integer ID <code>2</code></td><td>JSON-RPC <code>2.0</code>, no <code>error</code>. In order, <code>result.tools[*].name</code> exactly equaled <code>[&quot;aide_whoami&quot;,&quot;aide_board_read&quot;,&quot;aide_board_post&quot;,&quot;aide_episode_open&quot;,&quot;aide_episode_close&quot;]</code>; any missing, additional, duplicate or reordered name fails the comparison.</td></tr></tbody></table>
+<p>Raw stdout: 3,045 bytes; SHA-256 <code>0261acaf9613871d7ebaed0cfdb8f31e79c32fab8afd58ed8ba00687536898a0</code>. This digest identifies the observation, not a schema golden. Stderr reported <code>aide-mcp: no session (None): This is not an AI-DE session. Open a terminal from AI-DE&#x27;s Terminal menu.</code></p>
+<p><strong>Unverified:</strong> shipped or installed discovery, registered-session permissions, tool invocation and writes, full tool schema goldens, and Rust or release parity (G0/G1/F8). No build, restore, native provider traffic, credential use, live workspace, or <code>tools/call</code> was needed.</p></main></body></html>

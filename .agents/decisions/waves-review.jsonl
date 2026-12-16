@@ -1,0 +1,2 @@
+{"agent": "waves-review", "at": 1797384324.692697, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "session": "waves-review", "wi": ""}
+{"agent": "waves-review", "at": 1797384324.740436, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/review_artifacts.rs", "session": "waves-review", "wi": ""}

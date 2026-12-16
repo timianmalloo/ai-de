@@ -13,6 +13,8 @@ summary: >-
   T17d after node 4: all Ruling 172 and Ruling 175 checks are red then green, including the Owner's two corrections ("sent"
   not announced; the read-back failure's own copy) and the host-open and read-back durations (measured, shell-path test:
   medians 16.5 ms and 23.25 ms). Suites: Core 3024/0; App 1143/2, one environmental, one teardown race not reproduced.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T17d hand-off (node 4)

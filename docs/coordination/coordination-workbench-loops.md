@@ -20,6 +20,8 @@ summary: >-
   then fans out into host, folds, redaction and binding tracks; WL-S, E-1 and later slices open
   as their interfaces land. Ten coding tracks in the first horizon, at most six at once; the
   honest multiplier is about 4×, not 6×.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Coordination plan — workbench loops

@@ -1,0 +1,2 @@
+{"agent": "waves-lead", "at": 1797388536.8848135, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-publisher", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-publisher"}
+{"agent": "waves-publisher", "at": 1797389048.4960306, "kind": "session-end", "path": "-", "seq": 2, "session": "waves-publisher", "wi": "WI-0", "worktree": "ai-de-waves-publisher"}

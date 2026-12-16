@@ -92,9 +92,13 @@ public sealed class TerminalGuiHostTests
     {
         var root = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory, "..", "..", "..", "..", "AiDe.App.TerminalProbe", "bin"));
-        var configuration = Directory.Exists(Path.Combine(root, "Release")) ? "Release" : "Debug";
+#if DEBUG
+        const string configuration = "Debug";
+#else
+        const string configuration = "Release";
+#endif
         var candidate = Path.Combine(
-            root, configuration, "net10.0-windows", "AiDe.App.TerminalProbe.exe");
+            root, configuration, "net11.0-windows", "AiDe.App.TerminalProbe.exe");
 
         Assert.True(
             File.Exists(candidate),

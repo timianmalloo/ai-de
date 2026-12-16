@@ -151,8 +151,12 @@ public sealed class AppWindowCloseLeavesNoTerminalHostTests(ITestOutputHelper ou
     {
         var root = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "AiDe.App", "bin"));
-        var configuration = Directory.Exists(Path.Combine(root, "Release")) ? "Release" : "Debug";
-        var candidate = Path.Combine(root, configuration, "net10.0-windows", "AiDe.App.exe");
+#if DEBUG
+        const string configuration = "Debug";
+#else
+        const string configuration = "Release";
+#endif
+        var candidate = Path.Combine(root, configuration, "net11.0-windows", "AiDe.App.exe");
 
         Assert.True(
             File.Exists(candidate),

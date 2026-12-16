@@ -1,0 +1,6 @@
+{"agent": "waves-warm", "at": 1797385213.2136762, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "session": "waves-warm", "wi": ""}
+{"agent": "waves-warm", "at": 1797385213.261251, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "session": "waves-warm", "wi": ""}
+{"agent": "waves-warm", "at": 1797385882.1638036, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "session": "waves-warm", "wi": ""}
+{"agent": "waves-warm", "at": 1797385882.220801, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "session": "waves-warm", "wi": ""}
+{"agent": "waves-warm", "at": 1797385882.2823222, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/comparison.rs", "session": "waves-warm", "wi": ""}
+{"agent": "waves-warm", "at": 1797385882.3393273, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "session": "waves-warm", "wi": ""}

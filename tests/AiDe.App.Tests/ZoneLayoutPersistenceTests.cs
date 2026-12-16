@@ -14,7 +14,7 @@ public sealed class ZoneLayoutPersistenceTests : IDisposable
 
     private string LayoutPath => Path.Combine(_dir, "layout.json");
 
-    private static IReadOnlySet<string> Available => new HashSet<string>(StringComparer.Ordinal);
+    private static IReadOnlySet<string> NoSurfaces() => new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>The restorable kinds, taken from the product rather than restated.</summary>
     /// <remarks>
@@ -36,14 +36,14 @@ public sealed class ZoneLayoutPersistenceTests : IDisposable
             "terminal-1", new DropTarget(ZonesToTree.RightStackId, DropKind.JoinStack)));
         svc1.Apply(new LayoutOperation.SetStackState(ZonesToTree.LeftStackId, StackState.Collapsed));
 
-        using (var p1 = new LayoutPersistence(svc1, LayoutPath, Available, restorableKinds: Kinds))
+        using (var p1 = new LayoutPersistence(svc1, LayoutPath, NoSurfaces(), restorableKinds: Kinds))
         {
             p1.SaveNow();
         }
 
         // Session 2: a fresh service restores the saved arrangement.
         var svc2 = new ZoneBackedLayoutService();
-        using var p2 = new LayoutPersistence(svc2, LayoutPath, Available, restorableKinds: Kinds);
+        using var p2 = new LayoutPersistence(svc2, LayoutPath, NoSurfaces(), restorableKinds: Kinds);
         var result = p2.Restore();
 
         Assert.False(result.WasDefaulted);
@@ -57,7 +57,7 @@ public sealed class ZoneLayoutPersistenceTests : IDisposable
         var svc = new ZoneBackedLayoutService();
         svc.Apply(new LayoutOperation.AddSurface(ZonesToTree.RightStackId, new Surface("outline", "view", "Outline")));
 
-        using var p = new LayoutPersistence(svc, LayoutPath, Available, restorableKinds: Kinds);
+        using var p = new LayoutPersistence(svc, LayoutPath, NoSurfaces(), restorableKinds: Kinds);
         var result = p.Restore(); // no file on disk
 
         Assert.False(result.WasDefaulted);

@@ -13,6 +13,8 @@ review-by: "2026-11-18"
 summary: >-
   T23 node 1 done: A1, A2 and A3 red then green, Core suite green. Nothing red. Next is T24, which consumes the
   fold record types.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Hand-off: T23 `wl1b-folds`, node 1

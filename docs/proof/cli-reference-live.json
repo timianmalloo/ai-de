@@ -1,0 +1,205 @@
+[
+  {
+    "id": "al-01M58N18D10H0YX6DDRTRPBCGH",
+    "task": "wl-t1-wl0",
+    "introduction": "dc3b148aca4d1c673deea97b7f007016fd1d79b0",
+    "baseline": "26a867a63ec0291f1bf6a2083276169bc501c2c9",
+    "source": "src/AiDe.Core/Projections/EntryPointsProjection.cs",
+    "test": "tests/AiDe.Core.Tests/EveryOperationFitsTheFrameTests.cs",
+    "source_blob": "9690d648a17c1b06549b4338aff6985230d8014e",
+    "test_blob": "2592af9544c08d2807a11a10bfba0032881c2c89",
+    "trx_sha256": "a0fe9486510096e6c6c1eca2b5aec3bfead7f09cb3fae85774777eb4db1fcdab",
+    "results": [
+      {
+        "name": "AiDe.Core.Tests.EveryOperationFitsTheFrameTests.ACallerSuppliedByteBudgetLargerThanTheBoundIsClamped",
+        "execution": "8753b16d-6755-45cb-a292-0e1a0dc412a2",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "id": "al-01M59ENCCHAV5F43KHG0ATXQ53",
+    "task": "wl-t15-idgate",
+    "introduction": "3c0c3a48463fe98e324e85cf0f2a52c430990c25",
+    "baseline": "26a867a63ec0291f1bf6a2083276169bc501c2c9",
+    "source": "tools/verify-no-account-identity.py",
+    "test": "tools/verify-no-account-identity.py",
+    "source_blob": "c6798bec5213feaa2b76877c6aab772873b139d1",
+    "test_blob": "c6798bec5213feaa2b76877c6aab772873b139d1",
+    "checks": [
+      "self-test: planted address refused (masked), 4 allow-list forms pass, untracked and out-of-scope ignored",
+      "verify-no-account-identity: OK (1885 tracked files scanned under docs/proof/ and .agents/)"
+    ],
+    "exit_codes": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "al-01M59WJPMNAXBXK66HQ0ZPBNAH",
+    "task": "wl-t19-stopword",
+    "introduction": "a2433e92e038160a1421e76ecfd417b2f7932aa3",
+    "baseline": "26a867a63ec0291f1bf6a2083276169bc501c2c9",
+    "source": "src/AiDe.Core/Presentation/Sessions/SessionThread.cs",
+    "test": "tests/AiDe.Core.Tests/AgentPlane/RunEventVocabularyTests.cs",
+    "source_blob": "2449f668a32022b851cd94e28b4aa64817a8ab44",
+    "test_blob": "60feec1431832f3cb443a81b29a7865a6c862f78",
+    "trx_sha256": "a0fe9486510096e6c6c1eca2b5aec3bfead7f09cb3fae85774777eb4db1fcdab",
+    "results": [
+      {
+        "name": "AiDe.Core.Tests.AgentPlane.RunEventVocabularyTests.OnlyInterrupted_ReadsStoppedByYou_SoAShutdownOrATokenCancelNeverClaimsTheOperatorStoppedIt",
+        "execution": "466f3712-73a3-4129-8690-6456a38226c3",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "id": "al-01M59Z64QXMDEYR1BVT9SH98R8",
+    "task": "wl-t18-knowledge",
+    "introduction": "0cccc1000a8caa40ff15a6b3f0df41eae7725363",
+    "baseline": "26a867a63ec0291f1bf6a2083276169bc501c2c9",
+    "source": "tests/AiDe.App.Tests/Workbench/Canvas/KnowledgeModeRealProjectionTests.cs",
+    "test": "tests/AiDe.App.Tests/Workbench/Canvas/KnowledgeModeRealProjectionTests.cs",
+    "source_blob": "0ce30c9311c5fe3ea51955ac46b927417d7583f6",
+    "test_blob": "0ce30c9311c5fe3ea51955ac46b927417d7583f6",
+    "trx_sha256": "706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b",
+    "results": [
+      {
+        "name": "AiDe.App.Tests.Canvas.KnowledgeModeRealProjectionTests.Understand_TheDockedCanvasInKnowledgeInclusiveMode_ShowsAKnownKnowledgeNodeWithItsTypedEdges_AndOffHidesIt",
+        "execution": "3221538c-1434-4683-8581-6c9c70268b76",
+        "outcome": "Passed"
+      }
+    ],
+    "projection_input": "d87098e2daa088924c37394caeadc0810c18a8ed"
+  },
+  {
+    "id": "al-01M5AKEFMPHFQQPQM6S0Y13XTW",
+    "task": "wl-t11-kinds",
+    "introduction": "9c3546a64f58b347c1cbfdd5361cada60a6a715f",
+    "baseline": "26a867a63ec0291f1bf6a2083276169bc501c2c9",
+    "source": "src/AiDe.App/Workbench/LayoutPersistence.cs",
+    "test": "tests/AiDe.App.Tests/Workbench/LayoutSlotMigrationTests.cs",
+    "source_blob": "a44fc54044e3d8912acfc0bc5f8de437348ac3b1",
+    "test_blob": "07ba21a8bc04abc00ad619971d92ee4f9627563c",
+    "trx_sha256": "706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b",
+    "results": [
+      {
+        "name": "AiDe.App.Tests.Kinds.LayoutSlotMigrationTests.TheDesignRowDock4_CarriesTheKeptPromptSentenceWordForWord",
+        "execution": "57a6e62c-8713-4723-a96a-d87a249bbbbf",
+        "outcome": "Passed"
+      },
+      {
+        "name": "AiDe.App.Tests.Kinds.LayoutSlotMigrationTests.TwoKeptPromptDrafts_SayDock4sPluralSentence_WordForWord",
+        "execution": "03b35e15-f079-4063-9667-478082b900a3",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "id": "al-01M5BFF5NHN5TN9MBVCCS0FHXE",
+    "task": "wl-t30-prefill",
+    "introduction": "b2256aa711a214fffeb939023588515987274bd2",
+    "baseline": "26a867a63ec0291f1bf6a2083276169bc501c2c9",
+    "source": "tests/AiDe.App.Tests/Workbench/Composer/OnlyTheSanctionedSiteCallsAModelFromTheComposerTests.cs",
+    "test": "tests/AiDe.App.Tests/Workbench/Composer/OnlyTheSanctionedSiteCallsAModelFromTheComposerTests.cs",
+    "source_blob": "ea5edcadc74a83d71d1dcf5a39907dbf2553f7c2",
+    "test_blob": "ea5edcadc74a83d71d1dcf5a39907dbf2553f7c2",
+    "trx_sha256": "706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b",
+    "results": [
+      {
+        "name": "AiDe.App.Tests.Composer.OnlyTheSanctionedSiteCallsAModelFromTheComposerTests.TheSanctionedSiteIsReachedOnlyUnderAnAgenticRung",
+        "execution": "fcfa7d95-0b06-4d3a-aa8b-6af66efc2a79",
+        "outcome": "Passed"
+      },
+      {
+        "name": "AiDe.App.Tests.Composer.OnlyTheSanctionedSiteCallsAModelFromTheComposerTests.EveryModelCallInTheComposerIsTheOneSanctionedSite",
+        "execution": "39b8eec2-7f5b-4412-bb26-97af092f3d51",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "id": "al-01M5C8N478SJ9WQGYCP5BCAGR0",
+    "task": "wl-t32-copy-pin-n3",
+    "introduction": "15015fb7d2b1ad4ff346e805d52aa11d4581836d",
+    "baseline": "26a867a63ec0291f1bf6a2083276169bc501c2c9",
+    "source": "tests/AiDe.App.Tests/DesignCopyRowsArePinnedTests.cs",
+    "test": "tests/AiDe.App.Tests/DesignCopyRowsArePinnedTests.cs",
+    "source_blob": "0647b59359fc1c89debca7a56b4cf8ea1df60e81",
+    "test_blob": "0647b59359fc1c89debca7a56b4cf8ea1df60e81",
+    "trx_sha256": "706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b",
+    "results": [
+      {
+        "name": "AiDe.App.Tests.DesignCopyRowsArePinnedTests.EveryDesignIdRow_IsPinnedOrNamedOnTheShrinkOnlyList",
+        "execution": "30847ce0-eb24-43de-aa1d-88ac95ee23ad",
+        "outcome": "Passed"
+      },
+      {
+        "name": "AiDe.App.Tests.DesignCopyRowsArePinnedTests.ALabelledRow_IsNotRenderedByAnyCode",
+        "execution": "fbb8b269-1cd6-4653-bdbd-cdfafc7d0c00",
+        "outcome": "Passed"
+      },
+      {
+        "name": "AiDe.App.Tests.DesignCopyRowsArePinnedTests.ASupersededRow_NamesAReplacementThatStillExists",
+        "execution": "37dc6c6b-80dc-464d-8ab1-5c3f133f4635",
+        "outcome": "Passed"
+      },
+      {
+        "name": "AiDe.App.Tests.DesignCopyRowsArePinnedTests.EveryPinnedRow_CarriesTheLiteralTheCodeRenders",
+        "execution": "ac016048-ca23-4a46-a212-f0f0e4a14b50",
+        "outcome": "Passed"
+      },
+      {
+        "name": "AiDe.App.Tests.DesignCopyRowsArePinnedTests.NoRowCarriesThePlainStaleMarker_OrAMalformedLabel",
+        "execution": "f72b7bd9-1e91-4259-af9c-a8caf4680810",
+        "outcome": "Passed"
+      },
+      {
+        "name": "AiDe.App.Tests.DesignCopyRowsArePinnedTests.EveryCopyConstant_IsPinnedOrNamedOnTheShrinkOnlyList",
+        "execution": "aecf649e-78ff-4465-b8bb-5b639f502e4e",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "id": "al-01M5CJ7RBW4GJQHNJH2MAP2RE3",
+    "task": "wl-t35-chk6-gap-pin",
+    "introduction": "866ae48638b7860d05028c7a4904f542922bb056",
+    "baseline": "26a867a63ec0291f1bf6a2083276169bc501c2c9",
+    "source": "tests/AiDe.Core.Tests/Workbench/Folds/AcceptanceGapSentencesMatchDesignTests.cs",
+    "test": "tests/AiDe.Core.Tests/Workbench/Folds/AcceptanceGapSentencesMatchDesignTests.cs",
+    "source_blob": "6694c99b81cc290bb2d1bc7ad80484e56987d413",
+    "test_blob": "6694c99b81cc290bb2d1bc7ad80484e56987d413",
+    "trx_sha256": "a0fe9486510096e6c6c1eca2b5aec3bfead7f09cb3fae85774777eb4db1fcdab",
+    "results": [
+      {
+        "name": "AiDe.Core.Tests.Workbench.Folds.AcceptanceGapSentencesMatchDesignTests.EveryGapCodeHasAScenarioHere",
+        "execution": "c80730af-debc-46b9-a585-04656cea7073",
+        "outcome": "Passed"
+      },
+      {
+        "name": "AiDe.Core.Tests.Workbench.Folds.AcceptanceGapSentencesMatchDesignTests.EveryGapSentenceTheFoldWrites_IsAClauseOfDesignChk6_AndEveryClauseIsASentence",
+        "execution": "bd70924c-cda7-4541-bdc1-2dde4190e687",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "id": "al-01M5D6XP1NP1E8PEJ03D67F4ZT",
+    "task": "wl-t21-terminal-move",
+    "introduction": "360a367386946c70893fa4aa4357de01817b891f",
+    "baseline": "26a867a63ec0291f1bf6a2083276169bc501c2c9",
+    "source": "tests/AiDe.App.Tests/ZoneWorkbenchAdapterTests.cs",
+    "test": "tests/AiDe.App.Tests/ZoneWorkbenchAdapterTests.cs",
+    "source_blob": "da7c0d899d3394ea6270789e0294adb9a1eb8c70",
+    "test_blob": "da7c0d899d3394ea6270789e0294adb9a1eb8c70",
+    "trx_sha256": "706fb8894904be70aa1b6b6fcd18483eaac33b41693469dc32ab6b965068be2b",
+    "results": [
+      {
+        "name": "AiDe.App.Tests.ZoneWorkbenchAdapterTests.MovingTheParkedTerminalIntoAVisibleZone_LosesNoPane_MovesOnlyIt_AndBuildsIt",
+        "execution": "8858c16b-c910-4e28-8d29-bb64ebcce5b8",
+        "outcome": "Passed"
+      }
+    ]
+  }
+]

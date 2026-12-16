@@ -80,8 +80,6 @@ public sealed class PaneRenderTests
         return found;
     }
 
-    private static Provenance Where => new("test", null, "test", "1", DateTimeOffset.UnixEpoch);
-
     // ── The contexts pane ─────────────────────────────────────────────────────────────────
 
     private static ContextMapView TwoContexts() => new(

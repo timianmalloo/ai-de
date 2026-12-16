@@ -16,6 +16,8 @@ summary: >-
   refusing a journey that is not the notebook's, saved review state surviving a restart without acceptance (D3, with
   the own-journey restore), and the one-live-sha ceiling pinned (E). Node 3: the Owner's copy confirmation (CHK3 and
   CHK9 changed, pinned by literal tests red first) and M6 settled by removing the checklist Invalidate (option b).
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T26 checklist kind — node 1

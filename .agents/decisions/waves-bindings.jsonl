@@ -1,0 +1,2 @@
+{"agent": "waves-bindings", "at": 1797384713.9914849, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector.rs", "session": "waves-bindings", "wi": ""}
+{"agent": "waves-bindings", "at": 1797384714.0484915, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "session": "waves-bindings", "wi": ""}

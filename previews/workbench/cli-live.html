@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cli Live</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from cli-live.md</div><h2>Layer state</h2>
+<table><thead><tr><th>check</th><th>result</th><th>meaning</th></tr></thead><tbody><tr><td>Inherited tools</td><td>Effective drivers installed in primary, 12 patterns</td><td>Read back in each linked tree. Codex file access and receipts observed only. Doorbells not recorded.</td></tr><tr><td>Leadership</td><td>epoch 11, waves-lead</td><td>Refer decisions to waves-owner in docs/notes/rulings.md</td></tr><tr><td>Base</td><td>2398f341</td><td>Prior integrated trial passed 280 tests. Rust toolchain discovery preceded opt-in.</td></tr></tbody></table>
+<h2>Artifact classes</h2>
+<table><thead><tr><th>path / pattern</th><th>class</th><th>mechanism</th><th>coordination needed</th></tr></thead><tbody><tr><td>audit and agent JSONL</td><td>register</td><td>append only</td><td>none</td></tr><tr><td>audit viewer and graph index</td><td>derived</td><td>rebuild</td><td>none</td></tr><tr><td>modules, tests, plan, dependency files</td><td>authored</td><td>disjoint assignments and primary integration</td><td>one writer</td></tr></tbody></table>
+<h2>Tracks</h2>
+<table><thead><tr><th>track</th><th>owns (authored)</th><th>depends on</th><th>tier</th><th>fan-out cap</th><th>budget</th><th>exit evidence</th><th>harness</th></tr></thead><tbody><tr><td>reachability W1</td><td>native_host and tests/native_host.rs</td><td>six-binary tree</td><td>T2</td><td>0</td><td>42 calls / 36k output / 30 min</td><td>Git and dotnet from a clean native shell, no Rust discovery before opt-in, explicit Cargo success and isolated Tools</td><td>GPT-6.1 Sol medium</td></tr><tr><td>refresh W2 W3</td><td>monitor.rs, source_inspector.rs, tests/workspace_monitor.rs and tests/source_inspector.rs</td><td>pinned scope and notify</td><td>T2</td><td>0</td><td>60 calls / 55k output / 40 min</td><td>Real edit, rename and delete without manual polling of files, invalidation, coalescing, overflow and retained authorized source</td><td>GPT-6.2 Sol high</td></tr><tr><td>clients W3 W4</td><td>clients.rs, tests/tool_clients.rs</td><td>actual MCP and daemon</td><td>T2</td><td>0</td><td>55 calls / 45k output / 35 min</td><td>Read-only discovery, identity, board, notebook and receipt queries, denied mutations and stale identity checks</td><td>GPT-6.2 Sol high</td></tr></tbody></table>
+<h2>Serial spine</h2>
+<table><thead><tr><th>item</th><th>why it cannot be parallel</th><th>who owns it</th></tr></thead><tbody><tr><td>Pin contracts</td><td>All input flows converge at the same dispatcher</td><td>Primary</td></tr><tr><td>Evidence and recheck</td><td>Only a shared build proves shell and application isolation</td><td>Primary after review</td></tr></tbody></table>
+<h2>Seams</h2>
+<table><thead><tr><th>from -&gt; to</th><th>the request</th><th>resolved by</th></tr></thead><tbody><tr><td>Monitor -&gt; workbench</td><td>Stale is explicit and cannot dispatch anything</td><td>Admitted event metadata</td></tr><tr><td>Client -&gt; service</td><td>Read-only, one connection per scoped request</td><td>Launcher and authenticated pipe controls</td></tr></tbody></table>
+<p>All new CLI modules live in rust/crates/aide-desktop/src/bin/aide-cli. Tests under rust/crates/aide-desktop/tests. Primary owns the dispatcher, Cargo inputs, packaging, documentation and integration tests. No additional dependencies.</p>
+<ul><li>monitor::Monitor::start(root: &amp;Path) -&gt; io::Result&lt;Self&gt;. poll(&amp;mut self) -&gt; Option&lt;Notice&gt;. Notice has affected(&amp;self, scope: &amp;Path) -&gt; bool for workspace-relative paths, summary(&amp;self) -&gt; String with no sensitive payload, stale(&amp;self) -&gt; bool. Use notify 8.2.2 with bounded nonblocking handoff. No background printing, focus changes, writes or sends. Primary drains notices at command boundaries. Inspector::invalidate(&amp;mut self, notice: &amp;crate::monitor::Notice) marks affected captures and labels them stale. Reinspect latest on next live view where appropriate or expose explicit understand refresh; retain previous IDs for historical readback and guard all reads. Maintain existing tests that import the inspector by path.</li><li>clients::Clients::new(root: &amp;Path) -&gt; Self. handle(&amp;mut self, verb: &amp;str, args: &amp;str, out: &amp;mut dyn Write) -&gt; io::Result&lt;()&gt; receives mcp or daemon and the remaining command. Use mcp tools, mcp attach DIR SESSION GENERATION, mcp whoami, mcp board, daemon attach ENDPOINT SERVER_PID WORKSPACE, daemon status, daemon notebook NOTEBOOK latest|REVISION, daemon receipt COMMAND_ID, and help or detach per service. Use real sibling binaries via safe paths. No capability escalation through pasted commands.</li><li>Reachability modifies only existing native host files and tests. Preserve native-first startup, user opt-in and explicit tooling. No profile writes.</li></ul>
+<h2>Struck tracks</h2>
+<table><thead><tr><th>track</th><th>why it was not worth its multiplier</th></tr></thead><tbody><tr><td>One launcher per tool</td><td>Both clients have the same containment responsibilities. Keep them together.</td></tr></tbody></table>
+<h2>Order of operations</h2>
+<table><thead><tr><th>#</th><th>action</th><th>cost</th><th>why now</th></tr></thead><tbody><tr><td>1</td><td>Retain leadership and freeze scope</td><td>One review</td><td>Prevent interface drift</td></tr><tr><td>2</td><td>Independent profile, change and service fixtures</td><td>Three workers</td><td>Separate real processes</td></tr><tr><td>3</td><td>Join and verify end to end</td><td>One recount</td><td>Consumer consistency</td></tr></tbody></table>
+<p>Each worker has the row deadline from assignment. Allow one transient retry and a 400k context ceiling. Hand back an unresolved issue to the Owner. The 15× orchestration prior favors one worker per independent process family. Keep production transfer and publisher approval separate.</p>
+<h2>Verified outcome</h2>
+<p>Leadership was reclaimed under epoch 13 for the combined join. The live reader, service clients, native Rust helper and offline package checks were integrated. The Windows shell supports an explicitly opened independent side console and retains the default inline route. Unavailable subscriptions report their true status. A marker added after startup suppresses content and client disclosure. The <a href="../../docs/proof/cli-delivery.md">current proof</a> and <a href="../../docs/coordination/cli-completion.md">track costs</a> retain the observations.</p></main></body></html>

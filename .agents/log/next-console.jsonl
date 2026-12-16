@@ -1,0 +1,18 @@
+{"agent": "rust-coord", "at": 1797360723.3275054, "kind": "session-start", "path": "-", "seq": 1, "session": "next-console", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-next-console"}
+{"agent": "next-console", "at": 1797360822.454039, "kind": "claim", "path": "rust/crates/aide-desktop/tests/cli_journey.rs", "seq": 2, "session": "next-console", "ttl": 600.0, "wi": "WI-0"}
+{"agent": "next-console", "at": 1797360822.652078, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/command_line.rs", "seq": 3, "session": "next-console", "ttl": 600.0, "wi": "WI-0"}
+{"agent": "next-console", "at": 1797360929.1813743, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 4, "session": "next-console", "ttl": 900.0, "wi": "WI-0"}
+{"agent": "next-console", "at": 1797360929.3864205, "kind": "release", "path": "rust/crates/aide-desktop/tests/cli_journey.rs", "seq": 5, "session": "next-console", "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361005.122554, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 6, "session": "next-console", "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361005.1993067, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/command_line.rs", "seq": 7, "session": "next-console", "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361070.6494544, "kind": "claim", "path": "rust/crates/aide-desktop/tests/cli_journey.rs", "seq": 8, "session": "next-console", "ttl": 600.0, "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361070.8354821, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/command_line.rs", "seq": 9, "session": "next-console", "ttl": 600.0, "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361112.5407872, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 10, "session": "next-console", "ttl": 600.0, "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361180.4758074, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 11, "session": "next-console", "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361180.622861, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/command_line.rs", "seq": 12, "session": "next-console", "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361180.7883844, "kind": "release", "path": "rust/crates/aide-desktop/tests/cli_journey.rs", "seq": 13, "session": "next-console", "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361359.5675437, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 14, "session": "next-console", "ttl": 600.0, "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361359.7492335, "kind": "claim", "path": "rust/crates/aide-desktop/tests/cli_journey.rs", "seq": 15, "session": "next-console", "ttl": 600.0, "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361478.3127098, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 16, "session": "next-console", "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361478.4177692, "kind": "release", "path": "rust/crates/aide-desktop/tests/cli_journey.rs", "seq": 17, "session": "next-console", "wi": "WI-0"}
+{"agent": "next-console", "at": 1797361647.2384906, "kind": "session-end", "path": "-", "seq": 18, "session": "next-console", "wi": "WI-0", "worktree": "ai-de-rust-next-console"}

@@ -8,6 +8,8 @@ links:
   - { to: architecture, rel: implements }
 review-by: 2027-01-19
 summary: "Ruling 171 (1): workbench.floatPane refuses with a stated cause, and a restored floating window is docked with a report line; red and green for both checks."
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T20 float guard (Ruling 171 (1))

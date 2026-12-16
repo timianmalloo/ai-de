@@ -2509,6 +2509,40 @@ window.DOCS_INDEX = {
       "sourceSha256": "9d0d63cd4fd3b42ecc382aabb8cd0a6cd626640041ad57b743741dc209e83ef6"
     },
     {
+      "id": "adr-0046-rust-workspace-authority",
+      "path": "docs/adr/0046-rust-workspace-authority.md",
+      "title": "ADR-0046: Preserve workspace authority and history across the Rust port",
+      "type": "adr",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retain the workspace record model and transfer writer authority once per named workspace, without a second ledger or replayed effects.",
+      "tags": [
+        "rust",
+        "workspace",
+        "storage",
+        "rollback"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "adr-0039-workbench-records-durable-representation",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0041-execution-attempt-lifecycle",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "d9c1f9e8620bbcde29ad8806874172602c1cee794c741007f04cd250a6aa6a40"
+    },
+    {
       "id": "api-aide-app",
       "path": "docs/api/AiDe.App.md",
       "title": "API: AiDe.App",
@@ -3334,6 +3368,54 @@ window.DOCS_INDEX = {
       "sourceSha256": "7ca8700cf58fdf699d07a93b2d29b3fb9a1624848c509c48b4eda22612970453"
     },
     {
+      "id": "arch-rust-workbench",
+      "path": "docs/design/rust-workbench-architecture.md",
+      "title": "AI-DE Rust workbench: target architecture",
+      "type": "architecture",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Replace first-party .NET authority with a Rust core and native Windows shell, preserving a native CLI first and qualifying each seam before adoption.",
+      "tags": [
+        "rust",
+        "workbench",
+        "windows",
+        "architecture"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "adr-0046-rust-workspace-authority",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0043-notebook-editor-codemirror-canonical-source",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0044-coordination-read-model-over-pack-authorities",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0045-perspective-set-factory-review-understand",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "What stays together",
+          "mermaid": "flowchart LR\n  User[Developer] --> Factory[Factory: terminal at rest]\n  User --> Other[Understand / Review]\n  Factory -->|terminal keys only| PTY[Native terminal adapter]\n  PTY --> Native[Native shell / harness]\n  Factory -->|explicit Tools / Notebook| Views[Bundled first-party views]\n  Other --> Views\n  Views -->|typed intents and query results| App[Windows desktop adapter]\n  App -->|scoped command / query| Daemon[Workspace daemon]\n  MCP[Rust MCP stdio adapter] -->|qualified tools only| Daemon\n  Daemon --> Core[Rust core: validation, folds, query, authority]\n  Core --> Store[Workspace SQLite + existing append-only records]\n  Core -->|one verified grant per route| Route[Native route adapters]\n  Route --> Harness[Separate native harness processes]\n  Core -->|scoped read adapters| Evidence[Checkout / bounded extractors / pack / evidence producers]"
+        }
+      ],
+      "sourceSha256": "38f9cc16f4e41f62ed6b2435f7720448a787ea008449571a497f57fdf67c5341"
+    },
+    {
       "id": "architecture",
       "path": "docs/architecture.md",
       "title": "AI-DE Architecture",
@@ -3380,7 +3462,7 @@ window.DOCS_INDEX = {
       ],
       "links": [
         {
-          "to": "forensic-review-rev102",
+          "to": "forensic-review-rev110",
           "rel": "relates-to"
         },
         {
@@ -3607,7 +3689,7 @@ window.DOCS_INDEX = {
           "mermaid": "flowchart TB\n  classDef core fill:#1A1F26,stroke:#5FB98F,color:#E4E9EF\n  classDef app fill:#1A1F26,stroke:#5B9DD9,color:#E4E9EF\n  classDef ext fill:#0D1014,stroke:#98A3B2,stroke-dasharray:4 3,color:#98A3B2\n  classDef store fill:#0D1014,stroke:#D8A650,color:#D8A650\n\n  subgraph shell[\"AiDe.App — shell (three DockHosts, ADR-0045)\"]\n    Rail[\"Left hierarchy: Factory · Review · Understand<br/>+ feature children (derived from kind rows)\"]\n    Notebook[\"NotebookSurface (CodeMirror 6 / WebView2)<br/>rich ⇄ source projections · completion · diagnostics<br/>(ADR-0043)\"]\n    Exec[\"ExecutionSurface<br/>attempt state fold · permissions · queue/steer/stop<br/>(ADR-0041)\"]\n    Viz[\"VisualizerSurface<br/>sequence · components · data · code · metadata\"]\n    Check[\"ChecklistSurface · ChangePacket · TestEvidence · RigorBacklog\"]\n    Conn[\"ConnectionsSurface<br/>six families · observed readiness · native sign-in\"]\n    Coord[\"CoordinationSurface<br/>graph · requests · recovery (read first)\"]\n    Term[\"TerminalSurface (explicit, secondary)\"]\n    Registry[\"SurfaceModelRegistry<br/>models keyed by object identity, workspace-owned\"]\n  end\n\n  subgraph core[\"AiDe.Core — authority and folds (T0)\"]\n    Records[\"Workbench records schema group<br/>journey · notebook_revision · execution_attempt ·<br/>permission_decision · evidence_link · disposition ·<br/>obligation · test_attempt · profile_observation (ADR-0039)\"]\n    Folds[\"Folds: AttemptState · AcceptanceEligibility ·<br/>Closure · Currentness · Readiness\"]\n    Compile[\"Compilation (ADR-0033/0034, unchanged)<br/>envelope · Project() · projection_sha\"]\n    Queries[\"IWorkspaceQueries (bounded)<br/>Find · Describe · SearchContent · Knowledge · Graph\"]\n    Assess[\"Assessment projections<br/>change packet · test worthiness · drift · rigor\"]\n    Profiles[\"HarnessProfileBinding (ADR-0042)<br/>probe → observations · sanitized env · fingerprint\"]\n    CoordRM[\"CoordinationReadModel (ADR-0044)<br/>refs · manifest · requests · board · watcher\"]\n  end\n\n  subgraph plane[\"Agent plane (existing) + transports\"]\n    Host[\"GovernedRunHost.RunAsync — the one run root\"]\n    Relay[\"RunEventRelay — single reader republished\"]\n    Mappers[\"Mappers: ACP (claude/codex adapters, copilot, grok) ·<br/>agy stream-json · muse exec JSONL → RunEvent (+raw frame)\"]\n  end\n\n  Store[(\"workspace.db (SQLite)<br/>+ run logs · envelope-events.jsonl\")]:::store\n  Pack[(\"AI-Forward pack: refs · .agents/ · runner · join\")]:::ext\n  Native[(\"Native harness CLIs + their credential stores\")]:::ext\n  Repo[(\"Repository · worktrees · PRs\")]:::ext\n\n  Rail --> Notebook & Exec & Viz & Check & Conn & Coord & Term\n  Notebook --> Registry\n  Exec --> Registry\n  Registry --> Records\n  Notebook -->|completion/hover| Queries\n  Notebook -->|prepare| Compile\n  Compile -->|projection_sha| Records\n  Exec -->|dispatch attempt| Host\n  Host --> Mappers --> Relay --> Exec\n  Relay --> Folds\n  Records --> Folds --> Exec & Check\n  Assess --> Records\n  Queries --> Viz\n  Repo --> Queries\n  Repo --> Assess\n  Conn --> Profiles --> Native\n  Host --> Native\n  Coord --> CoordRM --> Pack\n  Records --> Store\n  class shell,Rail,Notebook,Exec,Viz,Check,Conn,Coord,Term,Registry app\n  class core,Records,Folds,Compile,Queries,Assess,Profiles,CoordRM core\n  class plane,Host,Relay,Mappers app"
         }
       ],
-      "sourceSha256": "abd00054d13466da756855afc2338a206b09003e2862365a788422b8f152efbb"
+      "sourceSha256": "959c41dac04f4ea43a5d01e5bfe9b1e72157b569145311d0d21afd86ca8d6d43"
     },
     {
       "id": "architecture-agent-plane",
@@ -7249,6 +7331,40 @@ window.DOCS_INDEX = {
       "sourceSha256": "3907abaeeed8fd12f260d45561c3aa95d2f14777d112348d30267e1c0256d282"
     },
     {
+      "id": "note-prompt-shell-entry",
+      "path": "docs/notes/prompt-shell-entry.md",
+      "title": "Default to the native session; disclose workbench tools on demand",
+      "type": "decision-note",
+      "status": "exploratory",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "The proposed prompt entry reverses the October default for a user arriving in an active repository, without altering the notebook or native authority boundary.",
+      "tags": [
+        "terminal",
+        "prompt",
+        "decision",
+        "provenance"
+      ],
+      "links": [
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "documents"
+        },
+        {
+          "to": "proposal-workbench-loops",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "97926852f41b3efd9a66de57be2ec0a506087725492e3754150d128039884520"
+    },
+    {
       "id": "note-read-only-lane-runs-in-the-workspace-root",
       "path": "docs/notes/read-only-lane-runs-in-the-workspace-root.md",
       "title": "A read-only turn runs in the workspace root, opens no episode and is not scored — Ruling 73's Inferred half decided",
@@ -7319,6 +7435,31 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "5c1ffe250e7fd5c71aab5c29fbd2354d161ace7fb6fa674b13d4f725f6c07f14"
+    },
+    {
+      "id": "note-rulings",
+      "path": "docs/notes/rulings.md",
+      "title": "Rulings register - partial archival recovery",
+      "type": "decision-note",
+      "status": "accepted",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-03-11",
+      "reviewSuggested": [],
+      "summary": "Accepted-plan decisions 32-35 and 37 are recovered; their original council returns are not recorded.",
+      "tags": [
+        "ruling",
+        "recovery",
+        "workbench-loops"
+      ],
+      "links": [
+        {
+          "to": "note-addendum-c-council-rulings",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "50cabd2eb3b84617c500a3ff8d760bf9ebc46f0c7f49039a55f1c455f2702f32"
     },
     {
       "id": "note-session-design-decoration-line",
@@ -8380,7 +8521,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The user wants the goal, done criteria and exclusions to come from an LLM reading of the prompt. The product already has that: Addendum D's compile call (CompileCallHost through ComposerSendGate.PrepareAsync) proposes the three structure lines as `derived` rows, with keep/edit marks and an eval gate (ADR-0036). It is off because the session default is mechanical-only (Ruling 68), and no control on main lets the user select agentic-advisory. The structure lines therefore open blank (StructureDeriver.Fake). The recommendation: expose the compile-mode control and default new sessions to agentic-advisory when Gate 1 admits, with four conditions. Nothing is built before the Owner rules.",
       "tags": [
         "decision",
@@ -8414,7 +8561,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "9d9fd7b50261ef61b1bfa66c6402e999b6ba8725ec16fe7d87f53127883f5853"
+      "sourceSha256": "7fef38e9993904e879069b191f7904b117ed4d3213a35050d4d989ba680c7079"
     },
     {
       "id": "note-wl-dr-schema-v2-departures",
@@ -10320,7 +10467,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops / WL-1b",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The detailed design of WL-1b. It adds no table, column or trigger: the v2 rows and their raw writers and readers already exist. It adds two pure folds (acceptance eligibility and work closure), one Core service that guards every write and re-checks eligibility inside the writer transaction, five IPC operations, a P1-PERF-style 100x bench, and a minimal checklist kind. No WL-1b disposition is an adoption, so WL-1b owes no v3 migration. It cuts four tracks; three are Core-only and start at once.",
       "tags": [
         "design",
@@ -10365,7 +10518,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "2b97025a5552685e7313af0215a56ad0220afdc489cf834b5e2ddaa809f8f432"
+      "sourceSha256": "00bcc5f7303a29344983aab2f8cdbae31867bc3e5e103b0cd5b6cbe19c68aee3"
     },
     {
       "id": "design-workbench-loops-wl-s",
@@ -10751,6 +10904,35 @@ window.DOCS_INDEX = {
       "sourceSha256": "a66f888c0ddbc39af440904869c2b5b127e89360e1768cf2a05e3612d76df5a3"
     },
     {
+      "id": "coordination-rust-port-laptop-handoff",
+      "path": "docs/coordination/rust-port-laptop-handoff.md",
+      "title": "Rust workbench: laptop handoff",
+      "type": "doc",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Resume the retained Rust port on an interactive Windows host without bypassing qualification.",
+      "tags": [
+        "rust-port",
+        "coordination",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "coordination-rust-port-resume",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "88676769bd5a4a4d5f98cae69e12f48e49ff8d768a21d6ef2aeefdbdcfb471d8"
+    },
+    {
       "id": "coordination-understanding-views",
       "path": "docs/coordination/understanding-views.md",
       "title": "Coordination plan - Addendum C deferred understanding views",
@@ -10848,7 +11030,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The Owner's hand-off to the spawned Opus Leader session for the workbench-loops drive: identities, what the Owner already did, the first turn, the cadence, and the Windows forms of every coord verb. The binding law is the drive prompt; this brief only adds the seat wiring.",
       "tags": [
         "coordination",
@@ -10872,7 +11060,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "dd46e6a3ea12a01768a0aab8b8ca70cceb74bbb01c6aa2ac8ec3a22c4717f9dc"
+      "sourceSha256": "12da3ceac5a538e775cfc8c41750afa7b3923771dfdff10fd4c68d39de6eace9"
     },
     {
       "id": "defect-classes",
@@ -10907,7 +11095,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "958f7ddee8ebcb0637866eb468e628a5906d3c953cd96f629959bc4c8a81e4dd"
+      "sourceSha256": "0e7cffb2bdece828defd154b369beae87ff13b6ecf15bbcbaac24cdf7a8960b3"
     },
     {
       "id": "design-session-profiler",
@@ -10967,7 +11155,7 @@ window.DOCS_INDEX = {
       ],
       "links": [
         {
-          "to": "forensic-review-rev102",
+          "to": "forensic-review-rev110",
           "rel": "relates-to"
         },
         {
@@ -10988,9 +11176,14 @@ window.DOCS_INDEX = {
           "kind": "class",
           "title": "Recovered class and durable-data model",
           "mermaid": "classDiagram\n class WorkspaceCore {\n  +string WorkspaceId\n  +string RootPath\n  +RefreshScopeAsync()\n  +IndexCSharpAsync()\n }\n class WorkspaceStore {\n  +long CoreEpoch\n  +BeginRead()\n  +BeginWrite()\n }\n class ProjectionService {\n  +Graph()\n  +EntryPoints()\n  +SearchContent()\n }\n class EvidenceAssertion {\n  +string ScopeId\n  +string ArtifactRevision\n  +string Subject\n  +string Predicate\n  +string Object\n  +EvidenceOrigin Origin\n  +VerificationStatus Status\n }\n class Provenance {\n  +string ArtifactPathId\n  +string SourceLocation\n  +string ExtractorId\n  +string ExtractorVersion\n }\n class WorkEpisode {\n  +string EpisodeId\n  +string SessionId\n  +Goal Goal\n  +DoneCondition DoneWhen\n  +EpisodeOutcome Outcome\n }\n WorkspaceCore *-- WorkspaceStore\n WorkspaceCore --> ProjectionService\n ProjectionService --> WorkspaceStore\n EvidenceAssertion *-- Provenance"
+        },
+        {
+          "kind": "class",
+          "title": "Durable grain and history",
+          "mermaid": "classDiagram\n JourneyRow \"0..1\" <-- \"0..*\" NotebookRow : owner journey identity\n NotebookRow \"1\" <-- \"0..*\" NotebookRevisionRow : notebook identity\n NotebookRevisionRow \"1\" <-- \"0..*\" AttemptRow : notebook and revision\n AttemptRow \"1\" <-- \"0..*\" OutcomeRow : dispatch key reference\n AttemptStateFold ..> AttemptRow\n AttemptStateFold ..> OutcomeRow"
         }
       ],
-      "sourceSha256": "b1bb1e2839787dec32f6bbb027e7ff2f82de31b9e6c1cf23bf1c33d9aed47414"
+      "sourceSha256": "2e78d0f692295086956a2046b593d9a54e5df67de3fa9e2372444c874d2f37c3"
     },
     {
       "id": "diagram-component",
@@ -11017,7 +11210,7 @@ window.DOCS_INDEX = {
       ],
       "links": [
         {
-          "to": "forensic-review-rev102",
+          "to": "forensic-review-rev110",
           "rel": "relates-to"
         },
         {
@@ -11032,11 +11225,11 @@ window.DOCS_INDEX = {
       "diagrams": [
         {
           "kind": "flowchart",
-          "title": "Recovered component and container map — 2026-10-17",
-          "mermaid": "flowchart TB\n Operator[Local operator] --> App[AiDe.App — WPF / AvalonDock]\n App --> Client[Local pipe client and shell view models]\n Client --> Daemon[AiDe.Daemon — workspace lock and owner-scoped pipe]\n Daemon --> Core[AiDe.Core — workspace authority]\n Repo[Repository files — untrusted input] --> Extract[Static extractors]\n Extract --> Core\n Core --> Store[(workspace.db: assertions and snapshots)]\n Core --> Query[Bounded projections]\n Query --> Client\n App --> Session[Conversation / composer / compile / run]\n Session --> Envelope[Append-only compilation envelopes]\n Session --> Harness[ACP / ConPTY harness process]\n Harness --> Provider[Optional inference / remote services]\n App --> Watcher[Watcher / board / episode scoring]\n Watcher --> WatchDb[(watcher.db and contract records)]\n Harness --> Stdio[AiDe.Mcp — stdio coordination tools]\n Stdio --> WatchDb\n Client --> Views[Graph / tree / evidence / static UML / source]"
+          "title": "Recovered context, container and component map — 2026-12-09",
+          "mermaid": "flowchart TB\n Operator[Local operator] --> App[AiDe.App — WPF / AvalonDock]\n App --> Client[Local pipe client and shell view models]\n Client --> Daemon[AiDe.Daemon — workspace lock and owner-scoped pipe]\n Daemon --> Core[AiDe.Core — workspace authority]\n Repo[Repository files — untrusted input] --> Extract[Static extractors]\n Extract --> Core\n Core --> Store[(workspace.db: assertions and snapshots)]\n Core --> Query[Bounded projections]\n Query --> Client\n App --> Session[Conversation / composer / compile / run]\n Session --> Envelope[Append-only compilation envelopes]\n App --> Workbench[Notebook / checklist / readiness]\n Workbench --> Client\n Workbench --> Attempt[Attempt host / launch and receipt]\n Attempt --> Client\n Attempt --> Harness\n Daemon --> Records[(Workspace-side Workbench records)]\n Session --> Harness[ACP / ConPTY harness process]\n Harness --> Provider[Optional inference / remote services]\n App --> Watcher[Watcher / board / episode scoring]\n Watcher --> WatchDb[(watcher.db and contract records)]\n Harness --> Stdio[AiDe.Mcp — stdio coordination tools]\n Stdio --> Contracts[(Local contract records)]\n Contracts --> Watcher\n Client --> Views[Graph / tree / evidence / static UML / source]"
         }
       ],
-      "sourceSha256": "b6beec71c9642d69614dd4f8cb3d0fb62c33719c04571cf7d40c2520e2c64ce9"
+      "sourceSha256": "ec65f50cc2572e3a0db85b6cb3a1e88ddb58bf0a5d80befa736a1486ffaaa961"
     },
     {
       "id": "diagram-layers",
@@ -11064,7 +11257,7 @@ window.DOCS_INDEX = {
       ],
       "links": [
         {
-          "to": "forensic-review-rev102",
+          "to": "forensic-review-rev110",
           "rel": "relates-to"
         },
         {
@@ -11083,7 +11276,7 @@ window.DOCS_INDEX = {
           "mermaid": "flowchart TB\n UI[WPF shell: selection, conversation, diagrams, evidence]\n Query[Deterministic bounded queries and rendering models]\n Authority[Daemon/Core: extraction, snapshots, receipts and immutable store]\n Agent[External ACP/terminal harness and optional model compilation]\n Review[Proposed future agent assessments]\n UI --> Query --> Authority\n UI --> Agent\n Review -. proposed evidence only .-> UI"
         }
       ],
-      "sourceSha256": "9e899e619268660d077042c1bef4b786b99bc866158a89e6084f1e7cb2f72ec7"
+      "sourceSha256": "5e046e65e5e7bc9cb7a305bb5d445ad8f98c1693264c75a932ff22b9d6178cca"
     },
     {
       "id": "diagram-sequence",
@@ -11111,7 +11304,7 @@ window.DOCS_INDEX = {
       ],
       "links": [
         {
-          "to": "forensic-review-rev102",
+          "to": "forensic-review-rev110",
           "rel": "relates-to"
         },
         {
@@ -11131,20 +11324,25 @@ window.DOCS_INDEX = {
         {
           "kind": "sequence",
           "title": "Recovered sequence paths and failure boundaries",
-          "mermaid": "sequenceDiagram\n participant User as Operator\n participant UI as Desktop shell\n participant Boot as ShellBootstrap\n participant D as Workspace daemon\n participant Q as Core projections\n User->>UI: Open local workspace\n UI->>Boot: ConnectOrLaunchAsync\n Boot->>D: Owner-scoped pipe handshake\n D-->>UI: Workspace query/command client\n UI->>D: Bounded graph or source query\n D->>Q: Query current stored evidence\n Q-->>D: Rows, provenance and disclosures\n Note over Q,D: FR-002: entry-point row cap does not enforce serialized bytes\n D-->>UI: Framed response, or explicit transport failure"
+          "mermaid": "sequenceDiagram\n participant User as Operator\n participant UI as Desktop shell\n participant Boot as ShellBootstrap\n participant D as Workspace daemon\n participant Q as Core projections\n User->>UI: Open local workspace\n UI->>Boot: ConnectOrLaunchAsync\n Boot->>D: Owner-scoped pipe handshake\n D-->>UI: Workspace query/command client\n UI->>D: Bounded graph or source query\n D->>Q: Query current stored evidence\n Q-->>D: Rows, provenance and disclosures\n Note over Q,D: Entry points enforce a serialized budget as well as a row cap\n D-->>UI: Framed response, or explicit transport failure"
         },
         {
           "kind": "sequence",
           "title": "Recovered sequence paths and failure boundaries",
-          "mermaid": "sequenceDiagram\n participant Repo as Repository content\n participant Index as IndexCSharpAsync\n participant Refresh as RefreshScopeAsync\n participant Store as Snapshot store\n Repo->>Index: Content changed, same supplied revision\n Index->>Index: Fingerprint changed or force=true\n Index->>Refresh: Refresh scope with supplied revision\n Refresh->>Store: Read latest committed revision\n Store-->>Refresh: Same revision, nonempty snapshot\n Refresh-->>Index: Complete, zero assertions (reused)\n Index-->>Repo: Reports scope indexed; old symbol remains\n Note over Repo,Store: FR-001 reproduced; changed-revision control refreshes correctly"
+          "mermaid": "sequenceDiagram\n participant Repo as Repository content\n participant Index as IndexCSharpAsync\n participant Refresh as RefreshScopeAsync\n participant Store as Snapshot store\n Repo->>Index: Content changed, same supplied revision\n Index->>Index: Fingerprint changed or force=true\n Index->>Refresh: Refresh scope with fingerprint-stamped revision\n Refresh->>Store: Read latest committed revision\n Store-->>Refresh: Prior snapshot has a different stamped revision\n Refresh-->>Index: Append replacement scope facts\n Index-->>Repo: New snapshot becomes current\n Note over Repo,Store: WL-0 covers changed source at a fixed supplied revision"
         },
         {
           "kind": "sequence",
           "title": "Recovered sequence paths and failure boundaries",
           "mermaid": "sequenceDiagram\n participant Operator as Human operator\n participant Composer as Conversation and composer\n participant Compiler as Compile / typed validation\n participant Journal as Envelope events\n participant Agent as ACP or terminal lane\n Operator->>Composer: Draft goal and context\n Composer->>Compiler: Deterministic or explicitly gated model compilation\n Compiler->>Journal: Append compilation provenance\n Compiler-->>Operator: Reviewable typed result\n Operator->>Agent: Deliberate send through chosen lane\n Agent-->>Composer: Streamed result / receipt / failure\n Note over Agent: External provider/tool capabilities need separate qualification"
+        },
+        {
+          "kind": "sequence",
+          "title": "Recovered sequence paths and failure boundaries",
+          "mermaid": "sequenceDiagram\n participant Operator\n participant Workbench as Workbench notebook\n participant Host as AttemptHost\n participant Ledger as Workspace attempt ledger\n participant Lane as Configured harness lane\n Operator->>Workbench: Deliberate run of a saved revision\n Workbench->>Host: Dispatch with captured revision and route\n Host->>Ledger: BeginAttemptAsync before launch\n alt Existing dispatch key\n  Ledger-->>Host: Existing receipt\n else New attempt committed\n  Ledger-->>Host: Created receipt\n  Host->>Lane: Open/run configured route\n  Host->>Ledger: Append observed outcome\n end\n Host-->>Workbench: Receipt/outcome, not operator acceptance"
         }
       ],
-      "sourceSha256": "5727f8fa2657fcbf46972c7ec94db5bbfe0b53ed97248a6c305b934c13f1c515"
+      "sourceSha256": "12467e1033490c8712076a933dce107d7494b536fd6a5c5d579e3069bd25549b"
     },
     {
       "id": "docs-map-of-content",
@@ -11183,7 +11381,7 @@ window.DOCS_INDEX = {
           "rel": "relates-to"
         },
         {
-          "to": "forensic-review-rev102",
+          "to": "forensic-review-rev110",
           "rel": "relates-to"
         },
         {
@@ -11212,7 +11410,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "f39b81e5bc9504f7239e38d4923d8ae5f9fb1e4a1a8583c26d785c404c4eff3b"
+      "sourceSha256": "a1f9a85977fcb1c4d60826b17a3e7dfa3cd0037060551041d0d9699e5eb5382a"
     },
     {
       "id": "domain-experts",
@@ -11270,7 +11468,7 @@ window.DOCS_INDEX = {
       "path": "docs/reviews/forensic-review-rev102.md",
       "title": "Whole-solution forensic review — revision 102",
       "type": "doc",
-      "status": "proposed",
+      "status": "superseded",
       "owner": "@timianmalloo",
       "phase": "assessment",
       "reviewBy": "2027-01-17",
@@ -11309,7 +11507,7 @@ window.DOCS_INDEX = {
           "mermaid": "flowchart LR\n Person[Local operator] --> App[WPF desktop workbench]\n App -->|owner-scoped pipe| Daemon[Workspace daemon]\n Daemon --> Core[Core extraction and projections]\n Repo[Untrusted repository files] --> Core\n Core --> Facts[(workspace.db)]\n App --> Watcher[Local watcher and episode readers]\n Watcher --> Observations[(watcher.db and records)]\n App --> Agents[ACP / terminal agent processes]\n Agents -->|optional external inference| Provider[Provider boundary]\n Agents --> MCP[Separate stdio identity/board/episode tools]\n MCP --> Observations"
         }
       ],
-      "sourceSha256": "d96b2701651669c9ddecfa995f606d88e77a4327db04958149ebe910180c033f"
+      "sourceSha256": "ae8a5b66294cebe98d71d0c2cab10fc7160375605b680bd2a6d8384c496bc214"
     },
     {
       "id": "forensic-review-rev102-backlog",
@@ -11345,7 +11543,102 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "8f6d0b702b081fb9a73983b8cdf6dec5716106d4ea05d32c033eb99604329be6"
+      "sourceSha256": "1790dcf0393768b3a8560ed6b6734c3f291dfbec1949b2e7168620a38f6ede5c"
+    },
+    {
+      "id": "forensic-review-rev110",
+      "path": "docs/reviews/forensic-review-rev110.md",
+      "title": "Whole-solution forensic review — revision 110",
+      "type": "doc",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-09",
+      "reviewSuggested": [],
+      "summary": "Pinned assessment of AI-DE at beae78d1: original intent, actual product composition, release proof, and the held Workbench Loops and Understanding Views waves.",
+      "tags": [
+        "forensic-review",
+        "architecture",
+        "delivery",
+        "roadmap"
+      ],
+      "links": [
+        {
+          "to": "forensic-review-rev102",
+          "rel": "supersedes"
+        },
+        {
+          "to": "forensic-review-rev110-backlog",
+          "rel": "relates-to"
+        },
+        {
+          "to": "forensic-review-rev110-proof",
+          "rel": "tested-by"
+        },
+        {
+          "to": "architecture",
+          "rel": "documents"
+        },
+        {
+          "to": "spec-ai-native-ide",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        },
+        {
+          "to": "plan-workbench-loops-20261018",
+          "rel": "relates-to"
+        },
+        {
+          "to": "plan-understanding-views",
+          "rel": "relates-to"
+        },
+        {
+          "to": "plan-conductor-programme",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "d4d4b017b46f9e9594c89836dc99e11e953683bb97ed60ae0be690646830e7a4"
+    },
+    {
+      "id": "forensic-review-rev110-backlog",
+      "path": "docs/backlog/forensic-review-rev110.md",
+      "title": "Forensic remediation backlog — revision 110",
+      "type": "doc",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-09",
+      "reviewSuggested": [],
+      "summary": "Prioritized, proposed review actions at beae78d1, including disposition of earlier FR IDs. Existing planned waves retain their own admissions and human gates.",
+      "tags": [
+        "forensic-review",
+        "backlog",
+        "roadmap"
+      ],
+      "links": [
+        {
+          "to": "forensic-review-rev110",
+          "rel": "documents"
+        },
+        {
+          "to": "forensic-review-rev102-backlog",
+          "rel": "supersedes"
+        },
+        {
+          "to": "architecture",
+          "rel": "relates-to"
+        },
+        {
+          "to": "plan-workbench-loops-20261018",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "9d8d8255984ac4f244f5f8048b5feb5b473a3cb2186ac5e560f531a2234b8416"
     },
     {
       "id": "inv-0001-agent-terminal-environment",
@@ -12182,6 +12475,74 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "c444da9eae7373a3a41ed6dba9e15fb3047499e0ea878d4efc64902938f933ee"
+    },
+    {
+      "id": "mockup-prompt-shell",
+      "path": "docs/mockups/prompt-shell.md",
+      "title": "AI-DE prompt experience: Shell first",
+      "type": "doc",
+      "status": "exploratory",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "A shell-first alternative to the default notebook and execution pair. A developer can work with a native harness without opening AI-DE tools, then opt into compiled preview or a multi-model comparison without moving, sending or losing the original input.",
+      "tags": [
+        "mockup",
+        "desktop",
+        "terminal",
+        "prompt",
+        "progressive-disclosure"
+      ],
+      "links": [
+        {
+          "to": "mockup-factory-workbench-v2",
+          "rel": "refines"
+        },
+        {
+          "to": "proposal-workbench-loops",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "4507e237ee7759ca9b826978e0def9a739d05c63b52bad19fbc06bd76d9e1d9e"
+    },
+    {
+      "id": "mockup-repository-startup",
+      "path": "docs/mockups/repository-startup.md",
+      "title": "Repository startup review mockup",
+      "type": "doc",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "workbench",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "An offline, synthetic model of the conversation-first opening, background index states, retained free-form draft and the one-action pivot to Understand.",
+      "tags": [
+        "mockup",
+        "startup",
+        "native"
+      ],
+      "links": [
+        {
+          "to": "spec-repository-startup",
+          "rel": "refines"
+        },
+        {
+          "to": "review-ui-repository-startup",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "9bb740e618068f86029106dbf8f43f43d066b7a9a030324e35f9c058239e6d71"
     },
     {
       "id": "mockup-session-conversation",
@@ -14144,6 +14505,73 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "24d9164538e3176c623194f377abb8f8b3a3d5c5c4a9397ef41c1da2c3de6ddf"
+    },
+    {
+      "id": "review-ui-prompt-shell",
+      "path": "docs/reviews/ui-prompt-shell.md",
+      "title": "Shell-first prompt experience: design review",
+      "type": "doc",
+      "status": "review",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "Compares measured notebook and shell entry paths and records the reviewed disclosure, recovery and accessibility states of the offline prompt mockup.",
+      "tags": [
+        "ui-review",
+        "terminal",
+        "accessibility",
+        "prompt"
+      ],
+      "links": [
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "documents"
+        },
+        {
+          "to": "review-ui-factory-workbench-v2",
+          "rel": "relates-to"
+        },
+        {
+          "to": "proof-prompt-shell-preview",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "a79aca651924d13dc3dc5410f7f68cfbdb8bd27c4110f6ddeac734b6a37c5933"
+    },
+    {
+      "id": "review-ui-repository-startup",
+      "path": "docs/reviews/ui-repository-startup.md",
+      "title": "Repository startup: put the conversation first",
+      "type": "doc",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "workbench",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Reviews the first window after opening a repository. The conversation is the primary experience; files provide immediate orientation, and indexing prepares an optional pivot into Understand.",
+      "tags": [
+        "ui",
+        "startup",
+        "harnesses"
+      ],
+      "links": [
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        },
+        {
+          "to": "review-ui-explore-graph-and-tree",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-repository-startup",
+          "rel": "documents"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "070148d70170119846709f853267f407d4deed3ff842ce22e290a77dba590a95"
     },
     {
       "id": "review-ui-status-strip",
@@ -18460,6 +18888,282 @@ window.DOCS_INDEX = {
       "sourceSha256": "1a5d8c571ce92bf0e7075ebebd3132fdb2fb0ceea9df6ce3133f5e0ff6d6ec71"
     },
     {
+      "id": "kb-rust-ai-software-factory",
+      "path": "docs/knowledge/rust-ai-software-factory/index.md",
+      "title": "Beyond the terminal: a Rust workbench for AI-DE",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [
+        {
+          "by": "spec-rust-workbench-execution-goal",
+          "on": "2026-12-10",
+          "reason": "The execution goal qualifies the shell-first direction, parity and staged Windows release; keep the research overview distinct from delivery requirements."
+        }
+      ],
+      "summary": "Researches how AI-DE could become a Rust-hosted workbench where CLI sessions, repository navigation, artifacts and verifiable results stay connected. Separates parity from product evolution, with competing host paths and the evidence needed to choose among them.",
+      "tags": [
+        "rust",
+        "desktop",
+        "software-factory",
+        "notebooks",
+        "evidence"
+      ],
+      "links": [
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        },
+        {
+          "to": "kb-spec-first-software-factory",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-code-knowledge-graphs",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-operational-and-test-dashboards",
+          "rel": "depends-on"
+        },
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "94f73cb4c4a8dae1661a8910ecf91fa72f8eb1bfbf9c4a700d108a72d1b18ff9"
+    },
+    {
+      "id": "kb-rust-factory-comparables",
+      "path": "docs/knowledge/rust-ai-software-factory/comparables.md",
+      "title": "Experience precedents for the AI-DE workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Compares interaction patterns from AI tools, notebooks, engineering math and CAD, separating documented behavior from the patterns AI-DE could reuse.",
+      "tags": [
+        "ux",
+        "notebooks",
+        "cad",
+        "ide",
+        "ai-agents"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "01b4fcfe393779d0b63147ddaac5803f0e19c25e0e821e7664f385a953701e14"
+    },
+    {
+      "id": "kb-rust-factory-glossary",
+      "path": "docs/knowledge/rust-ai-software-factory/glossary.md",
+      "title": "Glossary for the AI-DE Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Defines the vocabulary used for work intent, execution, code understanding and assurance, including distinctions that matter for comparing models, tools and results.",
+      "tags": [
+        "glossary",
+        "rust",
+        "workbench",
+        "evidence"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "6d5f08b112bb2741440736afac9b094a24681253702114a5a43b8907ff81a064"
+    },
+    {
+      "id": "kb-rust-factory-measurement",
+      "path": "docs/knowledge/rust-ai-software-factory/data-and-constants.md",
+      "title": "Evidence, metrics and qualification fixtures for AI-DE",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Defines candidate result grains and denominators, illustrates a review report, and lists how to quantify workbench improvement without turning absence of telemetry into success.",
+      "tags": [
+        "evals",
+        "proof",
+        "coverage",
+        "metrics"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "kb-operational-and-test-dashboards",
+          "rel": "relates-to"
+        },
+        {
+          "to": "kb-agentic-session-observability",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "97ff3b62caebea09d48c950bc89b639c0661c6c64a7d450338835c17f32f6923"
+    },
+    {
+      "id": "kb-rust-factory-open-questions",
+      "path": "docs/knowledge/rust-ai-software-factory/open-questions.md",
+      "title": "Disconfirmation and open questions for the AI-DE Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Tests the research against simpler alternatives and lists the observations that would qualify, narrow or overturn the proposed direction.",
+      "tags": [
+        "qualification",
+        "evidence",
+        "rust",
+        "risk"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "223cd146ff89cbfbd42ac8b40f32c5338dec942c99830312f0dedcdf389284d7"
+    },
+    {
+      "id": "kb-rust-factory-references",
+      "path": "docs/knowledge/rust-ai-software-factory/references.md",
+      "title": "Reference contracts for the Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Distinguishes live editing, bulk code indexing, agent sessions, tool access and build provenance, and records the qualification boundaries of each reference.",
+      "tags": [
+        "protocols",
+        "provenance",
+        "accessibility",
+        "rust"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "architecture",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "364fd0b07d74d35c8e032b8b34e350e49236b3ad5a3da74bf524bb93ef5d63e9"
+    },
+    {
+      "id": "kb-rust-factory-sources",
+      "path": "docs/knowledge/rust-ai-software-factory/sources.md",
+      "title": "Source ledger for the AI-DE Rust workbench",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Lists primary sources and repository authorities by stable citation key. Records what was inspected and the limits on using documentation as evidence for deployment or behavior.",
+      "tags": [
+        "sources",
+        "rust",
+        "workbench",
+        "comparables"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "88ae60ec1ee4c65ee2d1448b007eefa75e12f5055aca29cabb1c09aeb7b3b808"
+    },
+    {
+      "id": "kb-rust-factory-technology",
+      "path": "docs/knowledge/rust-ai-software-factory/state-of-the-art.md",
+      "title": "Rust workbench technology and migration options",
+      "type": "knowledge",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Traces the existing .NET boundaries, compares Rust shell and renderer options, and describes migration paths that retain observable behavior and clear rollback points.",
+      "tags": [
+        "rust",
+        "desktop",
+        "migration",
+        "extensions"
+      ],
+      "links": [
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "relates-to"
+        },
+        {
+          "to": "adr-0043-notebook-editor-codemirror-canonical-source",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "54385ef059d7d40ffee50eab513aed292e1b3dc609e9610557a50207d93f1133"
+    },
+    {
       "id": "kb-shell-comparables",
       "path": "docs/knowledge/ai-native-ide-shell/comparables.md",
       "title": "AI-Native IDE Shell — comparable hosts",
@@ -19175,6 +19879,339 @@ window.DOCS_INDEX = {
       "sourceSha256": "4ca22685db704bea072312d2a683d8e771a5c5ce2757822e8527e25b9087ab78"
     },
     {
+      "id": "coordination-cli-activity",
+      "path": "docs/coordination/cli-activity.md",
+      "title": "Rust authoring, review and execution history",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Compose immutable authoring, human dispositions and execution observations through the existing workspace-bound writer.",
+      "tags": [
+        "coordination",
+        "rust",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-completion",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "10ecf7fe82bf248b4ef9ca1f00396c7da9c5b7f9a509ec57c9bfefa0d8887464"
+    },
+    {
+      "id": "coordination-cli-completion",
+      "path": "docs/coordination/cli-completion.md",
+      "title": "Rust CLI++ completion and acceptance ledger",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Complete the product workflows on Windows and isolate qualification claims that need an external authority.",
+      "tags": [
+        "rust",
+        "coordination",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-cli-entries",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "105109bbf0ab5b79d2c17d9bd7e1c8e3bbc89b092c6bc1e713cd5ddc0589045c"
+    },
+    {
+      "id": "coordination-cli-interop",
+      "path": "docs/coordination/cli-interop.md",
+      "title": "Interoperability and active-work return",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Exercise actual mixed-process peers and protect the single-writer boundary with separate storage and protocol evidence.",
+      "tags": [
+        "rust",
+        "coordination",
+        "ipc"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-completion",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "ef909228dc76bae457da920c6f08e5015f31c4aee624ed076024db238d5d68f9"
+    },
+    {
+      "id": "coordination-cli-live",
+      "path": "docs/coordination/cli-live.md",
+      "title": "Native tools and live workspace observation",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retain a working native shell while making workspace changes, real board queries and copy-backed notebook reads available.",
+      "tags": [
+        "rust",
+        "coordination",
+        "workbench"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-activity",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "b32d10d41084502e1567e25f217c4f1adede27af9634c2cb43db00fbf017d549"
+    },
+    {
+      "id": "coordination-cli-qualification",
+      "path": "docs/coordination/cli-qualification.md",
+      "title": "Rust CLI++ validation ledger and open release qualifications",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-15",
+      "reviewSuggested": [],
+      "summary": "Local product behavior, verification boundaries, task-level resource measurements and evidence needed to promote the Windows developer build.",
+      "tags": [
+        "rust",
+        "workbench",
+        "coordination",
+        "windows"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-interop",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "proof-cli-delivery",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "2f882e16574dbaf69e3e2cee7804682984f3aeac78b18cdb2a35e133d822a8b7"
+    },
+    {
+      "id": "coordination-repository-startup",
+      "path": "docs/coordination/repository-startup.md",
+      "title": "Coordination plan - repository startup",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Delivers the conversation-first front door through one serial implementation track and an independent composition and native qualification gate.",
+      "tags": [
+        "coordination",
+        "worktrees",
+        "startup"
+      ],
+      "links": [
+        {
+          "to": "spec-repository-startup",
+          "rel": "implements"
+        },
+        {
+          "to": "review-ui-repository-startup",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "3782402135c47b9038e306e58701bb79ba33a6299a09975c699cf0e45930f892"
+    },
+    {
+      "id": "coordination-rust-cli-entries",
+      "path": "docs/coordination/rust-cli-entries.md",
+      "title": "Rust CLI++ work, investigations and direct execution",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Continue the Windows development handoff with explicit work and investigation histories, direct argument handling and the shell fixture gate.",
+      "tags": [
+        "coordination",
+        "rust",
+        "terminal"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-cli-validation",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "6e145b89f7b22b0085130c3f4fcf3b2f5f33440fcee4a3d24dc38d8c56884241"
+    },
+    {
+      "id": "coordination-rust-cli-validation",
+      "path": "docs/coordination/rust-cli-validation.md",
+      "title": "Coordination plan - Rust CLI++ local validation and release gates",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Integrate a developer workbench on Windows and distinguish repeatable local evidence from G0 through G3 qualification.",
+      "tags": [
+        "coordination",
+        "worktrees",
+        "parallelism"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-port-resume",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "2d2be5feaff0f923bde65c9102261e3af75b7a1ccf70d0a935d9b5c1114623e8"
+    },
+    {
+      "id": "coordination-rust-hosted-validation",
+      "path": "docs/coordination/rust-hosted-validation.md",
+      "title": "Rust development branch hosted validation",
+      "type": "plan",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Repair newly observed CI prerequisites and preserve evidence from the Windows and Linux runners.",
+      "tags": [
+        "rust",
+        "coordination",
+        "verification"
+      ],
+      "links": [
+        {
+          "to": "coordination-rust-cli-entries",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "51c1106fa95834dda3fba6e15b81ab289852ffebd1330da2dca0e96c54f12371"
+    },
+    {
+      "id": "coordination-rust-port-resume",
+      "path": "docs/coordination/rust-port-resume.md",
+      "title": "Coordination plan - Rust port resumption",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Resume W0–W5 from retained source, using separately owned prerequisite tracks without promoting partial evidence or changing the release gates.",
+      "tags": [
+        "coordination",
+        "worktrees",
+        "parallelism",
+        "rust-port"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "implements"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "cc33d717f28913f959ed10ad50ad789c70c9bc2892a01a8742f8ee059a5d52bb"
+    },
+    {
+      "id": "coordination-rust-workbench-port",
+      "path": "docs/coordination/rust-workbench-port.md",
+      "title": "Coordination plan - AI-DE Rust workbench port",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Take the Windows Rust workbench from baseline capture through isolated vertical slices to one signed candidate and a human-governed authority handoff.",
+      "tags": [
+        "coordination",
+        "rust",
+        "worktrees"
+      ],
+      "links": [
+        {
+          "to": "arch-rust-workbench",
+          "rel": "implements"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "implements"
+        },
+        {
+          "to": "proof-rust-workbench-entry",
+          "rel": "depends-on"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "bb22ffe54301b3b4962af6b7a7cec09f1467eb7bd37f913b277882669333fcdc"
+    },
+    {
       "id": "coordination-workbench-loops",
       "path": "docs/coordination/coordination-workbench-loops.md",
       "title": "Coordination plan - workbench loops (WL-0 → WL-6)",
@@ -19183,7 +20220,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The division of the workbench-loops drive: WL-0 plus a three-item serial spine (schema v2, RunEvent/TurnState vocabulary, Perspective re-row) run first as the only coding tracks; WL-1a then fans out into host, folds, redaction and binding tracks; WL-S, E-1 and later slices open as their interfaces land. Ten coding tracks in the first horizon, at most six at once; the honest multiplier is about 4×, not 6×.",
       "tags": [
         "coordination",
@@ -19222,7 +20265,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "cc4f90186deee5d48b1cc5d97e8a840248f154a2448b0d79ec7c39b56deffa03"
+      "sourceSha256": "4d9b059a9db7c6170dbc65b89d39af7b3d1e22846b57e0ddd08c3284ec211b23"
     },
     {
       "id": "coordination-workbench-loops-leader-handoff-1",
@@ -19521,6 +20564,43 @@ window.DOCS_INDEX = {
       "sourceSha256": "70be47bec3d22b82a75fcceb9b51b67671c6eb0175f97f7d178ca72999c2ab77"
     },
     {
+      "id": "forensic-review-rev110-proof",
+      "path": "docs/proof/forensic-review-rev110.md",
+      "title": "Proof: forensic review at beae78d1",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-09",
+      "reviewSuggested": [],
+      "summary": "Commands, source oracles, independent challenge, and residual limits of the revision 110 repository assessment.",
+      "tags": [
+        "forensic-review",
+        "proof",
+        "release"
+      ],
+      "links": [
+        {
+          "to": "forensic-review-rev110",
+          "rel": "documents"
+        },
+        {
+          "to": "proof-workbench-loops-wl-0",
+          "rel": "relates-to"
+        },
+        {
+          "to": "proof-wl-focus-oracle-route",
+          "rel": "relates-to"
+        },
+        {
+          "to": "release-plan-ai-native-ide",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "04251960bb0e5847c860ef12c64f2734e097d5f15d4858eb456f8f591f4b3c89"
+    },
+    {
       "id": "handoff-workbench-loops-wl-1a-prefill-n1",
       "path": "docs/proof/workbench-loops-wl-1a/prefill/handoff.md",
       "title": "Hand-off: WL-1a T30 node 6 (the privacy gate made honest about R21; the lexical-ban sweep)",
@@ -19529,7 +20609,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T30 n6: the composer privacy gate's 'Suggest' clause is retired with its reason; R21's real control pins one model-call site (ComposerSendGate.cs:148) with a mutation red; the announcement keeps its true name; a sweep of 68 lexical src bans finds none now live and one stale wording. Next: T30's second join. Earlier nodes' hand-offs are kept below.",
       "tags": [
         "workbench-loops",
@@ -19550,7 +20636,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "7924054ef14c4dab309bf20677848963bf442b59fb61f8f3364caec2173b689a"
+      "sourceSha256": "0d91f5d459e3a9b0d90acb3429eec8765641fbf56488a40dea32bd16143cf0db"
     },
     {
       "id": "proof-accounts-and-first-use",
@@ -19838,6 +20924,103 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "a92734fa7845b6e7ad4a33a691fe588436959f29a8ab7340d01343356a9def94"
+    },
+    {
+      "id": "proof-cli-delivery",
+      "path": "docs/proof/cli-delivery.md",
+      "title": "Rust CLI++ Windows developer guide and acceptance results",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Launch and test the native terminal, work history, source and evidence views, on-device comparison and offline development installer.",
+      "tags": [
+        "rust",
+        "workbench",
+        "windows",
+        "cli"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "coordination-cli-live",
+          "rel": "relates-to"
+        },
+        {
+          "to": "coordination-cli-activity",
+          "rel": "relates-to"
+        },
+        {
+          "to": "proof-cli-windows-workbench",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "3d97b50fe730ded62b929128135532a986f249b0ea52f4b0686f4598c67587a6"
+    },
+    {
+      "id": "proof-cli-reference-readback",
+      "path": "docs/proof/cli-reference-readback.md",
+      "title": "Retained Windows reference results for the Rust port",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-15",
+      "reviewSuggested": [],
+      "summary": "Reconcile selected archival App and Core producer transcripts against the original source changes while preserving historical audit records.",
+      "tags": [
+        "rust",
+        "windows",
+        "reference",
+        "audit"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-qualification",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "3e9144859d23a8949179fb0601647307c05ffd4ccefa0a6a86541a18354359fc"
+    },
+    {
+      "id": "proof-cli-windows-workbench",
+      "path": "docs/proof/cli-windows-workbench.md",
+      "title": "Windows Rust workbench validation",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Observations from the real Windows terminal, code and evidence readers, two on-device models, local tools and isolated data recovery.",
+      "tags": [
+        "rust",
+        "workbench",
+        "windows"
+      ],
+      "links": [
+        {
+          "to": "coordination-cli-completion",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "dab3179b63f86204f780486f5c24c8dabec24a6cd3562643d555e9d9471336c8"
     },
     {
       "id": "proof-coding-recut-left-dock",
@@ -20715,6 +21898,32 @@ window.DOCS_INDEX = {
       "sourceSha256": "4a15a8ae4342546bf837f9d1a48dee8b71ecdb2f4a8eb2fdd0660ac0bb895e4d"
     },
     {
+      "id": "proof-hosted-mockup-render-integrity",
+      "path": "docs/proof/hosted-mockup-render-integrity.md",
+      "title": "Hosted mockup gate: render integrity",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-09",
+      "reviewSuggested": [],
+      "summary": "The mockup gate distinguishes missing or failed browser output from a real render, and requires the actual planted failure rather than an arbitrary error.",
+      "tags": [
+        "ci",
+        "browser",
+        "mockup",
+        "proof"
+      ],
+      "links": [
+        {
+          "to": "architecture",
+          "rel": "documents"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "98466eca7c429d724e4958e75dbd94ad055508befa0e12ff382c25fdafdf8f82"
+    },
+    {
       "id": "proof-lane-pin-ruling-71",
       "path": "docs/proof/lane-pin-ruling-71.md",
       "title": "Proof Pack — Ruling 71's lane pin: the governed lane's session/new carries disallowedTools [\\\"Bash\\\"]",
@@ -20942,6 +22151,40 @@ window.DOCS_INDEX = {
       "sourceSha256": "fbbcbf911fa324d431399f3c3ffaa9d7bc8a2ea27f55b9018f012dfe7e7a49a5"
     },
     {
+      "id": "proof-net11-migration",
+      "path": "docs/proof/net11-migration.md",
+      "title": ".NET 11 migration: equivalence and local test handoff",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-09",
+      "reviewSuggested": [],
+      "summary": "The SDK and framework migration, matched .NET 10 and .NET 11 results, packaged sidecar startup, and the desktop and hosted evidence still owed.",
+      "tags": [
+        "dotnet",
+        "migration",
+        "release",
+        "proof"
+      ],
+      "links": [
+        {
+          "to": "architecture",
+          "rel": "documents"
+        },
+        {
+          "to": "forensic-review-rev110-proof",
+          "rel": "relates-to"
+        },
+        {
+          "to": "release-plan-ai-native-ide",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "f76aa51e97dab1b26a9cff0c4f919e50ef536b93da8d1ca9d30b160065719365"
+    },
+    {
       "id": "proof-ownership-qualification",
       "path": "docs/proof/ownership-qualification.md",
       "title": "Published ownership gate qualification",
@@ -21138,6 +22381,36 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "3264731c2329c8b67ab28ee9ab8679edfe1f830be131139e431a1fb0e2a09dc1"
+    },
+    {
+      "id": "proof-prompt-shell-preview",
+      "path": "docs/proof/prompt-shell-preview.md",
+      "title": "Proof Pack: shell-first prompt preview",
+      "type": "proof-pack",
+      "status": "review",
+      "owner": "@timianmalloo",
+      "phase": "proposal",
+      "reviewBy": "2027-01-10",
+      "reviewSuggested": [],
+      "summary": "Observed offline-browser proof for default shell entry, exact draft isolation, comparison pinning and responsive keyboard recovery. No provider or native-runtime conformance is claimed.",
+      "tags": [
+        "prototype",
+        "browser",
+        "evidence",
+        "prompt"
+      ],
+      "links": [
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "documents"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "3c8605e3c755bd683c74fbdd136df4c914a07a22197dd478fc2f935c91e77053"
     },
     {
       "id": "proof-read-only-turn",
@@ -21379,6 +22652,341 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "3fa78362c62e33417ccb65fd3db64f230fd348dcc1b8ea1ad88b5fe0c264c8e0"
+    },
+    {
+      "id": "proof-rust-assurance-coverage",
+      "path": "docs/proof/rust-assurance-coverage.md",
+      "title": "Proof: exact-report Rust coverage",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust core reader derives a compatible coverage denominator and retains exact-cohort opportunity evidence.",
+      "tags": [
+        "rust",
+        "assurance",
+        "coverage"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "4a8c840645f330aac2020392eddadc6e9a64e02160bdd3e79615a3fb32aedfd7"
+    },
+    {
+      "id": "proof-rust-assurance-eval-samples",
+      "path": "docs/proof/rust-assurance-eval-samples.md",
+      "title": "Proof: exact-cohort Rust eval samples",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust core reader derives an eval rate from adjudicated samples at one declared cohort and keeps missing evidence distinct.",
+      "tags": [
+        "rust",
+        "assurance",
+        "eval"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "4962b046fa65f157f24ea9936d5af2aea3d3e1ae6cd8753bb0a87480cd0eb17b"
+    },
+    {
+      "id": "proof-rust-assurance-proof-verifications",
+      "path": "docs/proof/rust-assurance-proof-verifications.md",
+      "title": "Proof: exact-baseline Rust proof verifications",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust core reader separates proof presence, compatible historical verification and current verification at one exact baseline.",
+      "tags": [
+        "rust",
+        "assurance",
+        "verification"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "7b24061d68bf09c8aebc98f67a2e65f976ee9f7b158f890beb4dbda216129f16"
+    },
+    {
+      "id": "proof-rust-assurance-test-attempts",
+      "path": "docs/proof/rust-assurance-test-attempts.md",
+      "title": "Proof: exact-baseline test retry history",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Isolated Rust core candidates preserve retry history and derive separate first and final case counts for an exact test invocation and baseline.",
+      "tags": [
+        "rust",
+        "assurance",
+        "tests"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "257177f4db55e0a60293979c0579f120ce7ae1e18460e85d2082bd0f6a2f042c"
+    },
+    {
+      "id": "proof-rust-baseline-g0-census",
+      "path": "docs/proof/rust-baseline-g0-census.md",
+      "title": "Rust baseline G0 retained-criterion and public-seam census candidate",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Retained evidence candidate for the G0 criterion and public-seam census. It does not establish G0 completion or release qualification.",
+      "tags": [],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "be7da89273fe5e1f9f68fcbf3b9dbc2fe0b5d710fbc516db6d6ba9e98dcd0c4e"
+    },
+    {
+      "id": "proof-rust-baseline-mcp-stdio",
+      "path": "docs/proof/rust-baseline-mcp-stdio.md",
+      "title": "Legacy MCP stdio discovery: source-run baseline",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "One Windows source-run observed the initialize reply, notification silence and five advertised tools. This is not a shipped or Rust parity result.",
+      "tags": [
+        "rust",
+        "windows",
+        "baseline",
+        "mcp"
+      ],
+      "links": [
+        {
+          "to": "proof-rust-workbench-entry",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "488e7687c7d56a8a4f381f1e4a2b469c4b95ff77ad00f188e4fd016e6d539f74"
+    },
+    {
+      "id": "proof-rust-cli-entries",
+      "path": "docs/proof/rust-cli-entries.md",
+      "title": "Windows CLI++ entries and direct execution evidence",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Windows process and durability observations for work, investigation and direct execution on the development branch.",
+      "tags": [
+        "rust",
+        "terminal",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "coordination-rust-cli-entries",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "879dcf1a9c33c6dbcfcf98e3db35e87f6abe62531bc1ff27140b2acb7494b5e7"
+    },
+    {
+      "id": "proof-rust-cli-validation",
+      "path": "docs/proof/rust-cli-validation.md",
+      "title": "Rust CLI++ development validation on Windows",
+      "type": "proof-pack",
+      "status": "evidence-candidate-only",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Windows console, storage, local job, snapshot and unsigned packaging observations for the Rust development CLI.",
+      "tags": [
+        "rust",
+        "windows",
+        "terminal",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "coordination-rust-cli-validation",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "57126e0c832ddb6bc455e389ebba2154985cbb93fa94350d78f3aec2fdd699a5"
+    },
+    {
+      "id": "proof-rust-host-first-key",
+      "path": "docs/proof/rust-host-first-key.md",
+      "title": "Proof: first-key routing on hosted Windows",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated hosted Windows job proved the Rust example's one-key route to an owned synthetic child and refusal on an actual selected-child launch failure.",
+      "tags": [
+        "rust",
+        "windows",
+        "terminal",
+        "qualification"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "312f274f7246a23a82dbb2e4ce7b0fdbda318eb62e89aaae431b99f81c810441"
+    },
+    {
+      "id": "proof-rust-source-snapshot-reference",
+      "path": "docs/proof/rust-source-snapshot-reference.md",
+      "title": "Proof: exact-snapshot Rust source references",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "An isolated Rust reference fixture binds byte ranges to one immutable capture, including dirty content and omitted paths.",
+      "tags": [
+        "rust",
+        "source-understanding",
+        "snapshot"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        },
+        {
+          "to": "coordination-rust-workbench-port",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "ad54a3f5e0330961a7478ca94bd90159cc916f5283549e2a30a85e20f6679bb7"
+    },
+    {
+      "id": "proof-rust-workbench-entry",
+      "path": "docs/proof/rust-workbench-entry.md",
+      "title": "Proof: Rust workbench programme entry measurements",
+      "type": "proof-pack",
+      "status": "current",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-01-11",
+      "reviewSuggested": [],
+      "summary": "Initial Windows build and seat configuration measurements, plus the failed preflight that prevents product author dispatch.",
+      "tags": [
+        "rust",
+        "windows",
+        "baseline",
+        "coordination"
+      ],
+      "links": [
+        {
+          "to": "spec-rust-workbench-execution-goal",
+          "rel": "relates-to"
+        },
+        {
+          "to": "arch-rust-workbench",
+          "rel": "documents"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "1a086fde189d3fe89590dd59965b1e10c0ddf1ce628bb045b104a871f54be730"
     },
     {
       "id": "proof-s2-settings-and-sentinels",
@@ -22722,7 +24330,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "A Core test reads DESIGN.md's CHK6 clause list and asserts each of the 7 gap sentences AcceptanceFold writes equals a clause. 4 clauses were missing from DESIGN.md and were added. The 3 existing clauses already equalled the code.",
       "tags": [
         "workbench-loops",
@@ -22739,7 +24353,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "a26fd099ce5a193b44f21ac87da1bdc773022b6e3575d6b7ad32d85ff72c0fc9"
+      "sourceSha256": "c74c4e55f631b86df5345e610296f7388b7f1851bcc1f89b4972dc74040da001"
     },
     {
       "id": "proof-wl-copy-pin",
@@ -22750,7 +24364,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "One App test reads DESIGN.md and pins 17 copy id rows to the literal the code renders. 10 rows and 23 copy members with no match are named findings on shrink-only lists. A one-character change to ChecklistCopy.Empty turns CHK1 red. F1 is a comment-only commit in Core.",
       "tags": [
         "workbench-loops",
@@ -22767,7 +24387,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "2379bf59f75052300b0f329c583322771bfc51185f296232fed3cd61986e33c7"
+      "sourceSha256": "46a754382155cca3080f14410494899351b979f45e8e6159d4da367bedfabdc2"
     },
     {
       "id": "proof-wl-copy-pin-handoff",
@@ -22778,7 +24398,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T32 is complete in one node: P1 test, mutation red, P2 comment, suites and ratchet. Nothing is half done.",
       "tags": [
         "workbench-loops",
@@ -22795,7 +24421,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "b819bfd05cb3a7256f92da53f2c88ae0e9805f2d5e88178b986bf23637658624"
+      "sourceSha256": "50eda154984bf61d41c38650425f31f4b5abfeabbec550ebc19d15e9e2a85858"
     },
     {
       "id": "proof-wl-deadholder-repro",
@@ -22806,7 +24432,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The full App suite ran 10 times on 0b00e858 with the hang collector. ADeadHolder_NeverLocksTheUserOut_TheNextOpenSucceeds passed in all 10. NOT REPRODUCED, N=10. No cause is claimed. The OS left-button state read 0x8000 in every sample taken.",
       "tags": [
         "workbench-loops",
@@ -22821,7 +24453,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "d4aa2630312f6cbb60177f813dc086419dbcebfbce8a1bc3bf5e7318bcce0c6f"
+      "sourceSha256": "5c3cae44340b7fd1e08785af31c146bb4518ebc9e7c5335ff25c2cc14be13625"
     },
     {
       "id": "proof-wl-flake-remeasure",
@@ -22832,7 +24464,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Ten full Core+App runs on 44d2689b with the left button reading 0x0000, then nine tests alone x10. Core never failed. App failed 2 or 3 tests per run. The restored-row fold now passes. No cause is claimed.",
       "tags": [
         "workbench-loops",
@@ -22848,7 +24486,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "441e23b8af5f799fcc8b53a69ddfcd98a00f0bf163c8bff24e9a586a12d6ea05"
+      "sourceSha256": "c059834223497624d6a2e29255d1488f06604eb761ec8ec91a00125a15f7cdc1"
     },
     {
       "id": "proof-wl-flake-remeasure-rates",
@@ -22859,7 +24497,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Per-test failure counts from the flake-remeasure full Core+App runs, generated by rates.py from the trx files.",
       "tags": [],
       "links": [
@@ -22869,7 +24513,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "3be58ccee192622c1d5aebbe1f348f976bf77d49be333fe0fdac57e4c13967f0"
+      "sourceSha256": "7ca213b3c227777405dd6dea1f5edfd5219cef50dad1493b7d2599c97d875a2e"
     },
     {
       "id": "proof-wl-focus-none",
@@ -22880,7 +24524,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "A read-only 500 ms sampler through 10 full App runs. One focus (none) event, class (c). chrome.exe held the foreground in every sample, passing tests included. No cause is claimed.",
       "tags": [
         "workbench-loops",
@@ -22896,7 +24546,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "e0a3141cfd6d1adb78177e8fbe1c885a1dd06c2535cdbbbc2f3a8529c12d94e8"
+      "sourceSha256": "03ec68c94381eb9e3c7d93b497c7916099d536b563389f356d218282b85d0f79"
     },
     {
       "id": "proof-wl-focus-none-distribution",
@@ -22907,7 +24557,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Each process's share of the sampler rows, over all rows and over the runs only.",
       "tags": [
         "workbench-loops",
@@ -22922,7 +24578,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "a2f477202adf90464cc885277719a0f3f625e9ee2ffa13df7f6af0f9675f33c1"
+      "sourceSha256": "2874abac996103797c57125d03f16fb4bc940d872ba04bfd8ead1a8a44bc00cf"
     },
     {
       "id": "proof-wl-focus-none-events",
@@ -22933,7 +24589,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Each focus (none) failure with the sampler rows inside its test span plus 2 s each side.",
       "tags": [
         "workbench-loops",
@@ -22948,7 +24610,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "79a0dbf5f5738627c95ed89497accca8180f9992d2df17603f46182991da6fc1"
+      "sourceSha256": "3f3ca44bc69e4ad66584853b7dfb8844bebac9e3e1b32313dc2116bf3664b786"
     },
     {
       "id": "proof-wl-focus-none-outcomes",
@@ -22959,7 +24621,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The meaning of each outcome of the T40 foreground sampler, committed before run 1. No cause is claimed.",
       "tags": [
         "workbench-loops",
@@ -22975,7 +24643,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "51ee74b463bd559c57bd14ce7a3e218c9210adaf8de79c32e552b61b4007b805"
+      "sourceSha256": "97a825f41f33df48522a6f9ca285bdb73815b7a97499ca2fc83dc05340a5ff79"
     },
     {
       "id": "proof-wl-focus-none-rates",
@@ -22986,7 +24654,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Tests that failed or ended NOT CHECKED in any run, with T36's in-suite column beside them.",
       "tags": [
         "workbench-loops",
@@ -23001,7 +24675,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "5fb62eaf5d65a02e034c606ffd0fba4512ecca38cc28ed9f984494ec44c9cc5f"
+      "sourceSha256": "7cd4575e6104d10b2b0b289915bbd5c8474d59a635afdf32a8d5512378684e13"
     },
     {
       "id": "proof-wl-focus-oracle-route",
@@ -23012,7 +24686,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The class gate now reads keyboard-focus and live-region oracles. On today's tree it named one test, ConsoleSplit CollapsingTheLeft. That test now closes by the route. Docs-and-test only; no src change. No cause is claimed for focus (none).",
       "tags": [
         "workbench-loops",
@@ -23028,7 +24708,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "60461ee67da543b8a4e4b5191d4b520f34081fb8bcf11d83d7f4454ab4d327d6"
+      "sourceSha256": "663832a50c8c2745921aa80267afe8484a3e89cf185918582e9e457e7ed9e3a2"
     },
     {
       "id": "proof-wl-fold-diag",
@@ -23039,7 +24719,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The real test fails alone on origin/main (aa76bd6d) and on d986e4a4, with the same message, 3 of 3 runs each. A scratch capture repeating its steps shows the same state on both: the Space key is handled at the fold, IsPressed turns on then off, no click follows, IsExpanded and IsFoldOpen stay false. No difference between the shas was observed. No cause is claimed.",
       "tags": [
         "workbench-loops",
@@ -23055,7 +24741,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "20fe0492295073924864d3138940ea82db2ff655bb603e4817830b1b361bff92"
+      "sourceSha256": "94f1bbf5ff49fc500d20b7ddc131342219f646269ad600be0b19cfce853322ea"
     },
     {
       "id": "proof-wl-hygiene-pack-defects",
@@ -23066,7 +24752,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2027-01-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Gate findings whose cause is the pack's own gate, not this repository's content. None is fixed here (Ruling 151: no pack script under docs/ai-forward-pack/ is edited locally). Each is filed as a pack defect next step with the finding, the gate, why it is the pack's, and the proposed fix.",
       "tags": [
         "proof-pack",
@@ -23082,7 +24774,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "24f1689a9afb236061ec924b96fedcf0a62fac76288ad706e16addd7ee5f3795"
+      "sourceSha256": "9c17e2a93b07ace465b9284aab0dcd11d8f192ac4ead279eba8e81b1bf199682"
     },
     {
       "id": "proof-wl-hygiene-residuals",
@@ -23093,7 +24785,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2027-01-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Residual red gates after T13, each with its cause and next step. The Leader declined the CI change (req-01M58W131E19CB9H3810ZAN1PG) for this track, so the workflow steps are recorded here, not added.",
       "tags": [
         "proof-pack",
@@ -23109,7 +24807,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "9ae3ad71c7af5700c7c423447d36f8253ab2dc6a63388cc9b317f616248ade52"
+      "sourceSha256": "c2d1c8fecb34902ed8a3c54162bcb2a896baa905f6456163c537dbff0e7b1dc5"
     },
     {
       "id": "proof-wl-identity-gate",
@@ -23120,7 +24818,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2027-04-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "tools/verify-no-account-identity.py refuses email-shaped strings in tracked docs/proof/ and .agents/ files, masks the local part in every finding, and proves it can fail with --self-test.",
       "tags": [
         "proof-pack",
@@ -23135,7 +24839,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "5ba4a76daba33ff0bb5e0804c8f87b9accf668fc42e14da3761d6f19371a2a1c"
+      "sourceSha256": "c6a95279de3f78dbff6f4799b94d2eacfa2b4b728ca12dd9cb6faa2ca4ba4d83"
     },
     {
       "id": "proof-wl-input-state-sweep",
@@ -23146,7 +24850,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "A runtime skip for xUnit 2.9.3 with no new package, a precondition helper for the left button and the foreground window, five tests converted, and a recount that names every NotExecuted result with its reason. App: 0 failed.",
       "tags": [
         "workbench-loops",
@@ -23162,7 +24872,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "902c8e027a21746ab0dfd53ac0304763da40b311efdc4d0864986c6d923b5b17"
+      "sourceSha256": "dcefa2db1657873c7d7f4255b65ca7e03b1d7f9544f79fc85f455195807d2864"
     },
     {
       "id": "proof-wl-loadflake",
@@ -23173,7 +24883,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Ten full Core+App runs on 84538f7f. Core never failed. App failed 3 tests in 8 runs and 4 in 2; 3 fail every run. Neither named load-only instance reproduced. No cause is claimed.",
       "tags": [
         "workbench-loops",
@@ -23189,7 +24905,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "db7d7f081a2800ae395aa852ee1f530cb524e51770f6a1b23d22b0695aba1e12"
+      "sourceSha256": "b49448f3ef4ae1e12e8b802398aa1933194cf601f8cd2d9d457c8f4b65de085b"
     },
     {
       "id": "proof-wl-loadflake-rates",
@@ -23200,7 +24916,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Per-test failure counts from the loadflake full Core+App runs, generated by rates.py from the trx files.",
       "tags": [],
       "links": [
@@ -23210,7 +24932,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "145a5ef1c1ffb52a642f71bbfc31b7d5674f75cd953a3ccbbbeedc6aaae493b2"
+      "sourceSha256": "22804843b476fa5fe6b04c0133ec5707835cb4b7a5d8a8416dbd5f5bddd4049d"
     },
     {
       "id": "proof-wl-prefill-assessment-handoff",
@@ -23221,7 +24943,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T29 node 1 is done. It wrote the decision note docs/notes/wl-dr-prefill-goal-done.md, which answers the brief's five items with file:line citations. No code, no tests and no App runs. Next: the Leader raises the decision request to the Owner, and nothing is built until the Owner rules.",
       "tags": [
         "workbench-loops",
@@ -23241,7 +24969,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "6430b031713351ff81860b409df1c36ed10e4b2a85c3c822a52ce82ab4a07ae5"
+      "sourceSha256": "93a7f23a1af12451c080f301bb4358bc4b485c939072a9d7831df9506ad1a51f"
     },
     {
       "id": "proof-wl-s-kinds-node1-handoff",
@@ -23268,7 +24996,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2026-12-01",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "leader_prejoin.py gains --branch/--session: every path a branch changes needs a coord claim from the node's session, or coord must refuse to claim it. Red-green on a planted branch; two real joined branches refused.",
       "tags": [],
       "links": [
@@ -23278,7 +25012,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "dd67f53daecd023ab6ed52247dc0f1eba16bdbdacea1c915dd535d710b64b7d3"
+      "sourceSha256": "c8ab1c052625957b22db1752a1962687b4a8563eafbb5fc53b529f2ee19f9283"
     },
     {
       "id": "proof-wl-t39-slash-claim",
@@ -23289,7 +25023,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2026-12-01",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "leader_prejoin.py gains two refusals: a session claim whose path ends in / (PD-6 false grant), and a changed path whose newest refused decision row is newer than every covering claim. Red-green on a planted branch; one residual: CLI claim refusals other than contention leave no record.",
       "tags": [],
       "links": [
@@ -23299,7 +25039,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "66db7ae61dedde6e9e67e69ec37a014c41c005c364815d45fd811c48e104cb54"
+      "sourceSha256": "83e19b9b0c5de482cd2883b6832d0a701be9648ed6df8dd43c6765e2f1ab17b5"
     },
     {
       "id": "proof-workbench-loops-20261018",
@@ -23349,7 +25089,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-0",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "A forced reindex under an unchanged git revision now indexes edited files, and entry-point listings are bounded by serialized bytes so they fit one IPC frame. Both proven red then green.",
       "tags": [
         "workbench-loops",
@@ -23363,7 +25109,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "f78b5f78940915ac886915e28a3bc54320d1447c2594d2e5853a90b3d0292118"
+      "sourceSha256": "90405e2defd576e94577da000ec26e93d303163ca12a3621d73a150b1d2d7ade"
     },
     {
       "id": "proof-workbench-loops-wl-1a",
@@ -23374,7 +25120,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The slice Proof Pack for WL-1a: one row per §WL.11 WL-1a check, each citing its evidence folder. The host checks (T5) are red-then-green with the recorded real claude-code Stop (Interrupted); the schema checks are T2's, the redaction function T7's, the folds T6's and the App binding T8's. The human demo script is left for the Leader after T8 joins.",
       "tags": [
         "proof",
@@ -23402,7 +25154,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "b04edf5d0fab71c217026f392913344a5542b373c00cb0ec13133ef529e35057"
+      "sourceSha256": "36fe4e0cf9c1771d316ab4ddb2b06e9a1fd0045334ace9f351e02110e7dabe20"
     },
     {
       "id": "proof-workbench-loops-wl-1a-binding-handoff",
@@ -23448,7 +25200,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Red and green evidence that the turn row's provenance disclosure and its UIA HelpText show the attempt's revision, request and route (Rulings 161, 162).",
       "tags": [
         "workbench-loops",
@@ -23461,7 +25219,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "fc797b730674972340e8ecca41a9d6ec216afb6e9eb70f05e583278c16daf917"
+      "sourceSha256": "ceb7652283d17783059f7d8c54b4f596521a69858e19d08e5cf7c702a5025d5e"
     },
     {
       "id": "proof-workbench-loops-wl-1a-compiled-field",
@@ -23472,7 +25230,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T28 n1's /investigate of the user's report that the compiled prompt did not show in the compiled field after a submit. Reproduced on the product composition with a real Ctrl+Enter: the text goes from 69 chars to 0 while the box keeps its 48 px floor. The verified cause is the submit's own reset of the draft (BeginNextTurn on Admit), not layout. Node 2 lands Ruling 181: the field keeps the sent turn headed 'Compiled prompt — sent as b{n}', display-only, until the next keystroke; the resend guard is proved by a planted-leak mutation; Ruling 96's tests are re-driven through the gesture. Node 3: a queued send shows its turn headed 'Compiled prompt — queued as b{n}' under the same guard (mutation red M3), and the class gate ComposerContentOraclesDriveTheGestureTests refuses a content oracle that skips the gesture.",
       "tags": [
         "workbench-loops",
@@ -23489,7 +25253,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "49b2ea6bdea006b358e54bad11050c8f412cc15d82afb0ddef8392903295b0cc"
+      "sourceSha256": "341e6a290152670c131e2eda9ab5587507c7769018ea9635dc757b68e41b74c7"
     },
     {
       "id": "proof-workbench-loops-wl-1a-compiled-field-handoff",
@@ -23500,7 +25264,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T28 after node 3: a queued send shows its turn headed 'Compiled prompt — queued as b{n}', display-only, until the next keystroke (red then green); a second press right after it queues and sends nothing, and after the drain sends nothing (planted-leak mutation red M3); the class gate ComposerContentOraclesDriveTheGestureTests refuses a composer content oracle that skips the gesture (red on a plant, green on the tree). Next is T30 (Ruling 180, the prefill).",
       "tags": [
         "workbench-loops",
@@ -23517,7 +25287,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "db522e5fad9a4e11e52e4d2989dc5ffc7f1ae742298f1b18c569240d3008eeda"
+      "sourceSha256": "bd74366c9bbc1dbfb5098e684b3b22dcd0a38e171e6cbca401eb883cbcad661d"
     },
     {
       "id": "proof-workbench-loops-wl-1a-dispose-race",
@@ -23528,7 +25298,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T17e: since T17d the restart read-back starts when the host binds, so it can still run when the shell disposes the notebook, host and store. Held on a gate, it was red: an ObjectDisposedException escaped, and 2 turn rows were written after disposal, on the unit path and through WorkbenchShell.Dispose over a real WorkspaceClient. The read-back now runs under the notebook's lifetime and ends quietly. T17d's teardown NRE is a different race (a write), and stays open.",
       "tags": [
         "workbench-loops",
@@ -23546,7 +25322,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "30469604dc5e03df20e79212e7fb4bc3d5aabb55b7ce67a1c27f67e2e82a7213"
+      "sourceSha256": "d9efecc9b0078c30f8ae14437404d74a1e788f0500a960a4dc9cc7d2c60c4940"
     },
     {
       "id": "proof-workbench-loops-wl-1a-dispose-race-handoff",
@@ -23557,7 +25333,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T17e: the read-back-at-disposal race was reproduced with a gate on the unit path and through WorkbenchShell.Dispose, then fixed in NotebookRuns (red 31b61650, green d7e0ac1b). The WL-1a residual line is effbadc1, and step 18 is unchanged. T17d's teardown NRE is a different race (a run's write) and stays open.",
       "tags": [
         "workbench-loops",
@@ -23571,7 +25353,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "54d340e4754f6757223ed7d8b995c15136e4ae6879f54f43f2ed2ac289e44570"
+      "sourceSha256": "f2d92dcbfdb1e399e62400d066c1fe0b23f56170b30c5fba39471c92ac8b5f66"
     },
     {
       "id": "proof-workbench-loops-wl-1a-host-handoff",
@@ -23617,7 +25399,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T30 node 1. (A) A new session opens agentic-advisory when Gate 1 admits it, mechanical-only otherwise; never agentic. (B) Session settings expose the compile mode as a keyboard combo box through SetCompileMode and the gate, a refused rung disabled with the gate's reason, and a line stating the mode in force and why. (C) Keep writes the suggested line into the draft, so a re-prepare never re-derives it. Each check red then green through the gesture, with a stubbed compile host. The product wiring of (A) and (B) waits on one seam request (two lines outside the owned paths).",
       "tags": [
         "workbench-loops",
@@ -23640,7 +25428,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "a7acf80b450bbeeddd9c4c346dbbf1c3997775572ea4372014e3c5dac2db0af3"
+      "sourceSha256": "454b9640afbe8931a042ec3e485d7e85f9af751fcd3c100d6a43813659f0cf0e"
     },
     {
       "id": "proof-workbench-loops-wl-1a-prefill-h4-sweep",
@@ -23651,7 +25439,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Every test ban over src text (DoesNotContain, DoesNotMatch, Assert.False(...Contains), or a census that collects offenders), read against its premise after Rulings 180-182. 68 bans read, 1 already answered (the retired 'Suggest' clause), 63 hold, 4 stale in wording (one method). Nothing is now live. Nothing was changed.",
       "tags": [
         "workbench-loops",
@@ -23672,7 +25466,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "97c814c71428d0f1df8add4ff5403d736162c775b9266efb9920d00ae0d09469"
+      "sourceSha256": "c03cb29c054962b3700f90c55caaca5c43b18f14b213dd0fea7de9f6e28a3d3f"
     },
     {
       "id": "proof-workbench-loops-wl-1a-readback",
@@ -23683,7 +25477,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T17d's evidence for Ruling 172: a reopened notebook reads its recorded attempts back when the host binds, before or after the document is built, once per bind. Checks 1-2 run through the shell's real order, and check 3 is a per-site guard that no read-back test binds the host first unless the site is named, with a reason, as not a reopen.",
       "tags": [
         "workbench-loops",
@@ -23700,7 +25500,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "3f37678d4630782aa9ab183904872389cace59bf5196d0f2730fc320b0a7c99f"
+      "sourceSha256": "916c661697917ec0742f157f779c703e078b35d877a5cc89ce9afab8d12d461a"
     },
     {
       "id": "proof-workbench-loops-wl-1a-readback-handoff",
@@ -23711,7 +25511,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T17d after node 4: all Ruling 172 and Ruling 175 checks are red then green, including the Owner's two corrections (\"sent\" not announced; the read-back failure's own copy) and the host-open and read-back durations (measured, shell-path test: medians 16.5 ms and 23.25 ms). Suites: Core 3024/0; App 1143/2, one environmental, one teardown race not reproduced.",
       "tags": [
         "workbench-loops",
@@ -23725,7 +25531,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "4034a8fc378b4ef3b4b7fdfc46e804e22ddeb4026def256dcdb222f763e231ac"
+      "sourceSha256": "188a0029ac61b4da4860e3cd812d906a7f14107a8fa67783bce4bc6d064b4dc3"
     },
     {
       "id": "proof-workbench-loops-wl-1a-real-lane-stop",
@@ -23770,7 +25576,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Red and green evidence that a restarted notebook shows one row per recorded attempt in dispatch order, and that a host killed mid-run reopens as delivery unknown with the attempt's last seq and ts and its binding line (Ruling 163).",
       "tags": [
         "workbench-loops",
@@ -23783,7 +25595,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "a6a1fc0a5cae40ecff7c36c32e78d2ec9cc61e4c4447c70df21bd53b619db6d9"
+      "sourceSha256": "9dc347cab8b166a9175ac012a37a41b426e26f9a24cf77c42a36151891d7450b"
     },
     {
       "id": "proof-workbench-loops-wl-1a-restored-turns-handoff",
@@ -23794,7 +25606,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1a",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "What T17 node 1 landed (checks 1 and 2), Ruling 164's copy as node 2's first item, and node 2's status (all three of its checks done).",
       "tags": [
         "workbench-loops",
@@ -23812,7 +25630,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "fc2bf6b1ba73ad0e59a14d6d5486d86aca303eb5e020ff797082268332ea1cb6"
+      "sourceSha256": "73722290a3a434505ac6be6a4e25d8e75f70f7995271200c51fe7f868ea1ff60"
     },
     {
       "id": "proof-workbench-loops-wl-1a-sp1",
@@ -23871,7 +25689,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1b",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The slice Proof Pack skeleton for WL-1b: one row per §WL.11 WL-1b check, each with an empty evidence cell for its track (T23 folds, T24 service, T25 bench, T26 checklist kind). It carries the draft human demo script. Nothing here is evidence yet.",
       "tags": [
         "proof",
@@ -23902,7 +25726,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "48afcb27696af14bbe2fa1c20e98f03d7f1a7327d5b6bfb989a778ad20c27ced"
+      "sourceSha256": "066f31b30a889a71732ef51408dbc81cdcdc47344bd4cd02eb4b096c8347f272"
     },
     {
       "id": "proof-workbench-loops-wl-1b-checklist",
@@ -23913,7 +25737,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1b",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Red and green evidence for T26: the checklist kind opens from View in Factory and Understand (D1), links a run, refuses and reads out acceptance while the intent is unaccepted, and accepts the deliverable naming the intent revision only (D2, with R1 and the Owner's null-sha condition). Node 2: the three literal entries, the service refusing a journey that is not the notebook's, saved review state surviving a restart without acceptance (D3, with the own-journey restore), and the one-live-sha ceiling pinned (E). Node 3: the Owner's copy confirmation (CHK3 and CHK9 changed, pinned by literal tests red first) and M6 settled by removing the checklist Invalidate (option b).",
       "tags": [
         "workbench-loops",
@@ -23927,7 +25757,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "d57e58fb9b4913f5fd4f100b4ce6c472b83a80ef7bf59448e95c71041f309d0d"
+      "sourceSha256": "c6c748acd5eb663eca2d9793a826bb59e6f4b056e54b94be6792a8ee6888f17d"
     },
     {
       "id": "proof-workbench-loops-wl-1b-checklist-handoff",
@@ -23938,7 +25768,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1b",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T26 node 3 is done: the Owner's copy confirmation (CHK3 and CHK9 changed, pinned by literal tests that were red first) and M6 settled by option (b), the checklist Invalidate removed with the refreshing path named. The next step is the WL-1b checklist join.",
       "tags": [
         "workbench-loops",
@@ -23956,7 +25792,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "ae775015499bc43e722f1ed4b7b444ec9558cb41e4fd7b0a9c838aa8c5f48a8d"
+      "sourceSha256": "718cb230371af1ed57e772350cfb8fedd181bf93225d4b69b80a2c088e1f7fe8"
     },
     {
       "id": "proof-workbench-loops-wl-1b-currentness",
@@ -23967,7 +25803,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1b",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Ruling 178: NotebookModel.CurrentnessOf delegates to CurrentnessFold, so the notebook's stale notice and the checklist's evidence state share one fold, and the stale sentence is one literal in src/.",
       "tags": [
         "proof",
@@ -23986,7 +25828,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "8f93d18ce1eff1cfeeeba577a06fa44515f6b5bb79fd5e324777b37d19d22bf7"
+      "sourceSha256": "34eaaf4790555b9b3581bc757a1bba0372f0c2b0264d733dccb35d744b49ba37"
     },
     {
       "id": "proof-workbench-loops-wl-1b-currentness-handoff",
@@ -23997,7 +25839,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1b",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "What T27 node 1 changed, the input mapping onto CurrentnessFold, and the one App suite failure outside this track.",
       "tags": [
         "handoff",
@@ -24016,7 +25864,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "a32432b3e07c6b7c01c9ee0033144cd48cf9f0a1564eaa61c89221f55a337de6"
+      "sourceSha256": "97fcc652f880d84901aebad154d458f0e8bfdffa3cc39221cfe96ffbec9777b7"
     },
     {
       "id": "proof-workbench-loops-wl-1b-design-handoff",
@@ -24027,7 +25875,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1b",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "What T22 left: the WL-1b design and the Proof Pack skeleton are committed; no code or tests by design. Lists the four DR drafts, the track cut, the one deviation (security rollups) and the next step.",
       "tags": [
         "handoff",
@@ -24046,7 +25900,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "59a01da914cd736cfde62a93f4570fd6ea7b5820328109ad225a83e3211c4182"
+      "sourceSha256": "4daa817d5d44b8eeeda9c652860c91ab32e73d06de22536d53eb547a6cb0f603"
     },
     {
       "id": "proof-workbench-loops-wl-1b-folds",
@@ -24057,7 +25911,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1b",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Red-then-green evidence for checks A1, A2 and A3 of WL-1b: acceptance eligibility and work closure as pure Core folds over the v2 rows. Core suite green. No store write, service, IPC or UI.",
       "tags": [
         "proof",
@@ -24076,7 +25936,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "11755e4ea545323244ce2a1fd0a9deceb0e688e127f0481dba70f4ff0e2df892"
+      "sourceSha256": "12e37d47590d6f9a9eec13cd283277a73d1289f256a142acdabc4342feaaaa25"
     },
     {
       "id": "proof-workbench-loops-wl-1b-folds-handoff",
@@ -24087,7 +25947,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-1b",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T23 node 1 done: A1, A2 and A3 red then green, Core suite green. Nothing red. Next is T24, which consumes the fold record types.",
       "tags": [
         "handoff",
@@ -24106,7 +25972,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "f8d8937e7c71c7320adee3533de2d5f4e35a29693c6a0125012b7e413a8433a8"
+      "sourceSha256": "96057c05ed56cdc43eb19fa254151981dc8462b701fc643bf07d0cc1958b7fb8"
     },
     {
       "id": "proof-workbench-loops-wl-1b-service",
@@ -24177,7 +26043,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-S",
       "reviewBy": "2026-11-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "The slice Proof Pack for WL-S, drafted by T11 node 9. Each row cites its red and green commits: T11 nodes 1-9 (notebook and execution kinds, Factory's Center landing, Ctrl+1/2/3 inside a WebView2 page, hide, slot migration with its .bak and report, prompt kept, the .architecture rename and the coordination fold), T18's knowledge mode and T20's float guard. D2 is green (node 11) and DOCK4's plural const is green (node 12). Open: T21's close condition 4, a live notebook floated and redocked, owed after the T11 join (Ruling 171 (2)); and two foreground tests on the user's attended list (Ruling 155 (3)).",
       "tags": [
         "proof",
@@ -24208,7 +26080,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "580bc3f4a653dcae426b49cd53635e7ef81289addd8785dfac37b6e0d3677643"
+      "sourceSha256": "d220d68a57fd048f7c956af40f0f6af4737962919ec25f48eb6ba65dae2b8761"
     },
     {
       "id": "proof-workbench-loops-wl-s-knowledge-mode",
@@ -24219,7 +26091,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "workbench-loops WL-S",
       "reviewBy": "2026-11-18",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Track T18 red and green evidence (nodes 1-3; checks 1-7): the canvas toolbar's Knowledge-inclusive toggle turns the ExcludeKnowledge seam off for that canvas only, starts OFF, names itself through one const per string recorded in DESIGN.md, and passes design WL-S §8's E2E check over the real daemon projection of this repository (Ruling 149 (2); Ruling 166; Ruling 169).",
       "tags": [
         "workbench-loops",
@@ -24240,7 +26118,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "39074d79fe774aa2c0f0dbaa66c40e1cf94901ae07188ac8a3d6a9bfed0ca0f6"
+      "sourceSha256": "5fb8df65cf9afcf27841c264614edc6d516e4770567d747a50645a1864d8a09a"
     },
     {
       "id": "proof-workbench-loops-wl-s-sp3",
@@ -24304,7 +26182,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2027-01-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Ruling 171 (1): workbench.floatPane refuses with a stated cause, and a restored floating window is docked with a report line; red and green for both checks.",
       "tags": [],
       "links": [
@@ -24314,7 +26198,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "e5b842133ae95c35079f4b80c1c5a5e08db71179de865a4215fb20197a364e33"
+      "sourceSha256": "b145ecbaeae74658ef8a7757caa9f078f0c912d8f0ece37ad14b6e1803bca53d"
     },
     {
       "id": "wl-s-float-handoff-n1",
@@ -24325,7 +26209,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2027-01-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T21 node 8: the float guard red-first on the Leader's priority order (d82df79e); the float-fix join of 36884736 was abandoned on one cited-controls refusal, fixed by the one-file commit 2213b507; every controller layout command renders (WorkbenchController.LayoutApplied, 36884736, DC-NEW-wl-t21-float-d, five palette tests); floating tabs are named and carry the menu (28c60d1f). (A) and (C) green; (B) green at c80e5fbd (the moved pane takes the focus). Suites App 1225/2/2 (attended probes), Core 3115/0/1; ratchet in ratchet.txt.",
       "tags": [],
       "links": [
@@ -24335,7 +26225,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "95a272822d8466aebae262cd7e402d06f3158a693b7483a67c8ed7f660493af2"
+      "sourceSha256": "3f64046b2c61e193b7c860cfcbab1585c3887160c72480fa1268ed1d77304cf2"
     },
     {
       "id": "wl-s-float-proof",
@@ -24346,7 +26236,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2027-01-19",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "Ruling 171 (2) nodes 1, 1b and 2, Ruling 174 node 3, and node 4: the WebView2 float probe; floating stacks drawn, redocked, closed and activated; read back and restored floating; T20's guard removed; floating bounds stored, written at move end, recovered off-screen; the schema-1 freeze as an allow-list; two malformed zone-file shapes load with a report line; one definition of the off-screen sentence; node 5: the partial-read sentence names the left-out surfaces by title, null list elements load with a report line, and floating-window ids are unique across a restore; node 6: floatPane floats the focused tab, a saved floating id in use loads with the sentence, and a native float never takes a restored id. Node 7: a live notebook floated by the palette is in the model and on no screen (red 0097164f); the fix waits for a DockHost.cs seam. Node 8: the float guard (d82df79e), every controller layout command renders (36884736, DC-NEW-wl-t21-float-d), floating tabs are named and carry the menu (28c60d1f); (A), (B) and (C) green (c80e5fbd).",
       "tags": [],
       "links": [
@@ -24356,7 +26252,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "6b31db2187219d5b06d2cc21f28379028b9f6f1938c427d3428efd12099338bf"
+      "sourceSha256": "ea99d60a03994751d160d1acb57cdd61f5deeaa1bb9e01269f3820f36009d8ed"
     },
     {
       "id": "wl-s-layout-gate-readme",
@@ -24367,7 +26263,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2027-01-20",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T21 n9: LayoutOraclesDriveTheCommandRouteTests fails when an App test issues a layout command off the user's route, renders the adapter by hand, then reads the drawn layout. Red on 8 tests (6db0cad4), 11 after V2b tightened the oracle set (343dbe07); all 11 converted to the route, 0 exceptions, 0 product findings.",
       "tags": [],
       "links": [
@@ -24377,7 +26279,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "b1072b6dbff874062d9f40fd47a48427f4550a42b2d711b2b4d73e034dc3a917"
+      "sourceSha256": "1cd8e61c6f56d245db25daa3a720923f5f128463221d94900269dddbbcfd2f6a"
     },
     {
       "id": "wl-s-layout-gate-terminal-move-readme",
@@ -24388,7 +26290,13 @@ window.DOCS_INDEX = {
       "owner": "@timianmalloo",
       "phase": "",
       "reviewBy": "2027-01-20",
-      "reviewSuggested": [],
+      "reviewSuggested": [
+        {
+          "by": "architecture",
+          "on": "2026-12-09",
+          "reason": "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status."
+        }
+      ],
       "summary": "T21 n11: MovingTheParkedTerminalIntoAVisibleZone_LosesNoPane_MovesOnlyIt_AndBuildsIt moves terminal-1 from the collapsed Bottom into Left through host.Controller.Move. Green; red with LayoutApplied removed. Whole suites: only the two known App failures.",
       "tags": [],
       "links": [
@@ -24398,7 +26306,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "d7c076b12c4d9107450abea437b91ccab617e8a0638e173731bd4d02e6ef944d"
+      "sourceSha256": "73de2fa3be437fd3ee3446a815b3aae4eb0584fae746daafae280bcc63d74e9b"
     },
     {
       "id": "spec-addendum-c-perspectives",
@@ -24707,6 +26615,54 @@ window.DOCS_INDEX = {
         }
       ],
       "sourceSha256": "5a3f2a4cc29bb663d4adbd8654a158a70f8d3152776a6410da29f86abf6fa290"
+    },
+    {
+      "id": "spec-ai-de-rust-port",
+      "path": "docs/specs/rust-port.md",
+      "title": "AI-DE Rust port: preserve the workbench, replace the runtime",
+      "type": "spec",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "discovery",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Defines behavior and exit gates for replacing AI-DE's first-party .NET runtime with Rust. Tauri 2 is the first candidate to qualify, not a production dependency decision.",
+      "tags": [
+        "rust",
+        "desktop",
+        "parity",
+        "migration"
+      ],
+      "links": [
+        {
+          "to": "architecture",
+          "rel": "depends-on"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-understanding-views",
+          "rel": "relates-to"
+        },
+        {
+          "to": "adr-0042-native-harness-profile-binding",
+          "rel": "depends-on"
+        },
+        {
+          "to": "adr-0043-notebook-editor-codemirror-canonical-source",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "Part B — UX",
+          "mermaid": "flowchart TD\n    A[Open checkout] --> B{Allowed to browse?}\n    B -- No --> C[Explain; choose another checkout]\n    C --> A\n    B -- Yes --> D[Files and focused Work draft]\n    D --> E{Ready to prepare?}\n    E -- Not qualified --> F[Choose or recheck native route]\n    F -- Cancel or unavailable --> D\n    F -- Qualified --> E\n    E -- Yes --> G[Review exact input and route]\n    G -- Edit or route changed --> D\n    G -- Explicit Send --> H[Attributed stream and outcome]\n    H --> D\n    D --> I[Understand]\n    I --> J{Current index evidence?}\n    J -- Partial or stale --> K[Show coverage and valid recovery]\n    J -- Ready --> L[Grouped map and scoped paths]\n    J -- Unavailable --> M[Files and explanation]\n    K --> D\n    L --> D\n    M --> D"
+        }
+      ],
+      "sourceSha256": "f08a65bc08b1f85936f300cf7e3fee4b076805335d4aa96eac23654ddaaa27b2"
     },
     {
       "id": "spec-ai-native-ide",
@@ -25195,6 +27151,113 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "564f192317520d2e6c87be60d6fd1e72117189e2f5d7baacb17b8f8dea593a24"
+    },
+    {
+      "id": "spec-repository-startup",
+      "path": "docs/specs/repository-startup.md",
+      "title": "Repository startup: files now, conversation first",
+      "type": "spec",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "workbench",
+      "reviewBy": "2027-03-10",
+      "reviewSuggested": [],
+      "summary": "Specifies the first-run and return flows for immediately browsing files and writing a free-form prompt while indexing prepares Understand and qualified native routes become available.",
+      "tags": [
+        "startup",
+        "workbench",
+        "native-harness",
+        "indexing"
+      ],
+      "links": [
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-addendum-d-compile-step",
+          "rel": "relates-to"
+        },
+        {
+          "to": "review-ui-repository-startup",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "Part B — UX",
+          "mermaid": "flowchart TD\n    A[Open repository] --> B{Accessible checkout?}\n    B -- No --> C[Explain and choose another repository]\n    B -- Yes --> D[Files and focused free-form conversation]\n    D --> E[Queue safe incremental indexing]\n    D --> F[Resolve existing native route without blocking draft]\n    E --> G{Index result}\n    G -- Ready or reused --> H[Grouped map available in Understand]\n    G -- Partial --> P[Label coverage and offer retry]\n    G -- Failed --> I[Explain failure and show matching stale snapshot]\n    G -- Canceled --> Q[Show canceled; offer retry]\n    G -- Unsupported or browse-only --> U[Explain boundary; keep Files usable]\n    P --> R{Retry?}\n    I --> R\n    Q --> R\n    R -- Yes --> E\n    R -- No --> D\n    U --> D\n    F --> J{Qualified native route?}\n    J -- Yes --> K[Show route; prepare and send only on request]\n    J -- No or ambiguous --> L[Draft remains; offer choose, recheck or native sign-in]\n    L --> S{Route recovery}\n    S -- Cancel or still not ready --> D\n    S -- Qualified --> K\n    D --> M[Understand pivot]\n    M --> H\n    M --> G\n    H --> D"
+        }
+      ],
+      "sourceSha256": "679be043420e0b47102901c8f01b414953c3b14433a5909886dabd7522cea9da"
+    },
+    {
+      "id": "spec-rust-workbench-execution-goal",
+      "path": "docs/specs/rust-workbench-execution-goal.md",
+      "title": "AI-DE execution goal: from the native shell to a Rust workbench",
+      "type": "spec",
+      "status": "in-review",
+      "owner": "@timianmalloo",
+      "phase": "specification",
+      "reviewBy": "2027-06-08",
+      "reviewSuggested": [],
+      "summary": "Defines the behavior, user journeys and release evidence that qualify AI-DE's Windows Rust replacement. The native shell gets the first keystroke; optional tools connect governed execution, large-repository understanding and review evidence without changing native authority.",
+      "tags": [
+        "rust",
+        "windows",
+        "terminal",
+        "migration",
+        "workbench",
+        "assurance"
+      ],
+      "links": [
+        {
+          "to": "spec-ai-de-rust-port",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-workbench-loops-ux",
+          "rel": "refines"
+        },
+        {
+          "to": "spec-understanding-views",
+          "rel": "depends-on"
+        },
+        {
+          "to": "mockup-prompt-shell",
+          "rel": "depends-on"
+        },
+        {
+          "to": "note-prompt-shell-entry",
+          "rel": "depends-on"
+        },
+        {
+          "to": "kb-rust-ai-software-factory",
+          "rel": "depends-on"
+        },
+        {
+          "to": "proof-prompt-shell-preview",
+          "rel": "depends-on"
+        },
+        {
+          "to": "architecture",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flowchart",
+          "title": "B2. Flows and acceptance",
+          "mermaid": "flowchart TD\n    open[Open repo] --> usable{Repo and native process available?}\n    usable -- No --> repair[Show named problem and recover or choose repo]\n    repair --> open\n    usable -- Yes --> shell[Factory: first key to native session]\n    shell -- Native shell or harness --> shell\n    shell -- Tools --> draft[Separate tool draft: type paste or explicitly copy]\n    draft -- Preview --> preview[Inspect effective text and included context: no send]\n    preview -- Edit or change scope --> draft\n    draft -- Compare --> ready{Two eligible routes and current preparation?}\n    ready -- No --> held[Explain why and retain draft]\n    held --> draft\n    ready -- Yes --> confirm[Review exact input routes and permissions]\n    confirm -- Cancel --> draft\n    confirm -- Confirm --> running[Two independent attempts]\n    running -- Active --> inspect[Follow or return to native session]\n    inspect --> shell\n    running -- Complete or interrupted --> result[Attributed results: partial stopped contradicted or unknown if applicable]\n    result -- Inspect receipt --> receipt[Exact attempt and observed receipt]\n    result -- Open cited source --> cited[Understand at pinned snapshot]\n    result -- Review this run --> runReview[Review at the run baseline]\n    receipt -- Back --> result\n    cited -- Back --> result\n    runReview -- Back --> result\n    result -- Explicit new draft --> draft\n    preview -- Back to terminal --> shell\n    result -- Back to terminal --> shell\n    draft -- Back to terminal --> shell"
+        },
+        {
+          "kind": "flowchart",
+          "title": "B2. Flows and acceptance",
+          "mermaid": "flowchart TD\n    entry[Factory or a scoped repo and PR link] --> purpose{What does the user want?}\n    purpose -- Understand --> scope[Understand: name question and snapshot]\n    scope --> coverage{Usable evidence?}\n    coverage -- Absent stale or partial --> recover[Show limits: open Files or refresh scope]\n    recover -- Refresh --> scope\n    recover -- Keep bounded result --> finding\n    coverage -- Yes --> source[Grouped view then scoped relationship then source]\n    source --> finding[Keep finding or close investigation]\n    finding -- Explicit promotion --> work[Factory: proposed work and obligations]\n    finding -- Back --> entry\n    purpose -- Deliver or assess readiness --> work\n    work --> review[Review: exact change baseline and separate signals]\n    review --> drill[Open evidence and its source or attempt]\n    drill --> authority{Allowed to record a disposition?}\n    authority -- No --> readOnly[Inspect only: no disposition]\n    readOnly --> review\n    authority -- Yes --> sufficient{Current evidence satisfies obligations?}\n    sufficient -- No --> pending[Show gaps and record Hold with reasons]\n    pending -- Explicit policy permitted resolution --> decision\n    pending --> review\n    sufficient -- Yes --> decision[Record explicit human disposition]\n    decision -- Return to work or source --> entry"
+        }
+      ],
+      "sourceSha256": "e095b3a18ab5bb5dc0fa5d3a4f4df85f3fc8b5cf51ca49cb4ae25a4ff350b331"
     },
     {
       "id": "spec-terminal-sessions",
@@ -26327,5 +28390,5 @@ window.DOCS_INDEX = {
       "artifactId": "proof-worktree-cleanup-20261017"
     }
   ],
-  "graphSha256": "4e7cac53e1679a1ebde930d77ede65a8b3d888145244331bec9f422090fce44c"
+  "graphSha256": "5cc5137640219683217c9a5e39356c2671951d752c6ffb3ae6aaa29411f9124d"
 };

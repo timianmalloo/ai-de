@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Source Snapshot Reference</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from rust-source-snapshot-reference.md</div><h1>Exact-snapshot source references</h1>
+<p><strong>Verified in candidate `6192ae3177a3e1ce9f7a8dc55e8636d0ce41c721`, not through a running source indexer.</strong> A source reference pairs one capture identity with a relative path and byte range. The capture identifies the workspace, Git HEAD, exact included bytes and omission reasons. A Git commit alone cannot identify dirty workspace content.</p>
+<table><thead><tr><th>Claim</th><th>Oracle in <code>rust/crates/aide-core/src/understand/snapshot_reference.rs</code></th></tr></thead><tbody><tr><td>An exact reference reads its own bytes, not bytes from another capture at the same HEAD.</td><td><code>read_bytes_exact_snapshot_reads_bound_byte</code> and <code>read_bytes_source_ref_from_other_content_at_same_head_returns_wrong_snapshot</code> distinguish the two.</td></tr><tr><td>Omission, absence, invalid range and ambiguous capture remain distinct.</td><td><code>read_bytes_omitted_path_preserves_omission_reason</code>, <code>read_bytes_absent_path_returns_missing_path</code>, <code>read_bytes_unchecked_out_of_bounds_range_returns_invalid_range</code> and <code>capture_duplicate_path_across_present_and_omitted_is_ambiguous</code> check these boundaries.</td></tr><tr><td>Issuing multiple references does not replicate captured bytes.</td><td><code>source_refs_to_one_capture_share_immutable_snapshot_storage</code> checks shared backing storage; <code>capture_canonicalizes_order_and_ids_compare_structurally_by_bytes</code> checks independent captures against ordered content, not pointer identity.</td></tr></tbody></table>
+<p><strong>Red and green.</strong> The shared-storage oracle rejected a deep copy per reference. After the correction, a warning-denying normal library build also rejected a helper used only by tests. The coordinator checked the final SHA-256 <code>fbc817ca9dbecaea526d783c73afbd5f963cda41a325b70f00b8e344f8067dc8</code>, Rust 2024 formatting, the normal library with warnings denied, and eight passing native tests.</p>
+<p><strong>Residual gap.</strong> This fixture does not scan a live filesystem, authorize a read, parse semantics, qualify large-repository throughput, or compose the graph, list and source views. No production module registration or W2 gate is implied.</p>
+<h2>Local crate composition</h2>
+<p><strong>Verified in the uncommitted `rust-w2-source-composition` worktree on `6192ae31`.</strong> The crate exports both Understand modules without changing the Assurance exports. The snapshot blob <code>2880d696e650680d34455a41d9a6d7be16bc93de</code> is unchanged. The import is blob <code>9784146cd3a11ce0d71c71b151e6b01d2be548c4</code>; <code>src/lib.rs</code> is blob <code>dd9bc50703e7a1736ed906b967f91c7eca91e8be</code>.</p>
+<table><thead><tr><th>Claim</th><th>External oracle in <code>rust/crates/aide-core/tests/source_relationships_composition.rs</code></th></tr></thead><tbody><tr><td>Graph, list and source share the same relationship and omission storage through the exported crate.</td><td><code>exported_projection_graph_list_and_source_share_exact_relationship_bytes_and_omissions</code> checks reference identity, exact source bytes and a preserved omission reason.</td></tr><tr><td>At equal Git HEAD, a dirty edit makes the captured relationship noncurrent across all three readers without replacing the original source bytes.</td><td><code>exported_projection_dirty_edit_at_same_head_is_noncurrent_on_every_surface</code> checks the original bytes and currentness on every view.</td></tr></tbody></table>
+<p><strong>Evidence.</strong> The author observed the external oracle fail with <code>E0432</code> before module registration. The coordinator checked the exact three changed paths and test blob <code>b19a457838e1f412c93e049f53c9dad7b872a218</code>, then independently observed crate formatting, a locked offline MSVC build with <code>-D warnings</code>, and 16 unit plus two external integration tests pass.</p>
+<p><strong>Residual gap.</strong> This proves library composition on synthetic data, not a semantic producer, a rendered view, authorization, a large-repository run, or a wave join.</p></main></body></html>

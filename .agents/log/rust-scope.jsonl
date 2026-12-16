@@ -1,0 +1,6 @@
+{"agent": "rust-coord", "at": 1797354327.7052763, "kind": "session-start", "path": "-", "seq": 1, "session": "rust-scope", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-cli-scope"}
+{"agent": "rust-scope", "at": 1797354456.2331703, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 2, "session": "rust-scope", "ttl": 360.0, "wi": "WI-0"}
+{"agent": "rust-scope", "at": 1797354456.4282215, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 3, "session": "rust-scope", "ttl": 360.0, "wi": "WI-0"}
+{"agent": "rust-scope", "at": 1797354610.5124538, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 4, "session": "rust-scope", "wi": "WI-0"}
+{"agent": "rust-scope", "at": 1797354610.5946913, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 5, "session": "rust-scope", "wi": "WI-0"}
+{"agent": "rust-scope", "at": 1797355613.7276027, "kind": "session-end", "path": "-", "seq": 6, "session": "rust-scope", "wi": "WI-0", "worktree": "ai-de-rust-cli-scope"}

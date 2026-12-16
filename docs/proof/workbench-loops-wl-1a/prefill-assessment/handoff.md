@@ -13,6 +13,8 @@ summary: >-
   T29 node 1 is done. It wrote the decision note docs/notes/wl-dr-prefill-goal-done.md, which answers the brief's five
   items with file:line citations. No code, no tests and no App runs. Next: the Leader raises the decision request to the
   Owner, and nothing is built until the Owner rules.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Hand-off — T29 `wl-prefill-assessment`, node 1

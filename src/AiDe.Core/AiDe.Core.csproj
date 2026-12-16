@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!--
@@ -10,7 +10,7 @@
       hand-write unsafe code. Nothing outside Terminal/ needs interop at all, and the runtime
       contains no `unsafe` block of its own.
 
-      The library stays `net10.0` rather than retargeting to Windows: the ConPTY types are annotated
+      The library stays portable rather than retargeting to Windows: the ConPTY types are annotated
       [SupportedOSPlatform("windows")], which expresses the requirement without dragging every
       consumer of the fact store onto a Windows TFM to reach four kernel functions.
     -->

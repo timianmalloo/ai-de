@@ -9,7 +9,8 @@ tags: [proof-pack, privacy, gate, workbench-loops]
 links:
   - { to: architecture, rel: implements }
 review-by: 2027-04-19
-review-suggested: []
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 summary: >-
   tools/verify-no-account-identity.py refuses email-shaped strings in tracked docs/proof/ and .agents/
   files, masks the local part in every finding, and proves it can fail with --self-test.

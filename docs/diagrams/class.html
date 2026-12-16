@@ -69,4 +69,12 @@ th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); 
  EvidenceAssertion *-- Provenance</code></pre>
 <h2>Durable grain and history</h2>
 <p>One fact is one extractor&#x27;s normalized subject/predicate/object assertion at one artifact revision. <code>WorkspaceSchema.cs</code> contains dimensions (<code>workspace_dim</code>, <code>node_dim</code>, <code>session_dim</code>), append-only scope/receipt/dispatch/prompt facts and an explicitly rebuildable <code>claim_current_cache</code>. Update/delete triggers protect immutable tables. Scope generation and core epoch gate commits. Separate watcher observations and session/envelope journals are not merged into the code-fact schema by assumption.</p>
-<p>The proposed factory WorkItem/Criterion/Assessment/Decision model is <strong>Inferred future design</strong> in the proposal, not a recovered class or a new implemented table. Source/test facts do not establish semantic acceptance solely because they can be linked.</p></main></body></html>
+<p>At <code>beae78d1</code>, <code>Store/Records/WorkbenchRecords.cs:57–130</code> separately declares <code>JourneyRow</code>, <code>AttemptRow</code> and <code>OutcomeRow</code>. One attempt row identifies a dispatch; outcome rows state what was later observed about that attempt. <code>AttemptStateFold</code> computes its state from that evidence; a provider response is not operator acceptance.</p>
+<pre><code class="language-mermaid">classDiagram
+ JourneyRow &quot;0..1&quot; &lt;-- &quot;0..*&quot; NotebookRow : owner journey identity
+ NotebookRow &quot;1&quot; &lt;-- &quot;0..*&quot; NotebookRevisionRow : notebook identity
+ NotebookRevisionRow &quot;1&quot; &lt;-- &quot;0..*&quot; AttemptRow : notebook and revision
+ AttemptRow &quot;1&quot; &lt;-- &quot;0..*&quot; OutcomeRow : dispatch key reference
+ AttemptStateFold ..&gt; AttemptRow
+ AttemptStateFold ..&gt; OutcomeRow</code></pre>
+<p>The broader WorkItem/Criterion/Assessment/Decision assurance model is still a proposal, not the same as these recovered types. Source/test links do not establish semantic acceptance.</p></main></body></html>

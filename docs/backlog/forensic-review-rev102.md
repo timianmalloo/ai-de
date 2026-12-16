@@ -17,6 +17,9 @@ review-suggested:
 
 # Proposed remediation backlog
 
+This is the historical proposal. See the [revision 110 backlog](forensic-review-rev110.md)
+for current triage and the disposition of these IDs.
+
 All items have status **proposed**; priorities are ordinal judgments, not quantified failure
 probabilities. No P0 was demonstrated. Two P1 issues are executed reproductions. New factory
 features belong to the proposal roadmap and are not mislabeled existing defects.

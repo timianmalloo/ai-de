@@ -1,0 +1,5 @@
+{"agent": "waves-mcp-read", "at": 1797386089.538233, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-mcp/PROOF.html", "session": "waves-mcp-read", "wi": ""}
+{"agent": "waves-mcp-read", "at": 1797386089.5872958, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-mcp/PROOF.md", "session": "waves-mcp-read", "wi": ""}
+{"agent": "waves-mcp-read", "at": 1797386089.6359982, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-mcp/main.rs", "session": "waves-mcp-read", "wi": ""}
+{"agent": "waves-mcp-read", "at": 1797386089.6819844, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-mcp/store.rs", "session": "waves-mcp-read", "wi": ""}
+{"agent": "waves-mcp-read", "at": 1797386089.7319553, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/mcp_stdio.rs", "session": "waves-mcp-read", "wi": ""}

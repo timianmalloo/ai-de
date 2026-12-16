@@ -1,0 +1,3 @@
+{"agent": "waves-disposition", "at": 1797387412.689808, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/disposition.rs", "session": "waves-disposition", "wi": ""}
+{"agent": "waves-disposition", "at": 1797387412.7373376, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "session": "waves-disposition", "wi": ""}
+{"agent": "waves-disposition", "at": 1797387412.7873363, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/dispositions.rs", "session": "waves-disposition", "wi": ""}

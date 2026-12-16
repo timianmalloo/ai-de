@@ -1,0 +1,6 @@
+{"agent": "waves-wirefinal", "at": 1797398811.5732212, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/legacy.rs", "session": "waves-wirefinal", "wi": ""}
+{"agent": "waves-wirefinal", "at": 1797398811.6232293, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-daemon/legacy_writes.rs", "session": "waves-wirefinal", "wi": ""}
+{"agent": "waves-wirefinal", "at": 1797398811.675927, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/legacy_ipc.rs", "session": "waves-wirefinal", "wi": ""}
+{"agent": "waves-wirefinal", "at": 1797398811.72493, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/legacy_writes.rs", "session": "waves-wirefinal", "wi": ""}
+{"agent": "waves-wirefinal", "at": 1797398811.778695, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/legacy_writes_peer/Program.cs", "session": "waves-wirefinal", "wi": ""}
+{"agent": "waves-wirefinal", "at": 1797398811.8266954, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/legacy_writes_peer/run.ps1", "session": "waves-wirefinal", "wi": ""}

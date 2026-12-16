@@ -1,0 +1,13 @@
+{"agent": "waves-guard", "at": 1797391800.573787, "code": null, "kind": "allowed", "path": "rust/Cargo.lock", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391800.6402645, "code": null, "kind": "allowed", "path": "rust/crates/aide-core/Cargo.toml", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391800.712124, "code": null, "kind": "allowed", "path": "rust/crates/aide-core/src/lib.rs", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391800.7757776, "code": null, "kind": "allowed", "path": "rust/crates/aide-core/src/privacy.rs", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391800.8399055, "code": null, "kind": "allowed", "path": "rust/crates/aide-core/tests/credential_boundaries.rs", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391800.9020493, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391800.9705894, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/local_models.rs", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391801.1128082, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391801.279018, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/notebook.rs", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391801.3460228, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391801.4245327, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391801.490615, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "session": "waves-guard", "wi": ""}
+{"agent": "waves-guard", "at": 1797391801.5551176, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/protected_input.rs", "session": "waves-guard", "wi": ""}

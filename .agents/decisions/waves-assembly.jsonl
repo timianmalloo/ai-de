@@ -1,0 +1,9 @@
+{"agent": "waves-assembly", "at": 1797386145.7330613, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/local_models.rs", "session": "waves-assembly", "wi": ""}
+{"agent": "waves-assembly", "at": 1797386145.7810652, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "session": "waves-assembly", "wi": ""}
+{"agent": "waves-assembly", "at": 1797386145.8326828, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "session": "waves-assembly", "wi": ""}
+{"agent": "waves-assembly", "at": 1797386145.8786628, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/store.rs", "session": "waves-assembly", "wi": ""}
+{"agent": "waves-assembly", "at": 1797386145.9317377, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/views.rs", "session": "waves-assembly", "wi": ""}
+{"agent": "waves-assembly", "at": 1797386145.9797378, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/cli_tools.rs", "session": "waves-assembly", "wi": ""}
+{"agent": "waves-assembly", "at": 1797386146.0282485, "code": null, "kind": "allowed", "path": "rust/packaging/AppxManifest.xml", "session": "waves-assembly", "wi": ""}
+{"agent": "waves-assembly", "at": 1797386146.0792482, "code": null, "kind": "allowed", "path": "rust/packaging/New-WorkbenchPackage.ps1", "session": "waves-assembly", "wi": ""}
+{"agent": "waves-assembly", "at": 1797386146.1347582, "code": null, "kind": "allowed", "path": "rust/packaging/qualification/measure-terminal.py", "session": "waves-assembly", "wi": ""}

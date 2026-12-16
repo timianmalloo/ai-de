@@ -14,6 +14,8 @@ summary: >-
   The Owner's hand-off to the spawned Opus Leader session for the workbench-loops drive:
   identities, what the Owner already did, the first turn, the cadence, and the Windows forms of
   every coord verb. The binding law is the drive prompt; this brief only adds the seat wiring.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # You are the Leader

@@ -13,6 +13,8 @@ summary: >-
   The real test fails alone on origin/main (aa76bd6d) and on d986e4a4, with the same message, 3 of 3 runs each. A scratch
   capture repeating its steps shows the same state on both: the Space key is handled at the fold, IsPressed turns on then
   off, no click follows, IsExpanded and IsFoldOpen stay false. No difference between the shas was observed. No cause is claimed.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Evidence: T33 `wl-fold-diag`

@@ -1,0 +1,8 @@
+{"agent": "rust-coord", "at": 1797353247.9645407, "kind": "session-start", "path": "-", "seq": 1, "session": "rust-shell", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-dev-shell"}
+{"agent": "rust-shell", "at": 1797353349.1033764, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 2, "session": "rust-shell", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "rust-shell", "at": 1797353357.0678313, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 3, "session": "rust-shell", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "rust-shell", "at": 1797353400.9180422, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 4, "session": "rust-shell", "wi": "WI-0"}
+{"agent": "rust-shell", "at": 1797354174.1534147, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 5, "session": "rust-shell", "wi": "WI-0"}
+{"agent": "rust-shell", "at": 1797354189.0918236, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 6, "session": "rust-shell", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "rust-shell", "at": 1797354263.2623465, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "seq": 7, "session": "rust-shell", "wi": "WI-0"}
+{"agent": "rust-shell", "at": 1797354369.1500278, "kind": "session-end", "path": "-", "seq": 8, "session": "rust-shell", "wi": "WI-0", "worktree": "ai-de-rust-dev-shell"}

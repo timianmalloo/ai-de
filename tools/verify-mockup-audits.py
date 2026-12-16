@@ -48,6 +48,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -92,6 +93,10 @@ VERDICT_PLACEHOLDER = re.compile(r'id="verdict"[^>]*>\s*measuring', re.I)
 VERDICT_NOT_RENDERED = re.compile(r'id="(?:verdict|h-audit)"[^>]*>(?:(?!</span>).)*?page not rendered', re.I | re.S)
 
 
+class RenderUnavailable(Exception):
+    """The browser did not produce an inspectable render."""
+
+
 def find_browser() -> str | None:
     for name in BROWSER_CANDIDATES:
         found = shutil.which(name)
@@ -121,16 +126,28 @@ def render(browser: str, html_path: Path) -> tuple[str, str]:
             "--v=1",
             html_path.resolve().as_uri(),
         ]
-        proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=RENDER_TIMEOUT_S, encoding="utf-8", errors="replace"
-        )
+        try:
+            proc = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=RENDER_TIMEOUT_S, encoding="utf-8", errors="replace"
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RenderUnavailable(f"browser exceeded {RENDER_TIMEOUT_S}s") from exc
+        except OSError as exc:
+            raise RenderUnavailable(f"cannot start browser: {exc.strerror}") from exc
+        if proc.returncode != 0:
+            raise RenderUnavailable(f"browser exited with code {proc.returncode}")
+        if not proc.stdout.strip():
+            raise RenderUnavailable("browser produced no DOM")
         return proc.stdout, proc.stderr
 
 
 def findings_for(browser: str, html_path: Path) -> list[str]:
     """DC-147's two failure signatures, read from one headless render. Never asserts what it did
     not observe: a page with no #verdict element is simply not checked for the placeholder half."""
-    dom, log = render(browser, html_path)
+    try:
+        dom, log = render(browser, html_path)
+    except RenderUnavailable as exc:
+        return [f"render not checked: {Path(browser).name}: {exc}"]
 
     problems = [f"console: {m.group(1)}" for m in CONSOLE_UNCAUGHT.finditer(log)]
 
@@ -211,16 +228,33 @@ def run_self_test(browser: str) -> int:
         healthy.write_text(HEALTHY_FIXTURE, encoding="utf-8", newline="\n")
         hidden.write_text(HIDDEN_FIXTURE, encoding="utf-8", newline="\n")
 
+        with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess(
+            args=[], returncode=0, stdout="", stderr=""
+        )):
+            empty_problems = findings_for(browser, healthy)
+        with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess(
+            args=[], returncode=7, stdout=HEALTHY_FIXTURE, stderr=""
+        )):
+            failed_problems = findings_for(browser, healthy)
         broken_problems = findings_for(browser, broken)
         healthy_problems = findings_for(browser, healthy)
         hidden_problems = findings_for(browser, hidden)
 
     ok = True
 
-    if not broken_problems:
+    if not any("no DOM" in p for p in empty_problems):
+        print("SELF-TEST FAILED: an empty browser result was treated as clean.", file=sys.stderr)
+        ok = False
+    if not any("exited with code 7" in p for p in failed_problems):
+        print("SELF-TEST FAILED: a browser failure with output was treated as a render.", file=sys.stderr)
+        ok = False
+
+    if not any("Uncaught ReferenceError: h_theme is not defined" in p for p in broken_problems) or not any(
+        "still reads its placeholder" in p for p in broken_problems
+    ):
         print(
-            "SELF-TEST FAILED: the planted breakage (an undefined bare identifier, a verdict "
-            "strip stuck on its placeholder) was NOT caught.",
+            "SELF-TEST FAILED: did not observe both the planted ReferenceError and the stuck "
+            f"verdict. Findings: {broken_problems}",
             file=sys.stderr,
         )
         ok = False

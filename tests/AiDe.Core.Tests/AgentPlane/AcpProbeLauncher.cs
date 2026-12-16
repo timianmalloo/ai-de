@@ -23,7 +23,7 @@ internal static class AcpProbeLauncher
         // reporting on a binary that is not the one under test, which is the DC-012 shape.
         var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent?.Name ?? "Debug";
         var name = "AiDe.Core.AcpProbe" + (OperatingSystem.IsWindows() ? ".exe" : string.Empty);
-        var candidate = Path.Combine(root, configuration, "net10.0", name);
+        var candidate = Path.Combine(root, configuration, "net11.0", name);
 
         Assert.True(
             File.Exists(candidate),

@@ -12,6 +12,8 @@ review-by: "2026-11-19"
 summary: >-
   A read-only 500 ms sampler through 10 full App runs. One focus (none) event, class (c). chrome.exe held the
   foreground in every sample, passing tests included. No cause is claimed.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T40 - the foreground and the keyboard focus under a full App run

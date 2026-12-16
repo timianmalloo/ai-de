@@ -16,6 +16,8 @@ summary: >-
   checks (T5) are red-then-green with the recorded real claude-code Stop (Interrupted); the schema checks are
   T2's, the redaction function T7's, the folds T6's and the App binding T8's. The human demo script is left
   for the Leader after T8 joins.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Proof Pack: WL-1a — the revision ↔ attempt seam

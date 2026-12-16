@@ -1,0 +1,8 @@
+{"agent": "waves-refresh", "at": 1797388954.0910478, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/monitor.rs", "session": "waves-refresh", "wi": ""}
+{"agent": "waves-refresh", "at": 1797388954.1459768, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector.rs", "session": "waves-refresh", "wi": ""}
+{"agent": "waves-refresh", "at": 1797388954.204508, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "session": "waves-refresh", "wi": ""}
+{"agent": "waves-refresh", "at": 1797388954.2605677, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/workspace_monitor.rs", "session": "waves-refresh", "wi": ""}
+{"agent": "waves-refresh", "at": 1797388964.079193, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/monitor.rs", "session": "waves-refresh", "wi": ""}
+{"agent": "waves-refresh", "at": 1797388964.1337552, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector.rs", "session": "waves-refresh", "wi": ""}
+{"agent": "waves-refresh", "at": 1797388964.190862, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "session": "waves-refresh", "wi": ""}
+{"agent": "waves-refresh", "at": 1797388964.2445667, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/workspace_monitor.rs", "session": "waves-refresh", "wi": ""}

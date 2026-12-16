@@ -42,7 +42,7 @@ public sealed class TheReadBackRunsWhenTheHostBindsTests(ITestOutputHelper outpu
 
     private string LockFile => Path.Combine(_fixture.Root, ".aide", "attempt-host.lock");
 
-    private AttemptScope Scope => new("workspace", _fixture.Store.CoreEpoch, SessionGeneration: 1);
+    private AttemptScope CreateScope() => new("workspace", _fixture.Store.CoreEpoch, SessionGeneration: 1);
 
     private static string Line(AttemptRow attempt) =>
         $"Sent from revision {attempt.RevisionNo} · request {attempt.ProjectionSha![..7]} · via claude-code";
@@ -152,7 +152,7 @@ public sealed class TheReadBackRunsWhenTheHostBindsTests(ITestOutputHelper outpu
                         opened = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                         return counted = CountingHost.Over(opened);
                     },
-                    Scope);
+                    CreateScope());
                 var surface = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = surface;
                 _fixture.ConfigureStub(surface);
@@ -301,7 +301,7 @@ public sealed class TheReadBackRunsWhenTheHostBindsTests(ITestOutputHelper outpu
 
                         return opened = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                     },
-                    Scope);
+                    CreateScope());
                 var surface = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = surface;
                 _fixture.ConfigureStub(surface);
@@ -443,7 +443,7 @@ public sealed class TheReadBackRunsWhenTheHostBindsTests(ITestOutputHelper outpu
                         await Task.Run(() => AtLeast(Held));
                         throw new IOException("the lock file's folder is read-only");
                     },
-                    Scope);
+                    CreateScope());
                 var surface = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = surface;
                 _fixture.ConfigureStub(surface);
@@ -500,7 +500,7 @@ public sealed class TheReadBackRunsWhenTheHostBindsTests(ITestOutputHelper outpu
                 opened = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                 return FailingReads.Over(opened, read);
             },
-            Scope);
+            CreateScope());
         var surface = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
         window.Content = surface;
         _fixture.ConfigureStub(surface);
@@ -588,7 +588,7 @@ public sealed class TheReadBackRunsWhenTheHostBindsTests(ITestOutputHelper outpu
                 opened = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                 return wrap(opened);
             },
-            Scope);
+            CreateScope());
         var surface = new SessionDocumentSurface(model, null, said ?? new RecordingAnnouncer());
         window.Content = surface;
         _fixture.ConfigureStub(surface);
@@ -635,7 +635,7 @@ public sealed class TheReadBackRunsWhenTheHostBindsTests(ITestOutputHelper outpu
                 var host = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                 var counted = CountingHost.Over(host);
                 var model = _fixture.NewModel();
-                model.Runs.BindHost(counted, Scope);
+                model.Runs.BindHost(counted, CreateScope());
                 var first = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = first;
                 await first.LastReadBack.WaitAsync(NotebookFixture.Bound);
@@ -653,7 +653,7 @@ public sealed class TheReadBackRunsWhenTheHostBindsTests(ITestOutputHelper outpu
                 Assert.True(CountingHost.Reads(counted, a.DispatchKey) == 1, $"a second document over one bind read attempt A back {CountingHost.Reads(counted, a.DispatchKey)} times");
 
                 // A second bind reads back exactly once more; the attempts it finds are held, so no row is added.
-                model.Runs.BindHost(counted, Scope);
+                model.Runs.BindHost(counted, CreateScope());
                 await UntilAsync(window, () => CountingHost.Reads(counted, b.DispatchKey) >= 2, () => $"the second bind read attempt B back {CountingHost.Reads(counted, b.DispatchKey)} times in all");
                 await second.LastReadBack.WaitAsync(NotebookFixture.Bound);
                 await Settle(window, rounds: 5);
@@ -691,7 +691,7 @@ public sealed class TheReadBackRunsWhenTheHostBindsTests(ITestOutputHelper outpu
                         opened = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                         return counted = CountingHost.Over(opened);
                     },
-                    Scope);
+                    CreateScope());
                 var surface = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = surface;
                 await UntilAsync(window, () => model.Runs.CanRetryHost, () => $"the first open never failed; refusal \"{model.Runs.HostRefusal}\"");
@@ -718,7 +718,7 @@ public sealed class TheReadBackRunsWhenTheHostBindsTests(ITestOutputHelper outpu
         _fixture.ReleaseRun();
         var host = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
         var model = _fixture.NewModel();
-        model.Runs.BindHost(host, Scope);
+        model.Runs.BindHost(host, CreateScope());
         var surface = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
         window.Content = surface;
         _fixture.ConfigureStub(surface);

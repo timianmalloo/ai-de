@@ -1,0 +1,5 @@
+{"agent": "next-console", "at": 1797361323.246451, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/command_line.rs", "session": "next-console", "wi": ""}
+{"agent": "next-console", "at": 1797361323.2924864, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "session": "next-console", "wi": ""}
+{"agent": "next-console", "at": 1797361323.3410158, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/cli_journey.rs", "session": "next-console", "wi": ""}
+{"agent": "next-console", "at": 1797361552.191978, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/main.rs", "session": "next-console", "wi": ""}
+{"agent": "next-console", "at": 1797361552.2386506, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/cli_journey.rs", "session": "next-console", "wi": ""}

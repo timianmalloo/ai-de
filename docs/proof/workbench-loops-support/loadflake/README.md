@@ -12,6 +12,8 @@ review-by: "2026-11-19"
 summary: >-
   Ten full Core+App runs on 84538f7f. Core never failed. App failed 3 tests in 8 runs and 4 in 2; 3 fail every run.
   Neither named load-only instance reproduced. No cause is claimed.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Evidence: T31 `wl-loadflake`

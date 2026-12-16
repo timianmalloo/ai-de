@@ -69,7 +69,7 @@ public sealed class ShellBootstrapTests : IDisposable
 
         var root = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "AiDe.Daemon", "bin"));
-        var candidate = Path.Combine(root, configuration, "net10.0-windows", "AiDe.Daemon.exe");
+        var candidate = Path.Combine(root, configuration, "net11.0-windows", "AiDe.Daemon.exe");
 
         Assert.True(
             File.Exists(candidate),

@@ -1,0 +1,23 @@
+[package]
+name = "aide-desktop"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+aide-core = { path = "../aide-core" }
+notify = { version = "8.2", default-features = false }
+quick-xml = "0.42"
+rusqlite = { version = "0.44.0", default-features = false, features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tree-sitter = "0.25.10"
+tree-sitter-c-sharp = "0.24"
+tree-sitter-python = "0.25"
+tree-sitter-rust = "0.24"
+tree-sitter-typescript = "0.23.2"
+ureq = { version = "3", default-features = false }
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_System_Console", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Threading", "Win32_System_JobObjects", "Win32_Security", "Win32_UI_WindowsAndMessaging", "Win32_Storage_FileSystem", "Win32_System_LibraryLoader", "Win32_UI_Input_KeyboardAndMouse", "Win32_Graphics_Gdi"] }

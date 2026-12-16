@@ -1,0 +1,8 @@
+{"agent": "waves-lead", "at": 1797384735.5173016, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-recovery", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-recovery"}
+{"agent": "waves-recovery", "at": 1797384864.9555962, "kind": "claim", "path": "rust/crates/aide-desktop/tests/recovery.rs", "seq": 2, "session": "waves-recovery", "ttl": 600.0, "wi": "WI-0"}
+{"agent": "waves-recovery", "at": 1797384985.086707, "kind": "release", "path": "rust/crates/aide-desktop/tests/recovery.rs", "seq": 3, "session": "waves-recovery", "wi": "WI-0"}
+{"agent": "waves-recovery", "at": 1797385006.041021, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-recover/", "seq": 4, "session": "waves-recovery", "ttl": 840.0, "wi": "WI-0"}
+{"agent": "waves-recovery", "at": 1797385343.3034277, "kind": "claim", "path": "rust/crates/aide-desktop/tests/recovery.rs", "seq": 5, "session": "waves-recovery", "ttl": 480.0, "wi": "WI-0"}
+{"agent": "waves-recovery", "at": 1797385664.9829109, "kind": "release", "path": "rust/crates/aide-desktop/tests/recovery.rs", "seq": 6, "session": "waves-recovery", "wi": "WI-0"}
+{"agent": "waves-recovery", "at": 1797385676.8952837, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-recover/", "seq": 7, "session": "waves-recovery", "wi": "WI-0"}
+{"agent": "waves-recovery", "at": 1797386643.9952273, "kind": "session-end", "path": "-", "seq": 8, "session": "waves-recovery", "wi": "WI-0", "worktree": "ai-de-waves-recovery"}

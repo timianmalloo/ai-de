@@ -29,7 +29,7 @@ public sealed class NoDispatchOutsideTheHostTests : IDisposable
 
     private string LockFile => Path.Combine(_fixture.Root, ".aide", "attempt-host.lock");
 
-    private AttemptScope Scope => new("ws-t8", _fixture.Store.CoreEpoch, SessionGeneration: 1);
+    private AttemptScope CreateScope() => new("ws-t8", _fixture.Store.CoreEpoch, SessionGeneration: 1);
 
     private async Task<IAttemptHost> OpenHost() =>
         await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
@@ -40,7 +40,7 @@ public sealed class NoDispatchOutsideTheHostTests : IDisposable
         Pump(async (window, model, document) =>
         {
             var opening = new TaskCompletionSource<IAttemptHost>(TaskCreationOptions.RunContinuationsAsynchronously);
-            model.Runs.BindHostWhenOpen(() => opening.Task, Scope);
+            model.Runs.BindHostWhenOpen(() => opening.Task, CreateScope());
 
             document.Composer.Draft.SetFreeFormText("say ok");
             Assert.NotNull(document.Composer.Send());
@@ -73,7 +73,7 @@ public sealed class NoDispatchOutsideTheHostTests : IDisposable
         Pump(async (window, model, document) =>
         {
             using var holder = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
-            model.Runs.BindHostWhenOpen(OpenHost, Scope);
+            model.Runs.BindHostWhenOpen(OpenHost, CreateScope());
 
             document.Composer.Draft.SetFreeFormText("say ok");
             document.Composer.Send();
@@ -93,7 +93,7 @@ public sealed class NoDispatchOutsideTheHostTests : IDisposable
         Pump(async (window, model, document) =>
         {
             var tries = 0;
-            model.Runs.BindHostWhenOpen(() => ++tries == 1 ? Task.FromException<IAttemptHost>(new IOException("the lock file's folder is read-only")) : OpenHost(), Scope);
+            model.Runs.BindHostWhenOpen(() => ++tries == 1 ? Task.FromException<IAttemptHost>(new IOException("the lock file's folder is read-only")) : OpenHost(), CreateScope());
             await UntilAsync(window, () => model.Runs.HostRefusal is not null, () => "the open failure was never surfaced");
 
             Assert.Contains("the lock file's folder is read-only", model.Runs.HostRefusal, StringComparison.Ordinal);
@@ -122,7 +122,7 @@ public sealed class NoDispatchOutsideTheHostTests : IDisposable
             var current = _fixture.Store.CoreEpoch;
 
             // Bound under an epoch a daemon restart has since replaced; the refresh reads the new handshake's.
-            model.Runs.BindHost(host, Scope with { WorkspaceEpoch = current + 7, RefreshEpoch = _ => Task.FromResult(current) });
+            model.Runs.BindHost(host, CreateScope() with { WorkspaceEpoch = current + 7, RefreshEpoch = _ => Task.FromResult(current) });
             document.Composer.Draft.SetFreeFormText("say ok");
             Assert.NotNull(document.Composer.Send());
             _fixture.ReleaseRun();
@@ -144,7 +144,7 @@ public sealed class NoDispatchOutsideTheHostTests : IDisposable
         Pump(async (window, model, document) =>
         {
             var holder = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
-            model.Runs.BindHostWhenOpen(OpenHost, Scope);
+            model.Runs.BindHostWhenOpen(OpenHost, CreateScope());
             var send = ButtonIn(document.Composer, b => Equals(b.Content, "Send"));
             await UntilAsync(window, () => !send.IsEnabled, () => "Send stayed enabled while another window holds the host");
 
@@ -167,7 +167,7 @@ public sealed class NoDispatchOutsideTheHostTests : IDisposable
         Pump(async (window, model, document) =>
         {
             var tries = 0;
-            model.Runs.BindHostWhenOpen(() => ++tries == 1 ? Task.FromException<IAttemptHost>(new IOException("the lock file's folder is read-only")) : OpenHost(), Scope);
+            model.Runs.BindHostWhenOpen(() => ++tries == 1 ? Task.FromException<IAttemptHost>(new IOException("the lock file's folder is read-only")) : OpenHost(), CreateScope());
             var send = ButtonIn(document.Composer, b => Equals(b.Content, "Send"));
             await UntilAsync(window, () => !send.IsEnabled, () => "Send stayed enabled after the host failed to open");
 

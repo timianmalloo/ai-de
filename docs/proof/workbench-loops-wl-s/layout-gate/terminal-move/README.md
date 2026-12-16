@@ -8,6 +8,8 @@ links:
   - { to: architecture, rel: implements }
 review-by: 2027-01-20
 summary: "T21 n11: MovingTheParkedTerminalIntoAVisibleZone_LosesNoPane_MovesOnlyIt_AndBuildsIt moves terminal-1 from the collapsed Bottom into Left through host.Controller.Move. Green; red with LayoutApplied removed. Whole suites: only the two known App failures."
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T21 node 11 - the terminal move on the route

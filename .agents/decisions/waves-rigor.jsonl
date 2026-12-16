@@ -1,0 +1,3 @@
+{"agent": "waves-rigor", "at": 1797393704.0418715, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "session": "waves-rigor", "wi": ""}
+{"agent": "waves-rigor", "at": 1797393704.1043887, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts/rigor.rs", "session": "waves-rigor", "wi": ""}
+{"agent": "waves-rigor", "at": 1797393704.1609058, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/rigor.rs", "session": "waves-rigor", "wi": ""}

@@ -1,0 +1,16 @@
+{"agent": "waves-lead", "at": 1797394009.421599, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-retention", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-retention"}
+{"agent": "waves-retention", "at": 1797394046.1513567, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention.rs", "seq": 2, "session": "waves-retention", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-retention", "at": 1797394046.360902, "kind": "claim", "path": "rust/crates/aide-desktop/tests/retention.rs", "seq": 3, "session": "waves-retention", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-retention", "at": 1797394206.2333183, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention.rs", "seq": 4, "session": "waves-retention", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-retention", "at": 1797394206.431374, "kind": "claim", "path": "rust/crates/aide-desktop/tests/retention.rs", "seq": 5, "session": "waves-retention", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-retention", "at": 1797394334.6466892, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention/receipts.md", "seq": 6, "session": "waves-retention", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-retention", "at": 1797394334.8537285, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention/receipts.html", "seq": 7, "session": "waves-retention", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "Codex retention", "at": 1797394424.6794572, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention.rs", "seq": 8, "session": "waves-retention", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "Codex retention", "at": 1797394424.910293, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention/receipts.md", "seq": 9, "session": "waves-retention", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "Codex retention", "at": 1797394425.1274629, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention/receipts.html", "seq": 10, "session": "waves-retention", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "Codex retention", "at": 1797394425.3495243, "kind": "claim", "path": "rust/crates/aide-desktop/tests/retention.rs", "seq": 11, "session": "waves-retention", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-retention", "at": 1797394434.088224, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention.rs", "seq": 12, "session": "waves-retention", "wi": "WI-0"}
+{"agent": "waves-retention", "at": 1797394434.167751, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention/receipts.md", "seq": 13, "session": "waves-retention", "wi": "WI-0"}
+{"agent": "waves-retention", "at": 1797394434.2472801, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/retention/receipts.html", "seq": 14, "session": "waves-retention", "wi": "WI-0"}
+{"agent": "waves-retention", "at": 1797394434.3287992, "kind": "release", "path": "rust/crates/aide-desktop/tests/retention.rs", "seq": 15, "session": "waves-retention", "wi": "WI-0"}
+{"agent": "waves-retention", "at": 1797395446.517899, "kind": "session-end", "path": "-", "seq": 16, "session": "waves-retention", "wi": "WI-0", "worktree": "ai-de-waves-retention"}

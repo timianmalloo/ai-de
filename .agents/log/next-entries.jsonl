@@ -1,0 +1,6 @@
+{"agent": "rust-coord", "at": 1797360722.0268278, "kind": "session-start", "path": "-", "seq": 1, "session": "next-entries", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-rust-next-entries"}
+{"agent": "next-entries", "at": 1797361168.3936844, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/entries.rs", "seq": 2, "session": "next-entries", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "next-entries", "at": 1797361168.5747104, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/store.rs", "seq": 3, "session": "next-entries", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "next-entries", "at": 1797361205.8788247, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/entries.rs", "seq": 4, "session": "next-entries", "wi": "WI-0"}
+{"agent": "next-entries", "at": 1797361205.9613404, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/store.rs", "seq": 5, "session": "next-entries", "wi": "WI-0"}
+{"agent": "next-entries", "at": 1797361644.6625967, "kind": "session-end", "path": "-", "seq": 6, "session": "next-entries", "wi": "WI-0", "worktree": "ai-de-rust-next-entries"}

@@ -204,10 +204,10 @@ internal sealed class AttemptHostFixture : IDisposable
         }
     }
 
-    public AttemptHostOptions Options => new(WorkspaceRoot);
+    public AttemptHostOptions CreateOptions() => new(WorkspaceRoot);
 
     public Task<AttemptHost> OpenAsync(AttemptHostOptions? options = null, IAttemptLedger? ledger = null) =>
-        AttemptHost.OpenAsync(ledger ?? new AiDe.Core.Dispatch.BoundaryDispatcher(Store), LockFile, CancellationToken.None, options ?? Options);
+        AttemptHost.OpenAsync(ledger ?? new AiDe.Core.Dispatch.BoundaryDispatcher(Store), LockFile, CancellationToken.None, options ?? CreateOptions());
 
     public AttemptDispatch Dispatch(string envelopeId = "env-1", string? currentProjection = "proj-sha", string? queuedAfter = null) => new(
         new GovernedRunRequest(

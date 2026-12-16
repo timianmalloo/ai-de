@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Assurance Eval Samples</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from rust-assurance-eval-samples.md</div><h1>Exact-cohort eval samples</h1>
+<p><strong>Verified in candidate `d137f3b1efed3ba3e7ee61574a5bb2f9b8a3f639`, not in the workbench.</strong> The input grain is one synthetic evaluator observation per declared sample. Selection pins producer and version, workspace and content baseline, dataset, input, observed route, rubric, and budget. The reader retains ordering and provenance without mutating observations. Only a pass or fail contributes to the adjudicated count.</p>
+<table><thead><tr><th>Claim</th><th>Oracle in <code>rust/crates/aide-core/src/assurance/eval_samples.rs</code></th></tr></thead><tbody><tr><td>Five declared samples can yield just two adjudications.</td><td><code>distinct_states_derive_one_passed_from_two_adjudicated</code> requires one pass out of two adjudicated, with ungraded, skipped, and not-run observations distinct. <code>zero_adjudicated_has_no_rate_and_is_not_a_pass</code> requires no rate when none was judged.</td></tr><tr><td>Cohort changes never reuse old results.</td><td><code>rubric_and_budget_changes_do_not_reuse_an_old_cohort</code> varies each value independently and requires not recorded without changing the original cohort.</td></tr><tr><td>Incomplete or conflicting declarations are not treated as measured.</td><td><code>duplicate_occurrence_is_rejected_instead_of_double_counted</code> refuses repeated identity. <code>valid_smaller_cohort_preserves_rates_and_declared_order</code> proves the fixture&#x27;s five rows are not a reader constraint.</td></tr><tr><td>Opaque evidence follows the provided read scope.</td><td><code>unauthorized_projection_withholds_evidence_targets_but_preserves_provenance</code> requires the evidence target to be absent even as the observation remains attributable. The fixture does not dereference it.</td></tr></tbody></table>
+<p><strong>Red and green.</strong> The smaller-cohort oracle was observed rejecting two valid declarations as <code>InvalidDeclaration { declared: 2 }</code> before the fix. The Coordinator reran <code>rustfmt --check</code> and all ten standalone MSVC tests against SHA-256 <code>dcb565f204c86b260a6bb8bb4761ae4b5caab69f74a5e1d7ef79db5719e589b8</code>; all ten passed. The exact local commit changes one file and has no workspace registration yet.</p>
+<p><strong>Residual gap.</strong> This does not qualify an eval producer, authorize evidence retrieval, establish model or runtime route identity, render the Review panel, or accept any work. Integration and evidence-access proof remain separate.</p></main></body></html>

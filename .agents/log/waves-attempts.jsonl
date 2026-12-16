@@ -1,0 +1,14 @@
+{"agent": "waves-history", "at": 1797386498.7499084, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-attempts", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-attempts"}
+{"agent": "waves-attempts", "at": 1797386566.7451544, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 2, "session": "waves-attempts", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797386566.9441638, "kind": "claim", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 3, "session": "waves-attempts", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797386611.4447596, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison/journal.rs", "seq": 4, "session": "waves-attempts", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797387128.9303837, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 5, "session": "waves-attempts", "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797387129.013915, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison/journal.rs", "seq": 6, "session": "waves-attempts", "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797387129.099441, "kind": "release", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 7, "session": "waves-attempts", "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797387514.1819024, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 8, "session": "waves-attempts", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797387514.3689508, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison/journal.rs", "seq": 9, "session": "waves-attempts", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797387514.5513606, "kind": "claim", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 10, "session": "waves-attempts", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797387661.8998425, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison.rs", "seq": 11, "session": "waves-attempts", "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797387661.9823675, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/comparison/journal.rs", "seq": 12, "session": "waves-attempts", "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797387662.0623708, "kind": "release", "path": "rust/crates/aide-desktop/tests/comparison.rs", "seq": 13, "session": "waves-attempts", "wi": "WI-0"}
+{"agent": "waves-attempts", "at": 1797390284.8924103, "kind": "session-end", "path": "-", "seq": 14, "session": "waves-attempts", "wi": "WI-0", "worktree": "ai-de-waves-attempts"}

@@ -12,6 +12,8 @@ links:
 review-by: "2026-11-18"
 summary: >-
   What T27 node 1 changed, the input mapping onto CurrentnessFold, and the one App suite failure outside this track.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Hand-off

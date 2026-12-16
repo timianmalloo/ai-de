@@ -1,0 +1,8 @@
+{"agent": "waves-live", "at": 1797388184.2628846, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-client", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-client"}
+{"agent": "waves-client", "at": 1797388288.6188295, "kind": "claim", "long_edit": "Owner-assigned W3/W4 red-first offline build and verification window", "path": "rust/crates/aide-desktop/src/bin/aide-cli/clients.rs", "seq": 2, "session": "waves-client", "ttl": 2100.0, "wi": "WI-0"}
+{"agent": "waves-client", "at": 1797388288.8358548, "kind": "claim", "long_edit": "Owner-assigned W3/W4 red-first offline build and verification window", "path": "rust/crates/aide-desktop/src/bin/aide-cli/clients", "seq": 3, "session": "waves-client", "ttl": 2100.0, "wi": "WI-0"}
+{"agent": "waves-client", "at": 1797388289.0473878, "kind": "claim", "long_edit": "Owner-assigned W3/W4 red-first offline build and verification window", "path": "rust/crates/aide-desktop/tests/tool_clients.rs", "seq": 4, "session": "waves-client", "ttl": 2100.0, "wi": "WI-0"}
+{"agent": "waves-client", "at": 1797388973.951494, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/clients.rs", "seq": 5, "session": "waves-client", "wi": "WI-0"}
+{"agent": "waves-client", "at": 1797388974.0340183, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/clients", "seq": 6, "session": "waves-client", "wi": "WI-0"}
+{"agent": "waves-client", "at": 1797388974.114021, "kind": "release", "path": "rust/crates/aide-desktop/tests/tool_clients.rs", "seq": 7, "session": "waves-client", "wi": "WI-0"}
+{"agent": "waves-client", "at": 1797389245.3134785, "kind": "session-end", "path": "-", "seq": 8, "session": "waves-client", "wi": "WI-0", "worktree": "ai-de-waves-client"}

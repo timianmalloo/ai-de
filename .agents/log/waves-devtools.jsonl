@@ -1,0 +1,14 @@
+{"agent": "waves-lead", "at": 1797387468.891863, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-devtools", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-devtools"}
+{"agent": "waves-devtools", "at": 1797387551.920808, "kind": "claim", "path": "rust/crates/aide-desktop/src/native_host/bootstrap.ps1", "seq": 2, "session": "waves-devtools", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387552.1218443, "kind": "claim", "path": "rust/crates/aide-desktop/src/native_host/mod.rs", "seq": 3, "session": "waves-devtools", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387552.3308787, "kind": "claim", "path": "rust/crates/aide-desktop/src/native_host/paths.rs", "seq": 4, "session": "waves-devtools", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387552.5379415, "kind": "claim", "path": "rust/crates/aide-desktop/tests/native_host.rs", "seq": 5, "session": "waves-devtools", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387774.0405302, "kind": "claim", "path": "rust/crates/aide-desktop/src/native_host/devtools-receipt.json", "seq": 6, "session": "waves-devtools", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387774.2276776, "kind": "claim", "path": "rust/crates/aide-desktop/src/native_host/devtools-terminal.json", "seq": 7, "session": "waves-devtools", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387816.4797404, "kind": "release", "path": "rust/crates/aide-desktop/src/native_host/bootstrap.ps1", "seq": 8, "session": "waves-devtools", "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387816.5552669, "kind": "release", "path": "rust/crates/aide-desktop/src/native_host/mod.rs", "seq": 9, "session": "waves-devtools", "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387816.6298947, "kind": "release", "path": "rust/crates/aide-desktop/src/native_host/paths.rs", "seq": 10, "session": "waves-devtools", "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387816.7065165, "kind": "release", "path": "rust/crates/aide-desktop/src/native_host/devtools-receipt.json", "seq": 11, "session": "waves-devtools", "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387816.7826726, "kind": "release", "path": "rust/crates/aide-desktop/src/native_host/devtools-terminal.json", "seq": 12, "session": "waves-devtools", "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797387816.8603308, "kind": "release", "path": "rust/crates/aide-desktop/tests/native_host.rs", "seq": 13, "session": "waves-devtools", "wi": "WI-0"}
+{"agent": "waves-devtools", "at": 1797390290.6931446, "kind": "session-end", "path": "-", "seq": 14, "session": "waves-devtools", "wi": "WI-0", "worktree": "ai-de-waves-devtools"}

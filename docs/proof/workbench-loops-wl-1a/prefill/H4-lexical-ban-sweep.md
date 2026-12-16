@@ -14,6 +14,8 @@ summary: >-
   Every test ban over src text (DoesNotContain, DoesNotMatch, Assert.False(...Contains), or a census that collects
   offenders), read against its premise after Rulings 180-182. 68 bans read, 1 already answered (the retired 'Suggest'
   clause), 63 hold, 4 stale in wording (one method). Nothing is now live. Nothing was changed.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # H4: lexical-ban sweep (DC-NEW-wl-t30-gate-evasion)

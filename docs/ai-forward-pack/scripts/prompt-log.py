@@ -271,6 +271,10 @@ def cmd_add(args):
                    "--session", args.session or "prompt-log",
                    "--summary", args.summary or "prompt logged for reuse",
                    "--prompt-file", "-"]
+            for option, value in (("goal", args.goal), ("tier", args.tier),
+                                  ("done-when", args.done_when)):
+                if value is not None:
+                    cmd.append(f"--{option}={value}")
             for t in (args.tag or []):
                 cmd += ["--tag", t]
             # The seam this script owns is UTF-8 by construction: the pipe is encoded here
@@ -592,6 +596,9 @@ def build_parser():
     a.add_argument("--label", help="a short label / shortname (default: derived from the first line)")
     a.add_argument("--session", help="the session id to record on the audit entry (default: prompt-log)")
     a.add_argument("--summary", help="the audit summary (default: 'prompt logged for reuse')")
+    a.add_argument("--goal", help="the turn's goal on the audit entry")
+    a.add_argument("--tier", help="the turn's declared ceremony tier (T0, T1, or T2)")
+    a.add_argument("--done-when", help="the turn's terminal condition on the audit entry")
     a.add_argument("--tag", action="append", help="a tag (repeatable)")
     a.add_argument("--quiet", action="store_true", help="don't echo the logged line")
     a.set_defaults(func=cmd_add)

@@ -1,7 +1,8 @@
 """Refuse a preservation push whose workflows differ from the current integration policy.
 
 Run with no argument the candidate is HEAD, so the pack runner (which runs every gate argument-free)
-checks the tree it is standing in against `main`. Pass a ref to check a branch before pushing it.
+checks the tree it is standing in against local `main`, or the fetched `origin/main` on a branch-only
+checkout. Pass a ref to check a branch before pushing it.
 
   python tools/verify-preservation-workflow-policy.py [candidate] [--policy main]
   python tools/verify-preservation-workflow-policy.py --self-test    prove the gate can fail (DC-104)
@@ -71,22 +72,35 @@ def self_test():
         failures = [f'{ref}: exit {code}, expected {want}'
                     for ref, want in expected
                     if (code := check('main', ref, cwd=work)) != want]
+
+        git(work, 'update-ref', 'refs/remotes/origin/main', 'refs/heads/main')
+        git(work, 'branch', '-m', 'main', 'former-main')
+        for args, want in ((('same',), 0), (('drift',), 1), (('same', '--policy', 'main'), 2)):
+            result = subprocess.run([sys.executable, __file__, *args], cwd=work,
+                                    capture_output=True, text=True, encoding='utf-8')
+            if result.returncode != want:
+                failures.append(f'{args}: exit {result.returncode}, expected {want}: '
+                                f'{result.stdout.strip()} {result.stderr.strip()}')
     if failures:
         print('self-test FAILED: ' + '; '.join(failures))
         return 1
-    print('self-test OK - a matching, a drifted, a workflow-less and an unknown candidate each exit as declared.')
+    print('self-test OK - matching, drifted, missing and remote-only policy cases exit as declared.')
     return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('candidate', nargs='?', default='HEAD')
-    parser.add_argument('--policy', default='main')
+    parser.add_argument('--policy')
     parser.add_argument('--self-test', action='store_true', help='prove the gate can fail')
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    return check(args.policy, args.candidate)
+    if args.policy is not None:
+        return check(args.policy, args.candidate)
+    local = 'refs/heads/main'
+    exists = subprocess.run(['git', 'show-ref', '--verify', '--quiet', local]).returncode
+    return check('refs/remotes/origin/main' if exists == 1 else local, args.candidate)
 
 
 if __name__ == '__main__':

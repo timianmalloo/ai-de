@@ -7,7 +7,7 @@ owner: "@timianmalloo"
 phase: "0"
 tags: [diagram, class, uml, watcher, scoring]
 links:
-  - { to: forensic-review-rev102, rel: relates-to }
+  - { to: forensic-review-rev110, rel: relates-to }
   - { to: architecture, rel: documents }
   - { to: diagram-sequence, rel: relates-to }
   - { to: spec-agentic-watcher-substrate, rel: relates-to }
@@ -80,6 +80,20 @@ scope/receipt/dispatch/prompt facts and an explicitly rebuildable `claim_current
 triggers protect immutable tables. Scope generation and core epoch gate commits. Separate watcher
 observations and session/envelope journals are not merged into the code-fact schema by assumption.
 
-The proposed factory WorkItem/Criterion/Assessment/Decision model is **Inferred future design** in
-the proposal, not a recovered class or a new implemented table. Source/test facts do not establish
-semantic acceptance solely because they can be linked.
+At `beae78d1`, `Store/Records/WorkbenchRecords.cs:57–130` separately declares `JourneyRow`,
+`AttemptRow` and `OutcomeRow`. One attempt row identifies a dispatch; outcome rows state
+what was later observed about that attempt. `AttemptStateFold` computes its state from that
+evidence; a provider response is not operator acceptance.
+
+```mermaid
+classDiagram
+ JourneyRow "0..1" <-- "0..*" NotebookRow : owner journey identity
+ NotebookRow "1" <-- "0..*" NotebookRevisionRow : notebook identity
+ NotebookRevisionRow "1" <-- "0..*" AttemptRow : notebook and revision
+ AttemptRow "1" <-- "0..*" OutcomeRow : dispatch key reference
+ AttemptStateFold ..> AttemptRow
+ AttemptStateFold ..> OutcomeRow
+```
+
+The broader WorkItem/Criterion/Assessment/Decision assurance model is still a proposal, not
+the same as these recovered types. Source/test links do not establish semantic acceptance.

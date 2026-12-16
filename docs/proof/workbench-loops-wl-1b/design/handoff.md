@@ -13,6 +13,8 @@ review-by: "2026-11-18"
 summary: >-
   What T22 left: the WL-1b design and the Proof Pack skeleton are committed; no code or tests by design. Lists
   the four DR drafts, the track cut, the one deviation (security rollups) and the next step.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Hand-off: T22 `wl1b-design`

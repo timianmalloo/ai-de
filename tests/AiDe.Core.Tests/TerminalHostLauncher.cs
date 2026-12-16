@@ -43,7 +43,7 @@ internal static class TerminalHostLauncher
         var root = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory, "..", "..", "..", "..", "AiDe.Core.TerminalHost", "bin"));
         var configuration = ConfigurationOf(AppContext.BaseDirectory);
-        var candidate = Path.Combine(root, configuration, "net10.0", "AiDe.Core.TerminalHost.exe");
+        var candidate = Path.Combine(root, configuration, "net11.0", "AiDe.Core.TerminalHost.exe");
 
         Assert.True(
             File.Exists(candidate),

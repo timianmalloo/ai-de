@@ -13,6 +13,8 @@ summary: >-
   T17d's evidence for Ruling 172: a reopened notebook reads its recorded attempts back when the host binds, before or
   after the document is built, once per bind. Checks 1-2 run through the shell's real order, and check 3 is a per-site
   guard that no read-back test binds the host first unless the site is named, with a reason, as not a reopen.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T17d — the restart read-back runs when the host binds (Ruling 172)

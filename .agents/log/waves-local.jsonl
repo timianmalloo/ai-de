@@ -1,0 +1,8 @@
+{"agent": "waves-lead", "at": 1797384365.5223007, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-local", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-local"}
+{"agent": "waves-local", "at": 1797384441.9587533, "kind": "claim", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "seq": 2, "session": "waves-local", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-local", "at": 1797384656.6503735, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "seq": 3, "session": "waves-local", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-local", "at": 1797384953.803135, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "seq": 4, "session": "waves-local", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-local", "at": 1797384954.004413, "kind": "claim", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "seq": 5, "session": "waves-local", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-local", "at": 1797384974.4987986, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-ollama/main.rs", "seq": 6, "session": "waves-local", "wi": "WI-0"}
+{"agent": "waves-local", "at": 1797384974.574256, "kind": "release", "path": "rust/crates/aide-desktop/tests/ollama_route.rs", "seq": 7, "session": "waves-local", "wi": "WI-0"}
+{"agent": "waves-local", "at": 1797385141.1862147, "kind": "session-end", "path": "-", "seq": 8, "session": "waves-local", "wi": "WI-0", "worktree": "ai-de-waves-local"}

@@ -23,6 +23,7 @@ th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); 
 .source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
 @media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
 </style></head><body><main><div class="source">Rendered from forensic-review-rev102.md</div><h1>Proposed remediation backlog</h1>
+<p>This is the historical proposal. See the <a href="forensic-review-rev110.md">revision 110 backlog</a> for current triage and the disposition of these IDs.</p>
 <p>All items have status <strong>proposed</strong>; priorities are ordinal judgments, not quantified failure probabilities. No P0 was demonstrated. Two P1 issues are executed reproductions. New factory features belong to the proposal roadmap and are not mislabeled existing defects.</p>
 <p>Phases: contain freshness and framing exposure first (FR-001/002); restore independent observation and recovery next (FR-003/005/006); qualify diagrams, connector boundaries and release proof (FR-004/007/008); complete documentation and integration decisions (FR-009/010/011). These are independently triageable slices, not automatic execution authority.</p>
 <h2>FR-001 — Dirty edits can survive forced reindex as old graph evidence</h2>

@@ -60,7 +60,7 @@ public sealed class AttemptRunLogTests
     {
         using var f = new AttemptHostFixture();
         var incidents = new HealthIncidentSidecar(Path.Combine(f.WorkspaceRoot, "health-incidents.jsonl"));
-        var options = f.Options with
+        var options = f.CreateOptions() with
         {
             Incidents = incidents,
             // The disk refuses the first line after the Dispatched row: the prompt's own chunk.

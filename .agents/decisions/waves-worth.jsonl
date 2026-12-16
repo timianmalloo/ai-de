@@ -1,0 +1,3 @@
+{"agent": "waves-worth", "at": 1797393001.7994301, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts.rs", "session": "waves-worth", "wi": ""}
+{"agent": "waves-worth", "at": 1797393001.8489547, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/review_artifacts/worthiness.rs", "session": "waves-worth", "wi": ""}
+{"agent": "waves-worth", "at": 1797393001.9029546, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/tests/worthiness.rs", "session": "waves-worth", "wi": ""}

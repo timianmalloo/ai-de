@@ -14,6 +14,8 @@ summary: >-
   keystroke (red then green); a second press right after it queues and sends nothing, and after the drain sends nothing
   (planted-leak mutation red M3); the class gate ComposerContentOraclesDriveTheGestureTests refuses a composer content
   oracle that skips the gesture (red on a plant, green on the tree). Next is T30 (Ruling 180, the prefill).
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Hand-off — T28 `wl1a-compiled-field`, after node 4

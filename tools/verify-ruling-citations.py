@@ -26,11 +26,8 @@ WHAT COUNTS AS A DEFINITION. A heading in docs/notes/ of the form `## Ruling NN 
 distinction is the whole point, and collapsing it would make the gate agree with any file that
 talks about a ruling often enough.
 
-THE FROZEN LIST. Six numbers (5, 7, 32, 34, 35, 37) are cited by work that predates this control
-and their text cannot be reconstructed without fabricating it, which is worse than the gap. They
-are frozen BY NAME and the list may only shrink: filing a note removes an entry, and a NEW
-undefined citation fails. A frozen list that may only shrink is a register that cannot rot; one
-that may be appended to is the defect with extra steps.
+THE FROZEN LIST. Historical undefined citations were frozen by name. The list may only shrink:
+filing a note removes an entry, and a new undefined citation fails.
 """
 
 from __future__ import annotations
@@ -55,12 +52,8 @@ CITATION = re.compile(r"\bRulings?\s+(\d{1,3})\b")
 # the gate switched off. Any heading level counts, and the heading need only CONTAIN the phrase.
 DEFINITION = re.compile(r"^#{1,4}\s+.*?\bRulings?\s+(\d{1,3})\b", re.MULTILINE)
 
-# Cited by work predating this control; text unrecoverable without fabricating it, which is worse
-# than the gap. Rulings 1 and 3 are cited by docs/plans/conductor-programme.md; Ruling 33's only
-# definition is a bolded blockquote inside docs/plans/conductor-front-door.md, which is a plan and
-# not a decision note -- close enough to read, not close enough to count.
 # This list may only SHRINK. A stale entry is refused by the gate itself.
-FROZEN_UNDEFINED = {1, 3, 5, 7, 32, 33, 34, 35, 37}
+FROZEN_UNDEFINED = set()
 
 SCANNED_SUFFIXES = {".md", ".html"}
 

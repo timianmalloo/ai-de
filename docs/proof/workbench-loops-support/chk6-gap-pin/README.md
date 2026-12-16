@@ -12,6 +12,8 @@ review-by: "2026-11-19"
 summary: >-
   A Core test reads DESIGN.md's CHK6 clause list and asserts each of the 7 gap sentences AcceptanceFold writes equals a
   clause. 4 clauses were missing from DESIGN.md and were added. The 3 existing clauses already equalled the code.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # Evidence: T35 `wl-chk6-gap-pin`

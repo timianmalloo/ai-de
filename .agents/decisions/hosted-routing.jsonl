@@ -1,0 +1,6 @@
+{"agent": "hosted-routing", "at": 1797362421.2019818, "code": null, "kind": "allowed", "path": "tests/AiDe.Core.Tests/Attempts/AttemptWithdrawTests.cs", "session": "hosted-routing", "wi": ""}
+{"agent": "hosted-routing", "at": 1797362421.2563648, "code": null, "kind": "allowed", "path": "tests/AiDe.Core.Tests/Checklist/ChecklistOperationsTests.cs", "session": "hosted-routing", "wi": ""}
+{"agent": "hosted-routing", "at": 1797362421.3094013, "code": null, "kind": "allowed", "path": "tests/AiDe.Core.Tests/ConsoleHostCensusTests.cs", "session": "hosted-routing", "wi": ""}
+{"agent": "hosted-routing", "at": 1797362421.3584037, "code": null, "kind": "allowed", "path": "tests/AiDe.Core.Tests/Notebooks/NotebookOperationsTests.cs", "session": "hosted-routing", "wi": ""}
+{"agent": "hosted-routing", "at": 1797362421.4107904, "code": null, "kind": "allowed", "path": "tests/AiDe.Core.Tests/WindowsTestLaneTests.cs", "session": "hosted-routing", "wi": ""}
+{"agent": "hosted-routing", "at": 1797362421.4597929, "code": null, "kind": "allowed", "path": "tools/expected-test-counts.json", "session": "hosted-routing", "wi": ""}

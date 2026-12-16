@@ -37,7 +37,7 @@ public sealed class AttemptStopTests
     public async Task Stop_ThatIsNeverAcknowledged_IsDeliveryUnknownStopNotAcknowledged_AtTheDeadline()
     {
         using var f = new AttemptHostFixture(PromptBehaviour.IgnoreCancel);
-        using var host = await f.OpenAsync(f.Options with { StopDeadline = TimeSpan.FromMilliseconds(500) });
+        using var host = await f.OpenAsync(f.CreateOptions() with { StopDeadline = TimeSpan.FromMilliseconds(500) });
 
         var start = await host.DispatchAsync(f.Dispatch(), CancellationToken.None);
         await f.PromptsArrivedAsync();

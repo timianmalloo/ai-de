@@ -2,7 +2,7 @@
 id: forensic-review-rev102
 title: "Whole-solution forensic review — revision 102"
 type: doc
-status: proposed
+status: superseded
 owner: "@timianmalloo"
 phase: "assessment"
 tags: [forensic-review, inventory, architecture, factory]
@@ -17,6 +17,9 @@ review-suggested:
 ---
 
 # Whole-solution forensic review
+
+Historical review of `9f13ca7a`. See [revision 110](forensic-review-rev110.md) for current
+dispositions, including the landed repairs to FR-001 and FR-002.
 
 ## Verdict and baseline
 

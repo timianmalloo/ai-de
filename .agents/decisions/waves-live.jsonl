@@ -1,0 +1,7 @@
+{"agent": "waves-live", "at": 1797388181.069599, "code": null, "kind": "allowed", "path": "docs/audit/audit-data.js", "session": "waves-live", "wi": ""}
+{"agent": "waves-live", "at": 1797388181.1166067, "code": null, "kind": "allowed", "path": "docs/audit/audit-log.jsonl", "session": "waves-live", "wi": ""}
+{"agent": "waves-live", "at": 1797388181.1681228, "code": null, "kind": "allowed", "path": "docs/coordination/cli-live.md", "session": "waves-live", "wi": ""}
+{"agent": "waves-live", "at": 1797388181.2161312, "code": null, "kind": "allowed", "path": "docs/docs-index.js", "session": "waves-live", "wi": ""}
+{"agent": "waves-live", "at": 1797388181.267291, "code": null, "kind": "allowed", "path": "previews/workbench/cli-live.html", "session": "waves-live", "wi": ""}
+{"agent": "waves-live", "at": 1797388181.3142948, "code": null, "kind": "allowed", "path": "rust/Cargo.lock", "session": "waves-live", "wi": ""}
+{"agent": "waves-live", "at": 1797388181.3638017, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/Cargo.toml", "session": "waves-live", "wi": ""}

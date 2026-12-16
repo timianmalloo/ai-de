@@ -37,7 +37,7 @@ public sealed class TheHeldTurnIsWithdrawnTests : IDisposable
 
     private string LockFile => Path.Combine(_fixture.Root, ".aide", "attempt-host.lock");
 
-    private AttemptScope Scope => new("ws-t8", _fixture.Store.CoreEpoch, SessionGeneration: 1);
+    private AttemptScope CreateScope() => new("ws-t8", _fixture.Store.CoreEpoch, SessionGeneration: 1);
 
     [Fact]
     public async Task WithdrawingAHeldSuccessor_WritesRejectedNeverDispatched_AndNothingLaunchesIt()
@@ -101,7 +101,7 @@ public sealed class TheHeldTurnIsWithdrawnTests : IDisposable
                 Directory.CreateDirectory(SessionPaths.SessionDirectory(_fixture.Root, NotebookFixture.SessionId));
                 using var host = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                 using var model = _fixture.NewModel();
-                model.Runs.BindHost(host, Scope);
+                model.Runs.BindHost(host, CreateScope());
                 var said = new RecordingAnnouncer();
                 using var document = new SessionDocumentSurface(model, null, said);
                 window.Content = document;
@@ -155,7 +155,7 @@ public sealed class TheHeldTurnIsWithdrawnTests : IDisposable
                 Directory.CreateDirectory(SessionPaths.SessionDirectory(_fixture.Root, NotebookFixture.SessionId));
                 using var host = await AttemptHost.OpenAsync(new BoundaryDispatcher(_fixture.Store), LockFile, CancellationToken.None);
                 using var model = _fixture.NewModel();
-                model.Runs.BindHost(host, Scope);
+                model.Runs.BindHost(host, CreateScope());
                 using var document = new SessionDocumentSurface(model, null, new RecordingAnnouncer());
                 window.Content = document;
                 _fixture.ConfigureStub(document);

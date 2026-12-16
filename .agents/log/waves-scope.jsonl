@@ -1,0 +1,12 @@
+{"agent": "waves-history", "at": 1797387023.7725854, "kind": "session-start", "path": "-", "seq": 1, "session": "waves-scope", "tree": "worktree", "wi": "WI-0", "worktree": "ai-de-waves-scope"}
+{"agent": "waves-scope", "at": 1797387106.736931, "kind": "claim", "path": "rust/crates/aide-desktop/src/lib.rs", "seq": 2, "session": "waves-scope", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-scope", "at": 1797387106.9519477, "kind": "claim", "path": "rust/crates/aide-desktop/src/scan_scope.rs", "seq": 3, "session": "waves-scope", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-scope", "at": 1797387107.164995, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector.rs", "seq": 4, "session": "waves-scope", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-scope", "at": 1797387107.385125, "kind": "claim", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 5, "session": "waves-scope", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-scope", "at": 1797387107.593772, "kind": "claim", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "seq": 6, "session": "waves-scope", "ttl": 300.0, "wi": "WI-0"}
+{"agent": "waves-scope", "at": 1797387430.51495, "kind": "release", "path": "rust/crates/aide-desktop/src/lib.rs", "seq": 7, "session": "waves-scope", "wi": "WI-0"}
+{"agent": "waves-scope", "at": 1797387430.5908625, "kind": "release", "path": "rust/crates/aide-desktop/src/scan_scope.rs", "seq": 8, "session": "waves-scope", "wi": "WI-0"}
+{"agent": "waves-scope", "at": 1797387430.665987, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/source_inspector.rs", "seq": 9, "session": "waves-scope", "wi": "WI-0"}
+{"agent": "waves-scope", "at": 1797387430.7404978, "kind": "release", "path": "rust/crates/aide-desktop/src/bin/aide-cli/runtime.rs", "seq": 10, "session": "waves-scope", "wi": "WI-0"}
+{"agent": "waves-scope", "at": 1797387430.816335, "kind": "release", "path": "rust/crates/aide-desktop/tests/source_inspector.rs", "seq": 11, "session": "waves-scope", "wi": "WI-0"}
+{"agent": "waves-scope", "at": 1797390304.1896353, "kind": "session-end", "path": "-", "seq": 12, "session": "waves-scope", "wi": "WI-0", "worktree": "ai-de-waves-scope"}

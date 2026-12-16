@@ -280,7 +280,7 @@ public sealed class CanvasPageTests
     /// (`SurfaceContentFactory.cs:661` and `:831` are deliberate caps and floors on lists, and were
     /// ruled out); a fourth page added to `src/AiDe.App` without a row here is the gap re-opening.
     /// </summary>
-    public static TheoryData<string, string, string> InlinedPages => new()
+    public static TheoryData<string, string, string> InlinedPages() => new()
     {
         { "CanvasPage.Html", "#stage", FlexRemainder },
         { "Web/composer.html", "#fields", FlexRemainder },

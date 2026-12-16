@@ -29,7 +29,7 @@ jobs:
   #
   # The money is small and worth stating honestly: ~31s moving from a 2x runner to a 1x one. The big
   # multiplier win — moving the 1,719 Core tests to Linux — is NOT available: they launch the
-  # net10.0-windows daemon as a real process and exercise ConPTY via CREATE_NEW_CONSOLE, so that
+  # Windows daemon as a real process and exercise ConPTY via CREATE_NEW_CONSOLE, so that
   # lock is real rather than a target-framework label (CE9 — recorded as a cost to remove later,
   # not accepted as a floor).
   # ---------------------------------------------------------------------------------------------
@@ -58,6 +58,19 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+
+      - name: Set up Node for the UI craft detector
+        id: craft-node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+
+      # Pin the detector selected during Linux reproduction, including its real contrast finding.
+      # Falling back to an older global package would hide that finding.
+      - name: Install the UI craft detector
+        id: craft-detector
+        if: ${{ !cancelled() && steps.craft-node.outcome == 'success' }}
+        run: npm install --global impeccable@4.13.16
 
       # ---------------------------------------------------------------------------------------
       # STEP ORDER IS COST-ASCENDING, AND THAT IS LOAD-BEARING (INV-0005).
@@ -225,7 +238,7 @@ jobs:
       # composer HTML is advisory at 17 Majors until it is tokenized -- a gate that is red on
       # day one gets muted, which is worse than advisory.
       - name: UI craft floor (gated, committed source only)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.craft-detector.outcome == 'success' }}
         run: |
           python tools/verify-ui-craft-floor.py --self-test
           python tools/verify-ui-craft-floor.py
@@ -556,19 +569,31 @@ jobs:
         run: python docs/ai-forward-pack/scripts/verify-no-new-console-launches.py
 
       # RES-1 (docs/proof/workbench-loops-support/hygiene/residuals.md), the user's decision 2026-10-20: self-tests only.
-      # The policy gate compares .github/workflows on HEAD with main through git, so it needs this job's fetch-depth: 0.
-      # verify-workbench-v2.py's full journey needs Playwright and Chromium, which this job does not install; it stays a
-      # local run, and its self-test here proves the gate can fail.
+      # Compare HEAD with an explicitly fetched remote policy: checkout need not create local main.
+      # Genuine workflow drift remains a failure. The full Workbench journey stays local;
+      # even its negative self-test launches Chromium and needs the browser prerequisites.
       - name: Preservation workflow policy gate — self-test
         if: ${{ !cancelled() }}
         run: python tools/verify-preservation-workflow-policy.py --self-test
 
-      - name: Preservation workflow policy matches main
+      - name: Fetch preservation workflow policy
+        id: preservation-policy
         if: ${{ !cancelled() }}
-        run: python tools/verify-preservation-workflow-policy.py
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+
+      - name: Preservation workflow policy matches main
+        if: ${{ !cancelled() && steps.preservation-policy.outcome == 'success' }}
+        run: python tools/verify-preservation-workflow-policy.py --policy refs/remotes/origin/main
+
+      - name: Install Workbench self-test browser prerequisites
+        id: workbench-browser
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
 
       - name: Workbench v2 gate — self-test
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.workbench-browser.outcome == 'success' }}
         run: python tools/verify-workbench-v2.py --self-test
 
       # RES-1's addendum (T15, Ruling 157): no account email in tracked docs/proof or .agents.
@@ -583,9 +608,9 @@ jobs:
   # ---------------------------------------------------------------------------------------------
   # THE PORTABLE 94% OF THE CORE SUITE, ON LINUX AT 1x.
   #
-  # AiDe.Core.Tests targets net10.0 and 1,486 of its 1,719 cases run there today. What pinned
+  # AiDe.Core.Tests targets portable .NET. What pinned
   # the whole suite to a 2x Windows runner was ONE build-order ProjectReference to AiDe.Daemon
-  # (net10.0-windows), which cannot be built off Windows - present for the 9 cases that launch the
+  # (Windows-only), which cannot be built off Windows - present for the cases that launch the
   # daemon as a process. That reference is now conditioned on Windows, and the cases that need it
   # declare [Trait("Platform", "Windows")].
   #
@@ -602,6 +627,8 @@ jobs:
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -620,8 +647,7 @@ jobs:
           if-no-files-found: warn
 
   # ---------------------------------------------------------------------------------------------
-  # RING 0/1 — everything that needs .NET, on Windows because it genuinely needs Windows: WPF
-  # (net10.0-windows), ConPTY, and the daemon launched as a separate process.
+  # RING 0/1 — the .NET work that needs Windows: WPF, ConPTY, and the separate daemon process.
   #
   # Steps stay in COST-ASCENDING order, measured on the runner: test 317s, compilation coverage 82s,
   # published layout 4s, mutation replay 612s. Cheapest first, so a failure is reported by the
@@ -640,19 +666,35 @@ jobs:
           # fire is the defect it was written to prevent, one layer up.
           fetch-depth: 0
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install Playwright for the offline Edge gate
+        id: install-playwright
+        run: python -m pip install playwright==1.62.0
+
+      # These browser gates depend on the install above. A failed install remains the job failure
+      # instead of being replaced by a misleading import error.
+      - name: Prompt shell focus gate — self-test
+        if: ${{ !cancelled() && steps.install-playwright.outcome == 'success' }}
+        run: python tools/verify-prompt-shell.py --self-test
+
+      - name: Prompt shell offline Edge gate
+        if: ${{ !cancelled() && steps.install-playwright.outcome == 'success' }}
+        run: python tools/verify-prompt-shell.py
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
 
       - name: Restore
         run: dotnet restore .\AiDe.sln
 
       - name: Build
         run: dotnet build .\AiDe.sln --configuration Release --no-restore
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
 
       # Not a bare `dotnet test`. That command prints "Passed!" for a run whose host CRASHED
       # partway through — nothing failed, execution just stopped — so a green step can hide any
@@ -662,13 +704,16 @@ jobs:
       #
       # THIS JOB NOW RUNS ONLY WHAT NEEDS WINDOWS. `AiDe.App.Tests` is WPF, so all 399 of it. Of
       # `AiDe.Core.Tests`, only what genuinely needs it
-      # - kernel32, powershell, the net10.0-windows daemon, and tests that assert Windows path
+      # - kernel32, powershell, the Windows daemon, and tests that assert Windows path
       # semantics on purpose. Every test that merely FAILED on Linux has since been diagnosed and
       # fixed; the quarantine bucket is empty and the filter no longer names it.
-      - name: Test — the Windows-locked half (with run-integrity gate)
-        run: |
-          python tools/verify-test-run.py --only AiDe.App.Tests
-          python tools/verify-test-run.py --only AiDe.Core.Tests --filter 'Platform=Windows' --key AiDe.Core.Tests.nonportable
+      - name: Test — Windows App (with run-integrity gate)
+        id: App
+        run: python tools/verify-test-run.py --only AiDe.App.Tests
+
+      - name: Test — Windows Core (with run-integrity gate)
+        if: ${{ !cancelled() && (steps.App.outcome == 'success' || steps.App.outcome == 'failure') }}
+        run: python tools/verify-test-run.py --only AiDe.Core.Tests --filter 'Platform=Windows' --key AiDe.Core.Tests.nonportable
 
       # The joins harness is not in AiDe.sln, so a change to GraphAsync broke it while the solution
       # build stayed green and the next measurement silently ran a STALE BINARY (DC-023, with the

@@ -1,0 +1,10 @@
+{"agent": "waves-statusfix", "at": 1797396232.360373, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles.rs", "session": "waves-statusfix", "wi": ""}
+{"agent": "waves-statusfix", "at": 1797396232.5217376, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native.rs", "session": "waves-statusfix", "wi": ""}
+{"agent": "waves-statusfix", "at": 1797396232.6758127, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_tests.rs", "session": "waves-statusfix", "wi": ""}
+{"agent": "waves-statusfix", "at": 1797396232.8263388, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/status.rs", "session": "waves-statusfix", "wi": ""}
+{"agent": "waves-statusfix", "at": 1797396232.9819796, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_auth.rs", "session": "waves-statusfix", "wi": ""}
+{"agent": "waves-statusfix", "at": 1797396244.9554718, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles.rs", "session": "waves-statusfix", "wi": ""}
+{"agent": "waves-statusfix", "at": 1797396245.0079982, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native.rs", "session": "waves-statusfix", "wi": ""}
+{"agent": "waves-statusfix", "at": 1797396245.0609987, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_auth.rs", "session": "waves-statusfix", "wi": ""}
+{"agent": "waves-statusfix", "at": 1797396245.1115236, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/native_tests.rs", "session": "waves-statusfix", "wi": ""}
+{"agent": "waves-statusfix", "at": 1797396245.1645238, "code": null, "kind": "allowed", "path": "rust/crates/aide-desktop/src/bin/aide-cli/profiles/status.rs", "session": "waves-statusfix", "wi": ""}

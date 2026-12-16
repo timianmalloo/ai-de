@@ -12,6 +12,8 @@ review-by: "2026-11-19"
 summary: >-
   A runtime skip for xUnit 2.9.3 with no new package, a precondition helper for the left button and the foreground
   window, five tests converted, and a recount that names every NotExecuted result with its reason. App: 0 failed.
+review-suggested:
+  - { by: architecture, on: 2026-12-09, reason: "Revision 110 implementation recovery updates Workbench composition, WL-0 and release-proof status." }
 ---
 
 # T37 - the input-state precondition (DC-NEW-wl-t33-input-state, the control)

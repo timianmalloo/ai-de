@@ -124,7 +124,7 @@ public sealed class CanvasFocusIntegrationTests
         var root = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory, "..", "..", "..", "..", "AiDe.App.CanvasProbe", "bin"));
 
-        return Path.Combine(root, configuration, "net10.0-windows", "AiDe.App.CanvasProbe.exe");
+        return Path.Combine(root, configuration, "net11.0-windows", "AiDe.App.CanvasProbe.exe");
     }
 
 }

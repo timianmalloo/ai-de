@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rust Host First Key</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from rust-host-first-key.md</div><h1>First-key routing on hosted Windows</h1>
+<p><strong>Verified for the synthetic W1 candidate, not for the full native shell.</strong> The <a href="https://github.com/timianmalloo/ai-de/actions/runs/48938880887/job/150518758227">hosted run</a> checked out revision <code>66417a71be3286344b4e817b801bc04bce3f2504</code> on a standard <code>windows-2025</code> x64 runner (observed image <code>windows-2025-vs2026</code>). It verified the pinned Rust 1.99.1 compiler (<code>58cf8f9c35b355199727627d07ae34a4e2846d67</code>), ran seven library and eight example tests, and linked the binary. The job ran from <code>05:56:36Z</code> to <code>05:57:13Z</code> on 2026-12-12.</p>
+<table><thead><tr><th>Case</th><th>Selected child</th><th>Decoy</th><th>Draft</th><th>Cleanup</th></tr></thead><tbody><tr><td>Refuse, before echo</td><td>Actual launch failed; <code>Z</code> was refused, zero selected bytes, no echo</td><td>Zero bytes</td><td>Unchanged</td><td>All started processes exited successfully</td></tr><tr><td>Echo</td><td>One selected byte, ASCII <code>90</code>; exact <code>Z</code> echoed and shown in native status</td><td>Zero bytes</td><td>Unchanged</td><td>Both children and the parent exited successfully</td></tr></tbody></table>
+<p><strong>Oracle.</strong> In both cases the active input desktop, parent window, and focused native <code>EDIT</code> (201) were checked before one OS key press and release. The child output and the independently read native status (202) had to agree. Draft (203) was read before and after. The refusal case required a real selected-child launch failure, the key event, and the refusal status; it could not pass by omitting the launch or the input. Known process identities were checked before input, and the artifact was published only after both cases and cleanup completed. The fixture held readiness pending throughout.</p>
+<p><strong>Red observed.</strong> An empty output triggered the candidate&#x27;s eager index before the lazy guarded read; <code>observed_echo_empty_output_declines_without_panic</code> exercises that boundary. A PowerShell AST parse was green while actual <code>Wait-Status</code> parameter binding failed because <code>$pid</code> collides with <code>$PID</code>. Executing the extracted functions with stubbed foreground/readback checked the corrected binding; the hosted run then reached and exercised that code against real windows. The earlier skipped-launch refusal did not qualify.</p>
+<p><strong>Receipt identity.</strong> Run <code>48938880887</code>, attempt <code>1</code>, artifact <code>16602125013</code>, observed JSON SHA-256 <code>5158a65f90004529ead8187029cdfe17116a23456db3b419000d21d4b5b18b81</code>. The JSON names executable SHA-256 <code>65b8a252f1b229a232c8494897a0483d0d9cd9b79358f159d4244f8f9eb3c316</code>, <code>github-hosted</code>, <code>Windows</code>, <code>X64</code>, and recorder interval <code>05:57:08.5664112Z</code> to <code>05:57:09.0485329Z</code>. The artifact was downloaded and matched to the run and exact revision. This note retains the observations after the one-day artifact expires.</p>
+<p><strong>Residual gap.</strong> The input was injected via Windows <code>SendInput</code>, not physical typing or an IME composition. The child was a fixed offline echo fixture, not ConPTY or a signed-in harness. Pending readiness was a fixture state, not concurrent indexing. Real shell behavior, source navigation, focus return, clipboard, functional IME, layout restore, and composed G1 remain open. This evidence does not qualify release, migration, or legacy replacement.</p></main></body></html>

@@ -43,7 +43,7 @@ public sealed class DaemonProcessTests
             ? "Release"
             : "Debug";
 
-        var candidate = Path.Combine(root, configuration, "net10.0-windows", "AiDe.Daemon.exe");
+        var candidate = Path.Combine(root, configuration, "net11.0-windows", "AiDe.Daemon.exe");
 
         Assert.True(
             File.Exists(candidate),
