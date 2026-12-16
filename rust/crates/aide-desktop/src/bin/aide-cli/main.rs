@@ -7,6 +7,7 @@ mod comparison;
 mod disposition;
 mod entries;
 mod inquiry;
+mod intent;
 mod local_models;
 mod monitor;
 mod notebook;
@@ -62,7 +63,7 @@ Entries (opt in with --entries DIR): work new ID GOAL | OBLIGATION,\n\
           promote SOURCE ID GOAL | OBLIGATION, confirm, cancel\n\
 Promotion previews are memory-only. Only confirm saves linked proposed work.\n\
 Review assignment: review assign ID BASELINE REPORT, then work open ID and review assignment.\n\
-With --entries, use inquiry help, suggest help, context help, notebook help, disposition help and review runs [ID].\n\
+With --entries, use intent help, inquiry help, suggest help, context help, notebook help, disposition help and review runs [ID].\n\
 Notebook: new ENTRY, line TEXT, save, list ENTRY, open ENTRY REV, branch ENTRY REV,\n\
           show. Use notebook prepare to copy a saved revision to the compare draft.\n\
 Comparison history records attempt metadata only. It never restores a grant.\n\
@@ -367,6 +368,44 @@ fn run_workbench(
                     Ok(())
                 }),
             },
+            "intent" => match &entries {
+                Some(store) => {
+                    let before = notebook.prepared_origin();
+                    let visible = render_tool_to(
+                        "Intent",
+                        |out| {
+                            if rest.trim() == "prepare"
+                                && let Some((EntryKind::Work, id)) = navigation.last().copied()
+                                && let Some(link) =
+                                    store.get(id).and_then(|e| e.assignment.as_ref())
+                            {
+                                let r = review.as_mut().and_then(|r| r.as_mut().ok()).ok_or_else(
+                                    || io::Error::other("ASSIGNMENT_EVIDENCE_UNAVAILABLE"),
+                                )?;
+                                disposition::checked_basis(store, r, id, &link.baseline)?;
+                            }
+                            intent::handle(
+                                store,
+                                navigation.last().copied(),
+                                &mut notebook,
+                                &mut comparison,
+                                rest,
+                                out,
+                            )
+                        },
+                        &mut io::stdout(),
+                    );
+                    if !visible && split_once_word(rest).0 == "prepare" {
+                        comparison.disclosure_failed();
+                    }
+                    if let Some(origin) = before
+                        && notebook.prepared_origin() != before
+                    {
+                        comparison.invalidate_revision(origin);
+                    }
+                }
+                None => println!("Work preparation requires --entries DIR."),
+            },
             "inquiry" => match &entries {
                 Some(store) => render_tool("Inquiry", |out| {
                     inquiry::handle(store, navigation.last().copied(), rest, out)
@@ -598,9 +637,24 @@ fn run_workbench(
             "compare" => {
                 if matches!(split_once_word(rest).0, "grant" | "run") {
                     comparison.revalidate_origins(|entry, rev| {
-                        entries
-                            .as_ref()
-                            .is_some_and(|s| notebook::Notebook::current(s, entry, rev))
+                        entries.as_ref().is_some_and(|s| {
+                            notebook::Notebook::current(s, entry, rev)
+                                && s.get(entry).is_some_and(|e| {
+                                    e.assignment.as_ref().is_none_or(|link| {
+                                        review.as_mut().and_then(|r| r.as_mut().ok()).is_some_and(
+                                            |reader| {
+                                                disposition::checked_basis(
+                                                    s,
+                                                    reader,
+                                                    entry,
+                                                    &link.baseline,
+                                                )
+                                                .is_ok()
+                                            },
+                                        )
+                                    })
+                                })
+                        })
                     });
                 }
                 if !render_tool_to(

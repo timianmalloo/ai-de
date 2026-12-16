@@ -565,7 +565,7 @@ History with attached context requires the original live preview to check visibi
             }
         }
 
-        pub fn revalidate_origins(&mut self, current: impl Fn(u64, u64) -> bool) {
+        pub fn revalidate_origins(&mut self, mut current: impl FnMut(u64, u64) -> bool) {
             for preview in &mut self.previews {
                 if let Some((entry, revision)) = preview.origin
                     && preview.stale.is_none()
@@ -2603,7 +2603,7 @@ impl Comparison {
     ) -> std::io::Result<()> {
         self.handle("", out)
     }
-    pub fn revalidate_origins(&mut self, _: impl Fn(u64, u64) -> bool) {}
+    pub fn revalidate_origins(&mut self, _: impl FnMut(u64, u64) -> bool) {}
     pub fn disclosure_failed(&mut self) {}
     pub fn invalidate_revision(&mut self, _: (u64, u64)) {}
     pub fn invalidate_context(&mut self, _: impl Fn(&std::path::Path) -> bool) {}
