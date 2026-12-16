@@ -53,6 +53,143 @@ fn snapshot(output: &str) -> &str {
     id
 }
 
+#[test]
+fn retained_languages_resolve_local_definitions_and_refuse_ambiguity() {
+    let root = Root::new();
+    root.put("space pkg/helper.py", "def work():\n    return 1\n");
+    root.put(
+        "space pkg/main.py",
+        "from .helper import work as run\nrun()\n",
+    );
+    root.put("web/helper.ts", "export function work() { return 1; }\n");
+    root.put(
+        "web/main.tsx",
+        "import { work as run } from './helper';\nrun();\nconst view = <div/>;\n",
+    );
+    root.put("View.xaml", "<Window xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Class=\"App.View\"><Button Click=\"OnClick\"/></Window>");
+    root.put(
+        "View.xaml.cs",
+        "namespace App; class View { void OnClick() {} }",
+    );
+    let mut inspector = Inspector::new(&root.0);
+    let output = call(&mut inspector, "inspect");
+    let py = relationship(&output, "main.py:2-2", "helper.py:1-2");
+    relationship(&output, "main.tsx:2-2", "helper.ts:1-1");
+    assert!(output.contains("references xaml"), "{output}");
+    assert!(
+        output
+            .lines()
+            .any(|l| l.contains("references xaml App.View [") && l.contains("View.xaml.cs:")),
+        "{output}"
+    );
+    assert!(output.contains("App.View.OnClick"), "{output}");
+    assert!(call(&mut inspector, &format!("source latest {py}")).contains("return 1"));
+    assert_eq!(
+        snapshot(&output),
+        snapshot(&call(&mut inspector, "graph latest"))
+    );
+    root.put("web/helper.tsx", "export function work() {}\n");
+    root.put("space pkg/helper/__init__.py", "def work():\n    pass\n");
+    let ambiguous = call(&mut inspector, "inspect");
+    assert!(
+        !ambiguous
+            .lines()
+            .any(|l| l.contains(" calls ") && (l.contains("main.py:") || l.contains("main.tsx:"))),
+        "{ambiguous}"
+    );
+    assert!(ambiguous.contains("unbound"));
+}
+
+#[test]
+fn retained_references_reject_private_shadowed_and_forged_connections() {
+    let root = Root::new();
+    root.put(
+        "helper.ts",
+        "function hidden() {}\nexport function visible() {}\n",
+    );
+    root.put("main.ts", "import { hidden, visible } from './helper';\nhidden();\nfunction run(visible: any) { visible(); }\n");
+    root.put("View.cs", "namespace App; class View { void OnClick() {} }");
+    root.put(
+        "bad.xaml",
+        "<Window xmlns:x=\"urn:wrong\" x:Class=\"App.View\"><Button Click=\"OnClick\"/></Window>",
+    );
+    let mut inspector = Inspector::new(&root.0);
+    let output = call(&mut inspector, "inspect");
+    assert!(
+        !output
+            .lines()
+            .any(|l| l.contains(" calls ") || l.contains("references xaml")),
+        "{output}"
+    );
+    root.put("bad.xaml", "<Window><Button></Window>");
+    let output = call(&mut inspector, "inspect");
+    assert!(output.contains("syntax-error:bad.xaml"), "{output}");
+}
+
+#[test]
+fn module_imports_keep_local_targets_and_unsupported_gaps_visible() {
+    let root = Root::new();
+    root.put("helper.py", "def work():\n    return 1\n");
+    root.put("main.py", "import helper as h\nh.work()\n");
+    root.put("helper.ts", "export function work() {}\n");
+    root.put("main.ts", "import * as h from './helper';\nh.work();\n");
+    let mut inspector = Inspector::new(&root.0);
+    let output = call(&mut inspector, "inspect");
+    relationship(&output, "main.py:2-2", "helper.py:1-2");
+    relationship(&output, "main.ts:2-2", "helper.ts:1-1");
+    assert!(output.contains("python-static-subset"), "{output}");
+    assert!(output.contains("typescript-static-subset"), "{output}");
+}
+
+#[test]
+fn upgrade_parse_error_is_the_literal_nul_not_a_legacy_edit() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../src/AiDe.Core/Upgrade/UpgradeCoordinator.cs");
+    let bytes = fs::read(path).unwrap();
+    assert!(bytes.contains(&0));
+    let root = Root::new();
+    root.put("Original.cs", std::str::from_utf8(&bytes).unwrap());
+    let mut inspector = Inspector::new(&root.0);
+    assert!(call(&mut inspector, "inspect").contains("syntax-error:Original.cs"));
+    let normalized: Vec<u8> = bytes
+        .iter()
+        .map(|b| if *b == 0 { b' ' } else { *b })
+        .collect();
+    root.put("Original.cs", std::str::from_utf8(&normalized).unwrap());
+    let output = call(&mut inspector, "inspect");
+    assert!(!output.contains("syntax-error:Original.cs"), "{output}");
+}
+
+#[test]
+fn retained_languages_are_reachable_through_the_real_cli() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let root = Root::new();
+    root.put("helper.py", "def work():\n    return 1\n");
+    root.put("main.py", "from helper import work\nwork()\n");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_aide-cli"))
+        .arg("--workbench")
+        .current_dir(&root.0)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(
+            b"understand inspect\nunderstand graph latest\nunderstand source latest e2\nquit\n",
+        )
+        .unwrap();
+    let result = child.wait_with_output().unwrap();
+    assert!(result.status.success(), "{:?}", result);
+    let output = String::from_utf8(result.stdout).unwrap();
+    relationship(&output, "main.py:2-2", "helper.py:1-2");
+    assert!(output.contains("return 1"), "{output}");
+}
+
 fn relationship<'a>(output: &'a str, caller: &str, target: &str) -> &'a str {
     let line = output
         .lines()
@@ -278,15 +415,13 @@ fn cached_edges_graph_and_source_require_live_public_ancestors() {
     #[cfg(unix)]
     std::os::unix::fs::symlink(&moved, &path).unwrap();
     #[cfg(windows)]
-    assert!(
-        process::Command::new("cmd.exe")
-            .args(["/C", "mklink", "/J"])
-            .arg(&path)
-            .arg(&moved)
-            .status()
-            .unwrap()
-            .success()
-    );
+    assert!(process::Command::new("cmd.exe")
+        .args(["/C", "mklink", "/J"])
+        .arg(&path)
+        .arg(&moved)
+        .status()
+        .unwrap()
+        .success());
     check(&mut inspector);
     assert!(call(&mut inspector, "inspect pkg/src/lib.rs").starts_with("Refused"));
 }
@@ -339,7 +474,31 @@ fn checked_in_projects_expose_known_cross_file_calls() {
     let cs_decl = "public static TemplateLoadResult Load(string text)";
     let call_line = fixture_line(&root, cs_caller, cs_call);
     let decl_line = fixture_line(&root, cs_target, cs_decl);
+    let started = std::time::Instant::now();
     let capture = call(&mut inspector, "inspect src");
+    println!(
+        "src capture {:?}: {}",
+        started.elapsed(),
+        capture.lines().nth(1).unwrap()
+    );
+    for reason in [
+        "parse-time-limit:",
+        "syntax-limit:",
+        "index-limit:",
+        "total-byte-limit:",
+        "entry-limit:",
+        "file-limit:",
+    ] {
+        assert!(
+            !capture.contains(reason),
+            "{reason}: {}",
+            capture
+                .lines()
+                .filter(|l| l.contains(reason))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+    }
     let csharp = call(&mut inspector, "edges latest src/AiDe.Core/Sessions");
     assert_eq!(snapshot(&capture), snapshot(&csharp));
     assert!(

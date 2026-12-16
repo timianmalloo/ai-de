@@ -8,6 +8,8 @@ use std::{
     time::{Duration, Instant},
 };
 use tree_sitter::{Node, ParseOptions, Parser};
+#[path = "source_inspector/retained.rs"]
+mod retained;
 
 const MAX_DEPTH: usize = 20;
 const MAX_ENTRIES: usize = 10_000;
@@ -43,6 +45,7 @@ struct Snapshot {
 }
 
 struct Edge {
+    relation: &'static str,
     language: Language,
     call: Span,
     target: Span,
@@ -54,6 +57,10 @@ struct Edge {
 enum Language {
     CSharp,
     Rust,
+    Python,
+    TypeScript,
+    Tsx,
+    Xaml,
 }
 
 impl Language {
@@ -61,6 +68,10 @@ impl Language {
         match path.extension()?.to_str()? {
             "cs" => Some(Self::CSharp),
             "rs" => Some(Self::Rust),
+            "py" => Some(Self::Python),
+            "ts" => Some(Self::TypeScript),
+            "tsx" => Some(Self::Tsx),
+            "xaml" => Some(Self::Xaml),
             _ => None,
         }
     }
@@ -69,6 +80,9 @@ impl Language {
         match self {
             Self::CSharp => "csharp",
             Self::Rust => "rust",
+            Self::Python => "python",
+            Self::TypeScript | Self::Tsx => "typescript",
+            Self::Xaml => "xaml",
         }
     }
 }
@@ -350,8 +364,9 @@ impl Snapshot {
         render_omissions(local, &mut rendered)?;
         for (index, edge) in visible() {
             rendered.line(&format!(
-                "e{} calls {} {} [{}] -> {} [{}]",
+                "e{} {} {} {} [{}] -> {} [{}]",
                 index + 1,
+                edge.relation,
                 edge.language.label(),
                 edge.spelling,
                 edge.call.location(&self.inputs),
@@ -373,7 +388,12 @@ impl Snapshot {
             return writeln!(out, "Unavailable: edge not in snapshot scope");
         };
         self.header(out)?;
-        writeln!(out, "Edge: {edge_id} calls {}", edge.language.label())?;
+        writeln!(
+            out,
+            "Edge: {edge_id} {} {}",
+            edge.relation,
+            edge.language.label()
+        )?;
         for (label, span) in [("Call", edge.call), ("Target", edge.target)] {
             writeln!(out, "{label}: {}", span.location(&self.inputs))?;
             let source = &self.inputs.files[span.file].bytes[span.start..span.end];
@@ -749,6 +769,7 @@ fn escape(text: &str) -> String {
 
 #[derive(Default)]
 struct Facts {
+    retained: retained::Facts,
     cs_types: BTreeSet<String>,
     cs_methods: Vec<(CsKey, Definition)>,
     cs_shadows: BTreeSet<String>,
@@ -846,6 +867,19 @@ impl Snapshot {
         }
 
         let mut edges = Vec::new();
+        for (file, _) in &indexed {
+            let reason = match Language::from_path(&inputs.files[*file].path) {
+                Some(Language::Python) => "python-static-subset",
+                Some(Language::TypeScript | Language::Tsx) => "typescript-static-subset",
+                Some(Language::Xaml) => "xaml-event-connections-only",
+                _ => continue,
+            };
+            inputs.omissions.push(Omission {
+                path: inputs.files[*file].path.clone(),
+                reason,
+            });
+        }
+        retained::resolve(&inputs, &indexed, &mut edges, &mut unbound);
         {
             let cs = CsBindings::new(&indexed);
             let rust = RustBindings::new(&inputs, &indexed);
@@ -898,6 +932,7 @@ fn span_fits(span: Span) -> bool {
 
 fn edge(language: Language, call: Span, spelling: &str, target: &Definition) -> Edge {
     Edge {
+        relation: "calls",
         language,
         call,
         target: target.span,
@@ -922,10 +957,17 @@ fn index_file(
         return Err("parse-time-limit");
     }
     std::str::from_utf8(bytes).map_err(|_| "invalid-utf8")?;
+    if matches!(language, Language::Xaml) {
+        return retained::xml(file, bytes, deadline, syntax_left, fact_limit);
+    }
     let mut parser = Parser::new();
     let grammar = match language {
         Language::CSharp => tree_sitter_c_sharp::LANGUAGE.into(),
         Language::Rust => tree_sitter_rust::LANGUAGE.into(),
+        Language::Python => tree_sitter_python::LANGUAGE.into(),
+        Language::TypeScript => tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
+        Language::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
+        Language::Xaml => unreachable!(),
     };
     parser.set_language(&grammar).map_err(|_| "grammar")?;
     let mut cancel = |_: &_| Instant::now() >= deadline;
@@ -957,6 +999,9 @@ fn index_file(
     let mut cursor = root.walk();
     let mut depth = 0;
     loop {
+        if Instant::now() >= deadline {
+            return Err("parse-time-limit");
+        }
         if depth > MAX_SYNTAX_DEPTH || file_nodes == MAX_FILE_NODES || *syntax_left == 0 {
             return Err("syntax-limit");
         }
@@ -966,6 +1011,7 @@ fn index_file(
         count += usize::from(match language {
             Language::CSharp => cs_fact(&mut facts, file, node, bytes, &file_namespace),
             Language::Rust => rust_fact(&mut facts, file, node, bytes),
+            _ => retained::fact(&mut facts.retained, file, node, bytes, language),
         });
         if count > fact_limit {
             return Err("index-limit");
@@ -1093,7 +1139,14 @@ fn cs_fact(
             if let Some((context, name)) =
                 cs_context(node, bytes, file_namespace).zip(field_name(node, "name", bytes))
             {
-                facts.cs_types.insert(join_name(&context.owner, ".", name));
+                let symbol = join_name(&context.owner, ".", name);
+                facts.cs_types.insert(symbol.clone());
+                facts.retained.definitions.push(Definition {
+                    span: Span::of(file, node),
+                    symbol,
+                    arity: None,
+                    is_static: false,
+                });
             }
         }
         "method_declaration" | "local_function_statement" => {
