@@ -25,6 +25,20 @@ The developer package is a Windows x64 build. Keep all six executables together.
 
 PowerShell owns the first input. Use **Alt+F12** when available to enter Tools without submitting your current line. `quit` returns to the original line and cursor. The explicit fallback is `aide`. To keep working in the shell while Tools runs, type `aide-tools --side`. For a developer shell, machine-wide Git, Node and .NET are available when the validated installs exist. `aide-dev` opts into discovery of your Rust toolchain for this session only. The isolated shell does not inherit personal profiles or Cargo credentials. Tools and comparison keep their own restricted environments.
 
+## Run the isolated exercise
+
+In the extracted Windows x64 portable folder, run the following in PowerShell 7.2 or later. The exercise uses the adjacent trusted binaries and makes a fresh directory in your Windows temporary folder. It does not need a provider, network connection or legacy store.
+
+```powershell
+.\Start-WorkbenchExercise.ps1
+```
+
+The exercise prints the keyboard commands and a path for reopening your session. Try `understand inspect` and `understand source latest e1`. Expect a Rust call to `increment` in the two-file example. With `review evidence demo worthiness worth`, look for a failed test followed by a passing retry and a missing overflow consideration. With `review evidence demo readiness pr`, check why judgment is still required. All reports in this exercise are synthetic. The workbench keeps separate historical state for each run.
+
+## Work on your own repository
+
+Type `aide` in the hosted shell for temporary notebook and investigation history. The session survives a return to PowerShell and another visit to Tools. **Exiting the desktop removes its temporary history.** Inline and side sessions have separate stores. To retain history across restarts, set `--entries DIR` explicitly. Use `--data DIR` for notes and layout. The direct CLI still requires `--entries` for saved work.
+
 For persistence, choose two separate directories outside your checkout. The paths below are examples. Do not use your legacy database, a credential folder or an overlapping pair. Use only trusted local directories. The evidence root should contain reports you want to read.
 
 ```powershell
@@ -61,6 +75,22 @@ Use `understand source latest EDGE` with a returned edge. Explicit IDs pin an ea
 
 Notebook save and prepare are distinct actions. Save records a version with its owner, parent and digest. Prepare copies the selected body into a draft. Neither command grants permission to run. Open an exact version using `notebook open 1 2`. Use `notebook branch` to fork a past revision explicitly.
 
+### Author, navigate and review
+
+| Task | Keys and expected result |
+|---|---|
+| Start a governed work item | Use `work open ID`, then `intent template`. Fill the notebook fields, save, and use `intent prepare`. The checklist keeps unmet conditions visible. Preparing sends nothing. |
+| Edit a notebook | Use `notebook view rich` or `notebook view source`, `notebook outline`, `notebook goto LINE:COL`, `notebook fold LINE`, and `notebook search "text"`. Addresses are one-based. |
+| Replace text | Use `notebook preview "old" "new"` or `notebook ranges 1:1..1:4 2:1..2:4 \| "new"`. Inspect the byte ranges before `notebook apply NUMBER`. End positions are exclusive. One `notebook undo` restores the prior document and caret. It cannot undo a dispatched action. |
+| Paste multiple lines | `notebook paste text` explicitly reads Unicode text in an interactive Windows terminal. Review the plain-text preview and apply it by number. Other clipboard formats remain in the original clipboard. Avoid pasting multiline commands directly into a command prompt. |
+| Complete a reference | After `understand inspect PATH`, use `suggest find QUERY`, `suggest inspect N`, then `suggest insert N` or `suggest dismiss`. Missing symbols and multiple sources remain explicit. |
+| Select input | Save first. Use `notebook prepare section LINE` for a heading or code block, or `notebook prepare range FROM TO` for an exact selection. Links are literal text. Select files separately with `compare context PATH`. |
+| Return to work | Use `context pin REV BASELINE COMPARISON` with a dash for each absent optional value. After `investigate open ID`, use `back`. A pin never restores a grant. A historical operator association cannot prove origin. |
+| Preserve findings | Use `inquiry help` for questions, source citations, findings, challenges and bounded conclusions. With a work item active, `inquiry attach INVESTIGATION FINDING` adds selected evidence without changing intent. |
+| Review a packet | `review evidence BASELINE packet REPORT` opens it without creating work. With a journey active, `review assign ID BASELINE REPORT` creates a separate work item. Reopen it and use `review assignment` to check for a changed packet. |
+| Organize views | `view help` covers focus, order, rows, visibility, pinning and layout restoration. A Source pin needs its matching capture in the session. `terminal open [PATH]` opens an independent PowerShell console. `terminal hide` hides the status card only. `terminal close confirm` ends that shell. |
+| Keep a historical copy | `retention help` lists export, inspect and clear. An export is an entry snapshot. Notebook revisions and the attempt journal are excluded. Only an unchanged export owned by the current session can be cleared. |
+
 ### Compare on-device models
 
 Run `compare local` to see available Ollama models. The installed validation machine had the following pair. No model download is performed. During a cold start load each model separately using `compare warm MODEL`, then check `status` until the child exits successfully. Replace PREVIEW with the number printed by preview.
@@ -80,6 +110,12 @@ review runs PREVIEW
 
 Inspect the preview before each grant. Only attach a file deliberately with `compare context PATH`. An attempt can be stopped by `compare stop PREVIEW ROUTE`. Revoking an unused grant does not undo a delivered effect. An interrupted delivery can remain unknown. After restart, context-free history retains measurements and match indicators. No grant or executable process is restored. History involving attachments is withheld when their access cannot be rechecked. Raw content and model identifiers are not stored in the attempt journal.
 
+Use `compare follow PREVIEW` for a bounded update without background scrolling. A queued follow-up (`compare queue PREVIEW ROUTE`) must wait for its parent to end. An explicit retry (`compare retry PREVIEW ROUTE`) is a separate preparation of the live input. Review possible prior effects. Both require a fresh grant and an explicit run. Local routes do not support steering.
+
+`profiles list` inventories Claude Code, Codex, Copilot, Muse Code, Grok Build and Antigravity. Select a listed candidate with `profiles select FAMILY CANDIDATE`. Use `profiles check` for the supported local observations. `profiles check-native` explains when a vendor status command could contact the service or update a native cache. Only `profiles check-native --allow-network` requests that separate check. Installation and sign-in do not prove entitlement to a particular model. No write approval or automatic native dispatch follows.
+
+For coordination, `coord leader` and `coord status SESSION` show recorded authority, presence and progress separately. The inspector describes which system owns an action. It cannot create leadership or issue a Stop on behalf of another owner.
+
 ### Review and decisions
 
 Use `review evidence trx FILE` for an explicitly selected TRX. Append the case ID for its attempts and assertion. For versioned evidence use `review evidence help` to inspect the manifest contract. Select tests, coverage, evals and proofs independently. Acknowledgments and model output do not establish verification. The following preview requires a current manifest named b1.json and Work 1.
@@ -92,13 +128,17 @@ disposition list 1
 
 Only use `disposition confirm` when you intend to record the decision. Confirmation requires an interactive Windows terminal and a current basis. Hold and Defer retain scoped actor and reason fingerprints. Neither resolves missing mandatory proof. Keep credentials out of all inputs.
 
+The isolated `local-review-v1` policy covers a declared decision about an evidence gap. Use `disposition help` and `disposition decision-template BASELINE GAP` for the exact notebook fields. Recording and accepting that decision require distinct interactive confirmations. The implementation remains unaccepted, the evidence gap remains open, and no remote approval, merge or release occurs.
+
+`review evidence BASELINE drift REPORT`, `risks REPORT` and `summary REPORT` use the same evidence command prefix. They distinguish producer mappings, omissions, literal differences and historical assessments. A matching test ID alone cannot establish that an assertion ran. Assertion traces require the matching producer, invocation, test, source, environment and window.
+
 ### Services and recovery
 
 - `mcp tools` reads the five-tool inventory. Use `mcp help` for attachment to an explicitly initialized isolated MCP store. The CLI adapter is read-only. Standalone write mode requires separate explicit authority.
 - `daemon help` describes the authenticated endpoint, status, exact notebook and receipt readbacks. The daemon operates on a disposable recovery copy. Its command receipt and revision share one transaction.
 - Use `aide-recover.exe --help` and `aide-daemon.exe --help` for supported commands. The copy workflow accepts closed synthetic v2 stores under a private temporary root. It protects the original and fences writes after rollback. Never treat the recovery token as authentication.
 
-## Windows evidence
+## Earlier Windows qualification at 09bf374e
 
 Candidate `09bf374e28e4f94b40b9478199e18baf1010070b` has Rust tree `593221857b712200226c9d8143330d06c6df83ad`. The all-target offline suite passed 317 cases. Three OS-process helpers ran through parent tests. A fourth opt-in test, the dated 3,123-case Core receipt, passed separately. No write, selection or approval was inferred from a displayed label.
 
