@@ -801,7 +801,7 @@ Processes have a 30s deadline and a 64 KiB limit per output stream. History is s
                         out,
                         "{} reported: {}",
                         route.binding.name,
-                        text.trim().escape_default()
+                        text.trim().escape_debug()
                     )?;
                 }
             }
