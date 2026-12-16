@@ -36,6 +36,7 @@ Notebook commands
   notebook search JSON        Find a literal and jump to its first match.
   notebook insert JSON        Insert at the caret.
   notebook replace END JSON   Replace from the caret to END (LINE[:COL], exclusive).
+  notebook ranges FROM..TO ... | JSON   Preview one replacement across selected ranges.
   notebook preview OLD NEW    Preview all non-overlapping literal matches (two JSON strings).
   notebook apply PREVIEW      Apply the numbered preview to this draft.
   notebook undo               Undo the most recent edit in this draft.
@@ -156,6 +157,11 @@ impl Notebook {
                 let editor = self.editor()?;
                 editor.replace(end, &editor::decode_one(quoted)?)?;
                 return editor.write_caret(out);
+            }
+            "ranges" => {
+                self.next_preview += 1;
+                let id = self.next_preview;
+                return self.editor()?.ranges(id, rest, out);
             }
             "preview" => {
                 let (find, replacement) = editor::decode_pair(rest)?;

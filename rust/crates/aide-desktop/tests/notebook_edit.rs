@@ -257,3 +257,36 @@ fn preview_expansion_is_bounded_and_bad_inputs_leave_the_draft_untouched() {
     assert_eq!(errors.matches("NOTEBOOK_BODY_LIMIT").count(), 2, "{errors}");
     assert!(!output.contains("Preview "), "{output}");
 }
+
+#[test]
+fn preview_disjoint_unicode_ranges_in_source_order_and_undo_as_one() {
+    let f = Scratch::new();
+    let (out, err) = f.run(
+        [
+            "investigate new 3 question",
+            "notebook new 3",
+            "notebook line αbc def ghi",
+            "notebook ranges 1:9..1:12 1:1..1:3 | \"雪\"",
+            "notebook apply 1",
+            "notebook source",
+            "notebook undo",
+            "notebook source",
+            "notebook ranges 1:1..1:4 1:3..1:6 | \"X\"",
+            "notebook apply 2",
+            "quit",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect(),
+    );
+    assert!(
+        out.contains("2 selected ranges")
+            && out.contains("雪c def 雪")
+            && out.contains("αbc def ghi"),
+        "{out} {err}"
+    );
+    assert!(
+        err.contains("NOTEBOOK_OVERLAP") && err.contains("NOTEBOOK_STALE_PREVIEW"),
+        "{err}"
+    );
+}
