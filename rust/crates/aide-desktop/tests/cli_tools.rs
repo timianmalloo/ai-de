@@ -4,6 +4,68 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
+#[test]
+fn private_ancestor_is_rechecked_before_listing_searching_polling_and_tool_reads() {
+    use std::io::{BufRead, BufReader, Read};
+    let scratch = Workspace::new("ancestor");
+    let parent = scratch.0.join("parent");
+    let folder = parent.join("project");
+    fs::create_dir_all(&folder).unwrap();
+    let board = folder.join("board");
+    let seed = Command::new(env!("CARGO_BIN_EXE_aide-mcp"))
+        .arg("--init-local")
+        .arg(&board)
+        .args(["--session", "example"])
+        .output()
+        .unwrap();
+    assert!(seed.status.success(), "{seed:?}");
+    for already_private in [false, true] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_aide-cli"))
+            .current_dir(&folder)
+            .arg("--workbench")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut input = child.stdin.take().unwrap();
+        let mut reader = BufReader::new(child.stdout.take().unwrap());
+        let mut before = String::new();
+        writeln!(input, "mcp attach board example 1\nworkspace").unwrap();
+        loop {
+            let mut line = String::new();
+            assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+            before.push_str(&line);
+            if line.contains("aide> ") && line.contains("project") {
+                break;
+            }
+        }
+        if !already_private {
+            fs::write(parent.join("store.lock"), b"private").unwrap();
+        }
+        fs::write(folder.join("do-not-list.txt"), b"private-sentinel").unwrap();
+        writeln!(input, "files\nsearch private-sentinel\nchanges\nmcp whoami\nmcp attach board example 1\nmcp board\nwatch status\nquit").unwrap();
+        drop(input);
+        let mut result = String::new();
+        reader.read_to_string(&mut result).unwrap();
+        let exit = child.wait_with_output().unwrap();
+        assert!(exit.status.success(), "{exit:?}");
+        let text = format!("{result}\n{}", String::from_utf8_lossy(&exit.stderr));
+        assert!(
+            !text.contains("do-not-list") && !text.contains("private-sentinel"),
+            "{text}"
+        );
+        assert!(
+            !text.contains("isolated-local") && !text.contains("Monitor: running"),
+            "{text}"
+        );
+        assert!(
+            text.contains("UNSAFE_STORE") || text.contains("PRIVATE"),
+            "{before} {text}"
+        );
+    }
+}
+
 struct Workspace(PathBuf);
 
 impl Workspace {

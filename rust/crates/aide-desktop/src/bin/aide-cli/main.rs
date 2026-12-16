@@ -312,7 +312,7 @@ fn run_workbench(
                 "" | "status" => {
                     println!(
                         "Monitor: {}",
-                        if monitor.is_some() {
+                        if monitor.as_ref().is_some_and(monitor::Monitor::subscribed) {
                             "running"
                         } else {
                             "unavailable"
@@ -1047,6 +1047,8 @@ fn safe_relative(text: &str, allow_empty: bool) -> Result<PathBuf, &'static str>
 }
 
 fn validate_relative_path(workspace: &Path, relative: &Path) -> Result<PathBuf, &'static str> {
+    aide_desktop::scan_scope::require_public_directory(workspace)
+        .map_err(|_| "private state directory")?;
     let base = workspace
         .canonicalize()
         .map_err(|_| "workspace path cannot be resolved")?;

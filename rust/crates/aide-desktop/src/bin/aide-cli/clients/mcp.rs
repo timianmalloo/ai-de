@@ -101,6 +101,8 @@ impl Binding {
     }
 
     fn call(&self, tools: Option<&Path>, name: &str, arguments: Value) -> Result<String> {
+        aide_desktop::scan_scope::require_public_directory(&self.directory)
+            .map_err(|_| "UNSAFE_STORE")?;
         let _store = process::PinnedFile::open(&self.directory.join("local-mcp.sqlite"), false)
             .map_err(|_| "UNSAFE_STORE")?;
         let path = self.directory.to_str().ok_or("UNSAFE_STORE")?;

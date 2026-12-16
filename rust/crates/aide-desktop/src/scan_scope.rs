@@ -7,6 +7,44 @@ use std::fs::{self, Metadata};
 use std::io;
 use std::path::Path;
 
+/// A selected directory does not override a private ancestor. Recheck on each
+/// operation, including reusing an attachment opened while it was public.
+pub fn require_public_directory(path: &Path) -> io::Result<()> {
+    let absolute = std::path::absolute(path)?;
+    let denied = || io::Error::new(io::ErrorKind::PermissionDenied, "private state directory");
+    #[cfg(windows)]
+    {
+        use std::path::{Component, Prefix};
+        let Some(Component::Prefix(prefix)) = absolute.components().next() else {
+            return Err(denied());
+        };
+        let (Prefix::Disk(drive) | Prefix::VerbatimDisk(drive)) = prefix.kind() else {
+            return Err(denied());
+        };
+        let root = [u16::from(drive), b':' as u16, b'\\' as u16, 0];
+        // SAFETY: the local drive prefix is a NUL-terminated UTF-16 root.
+        if unsafe { windows_sys::Win32::Storage::FileSystem::GetDriveTypeW(root.as_ptr()) } != 3 {
+            return Err(denied());
+        }
+    }
+    let parts: Vec<_> = absolute.ancestors().filter(|p| p.has_root()).collect();
+    for dir in parts.into_iter().rev() {
+        match fs::symlink_metadata(dir) {
+            Ok(meta) if !meta.is_dir() || is_link(&meta) => return Err(denied()),
+            Ok(_) => {}
+            // A deleted path has no more descendants. Its surviving ancestors
+            // still had to be public before its name could be disclosed.
+            Err(error) if error.kind() == io::ErrorKind::NotFound => break,
+            Err(_) => return Err(denied()),
+        }
+        match fs::symlink_metadata(dir.join("store.lock")) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            _ => return Err(denied()),
+        }
+    }
+    Ok(())
+}
+
 pub fn has_dotnet_project(entries: &[fs::DirEntry]) -> io::Result<bool> {
     for entry in entries {
         let name = entry.file_name();

@@ -102,6 +102,15 @@ impl Watcher {
             )
             .collect();
         changed.sort_unstable();
+        for relative in &changed {
+            let path = self.root.join(relative);
+            let containing = if path.is_dir() {
+                &path
+            } else {
+                path.parent().unwrap_or(&self.root)
+            };
+            aide_desktop::scan_scope::require_public_directory(containing)?;
+        }
         self.snapshot = next;
         Ok(changed)
     }
@@ -114,6 +123,7 @@ struct Scan {
 }
 
 fn scan(root: &Path) -> io::Result<BTreeMap<PathBuf, Entry>> {
+    aide_desktop::scan_scope::require_public_directory(root)?;
     let mut parents: Vec<_> = root.ancestors().skip(1).filter(|p| p.has_root()).collect();
     parents.reverse();
     let _parents = parents

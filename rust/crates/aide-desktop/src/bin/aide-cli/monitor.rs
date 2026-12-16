@@ -89,6 +89,10 @@ impl Notice {
 }
 
 impl Monitor {
+    pub fn subscribed(&self) -> bool {
+        self.watch.is_some()
+    }
+
     pub fn start(root: &Path) -> io::Result<Self> {
         if root.components().any(|part| part == Component::ParentDir) {
             return Err(io::Error::new(
